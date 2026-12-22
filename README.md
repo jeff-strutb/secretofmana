@@ -103,8 +103,8 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
 | Phase | State |
 |---|---|
 | Converted | The whole game, title to staff roll, both versions from one source: 348 C files, about 71,000 lines with headers. [docs/som/native/coverage](docs/som/native/coverage) says what became of each routine of the original |
-| Built | macOS (Metal), both versions, December 22, 2026; the US version headless too, December 21 |
-| Compared with the original | US, in part: see [Checks](#checks). Japan: not run yet |
+| Built | macOS, iOS, Windows, Linux and Android, both versions, December 22, 2026. Started on Windows, Linux and an Android emulator, and by touch in the iOS Simulator; not yet on a real phone |
+| Compared with the original | US, in part: see [Checks](#checks). Japan: played by the same scripts, not compared |
 | Enhanced | The picture takes the window's shape, wide or tall ([VIEW.md](docs/som/native/VIEW.md)); compiled for both versions, the US version looked at in about two dozen places, not played through yet |
 
 ### What is already better than the console
@@ -125,16 +125,32 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
 
 - **The comparison with the original:** the staff roll, the story's events one by
   one, whole boss fights side by side and the sound have not been compared.
-- **The Japanese version** converts and builds, and has not been run.
+- **The Japanese version** has not been compared with the original. It plays the
+  scripts written for the US version, 37 of them to the end as that one does.
 - **Playing it through** from the title to the end by hand.
 - **Where the original reads memory that holds something else,** a few results
   are chosen, not known ([PLAN.md](docs/som/native/PLAN.md), "Still open").
-- **Platforms:** nativeshvc also builds for Windows, Linux, iOS and Android;
-  none of these has been built for this game. No builder or package yet.
+- **Real phones and tablets:** the iPhone, iPad and Android builds have run in the
+  Simulator and an emulator only.
 - **Playing in a larger view:** the US version was looked at in about two dozen
   places at 4:3, 16:9, 21:9 and 3:4, and has not been played through.
 - **More than 60 pictures a second:** the game steps 60 times a second, as the
   original does, and nothing is drawn between two steps yet.
+
+### Playing it: the Builder
+
+[Secret of Mana Builder](builder/README.md) makes the game from your own
+cartridge ROM, with nothing else to install. You pick Secret of Mana (USA) or
+Seiken Densetsu 2 (Japan), and what to build for:
+
+| The Builder on | builds for |
+|---|---|
+| macOS | the Mac, the iPhone and iPad, Android |
+| Windows | Windows, Android |
+| Linux | Linux, Android |
+
+It holds none of the cartridges' data: that is converted from your ROM, which is
+checked by MD5. `builder/build.sh` builds it for all three systems.
 
 ### Building it from source
 
@@ -402,6 +418,7 @@ provenance check.
                             sprite, mode7, title, sound, and the headers in include/
     asm/som/                the ASM decompilation, byte exact, same areas
     native/som/             Secret of Mana Remastered, the native game on nativeshvc (src/, tools/)
+    builder/                Secret of Mana Builder, which makes the game from a player's own ROM
     native/checks/          the tools that compare it with the original
     config/som/             names of RAM and ROM tables, jump tables, entries, places that are not code
     tools/som/              ROM reader, code map, version match, generators, build, checks, progress

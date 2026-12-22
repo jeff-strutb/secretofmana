@@ -1,13 +1,14 @@
 # The native game: building
 
 `native/som` is the game as C on [nativeshvc](https://github.com/jeff-strutb/nativeshvc), whose checkout is expected beside this one.
-Run everything from the root of the repository. **State: both versions convert and build for macOS. The US version has been
-compared with the original in part, the Japanese one has not been run.** What was compared and what is open is in [PLAN.md](PLAN.md),
+Run everything from the root of the repository. To play, use the [Builder](../../../builder/README.md) instead: it needs none of this.
+**State: both versions convert, and build and start on macOS, Windows, Linux, iOS (Simulator) and Android (emulator). The US version has been
+compared with the original in part; the Japanese one plays the same scripts and has not been compared.** What was compared and what is open is in [PLAN.md](PLAN.md),
 "State of the testing".
 
 ## 1. The game's data, from your own cartridge
 
-The data is copyrighted and never committed. `convert.py` checks the ROM's SHA-1 and writes `native/som/assets/game.dat`, which the build puts
+The data is copyrighted and never committed. `convert.py` compiles the converter (`native/som/tools/convert`, in C, the Builder's too), checks the ROM's SHA-1 and writes `native/som/assets/game.dat`, which the build puts
 beside the program. It holds data only, turned into the form the game uses: no program code, no addresses of the console.
 
 ```bash

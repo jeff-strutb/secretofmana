@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=@TITLE@
+Exec=@PROG@
+Icon=applications-games
+Categories=Game;RolePlaying;
+Terminal=false

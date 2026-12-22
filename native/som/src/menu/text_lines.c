@@ -2,6 +2,7 @@
 #include "menu/text_lines.h"
 
 #include "menu/menu_text.h"
+#include "system/kept.h"
 
 /*
  * @routine C7:538F TextPutCode
@@ -129,7 +130,12 @@ void TextPutLongNumber(MenuText *text, u32 number)
  */
 void TextDrawLines(const MenuText *text, int lines, int first_tile, int tiles_apart, int tiles)
 {
-    MenuTextBegin(text->codes);         /* a 0 stands behind the last code: the rest of a MenuText is 0 */
+    /* g.text_pointer stays at the text's end after the menu is gone, and the next frame of a map reads on there, as in the original,
+       whose texts stood at one place in memory. A MenuText is its writer's own and gone by then. */
+    static KEEP MenuText drawn;
+
+    drawn = *text;
+    MenuTextBegin(drawn.codes);         /* a 0 stands behind the last code: the rest of a MenuText is 0 */
     for (int line = 0; line < lines; line++)
         MenuTextLine(first_tile + line * tiles_apart, tiles);
 }

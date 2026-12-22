@@ -18,7 +18,7 @@ void MenuDrawMap(void);                 /* the map alone, built anew in g.menu_t
 void TextMakeMemberName(void);          /* the name of g.menu_character on the skill screens */
 
 /* ---- line by line ---- */
-/* Begins a text; it must stay where it is until the last line is made. */
+/* Begins a text; it must stay where it is until another begins: the text machine looks at its end once more after the menu. */
 void MenuTextBegin(const u8 *text);
 /* Reads the next line, up to 32 letters (16 Japanese ones), makes its tiles and shows `tiles` of them from the tile
    `first_tile` of TILES_MENU on. Returns how many letters it has; a letter takes two tiles, a Japanese one four.

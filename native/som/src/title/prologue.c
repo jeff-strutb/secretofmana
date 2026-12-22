@@ -22,6 +22,8 @@ enum {
     MAKERS_LINE = 135, MAKERS_LINES = 8
 };
 
+enum { LINE_FRAMES = 65 };      /* in which the text comes up by a line */
+
 static bool fading;             /* the colours go line by line */
 
 /* The text that rolls up. */
@@ -68,9 +70,15 @@ static void add_lines(int first, int count, bool added)
     video_lines_same(LINE_SUB, first, count, added ? SHOW_2 : 0);
 }
 
-static void roll_to(int y)
+/* Shows the text a number of frames after its last line was added: it begins 8 dots lower than it lies, and has come up by them
+   when the next line is due. It moves by a part of a dot in every frame. */
+static void roll_to(int frame)
 {
-    video_lines_same(LINE_SCROLL_Y_2, ROLL_LINE, ROLL_LINES, y);
+    enum { PARTS = 256 };       /* of a dot */
+    int parts = 8 * PARTS * frame / LINE_FRAMES;
+
+    video_lines_same(LINE_SCROLL_Y_2, ROLL_LINE, ROLL_LINES, parts / PARTS - 8);
+    video_lines_same(LINE_SCROLL_Y_2_PART, ROLL_LINE, ROLL_LINES, parts % PARTS);
 }
 
 /*
@@ -108,6 +116,7 @@ static void TitlePrologueTablesStart(void)
 {
     fading = true;
     video_lines_same(LINE_SCROLL_Y_2, 0, LINES, 0);
+    video_lines_same(LINE_SCROLL_Y_2_PART, 0, LINES, 0);
 
     colour_lines(0, LINES, FULL);
     TitlePrologueStripColors(0);
@@ -144,6 +153,7 @@ static void TitlePrologueTablesStop(void)
         return;
     fading = false;
     video_lines_clear(LINE_SCROLL_Y_2);
+    video_lines_clear(LINE_SCROLL_Y_2_PART);
     video_lines_clear(LINE_SUB);
     video_lines_clear(LINE_WINDOW_1_RIGHT);
     TitleTextColorTableGive();
@@ -187,95 +197,46 @@ static void TitleMakersTablesStop(void)
     TitleTextColorTableGive();
 }
 
-/* Moves the text up by 8 dots while the strip fades in over 32 steps of two frames: a dot every fourth step. */
-static Progress fade_strip(TitleThread *t)
-{
-    enum { BEGIN, FADE };
-    static Step step;
-    static int steps;
-
-    if (step_at(&step) == BEGIN) {
-        steps = 0;
-        step_to(&step, FADE);
-    }
-    while (steps < FADE_STEPS) {
-        if (TitleThreadWait(t, 2) == WAITING)
-            return WAITING;
-        TitlePrologueStripColors(steps++);
-        roll_to(steps / 4 - 8);
-    }
-    return step_end(&step);
-}
-
-/* Moves it up by 8 dots, one every eight frames. */
-static Progress roll_line(TitleThread *t)
-{
-    enum { BEGIN, ROLL };
-    static Step step;
-    static int y;
-
-    if (step_at(&step) == BEGIN) {
-        y = -8;
-        step_to(&step, ROLL);
-    }
-    while (y != 0) {
-        if (TitleThreadWait(t, 8) == WAITING)
-            return WAITING;
-        roll_to(++y);
-    }
-    return step_end(&step);
-}
-
 /*
  * @routine E0:8BA5 TitlePrologueScrollLine
- * WHAT IT DOES: Moves the prologue's text up by one line. From line 38 on the strip near the top fades in with it once and
- * then stands without the fading, switched over to the main screen.
+ * WHAT IT DOES: Moves the prologue's text up by one line. From line 38 on the strip near the top fades in with it once, over 32
+ * steps of two frames, and then stands without the fading, switched over to the main screen.
  * HOW: The row of text the strip shows is made blank before. Only the Japanese text has so many lines, 41; the other has
- * 36. The original would fade the strip out again at line 43, which neither text reaches.
+ * 36. The original would fade the strip out again at line 43, which neither text reaches. It moves the text by a whole dot in
+ * every eighth frame.
  */
 static Progress TitlePrologueScrollLine(TitleThread *t)
 {
-    enum { BEGIN, FADE_IN_WAIT, FADE_IN, ROLL_WAIT, ROLL };
+    enum { BEGIN, ROLL };
     enum { LINE_FADE_IN = 38 };
     static Step step;
+    static int frame;
+    static bool strip_fades;
 
-    for (;;) {
-        switch (step_at(&step)) {
-        case BEGIN:
-            step_to(&step, ROLL_WAIT);
-            if (++prologue.line >= LINE_FADE_IN) {
-                if (prologue.strip != FULL) {
-                    TitleTextBlankLine(STRIP_ROW);
-                    TitleTextSend();
-                    step_to(&step, FADE_IN_WAIT);
-                } else {
-                    hide_lines(STRIP_LINE, STRIP_LINES, false);
-                    add_lines(STRIP_LINE, STRIP_LINES, false);
-                }
+    if (step_at(&step) == BEGIN) {
+        frame = 0;
+        strip_fades = false;
+        if (++prologue.line >= LINE_FADE_IN) {
+            if (prologue.strip != FULL) {
+                TitleTextBlankLine(STRIP_ROW);
+                TitleTextSend();
+                strip_fades = true;
+            } else {
+                hide_lines(STRIP_LINE, STRIP_LINES, false);
+                add_lines(STRIP_LINE, STRIP_LINES, false);
             }
-            break;
-        case FADE_IN_WAIT:
-            if (TitleThreadWait(t, 1) == WAITING)
-                return WAITING;
-            roll_to(-8);
-            step_to(&step, FADE_IN);
-            break;
-        case FADE_IN:
-            if (fade_strip(t) == WAITING)
-                return WAITING;
-            return step_end(&step);
-        case ROLL_WAIT:
-            if (TitleThreadWait(t, 1) == WAITING)
-                return WAITING;
-            roll_to(-8);
-            step_to(&step, ROLL);
-            break;
-        case ROLL:
-            if (roll_line(t) == WAITING)
-                return WAITING;
-            return step_end(&step);
         }
+        roll_to(frame);
+        step_to(&step, ROLL);
     }
+    while (frame < LINE_FRAMES) {
+        if (TitleThreadWait(t, 1) == WAITING)
+            return WAITING;
+        roll_to(++frame);
+        if (strip_fades && frame > 1 && frame % 2 == 1)
+            TitlePrologueStripColors((frame - 3) / 2);
+    }
+    return step_end(&step);
 }
 
 /* The prologue's text a row up, and its next line below, where it cannot be seen yet. */

@@ -693,6 +693,7 @@ static void line_changes(int line, LineEffect e, s32 value)
         [LINE_SCROLL_Y_1] = NSHVC_LINE_SCROLL_Y,
         [LINE_SCROLL_Y_2] = NSHVC_LINE_SCROLL_Y + 1,
         [LINE_SCROLL_Y_3] = NSHVC_LINE_SCROLL_Y + 2,
+        [LINE_SCROLL_Y_2_PART] = NSHVC_LINE_SCROLL_Y_SUB + 1,
         [LINE_MODE] = NSHVC_LINE_MODE,
         [LINE_TEXT_IN_FRONT] = NSHVC_LINE_BG3_PRIORITY,
         [LINE_BRIGHTNESS] = NSHVC_LINE_BRIGHTNESS,

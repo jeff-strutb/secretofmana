@@ -4,6 +4,7 @@
 #include "engine/object_rest.h"
 #include "engine/objects.h"
 #include "engine/screen_colours.h"
+#include "video/view.h"
 
 /*
  * @routine C0:FC2E ObjectLeaveScreen
@@ -22,7 +23,8 @@ static void ObjectLeaveScreen(Actor *a)
     }
 
     a->asleep = false;
-    if (a->screen_x >= BEFORE_EDGE && a->screen_x < RIGHT_END && a->screen_y >= BEFORE_EDGE && a->screen_y < LOWER_END) {
+    if (a->screen_x >= BEFORE_EDGE - view.x && a->screen_x < RIGHT_END + view.x && a->screen_y >= BEFORE_EDGE - view.y
+        && a->screen_y < LOWER_END + view.y) {
         return;
     }
     if (a->leaves_for_good) {

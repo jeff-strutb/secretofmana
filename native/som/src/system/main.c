@@ -5,6 +5,7 @@
 
 #include "audio/sound.h"
 #include "data/data.h"
+#include "engine/map_view.h"
 #include "engine/vertical_blank.h"
 #include "input/controls.h"
 #include "nshvc/nshvc.h"
@@ -121,6 +122,7 @@ static void update(const nshvc_input *input)
 {
     static bool begun;
 
+    view_choose();
     controls_read(input);
     if (!begun) {                       /* not in init(): the engine takes messages for the sound only from here on */
         begun = true;
@@ -130,6 +132,7 @@ static void update(const nshvc_input *input)
     }
     run_parts();
     end_frame();
+    MapViewUpdate();
 }
 
 static void draw(float between)

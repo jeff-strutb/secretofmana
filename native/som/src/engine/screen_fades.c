@@ -4,6 +4,7 @@
 #include "engine/map_scroll.h"
 #include "system/state.h"
 #include "video/video.h"
+#include "video/view.h"
 
 /*
  * @routine C0:8B36 ScreenFadeStart
@@ -91,7 +92,7 @@ static s16 step_to_middle(u8 place)
 /* One frame of the scrolling to the led hero; it is over in the first frame that finds him in the middle. */
 static void scroll_step(void)
 {
-    g.scroll_step_x = step_to_middle((u8)g.led_hero->screen_x);
+    g.scroll_step_x = step_to_middle(view_side_of(g.led_hero->screen_x));
     g.scroll_step_y = step_to_middle((u8)g.led_hero->screen_y);
     if (g.scroll_step_x == 0 && g.scroll_step_y == 0) {
         g.screen_effects &= (u8)~SCREEN_TO_HERO;

@@ -103,11 +103,12 @@ void EffectSpriteShow(const EffectSprite *sprite, int x, int y)
     enum { MARGIN = 16, WIDTH = 256, HEIGHT = 224 };
     Sprite *shown = shown_as(sprite);
 
-    if (!sprite->taken || x < -MARGIN || x >= WIDTH || y < -MARGIN || y >= HEIGHT) {
+    if (!sprite->taken || x < -MARGIN - view.x || x >= WIDTH + view.x || y < -MARGIN - view.y
+        || y >= HEIGHT + view.y) {
         shown->y = SPRITE_OFF;
         return;
     }
-    shown->x = (s16)(only_eight_bits ? x & 0xFF : x);
+    shown->x = (s16)(only_eight_bits && view.x == 0 ? x & 0xFF : x);
     shown->y = (s16)y;
     shown->look = (u16)(sprite->turned | IN_FRONT | sprite->palette << 9 | sprite->tile);
     shown->large = false;

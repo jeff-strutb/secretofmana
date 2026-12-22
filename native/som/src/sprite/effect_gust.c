@@ -4,6 +4,7 @@
 #include "sprite/effects.h"
 
 #include "data/data.h"
+#include "video/view.h"
 
 enum { DOT = 256 };
 
@@ -31,7 +32,7 @@ static bool move_pieces(EffectGust *gust)
             piece->picture_wait = PICTURE_FRAMES;
         }
         piece->x += piece->speed_x;
-        if (piece->x < EDGE * DOT) {
+        if (piece->x < (EDGE - view.x) * DOT) {
             piece->under_way = false;
         } else {
             any = true;
@@ -53,7 +54,7 @@ static void send_piece(EffectGust *gust)
 {
     enum { START = 0x110, SPREAD = 64, LONGEST_WAIT = 32, SHORTEST_WAIT = 4, FASTEST = -2 * DOT };
     EffectGustPiece *piece;
-    int start = START;
+    int start = START + view.x;
 
     gust->piece_last = (u8)((gust->piece_last + 1) % EFFECT_GUST_PIECES);
     piece = &gust->pieces[gust->piece_last];

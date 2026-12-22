@@ -5,11 +5,15 @@
  * Lines are counted from 0 at the top of the picture. As the game's numbers mean it, a layer whose scroll down is 0 shows
  * row 1 of its map on line 0, and a sprite's upper edge stands on the line of its y. A sprite at y -16 to -1 (or 240 to
  * 255, which is the same) shows its lower lines.
+ *
+ * Lines and columns are always those of the original's screen. A larger view (view.h) also shows what lies before its first and behind
+ * its last ones; that is added here and nowhere else.
  */
 #ifndef SOM_VIDEO_H
 #define SOM_VIDEO_H
 
 #include "system/types.h"
+#include "video/view.h"
 
 /* ---- the kinds of screen: which sets of tiles and which tile maps the layers show ---- */
 typedef enum Screen {
@@ -27,6 +31,8 @@ typedef enum Screen {
    colours stay as they are. For the turned map picture.ground_ends is 196 again. The globe, and the creature's show before the opening, are both SCREEN_GLOBE. */
 void video_screen(Screen s);
 
+bool video_shows_map(void);     /* it is SCREEN_MAP */
+
 typedef enum TileSet {
     TILES_MAP, TILES_TEXT, TILES_SPRITES, TILES_EFFECT, TILES_MENU, TILES_MENU_BACK, TILES_MENU_SPRITES,
     TILES_FLIGHT, TILES_GROUND, TILES_WORLD,
@@ -34,7 +40,8 @@ typedef enum TileSet {
 } TileSet;
 typedef enum TileMap {
     MAP_LAYER_1, MAP_LAYER_2, MAP_TEXT, MAP_LOGO, MAP_MENU, MAP_MENU_BACK, MAP_FLIGHT_1, MAP_FLIGHT_2, MAP_GROUND, MAP_WORLD,
-    MAP_TITLE_1, MAP_TITLE_2, MAP_TITLE_3, MAP_TITLE_GROUND, TILE_MAPS
+    MAP_TITLE_1, MAP_TITLE_2, MAP_TITLE_3, MAP_TITLE_GROUND,
+    MAP_WIDE_1, MAP_WIDE_2, TILE_MAPS
 } TileMap;
 
 /* How large they are. Colours of a tile: TILES_TEXT and TILES_MENU 4, TILES_WORLD and TILES_TITLE_1 256, the others 16;
@@ -43,10 +50,16 @@ typedef enum TileMap {
    Tiles: TILES_MAP 896, TILES_TEXT 512, TILES_SPRITES 512, and as many each for the sprites of the menus
    (TILES_MENU_SPRITES) and of the spell effects (TILES_EFFECT), TILES_MENU 1024, TILES_MENU_BACK 32, TILES_FLIGHT 128,
    TILES_WORLD 1024, the grounds 256, those of the title 512 each.
-   Maps, in tiles: 64 by 32 for MAP_LAYER_1, MAP_LAYER_2, MAP_FLIGHT_1, MAP_FLIGHT_2 and MAP_TITLE_3; 128 by 128 for the
-   two grounds; 32 by 32 for the others. MAP_LOGO takes the place of MAP_TEXT while video_logo(true) holds.
+   Maps, in tiles: 64 by 32 for MAP_LAYER_1, MAP_LAYER_2 and MAP_TITLE_3; 128 by 64 for MAP_FLIGHT_1 and MAP_FLIGHT_2; 128 by 128 for the
+   two grounds; 104 by 92 for MAP_WIDE_1 and MAP_WIDE_2; 32 by 32 for the others. MAP_LOGO takes the place of MAP_TEXT while
+   video_logo(true) holds.
    Nothing is read back: who needs a tile, a map or a colour again keeps it. */
 void video_logo(bool shown);
+/* The logo's map does not come round: this column of dots of it, which may lie before its first, is at the screen's left edge. */
+void video_logo_scroll(int across);
+/* What the text's map has beside the 32 columns of the screen, in rows from `y` on: two words in turn for each row. It is empty again
+   when the map is filled. */
+void video_text_sides(int y, int rows, const u16 (*pairs)[2]);
 
 /* tiles in the form the game's data has them */
 void video_tiles(TileSet set, int first, const void *tiles, int count);
@@ -79,8 +92,11 @@ typedef struct Sprite {
     bool large;
     bool effect;                /* a spell effect's: its tile is one of TILES_EFFECT, not of TILES_SPRITES */
 } Sprite;
-enum { SPRITES = 128, SPRITE_OFF = 0xE0 };
+enum { SPRITES = 128, SPRITE_OFF = 0x7FE0 };
 void video_sprites(const Sprite sprites[SPRITES]);
+
+/* A sprite's line that was kept as a byte: the last ones reach in over the upper edge of the screen. */
+static inline s16 sprite_line(u8 line) { return line > SCREEN_DOWN ? (s16)(line - 256) : line; }
 
 /* ---- the settings of the picture ---- */
 enum { SHOW_1 = 1, SHOW_2 = 2, SHOW_3 = 4, SHOW_4 = 8, SHOW_SPRITES = 16, SHOW_BACK = 32 };
@@ -116,6 +132,10 @@ typedef struct Picture {
     struct { s16 a, b, c, d, centre_x, centre_y, x, y; u8 outside; bool flip_x, flip_y; } ground;
                                 /* outside its map the ground 0 begins again, 1 is not there, 2 is all of its tile 0 */
     u8 ground_ends;             /* SCREEN_TURNED_MAP: the first line below the ground */
+    struct { bool on; s16 from_x, from_y, at_x, at_y; } wide[2];
+                                /* for the first two layers of a map in a larger view: MAP_WIDE_1 or MAP_WIDE_2 is shown in place of the
+                                   layer's own map; where the layer's scroll is `from`, the dot `at` of it is at the screen's corner */
+    bool second_alone;          /* the second layer of a map holds one picture, which in a larger view does not come round */
 } Picture;
 extern Picture picture;
 
@@ -128,8 +148,10 @@ typedef enum LineEffect {
     LINE_GROUND_A, LINE_GROUND_B, LINE_GROUND_C, LINE_GROUND_D, LINE_GROUND_X, LINE_GROUND_Y, LINE_GROUND_CENTRE_X, LINE_GROUND_CENTRE_Y,
     LINE_SUM_LAYERS, LINE_MOSAIC, LINE_EFFECTS
 } LineEffect;
-/* From line `first` on, `count` lines, a value each, and below them the last one goes on; above the first line that has a value
-   `picture` holds. It stays from picture to picture until cleared or set again. LINE_MOSAIC is the size for picture.mosaic_layers. */
+/* From line `first` on, `count` lines, a value each, and below them the last one goes on; above the first line that has a value what
+   `picture` holds. The lines can begin VIEW_Y_MOST before the screen and end as many behind it. It stays from picture to picture until
+   cleared or set again. LINE_MOSAIC is the size for picture.mosaic_layers.
+   A window from column 0, or up to column 255, goes on to the edge of a larger view. */
 void video_lines(LineEffect e, int first, int count, const s32 *values);
 void video_lines_same(LineEffect e, int first, int count, s32 value);
 void video_lines_clear(LineEffect e);

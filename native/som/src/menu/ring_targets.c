@@ -91,6 +91,8 @@ static void mark_target(Sprite *mark, const Actor *target)
     }
     mark->x = (s16)column;
     mark->y = (s16)(line >= 0xF0 ? line - FULL_HEIGHT : line);
+    if (view.y != 0)
+        mark->y = (s16)(target->screen_y - HIGHER - target->lift);
 }
 
 /*

@@ -6,7 +6,7 @@
 #include "engine/screen_fades.h"
 #include "video/video.h"
 
-enum { LOGO_COLUMNS = 24, LOGO_ROWS = 12, COLUMN_DOTS = 8 };
+enum { LOGO_COLUMNS = 24, LOGO_ROWS = 12, COLUMN_DOTS = 8, ROUND_COLUMNS = 32 };
 
 /* The word of the tile map for a tile of the logo. */
 static u16 logo_word(int row, int column, u16 turn)
@@ -19,32 +19,62 @@ static u16 logo_word(int row, int column, u16 turn)
     return (u16)((TILES_FROM + (tile & NO_TILE ? EMPTY : tile)) | (look & 3) << COLOURS_AT | IN_FRONT | ((look >> 2) ^ turn) << TURNED_AT);
 }
 
+/* How many columns the logo has gone since it began to come. */
+static int columns_gone(void)
+{
+    int at = g.text_scroll_x / COLUMN_DOTS;
+    int once_round = g.logo_stage == LOGO_GOES || g.logo_stage == LOGO_GOES_BACK ? ROUND_COLUMNS : 0;
+
+    return once_round + (g.logo_stage >= LOGO_COMES_BACK ? (ROUND_COLUMNS - at) % ROUND_COLUMNS : at);
+}
+
+/* A wider view has a longer way from edge to edge, and the logo is that much quicker, without another step. In the middle it is where the
+   original has it. */
+static int further_on(int gone, int middle)
+{
+    enum { TO_EDGE = 30 };
+
+    return view.x * (gone - middle) / (gone < middle ? middle - 2 : TO_EDGE);
+}
+
+/* The logo stands whole in its map, from the first column on, and the map is moved: its first column comes in at the right edge, or when it
+   comes back turned over, its last one at the left. */
+static void place_logo(bool back)
+{
+    enum { MIDDLE = LOGO_COLUMNS, MIDDLE_BACK = 28 };
+    int gone = columns_gone();
+
+    if (back)
+        video_logo_scroll((LOGO_COLUMNS - gone) * COLUMN_DOTS - further_on(gone, MIDDLE_BACK));
+    else
+        video_logo_scroll((gone - (ROUND_COLUMNS - 1)) * COLUMN_DOTS + further_on(gone, MIDDLE));
+}
+
 /*
  * @routine C0:A4EE ScreenLogoColumn
- * WHAT IT DOES: Draws the column of the logo that comes to the edge of the screen.
- * HOW: The scroll by eights gives the column. While the logo comes the layer also moves up and down a little, by a number that falls to 0
- * in the first half of the way and grows again in the second. The logo coming back is turned over. A column outside the logo, and every one
- * while it goes, is emptied.
+ * WHAT IT DOES: Shows the logo as far as it has come.
+ * HOW: The original draws the column that comes to the edge and empties it again when the logo goes; here the logo is in its map as a whole,
+ * so that a wider view shows all of it. While it comes the layer also moves up and down a little, by a number that falls to 0 in the first
+ * half of the way and grows again in the second. The logo coming back is turned over. Its first column is seen only then.
  */
-static void draw_column(void)
+static void show_logo(void)
 {
-    enum { FIRST_ROW = 8, MAP_COLUMNS = 32 };
+    enum { FIRST_ROW = 8 };
     bool comes = g.logo_stage == LOGO_COMES || g.logo_stage == LOGO_COMES_BACK;
     bool back = g.logo_stage >= LOGO_COMES_BACK;
-    int at = g.text_scroll_x / COLUMN_DOTS;
-    int map_column = back ? at : (at + MAP_COLUMNS - 1) % MAP_COLUMNS;
-    int column = back ? MAP_COLUMNS - 1 - at : at;
-    u16 words[LOGO_ROWS] = { 0 };
 
     if (comes) {
         int way = g.text_scroll_x < 128 ? g.text_scroll_x : 255 - g.text_scroll_x;
         g.text_scroll_y = (u16)((127 - way) / 8);
     }
-    if (comes && column < LOGO_COLUMNS) {
-        for (int row = 0; row < LOGO_ROWS; row++)
+    for (int column = 0; column < LOGO_COLUMNS; column++) {
+        u16 words[LOGO_ROWS] = { 0 };
+
+        for (int row = 0; row < LOGO_ROWS && (back || column > 0); row++)
             words[row] = logo_word(row, column, back ? 1 : 0);
+        video_map(MAP_LOGO, back ? LOGO_COLUMNS - 1 - column : column, FIRST_ROW, 1, LOGO_ROWS, words);
     }
-    video_map(MAP_LOGO, map_column, FIRST_ROW, 1, LOGO_ROWS, words);
+    place_logo(back);
 }
 
 /* The logo is out: the first row's colours are put back and the scrolling is cleared. The layer shows the text again a frame later. */
@@ -100,7 +130,7 @@ Progress ScreenLogoStep(void)
             g.arrive_facing = ARRIVE_AS_BEFORE;
             ScreenFadeOut();
         }
-        draw_column();
+        show_logo();
         return DONE;
     }
 
@@ -112,7 +142,7 @@ Progress ScreenLogoStep(void)
     }
     if (g.text_scroll_x == 0)
         g.logo_stage = LOGO_GOES;
-    draw_column();
+    show_logo();
     if (g.text_scroll_x != IN_FULL)
         return DONE;
     step_to(&step, SCENE);

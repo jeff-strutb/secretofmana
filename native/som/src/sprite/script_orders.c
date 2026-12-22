@@ -4,6 +4,7 @@
 #include "engine/spell_levels.h"
 #include "menu/actor_values.h"
 #include "sprite/script_commands.h"
+#include "video/view.h"
 
 /*
  * @routine C1:1D52 ActorScriptStand
@@ -30,7 +31,7 @@ ScriptEnd script_order_plain(Actor *a, const ScriptStep *step)
 ScriptEnd script_order_sound(Actor *a, const ScriptStep *step)
 {
     enum { SIDE_LEAST = 1, SIDE_MOST = 15 };
-    int side = ((u8)a->screen_x / 2 + 4) / 8;
+    int side = (view_side_of(a->screen_x) / 2 + 4) / 8;
 
     a->order = ORDER_SOUND;
     a->order_values[0] = step->own[0];

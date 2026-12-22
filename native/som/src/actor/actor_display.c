@@ -4,12 +4,32 @@
 #include "actor/actor_colours.h"
 #include "actor/actor_drawing.h"
 #include "actor/actor_vblank.h"
+#include "video/view.h"
+
+static bool has_layer;                  /* somebody is drawn as the second layer */
+static s16 layer_across, layer_down;    /* and the scroll that shows him, also where the original puts him aside */
 
 static enum { NOTHING_NEW, NEW_LAYER, NEW_TURNING_LAYER } layer_news;
 
 void ActorLayerChanged(bool turning) { layer_news = turning ? NEW_TURNING_LAYER : NEW_LAYER; }
 
-void ActorLayerForget(void) { layer_news = NOTHING_NEW; }
+void ActorLayerForget(void)
+{
+    layer_news = NOTHING_NEW;
+    has_layer = false;
+}
+
+/* For a view larger than the screen: the scroll of the second layer. One who is out of sight is put behind the right edge. */
+bool ActorLayerPlace(s16 *x, s16 *y)
+{
+    enum { WIDTH = 256 };
+
+    if (!has_layer)
+        return false;
+    *x = layer_across >= WIDTH + view.x || layer_across < -WIDTH - view.x ? (s16)(-WIDTH - view.x) : layer_across;
+    *y = layer_down;
+    return true;
+}
 
 /* Where the layer belongs: the actor's place with half its height taken off. */
 void ActorNoteLayerPlace(const Actor *a)
@@ -41,6 +61,9 @@ void ActorScrollLayer(const Actor *a)
     } else {
         g.layer_2_shown_x = (u16)across;
         g.layer_2_shown_y = (u16)-down;
+        has_layer = true;
+        layer_across = across;
+        layer_down = (s16)-down;
     }
 }
 

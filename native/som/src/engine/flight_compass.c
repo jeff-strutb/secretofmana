@@ -5,6 +5,7 @@
 
 enum { COMPASS_TILE = 0x100, COMPASS_TILES = 5 };
 enum { MARKS = 8, MARK_STEPS = 128 };           /* round a circle of 1024 */
+enum { FIRST_SPRITE = 64, END_SPRITE = 104 };   /* the original has 20; a wider view shows more marks */
 
 /*
  * @routine C1:FDB8 FlightCompassLoad
@@ -27,7 +28,7 @@ static int draw_mark(int away, const u16le *looks, int count, int sprite)
 
     int x = MIDDLE - (away + (away >> 1)) - count * WIDE / 2;
     for (int i = 0; i < count; i++, x += WIDE) {
-        if (x < -WIDE || x >= RIGHT_EDGE)
+        if (x < -WIDE - view.x || x >= RIGHT_EDGE + view.x)
             continue;
         g.sprites[sprite].x = (s16)x;
         g.sprites[sprite].y = LINE;
@@ -40,13 +41,15 @@ static int draw_mark(int away, const u16le *looks, int count, int sprite)
 /*
  * @routine C1:FDE4 FlightCompassDraw
  * WHAT IT DOES: Draws the parts of the compass that are in sight, the hovering thing behind them, and hides the rest of
- * the sprites 64 to 83.
+ * the sprites from the 64th on that are theirs.
  * HOW: The way from the heading to a mark is taken the shorter way round, and marks less than 128 steps to either
- * side are drawn: two at most. Neither is there in the view from above or in a flight that goes by itself.
+ * side are drawn: two at most, but more in a view that is wider than the screen. Neither is there in the view from above or in
+ * a flight that goes by itself.
  */
 void FlightCompassDraw(void)
 {
-    enum { FIRST_SPRITE = 64, END_SPRITE = 84, CIRCLE = 1024 };
+    enum { CIRCLE = 1024 };
+    int steps = MARK_STEPS + view.x;
 
     int sprite = FIRST_SPRITE;
     if (!g.flight_from_above && !g.flight_by_itself) {
@@ -58,7 +61,7 @@ void FlightCompassDraw(void)
                 away -= CIRCLE;
             else if (away < -CIRCLE / 2)
                 away += CIRCLE;
-            if (away >= -MARK_STEPS && away < MARK_STEPS)
+            if (away >= -steps && away < steps)
                 sprite = draw_mark(away, mark + 1, looks, sprite);
             mark += 1 + looks;
         }

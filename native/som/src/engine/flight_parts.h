@@ -68,9 +68,6 @@ extern FlightState flight;
  * The shows that land dim the picture through g.screen_brightness in their last 64 frames: FlightShowFrame only reads it.
  */
 
-/* A line as a sprite has it: the last ones reach in over the upper edge of the screen. */
-static inline s16 sprite_line(u8 line) { return line > SPRITE_OFF ? (s16)(line - 256) : line; }
-
 /* ---- flight_begin.c ---- */
 void FlightMusicStart(void);
 
@@ -96,7 +93,7 @@ void FlightDrawHeroes(void);
 
 /* ---- flight_compass.c, flight_hover.c ---- */
 void FlightCompassLoad(void);
-void FlightCompassDraw(void);           /* sprites 64 to 83: the compass, the hovering thing, the rest hidden */
+void FlightCompassDraw(void);           /* from sprite 64 on: the compass, the hovering thing, the rest hidden */
 int FlightHoverUpdate(int sprite);      /* from this sprite on; gives the next free one. It may end the flight: flow_leaving() */
 void FlightHoverPlace(bool one_more);     /* a new place in the world, some way from the flight */
 void FlightHoverPushAway(void);         /* not too near when the flight begins again behind the globe */

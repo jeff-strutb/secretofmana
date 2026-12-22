@@ -4,16 +4,17 @@
 #include "data/data.h"
 #include "engine/vertical_blank.h"
 #include "video/video.h"
+#include "video/view.h"
 
 enum { WINDOW_LINES = 31 };             /* the first pair of data.band_rows is the row of the band; the 31 behind it are edges */
 
-/* Where the first layer is cut out: nowhere for so many lines, then on 31 lines between the edges that the data has. */
+/* Where the first layer is cut out: nowhere for so many lines of the screen and above it, then on 31 lines between the edges that the data has. */
 static void lay_out_window(int first)
 {
     enum { NO_LEFT = 1, NO_RIGHT = 0 };
 
-    video_lines_same(LINE_WINDOW_1_LEFT, 0, first, NO_LEFT);
-    video_lines_same(LINE_WINDOW_1_RIGHT, 0, first, NO_RIGHT);
+    video_lines_same(LINE_WINDOW_1_LEFT, -VIEW_Y_MOST, VIEW_Y_MOST + first, NO_LEFT);
+    video_lines_same(LINE_WINDOW_1_RIGHT, -VIEW_Y_MOST, VIEW_Y_MOST + first, NO_RIGHT);
     for (int i = 0; i < WINDOW_LINES; i++) {
         const u8 *edges = &data.band_rows[2 * (1 + i)];
 
@@ -37,6 +38,7 @@ static void lay_out_rows(int row)
             words[x] = pairs[i][x % 2];
         video_map(MAP_TEXT, 0, row + i, WIDTH, 1, words);
     }
+    video_text_sides(row, ROWS, pairs);
 }
 
 /*
@@ -59,7 +61,7 @@ void MapBandSetUp(void)
     ScreenShadingOff();
     video_lines_clear_all();
     lay_out_window(row * TILE_LINES - 1);
-    video_lines_same(LINE_TEXT_IN_FRONT, 0, LINES_IN_FRONT, true);
+    video_lines_same(LINE_TEXT_IN_FRONT, -VIEW_Y_MOST, VIEW_Y_MOST + LINES_IN_FRONT, true);
     video_lines_same(LINE_TEXT_IN_FRONT, LINES_IN_FRONT, 1, false);
     picture.window_use[0] = (WindowUse){ .first = true };
     picture.window_use[1] = (WindowUse){ .first = true };

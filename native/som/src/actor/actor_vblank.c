@@ -88,14 +88,15 @@ void ScreenSendLayerMap(void)
     u8 unused;
 
     shown.layer = MAP_LAYER;
-    if (!layer_near(&unused))
+    if (!layer_near(&unused) && !view_is_larger())
         return;
     for (int i = 0; i < WIDTH; i++)
         empty[i] = EMPTY;
     for (int row = 0; row < ROWS; row++) {
         u16 line = (u16)(g.actor_layer_screen_y + row * ROW_LINES + SEEN_ABOVE);
 
-        video_map(MAP_LAYER_2, 0, row, WIDTH, 1, line < SEEN ? g.actor_layer_map[row] : empty);
+        /* in a larger view the layer does not come round */
+        video_map(MAP_LAYER_2, 0, row, WIDTH, 1, line < SEEN || view_is_larger() ? g.actor_layer_map[row] : empty);
     }
 }
 

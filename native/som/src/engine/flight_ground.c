@@ -9,7 +9,7 @@
 #include "system/state.h"
 #include "video/video.h"
 
-enum { LINES_NEAR = 127, LINES_MOST = LINES_NEAR + 32 };
+enum { LINES_NEAR = 127, LINES_MOST = LINES_NEAR + 32 + VIEW_Y_MOST };
 
 /* The ground line by line, from the horizon down. */
 typedef struct GroundLines {
@@ -49,7 +49,8 @@ static int flat_share(int sine)
  * Fills a set. The row goes on by the same step from line to line, the scale of a line is the height by a number that
  * grows by one each line. A bit of the sine's product now and then adds a 256th of a row to the next line; only the
  * lines after the first 128 do not have that. When the flight is high, one line fewer is made than the screen
- * shows: the last one is then as this set had it when the flight was higher.
+ * shows: the last one is then as this set had it when the flight was higher. A view that is higher than the original's screen needs
+ * more lines, and there none is missing.
  */
 static void lay_lines(GroundLines *set)
 {
@@ -67,7 +68,8 @@ static void lay_lines(GroundLines *set)
     int row = ((g.world_y & 0x3FF) - ROWS_AHEAD) * 256;
     int extra = divisor >= WITHOUT_MORE;
 
-    for (int line = 0; line < LINES_NEAR + more; line++) {
+    int lines = view.y == 0 ? LINES_NEAR + more : LINES_MOST;
+    for (int line = 0; line < lines; line++) {
         row += step + extra;
         set->row[line] = row >> 8;
 
@@ -141,13 +143,15 @@ void FlightMakeGround(void)
 void FlightGroundShowLines(int horizon)
 {
     const GroundLines *set = &sets[second_shown];
-    int lines = LINES - horizon;
+    int lines = LINES - horizon + view.y;
     s32 sine_other[LINES_MOST];
 
     /* A mistake of the original: of the places of the second set's lines it writes one twice and never that of
-       the third number's lines from the 128th on, so that these always come from the first set. */
+       the third number's lines from the 128th on, so that these always come from the first set. In a higher view that would
+       be most of the ground. */
     memcpy(sine_other, set->sine_other, sizeof sine_other);
-    memcpy(&sine_other[LINES_NEAR], &sets[0].sine_other[LINES_NEAR], sizeof sine_other - LINES_NEAR * sizeof *sine_other);
+    if (view.y == 0)
+        memcpy(&sine_other[LINES_NEAR], &sets[0].sine_other[LINES_NEAR], sizeof sine_other - LINES_NEAR * sizeof *sine_other);
 
     video_lines(LINE_GROUND_A, horizon, lines, set->cosine);
     video_lines(LINE_GROUND_B, horizon, lines, set->sine);
@@ -155,8 +159,8 @@ void FlightGroundShowLines(int horizon)
     video_lines(LINE_GROUND_D, horizon, lines, set->cosine);
     video_lines(LINE_GROUND_Y, horizon, lines, set->row);
     /* Another mistake that shows: hills and ground share the register of the scroll down, and on the first line, which still
-       has the hills, it holds the ground's row already. */
-    video_lines(LINE_SCROLL_Y_1, horizon, 1, set->row);
+       has the hills, it holds the ground's row already. The hills' map came round after 256 lines. */
+    video_lines_same(LINE_SCROLL_Y_1, horizon, 1, ((set->row[0] + horizon) & 0xFF) - horizon);
 }
 
 /*

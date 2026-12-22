@@ -11,6 +11,7 @@
 #include "engine/effect_pictures.h"
 #include "engine/objects.h"
 #include "engine/screen_fades.h"
+#include "video/view.h"
 
 enum {
     PAIR_FIRST = 0xB0,          /* from here on a byte belongs to the order */
@@ -66,7 +67,7 @@ static void few_colours(Actor *a, u8 row)
  */
 u8 ObjectSoundSide(const Actor *a)
 {
-    u8 side = (u8)a->screen_x & 0xF0;
+    u8 side = view_side_of(a->screen_x) & 0xF0;
 
     g.object_sound_side = side | side >> 4;
     return g.object_sound_side;

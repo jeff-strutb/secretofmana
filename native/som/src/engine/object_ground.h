@@ -8,11 +8,15 @@
 void ObjectLookUpGround(Actor *a);
 
 /* An area of the map in tiles, once for each layer, as they have their own scroll. */
-typedef struct MapArea {
-    bool whole_map;                     /* the rest does not count */
+typedef struct AreaPart {
     u8 first_x, first_y;                /* its corner on the first layer */
     u8 second_x, second_y;              /* and on the second */
     u8 width, height;
+} AreaPart;
+typedef struct MapArea {
+    bool whole_map;                     /* the rest does not count */
+    AreaPart screen;                    /* as it is for the original's screen: for places that a larger view does not show */
+    AreaPart view;                      /* and for the view: for all others */
 } MapArea;
 MapArea ObjectAreaAhead(void);          /* the strip outside the picture on the side the party walks to */
 MapArea ObjectAreaAtStart(void);        /* what has to be there from the start: all of a map with few objects */

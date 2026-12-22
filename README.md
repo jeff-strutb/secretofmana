@@ -90,14 +90,22 @@ object is a bug. What is left out or replaced on purpose is listed in
 |---|---|
 | ![The item ring](docs/som/native/shots/ring.png)<br>The item ring, with the whole party | ![Window edit](docs/som/native/shots/window.png)<br>The menus, drawn as true 512-dot pictures |
 
+The picture takes the shape of the window, wide or tall, and follows it while
+you play. Here is the flight at 21:9, and below it one moment at three shapes:
+
+![The flight at 21:9](docs/som/native/shots/flight_21x9.png)
+
+| <img src="docs/som/native/shots/pool_4x3.png" height="210" alt="The pool at 4:3"><br>4:3, the original's picture | <img src="docs/som/native/shots/pool_16x9.png" height="210" alt="The pool at 16:9"><br>16:9 | <img src="docs/som/native/shots/pool_3x4.png" height="210" alt="The pool at 3:4"><br>3:4 |
+|---|---|---|
+
 ### Progress
 
 | Phase | State |
 |---|---|
-| Converted | The whole game, title to staff roll, both versions from one source: 344 C files, about 70,000 lines with headers. [docs/som/native/coverage](docs/som/native/coverage) says what became of each routine of the original |
-| Built | macOS (Metal), both versions, December 21, 2026; the US version headless too |
+| Converted | The whole game, title to staff roll, both versions from one source: 348 C files, about 71,000 lines with headers. [docs/som/native/coverage](docs/som/native/coverage) says what became of each routine of the original |
+| Built | macOS (Metal), both versions, December 22, 2026; the US version headless too, December 21 |
 | Compared with the original | US, in part: see [Checks](#checks). Japan: not run yet |
-| Enhanced | Not started |
+| Enhanced | The picture takes the window's shape, wide or tall ([VIEW.md](docs/som/native/VIEW.md)); compiled for both versions, the US version looked at in about two dozen places, not played through yet |
 
 ### What is already better than the console
 
@@ -108,6 +116,10 @@ object is a bug. What is left out or replaced on purpose is listed in
   unpacked and sent them over many frames.
 - **No sprite limit.** The original drops what is past its limit on a line;
   here everything is drawn.
+- **Any window shape.** The map, the flight and the menus' background fill the
+  window, wide or tall, with the game's own pictures; no art was made for it. A
+  4:3 window shows the original's picture: 98 pictures taken there were compared
+  with those from before the view was added, and none differs by a dot.
 
 ### Not done
 
@@ -119,8 +131,10 @@ object is a bug. What is left out or replaced on purpose is listed in
   are chosen, not known ([PLAN.md](docs/som/native/PLAN.md), "Still open").
 - **Platforms:** nativeshvc also builds for Windows, Linux, iOS and Android;
   none of these has been built for this game. No builder or package yet.
-- **Enhancements:** none yet. The view is the original's 256 x 224 at 4:3, 60
-  pictures a second.
+- **Playing in a larger view:** the US version was looked at in about two dozen
+  places at 4:3, 16:9, 21:9 and 3:4, and has not been played through.
+- **More than 60 pictures a second:** the game steps 60 times a second, as the
+  original does, and nothing is drawn between two steps yet.
 
 ### Building it from source
 

@@ -6,6 +6,7 @@
 #include "actor/actor.h"
 #include "engine/event_flags.h"
 #include "engine/object_animate.h"
+#include "engine/map_view.h"
 #include "engine/object_ground.h"
 #include "engine/objects.h"
 #include "menu/record_setup.h"
@@ -212,12 +213,14 @@ static s16 field_middle(u8 tile)
  */
 static bool ObjectPlaceInArea(const Place *place, const MapArea *area)
 {
-    int across = place->tile_x - (place->second_plane ? area->second_x : area->first_x);
-    int down = place->tile_y - (place->second_plane ? area->second_y : area->first_y);
-
     if (area->whole_map) {
         return true;
     }
+
+    const AreaPart *part = MapViewHidesField(place->second_plane, place->tile_x, place->tile_y) ? &area->screen : &area->view;
+    int across = place->tile_x - (place->second_plane ? part->second_x : part->first_x);
+    int down = place->tile_y - (place->second_plane ? part->second_y : part->first_y);
+
     if (across < 0) {
         across += g.layer_1_tiles_x;
     }
@@ -225,7 +228,7 @@ static bool ObjectPlaceInArea(const Place *place, const MapArea *area)
         down += g.layer_1_tiles_y;
     }
     /* a place more than a map before the corner counts as far behind it */
-    return (u8)across < area->width && (u8)down < area->height;
+    return (u8)across < part->width && (u8)down < part->height;
 }
 
 /*

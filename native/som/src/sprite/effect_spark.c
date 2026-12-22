@@ -6,6 +6,7 @@
 
 #include "data/data.h"
 #include "video/video.h"
+#include "video/view.h"
 
 enum { STRIDE = 16 };                   /* dots a step; less than that both ways is at the target */
 enum { MOST_STEPS = 4, FEWEST_STEPS = 2 };      /* of a straight run: 2 to 5 */
@@ -250,13 +251,13 @@ static void spark_end(EffectPart *part)
  * @routine D3:F8C2 EffectSparkMake
  * WHAT IT DOES: Makes a spark that sets out from where the effect starts for a target.
  * HOW: The angle's upper two bits are the first direction; the first turn comes after 2 to 5 steps. Of the place it starts
- * from only the low eight bits are used, so one off the screen's left or upper edge begins at the other side.
+ * from only the low eight bits are used in a view of the original's size, so one off the screen's left or upper edge begins at the other side.
  */
 static void make_spark(EffectSpark *spark, const Actor *target, int palette, u8 angle, const Effect *effect)
 {
     spark->target = EffectActorPlace(target);
-    spark->x = (u8)effect->x;
-    spark->y = (u8)effect->y;
+    spark->x = (s16)view_byte_across(effect->x);
+    spark->y = (s16)view_byte_down(effect->y);
     spark->wait = 1;
     spark->state = SPARK_RUNS;
     spark->steps_left = (u8)(EffectRandomBelow(MOST_STEPS) + FEWEST_STEPS);

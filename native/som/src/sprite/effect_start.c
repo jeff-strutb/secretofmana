@@ -5,6 +5,7 @@
 #include "data/data.h"
 #include "engine/object_tiles.h"
 #include "sprite/transfer_queue.h"
+#include "video/view.h"
 
 /*
  * @routine C1:376A EffectSoundPlay
@@ -49,7 +50,7 @@ int EffectPicturesOpen(EffectLook look, Effect *effect)
 
     EffectSpritesOpen(false);
     bring_tiles(row, effect->caster);
-    EffectSoundPlay(row->sound, (u8)(row->sound_at_target ? effect->parts[0].target->screen_x : effect->x));
+    EffectSoundPlay(row->sound, view_side_of(row->sound_at_target ? effect->parts[0].target->screen_x : effect->x));
     EffectColoursOpen(look, effect);
     return effect->colours.sprite_palette;
 }

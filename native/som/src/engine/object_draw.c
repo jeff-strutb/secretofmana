@@ -1,11 +1,15 @@
 /* object_draw.c: all objects into the sprites, in the order in which they cover each other. */
 #include "engine/object_draw.h"
 
+#include <stdlib.h>
+
 #include "actor/actor.h"
 #include "engine/missiles.h"
 #include "engine/object_life.h"
 #include "engine/objects.h"
+#include "engine/map_view.h"
 #include "engine/party_icons.h"
+#include "video/view.h"
 
 enum { MENU_SPRITES = 64 };             /* so many come first behind a menu, and are its own */
 enum { PICTURE_APART = 0x20, PICTURE_AT_CASTER = 0x10 };        /* Actor.flags of the picture of a spell */
@@ -38,15 +42,91 @@ static bool ObjectCountHidden(Actor *a)
     return (s8)a->hidden > 0;
 }
 
-/* Where the object is on the screen, on its own layer of the map. */
+/* One direction of the screen, on one layer. */
+typedef struct Way {
+    u16 scroll, map_size, near;
+    int length, beyond;                 /* of the original's screen, and how much more is seen on each side */
+    bool has_edge;                      /* the map does not come round, and `edge` of it is at the screen's edge */
+    int edge;
+} Way;
+
+enum { OBJECT = 64 };                   /* how far an object may reach from its place */
+
+/* Of the places a map that joins up with itself gives, the one nearest to where the object was. */
+static s16 nearest_to(int seen, int before, int map_size)
+{
+    int best = seen;
+
+    for (int round = -1; round <= 1; round++) {
+        if (abs(seen + round * map_size - before) < abs(best - before))
+            best = seen + round * map_size;
+    }
+    return (s16)best;
+}
+
+/* In a larger view what would not be on the original's screen is looked for where the map is shown: on one that does not come round there is
+   one such place, on others also the one before the picture. */
+static s16 seen_in_view(u16 at, const Way *way)
+{
+    s16 seen = place_seen(at, way->scroll, way->map_size, way->near);
+
+    if (way->beyond == 0 || (seen > -OBJECT && seen < way->length + OBJECT))
+        return seen;
+    if (way->has_edge)
+        return (s16)(at - way->edge);
+
+    int behind = at >= way->scroll ? at - way->scroll : at - way->scroll + way->map_size;
+    if (behind < way->length + way->beyond + OBJECT)
+        return (s16)behind;
+    return behind - way->map_size > -way->beyond - OBJECT ? (s16)(behind - way->map_size) : seen;
+}
+
+static Way way_across(bool second, u16 scroll)
+{
+    Way way = { .scroll = scroll, .map_size = g.map_wrap_width, .near = NEAR_ACROSS, .length = SCREEN_ACROSS, .beyond = view.x };
+
+    way.has_edge = view.x != 0 && MapViewEdgeAcross(second, &way.edge);
+    return way;
+}
+
+static Way way_down(bool second, u16 scroll)
+{
+    Way way = { .scroll = scroll, .map_size = g.map_wrap_height, .near = NEAR_DOWN, .length = SCREEN_DOWN, .beyond = view.y };
+
+    way.has_edge = view.y != 0 && MapViewEdgeDown(second, &way.edge);
+    return way;
+}
+
+s16 place_seen_across(u16 at, bool second, u16 scroll)
+{
+    Way way = way_across(second, scroll);
+
+    return seen_in_view(at, &way);
+}
+
+s16 place_seen_down(u16 at, bool second, u16 scroll)
+{
+    Way way = way_down(second, scroll);
+
+    return seen_in_view(at, &way);
+}
+
+/* Where the object is on the screen, on its own layer of the map. A hero who walks in or out can be past the end of the map, and goes on
+   from where he was. */
 static void find_on_screen(Actor *a)
 {
     bool second = a->plane & PLANE_SECOND;
     u16 scroll_x = second ? g.map_second_scroll_x : g.map_scroll_x;
     u16 scroll_y = second ? g.map_second_scroll_y : g.map_scroll_y;
+    s16 x = place_seen_across((u16)a->x, second, scroll_x);
+    s16 y = place_seen_down((u16)a->y, second, scroll_y);
 
-    a->screen_x = place_seen((u16)a->x, scroll_x, g.map_wrap_width, NEAR_ACROSS);
-    a->screen_y = place_seen((u16)a->y, scroll_y, g.map_wrap_height, NEAR_DOWN);
+    if (view_is_larger() && actor_is_hero(a) && (g.leave_state & LEAVING_WALKS)) {
+        x = view.x != 0 ? nearest_to(x, a->screen_x, g.map_wrap_width) : x;
+        y = view.y != 0 ? nearest_to(y, a->screen_y, g.map_wrap_height) : y;
+    }
+    a->screen_x = x;
+    a->screen_y = y;
 }
 
 /* A dot to the side and a dot down, each by a bit of its own, in every second frame. */
@@ -140,6 +220,12 @@ static void ObjectDrawHeldAndBody(Actor *a)
     }
 }
 
+/* Beside the original's screen, in a room that is not shown together with the heroes'. */
+static bool stands_out_of_view(const Actor *a)
+{
+    return !actor_is_hero(a) && MapViewHidesPlace(a->plane & PLANE_SECOND, a->screen_x, a->screen_y);
+}
+
 /*
  * @routine C0:E40E ObjectDrawPlaced
  * WHAT IT DOES: Works out where an object is on the screen, then draws its missiles, its body and what it holds.
@@ -154,6 +240,8 @@ static void ObjectDrawPlaced(Actor *a)
         return;
     if (a->look_flags & OBJECT_TREMBLES)
         tremble(a);
+    if (stands_out_of_view(a))
+        return;
     if (a->missiles_fly && !g.menu_draws)
         WeaponMissilesDraw(a);
     ObjectDrawHeldAndBody(a);
@@ -178,7 +266,8 @@ static void ObjectDraw(Actor *a)
     if (!actor_in_play(a))
         return;
     ObjectDrawPlaced(a);
-    SpritePutShadow(a);
+    if (!stands_out_of_view(a))
+        SpritePutShadow(a);
 }
 
 /*

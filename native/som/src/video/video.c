@@ -164,14 +164,16 @@ static const MapForm map_forms[TILE_MAPS] = {
     [MAP_LOGO] = { 32, 32 },
     [MAP_MENU] = { 32, 32 },
     [MAP_MENU_BACK] = { 32, 32 },
-    [MAP_FLIGHT_1] = { 64, 32 },
-    [MAP_FLIGHT_2] = { 64, 32 },
+    [MAP_FLIGHT_1] = { 128, 64 },
+    [MAP_FLIGHT_2] = { 128, 64 },
     [MAP_GROUND] = { 128, 128 },
     [MAP_WORLD] = { 32, 32 },
     [MAP_TITLE_1] = { 32, 32 },
     [MAP_TITLE_2] = { 32, 32 },
     [MAP_TITLE_3] = { 64, 32 },
-    [MAP_TITLE_GROUND] = { 128, 128 }
+    [MAP_TITLE_GROUND] = { 128, 128 },
+    [MAP_WIDE_1] = { 104, 92 },
+    [MAP_WIDE_2] = { 104, 92 }
 };
 enum { WIDEST = 128 };
 static nshvc_map maps[TILE_MAPS];
@@ -184,6 +186,36 @@ static void check_map(TileMap map, int x, int y, int w, int h)
     if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > map_forms[map].width || y + h > map_forms[map].height)
         stop("%d by %d fields at %d, %d of tile map %d, which is %d by %d", w, h, x, y, (int)map, map_forms[map].width,
              map_forms[map].height);
+}
+
+/* The text's map has room round the 32 by 32 tiles that the game knows, for a larger view, and has them twice, one below the other, so
+   that it can still be scrolled round. */
+enum { TEXT_SIDE = 128, TEXT_COLUMNS = 32, TEXT_ROWS = 32, TEXT_LEFT = 48, TEXT_TOP = 48, TEXT_DOTS = 8 };
+
+static void show_text_row(int x, int y, int w, const u16 *words)
+{
+    for (int copy = 0; copy < 2; copy++)
+        nshvc_map_write_snes(maps[MAP_TEXT], (u32)x, (u32)(TEXT_TOP + copy * TEXT_ROWS + y), (u32)w, 1, words);
+}
+
+void video_text_sides(int y, int rows, const u16 (*pairs)[2])
+{
+    check_map(MAP_TEXT, 0, y, 1, rows);
+    for (int row = 0; row < rows; row++) {
+        u16 words[TEXT_LEFT];
+
+        for (int x = 0; x < TEXT_LEFT; x++)
+            words[x] = pairs[row][x % 2];
+        show_text_row(0, y + row, TEXT_LEFT, words);
+        show_text_row(TEXT_LEFT + TEXT_COLUMNS, y + row, TEXT_LEFT, words);
+    }
+}
+
+static void empty_text_sides(void)
+{
+    static const u16 empty[TEXT_ROWS][2];
+
+    video_text_sides(0, TEXT_ROWS, empty);
 }
 
 static u16 *map_row(TileMap map, int x, int y) { return &map_words[map][y * map_forms[map].width + x]; }
@@ -212,6 +244,10 @@ static void show_row(TileMap map, int x, int y, int w)
         show_window_row(x, y, w);
         return;
     }
+    if (map == MAP_TEXT) {
+        show_text_row(TEXT_LEFT + x, y, w, map_row(map, x, y));
+        return;
+    }
     nshvc_map_write_snes(maps[map], (u32)x, (u32)y, (u32)w, 1, map_row(map, x, y));
 }
 
@@ -232,6 +268,8 @@ void video_map_fill(TileMap map, u16 word)
             *map_row(map, x, y) = word;
         show_row(map, 0, y, map_forms[map].width);
     }
+    if (map == MAP_TEXT)
+        empty_text_sides();
 }
 
 void video_map_tiles(TileMap map, int x, int y, int w, int h, const u8 *tiles)
@@ -314,9 +352,15 @@ static const ScreenForm screen_forms[SCREENS] = {
                        { TILES_TITLE_1, TILES_TITLE_2, TILES_TITLE_3, NO_SET }, { MAP_TITLE_1, MAP_TITLE_2, MAP_TITLE_3, NO_MAP } }
 };
 static Screen screen;
+
+bool video_shows_map(void) { return screen == SCREEN_MAP; }
+
 static bool logo_shown;
+static int logo_across;
 
 void video_logo(bool shown) { logo_shown = shown; }
+
+void video_logo_scroll(int across) { logo_across = across; }
 
 void video_screen(Screen s)
 {
@@ -364,7 +408,8 @@ void video_plain(void)
 
 /* ---- what changes from line to line ---- */
 
-typedef struct EffectLines { bool used; bool set[LINES]; s32 value[LINES]; } EffectLines;
+enum { ALL_LINES = VIEW_Y_MOST + LINES + VIEW_Y_MOST };         /* the first is VIEW_Y_MOST lines above the screen */
+typedef struct EffectLines { bool used; bool set[ALL_LINES]; s32 value[ALL_LINES]; } EffectLines;
 static EffectLines effects[LINE_EFFECTS];
 
 /* The colours that change on a line; most lines have none. */
@@ -375,7 +420,7 @@ static void check_lines(LineEffect e, int first, int count)
 {
     if ((unsigned)e >= LINE_EFFECTS)
         stop("there is no line effect %d", (int)e);
-    if (first < 0 || count < 0 || first + count > LINES)
+    if (first < -VIEW_Y_MOST || count < 0 || first + count > LINES + VIEW_Y_MOST)
         stop("lines %d to %d of line effect %d", first, first + count - 1, (int)e);
 }
 
@@ -383,8 +428,8 @@ void video_lines(LineEffect e, int first, int count, const s32 *values)
 {
     check_lines(e, first, count);
     for (int i = 0; i < count; i++) {
-        effects[e].set[first + i] = true;
-        effects[e].value[first + i] = values[i];
+        effects[e].set[VIEW_Y_MOST + first + i] = true;
+        effects[e].value[VIEW_Y_MOST + first + i] = values[i];
         effects[e].used = true;
     }
 }
@@ -442,7 +487,7 @@ void video_init(void)
             stop("no memory for tile set %d", i);
     }
     for (int i = 0; i < TILE_MAPS; i++) {
-        maps[i] = nshvc_map_create(map_forms[i].width, map_forms[i].height);
+        maps[i] = i == MAP_TEXT ? nshvc_map_create(TEXT_SIDE, TEXT_SIDE) : nshvc_map_create(map_forms[i].width, map_forms[i].height);
         video_map_fill((TileMap)i, 0);
     }
     for (int i = 0; i < SPRITES; i++)
@@ -453,6 +498,81 @@ void video_init(void)
     video_screen(SCREEN_TITLE);
 }
 
+/* How the original's screen lies in this picture. The engine counts the lines on which something changes from the original's first one, so
+   that nothing can change above it. Where a map is seen in a view that is higher, its count begins at the view's first line instead, and
+   everything that goes by lines is moved down here. The status line then stands at the foot of the view, away from the rest of its layer;
+   that is not done while the text's layer is scrolled, as the staff roll is. */
+static struct {
+    bool on_map;
+    bool foot_apart;
+    int above;                  /* lines by which the engine's first one lies above the original's */
+} frame;
+
+static void lay_frame(void)
+{
+    frame.on_map = screen == SCREEN_MAP || screen == SCREEN_TURNED_MAP;
+    frame.foot_apart = frame.on_map && view.y != 0 && !logo_shown && picture.scroll[2].x == 0 && picture.scroll[2].y == 0;
+    frame.above = frame.foot_apart ? view.y : 0;
+}
+
+/* These show the original's picture as it was, in the middle of black. */
+static bool is_fixed(void)
+{
+    return screen == SCREEN_WORLD || screen == SCREEN_GLOBE || screen == SCREEN_TITLE;
+}
+
+static bool is_wide(int layer)
+{
+    return frame.on_map && layer < COUNT(picture.wide) && picture.wide[layer].on && view_is_larger();
+}
+
+static bool is_text(int layer) { return screen_forms[screen].layer_maps[layer] == MAP_TEXT && !logo_shown; }
+static bool is_logo(int layer) { return screen_forms[screen].layer_maps[layer] == MAP_TEXT && logo_shown; }
+
+/* The way between two scrolls of a map that comes round, the shorter way. */
+static int way_round(int from, int to, int size)
+{
+    int way = (to - from) & (size - 1);
+
+    return way >= size / 2 ? way - size : way;
+}
+
+static int engine_scroll_x(int layer, int x)
+{
+    enum { ROUND = 512 };
+
+    if (is_wide(layer))
+        return picture.wide[layer].at_x + way_round(picture.wide[layer].from_x, x, ROUND);
+    if (is_logo(layer))
+        return logo_across;
+    return is_text(layer) ? x + TEXT_LEFT * TEXT_DOTS : x;
+}
+
+static int engine_scroll_y(int layer, int y)
+{
+    enum { ROUND = 256 };
+
+    if (is_wide(layer))
+        y = picture.wide[layer].at_y + way_round(picture.wide[layer].from_y, y, ROUND);
+    else if (is_text(layer))
+        y += TEXT_TOP * TEXT_DOTS;
+    return y - frame.above;
+}
+
+static nshvc_map map_of(int layer, TileMap map)
+{
+    if (is_wide(layer))
+        return maps[MAP_WIDE_1 + layer];
+    return maps[is_logo(layer) ? MAP_LOGO : map];
+}
+
+static bool comes_round(int layer)
+{
+    bool alone = frame.on_map && layer == 1 && picture.second_alone && view_is_larger();
+
+    return !is_wide(layer) && !is_logo(layer) && !alone;
+}
+
 static void draw_layers(const ScreenForm *form)
 {
     for (int i = 0; i < LAYERS; i++) {
@@ -461,18 +581,18 @@ static void draw_layers(const ScreenForm *form)
             .enabled_sub = picture.sub >> i & 1,
             .tile_size = 8,
             .scroll_x = picture.scroll[i].x,
-            .scroll_y = picture.scroll[i].y,
+            .scroll_y = picture.scroll[i].y - frame.above,
             .mosaic = picture.mosaic_layers >> i & 1 ? picture.mosaic : 1,
             .wrap = 1,
             .direct_colour = picture.direct_colours
         };
-        TileMap map = form->layer_maps[i];
 
         if (form->layer_sets[i] != NO_SET) {
-            if (map == MAP_TEXT && logo_shown)
-                map = MAP_LOGO;
+            layer.scroll_x = engine_scroll_x(i, picture.scroll[i].x);
+            layer.scroll_y = engine_scroll_y(i, picture.scroll[i].y);
+            layer.wrap = comes_round(i);
             layer.tiles = sets[form->layer_sets[i]];
-            layer.map = maps[map];
+            layer.map = map_of(i, form->layer_maps[i]);
         }
         nshvc_layer_set((u8)i, &layer);
     }
@@ -483,7 +603,7 @@ static void draw_ground(const ScreenForm *form)
     nshvc_mode7 ground = {
         .a = picture.ground.a, .b = picture.ground.b, .c = picture.ground.c, .d = picture.ground.d,
         .centre_x = picture.ground.centre_x, .centre_y = picture.ground.centre_y,
-        .scroll_x = picture.ground.x, .scroll_y = picture.ground.y,
+        .scroll_x = picture.ground.x, .scroll_y = picture.ground.y - frame.above,
         .outside = picture.ground.outside,
         .flip_x = picture.ground.flip_x, .flip_y = picture.ground.flip_y
     };
@@ -508,7 +628,7 @@ static void draw_sprites(const ScreenForm *form)
         if (s->y == SPRITE_OFF)
             continue;
         list[count++] = (nshvc_sprite){
-            .x = s->x, .y = s->y, .width = size, .height = size,
+            .x = s->x + view.x, .y = s->y + view.y, .width = size, .height = size,
             .tiles = sets[s->effect ? TILES_EFFECT : form->sprite_set],
             .tile = s->look & TILE,
             .palette = s->look >> PALETTE_AT & 7,
@@ -532,6 +652,10 @@ static u8 window_use(const WindowUse *use)
     return (u8)bits;
 }
 
+/* A window's edges as columns of the view. One at the edge of the original's screen goes on to that of the view. */
+static int left_edge(int column) { return column == 0 ? 0 : column + view.x; }
+static int right_edge(int column) { return column == SCREEN_ACROSS - 1 ? SCREEN_ACROSS + 2 * view.x - 1 : column + view.x; }
+
 static void draw_windows_and_sums(void)
 {
     nshvc_windows windows = { 0 };
@@ -541,7 +665,7 @@ static void draw_windows_and_sums(void)
     };
 
     for (int i = 0; i < COUNT(picture.window); i++)
-        windows.w[i] = (nshvc_window){ picture.window[i].left, picture.window[i].right };
+        windows.w[i] = (nshvc_window){ left_edge(picture.window[i].left), right_edge(picture.window[i].right) };
     for (int i = 0; i < COUNT(picture.window_use); i++)
         windows.layer_use[i] = window_use(&picture.window_use[i]);
     for (int i = 0; i <= SPRITE_LAYER; i++) {
@@ -589,6 +713,32 @@ static void line_changes(int line, LineEffect e, s32 value)
     };
 
     switch (e) {
+    case LINE_SCROLL_X_1:
+    case LINE_SCROLL_X_2:
+    case LINE_SCROLL_X_3:
+        value = engine_scroll_x((int)(e - LINE_SCROLL_X_1), value);
+        break;
+    case LINE_SCROLL_Y_1:
+    case LINE_SCROLL_Y_2:
+    case LINE_SCROLL_Y_3:
+        value = engine_scroll_y((int)(e - LINE_SCROLL_Y_1), value);
+        break;
+    case LINE_GROUND_Y:
+        value -= frame.above;
+        break;
+    case LINE_WINDOW_1_LEFT:
+    case LINE_WINDOW_2_LEFT:
+        value = left_edge(value);
+        break;
+    case LINE_WINDOW_1_RIGHT:
+    case LINE_WINDOW_2_RIGHT:
+        value = right_edge(value);
+        break;
+    default:
+        break;
+    }
+
+    switch (e) {
     case LINE_MAIN:
         line_shows(line, false, value);
         break;
@@ -612,17 +762,23 @@ static void draw_line_effects(void)
 {
     for (int e = 0; e < LINE_EFFECTS; e++) {
         const EffectLines *lines = &effects[e];
-        bool any = false;
+        bool any = false, sent = true;
         s32 now = 0;
 
         if (!lines->used)
             continue;
-        for (int line = 0; line < LINES; line++) {
-            if (!lines->set[line] || (any && lines->value[line] == now))
-                continue;
-            any = true;
-            now = lines->value[line];
-            line_changes(line, (LineEffect)e, now);
+        for (int i = 0; i < ALL_LINES; i++) {
+            int line = i - VIEW_Y_MOST + frame.above;
+
+            if (lines->set[i] && (!any || lines->value[i] != now)) {
+                any = true;
+                sent = false;
+                now = lines->value[i];
+            }
+            if (!sent && line >= 0) {
+                line_changes(line, (LineEffect)e, now);
+                sent = true;
+            }
         }
     }
 }
@@ -634,7 +790,7 @@ static void draw_line_colours(void)
 
         for (int colour = 0, left = at->count; left > 0; colour++) {
             if (at->set[colour]) {
-                nshvc_line((u32)line, (nshvc_line_field)(NSHVC_LINE_PALETTE + colour), at->value[colour]);
+                nshvc_line((u32)(line + frame.above), (nshvc_line_field)(NSHVC_LINE_PALETTE + colour), at->value[colour]);
                 left--;
             }
         }
@@ -647,21 +803,60 @@ static void draw_line_colours(void)
  */
 static void end_ground(void)
 {
+    int line = picture.ground_ends + view.y + frame.above;
+
     if (picture.ground_ends >= LINES)
         return;
-    nshvc_line(picture.ground_ends, NSHVC_LINE_MODE, 1);
-    nshvc_line(picture.ground_ends, NSHVC_LINE_BG3_PRIORITY, 1);
-    line_shows(picture.ground_ends, false, SHOW_3 | SHOW_SPRITES);
+    nshvc_line((u32)line, NSHVC_LINE_MODE, 1);
+    nshvc_line((u32)line, NSHVC_LINE_BG3_PRIORITY, 1);
+    line_shows(line, false, SHOW_3 | SHOW_SPRITES);
+}
+
+/* The status line, from row 24 of the text's layer on, goes to the foot of the view, and nothing stands where it was. */
+static void put_foot_apart(void)
+{
+    enum { TEXT = 2, FOOT = 24 * TEXT_DOTS - 1 };       /* row 1 is on line 0 */
+    int line = FOOT + frame.above;
+
+    nshvc_line((u32)line, (nshvc_line_field)(NSHVC_LINE_SCROLL_Y + TEXT), -line);
+    nshvc_line((u32)(line + view.y), (nshvc_line_field)(NSHVC_LINE_SCROLL_Y + TEXT), engine_scroll_y(TEXT, 0) - view.y);
+}
+
+/* In the menus the background alone fills a larger view. */
+static nshvc_limits limits_now(void)
+{
+    nshvc_limits limits = { .sprite_wrap = 1 };         /* a sprite at 240 to 255 comes in at the top */
+
+    if (screen == SCREEN_MENU)
+        limits.layer_clip[1] = limits.layer_clip[SPRITE_LAYER] = 1;
+    else if (!is_fixed() && view.y != 0)
+        limits.sprite_wrap = 0;
+    if (frame.on_map && view.y != 0 && !frame.foot_apart)
+        limits.layer_clip[2] = 1;
+    return limits;
 }
 
 void video_draw(void)
 {
-    static const nshvc_limits limits = { .sprite_wrap = 1 };    /* a sprite at 240 to 255 comes in at the top */
     const ScreenForm *form = &screen_forms[screen];
-    nshvc_screen shown = { .brightness = picture.brightness, .blank = picture.dark };
+    nshvc_limits limits;
+    nshvc_screen shown = {
+        .width = SCREEN_ACROSS + 2 * view.x, .height = SCREEN_DOWN + 2 * view.y, .aspect = view.shape,
+        .brightness = picture.brightness, .blank = picture.dark
+    };
 
     if (picture.brightness > FULL_BRIGHT)
         stop("brightness %d", picture.brightness);
+    lay_frame();
+    limits = limits_now();
+    shown.origin_x = view.x;
+    shown.origin_y = view.y - frame.above;
+    if (is_fixed()) {
+        shown.show_left = view.x;
+        shown.show_right = view.x + SCREEN_ACROSS;
+        shown.show_top = view.y;
+        shown.show_bottom = view.y + SCREEN_DOWN;
+    }
     nshvc_screen_set(&shown);
     nshvc_limits_set(&limits);
     nshvc_mode_set(picture.mode, picture.text_in_front, 0);
@@ -673,4 +868,6 @@ void video_draw(void)
     draw_line_colours();
     if (screen == SCREEN_TURNED_MAP)
         end_ground();
+    if (frame.foot_apart)
+        put_foot_apart();
 }

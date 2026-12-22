@@ -20,10 +20,10 @@ void SpritePutPieces(const Piece *pieces, int count, int x, int y)
         s16 across = (s16)(x + pieces[i].x);
         s16 down = (s16)(y + pieces[i].y);
 
-        if (down < -16 || down >= PICTURE_HEIGHT)
+        if (down < -16 - view.y || down >= PICTURE_HEIGHT + view.y)
             continue;
         s->y = down;
-        if (across < -16 || across >= PICTURE_WIDTH)
+        if (across < -16 - view.x || across >= PICTURE_WIDTH + view.x)
             continue;
         s->x = across;
         s->look = piece_look(pieces[i]);
@@ -132,14 +132,14 @@ void SpritePutHeldParts(Actor *a)
     SpritePutBodyUnlessDone(a);
 }
 
-/* Whether a sprite at this place is in the picture; `before` is how far it may lie before the edge. One that lies further before it is
-   moved round the map. */
-static bool can_be_seen(int *at, int before, int size, int map_size)
+/* Whether a sprite at this place is in the picture, which reaches `beyond` past the original's; `before` is how far it may lie before the
+   edge. One that lies further before it is moved round the map. */
+static bool can_be_seen(int *at, int before, int size, int beyond, int map_size)
 {
-    if (*at >= -before)
-        return *at < size;
+    if (*at >= -before - beyond)
+        return *at < size + beyond;
     *at += map_size;
-    return *at >= 0 && *at < size;
+    return *at >= 0 && *at < size + beyond;
 }
 
 /*
@@ -152,7 +152,8 @@ static void SpritePutOneAtObject(const Actor *a, u16 look, int x)
     int down = a->screen_y - 8;
     int across = a->screen_x + x;
 
-    if (!can_be_seen(&down, 16, PICTURE_HEIGHT, g.map_wrap_height) || !can_be_seen(&across, 32, PICTURE_WIDTH, g.map_wrap_width))
+    if (!can_be_seen(&down, 16, PICTURE_HEIGHT, view.y, g.map_wrap_height)
+        || !can_be_seen(&across, 32, PICTURE_WIDTH, view.x, g.map_wrap_width))
         return;
     if (g.sprite_next >= SPRITES)
         return;

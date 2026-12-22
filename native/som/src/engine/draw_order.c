@@ -1,13 +1,17 @@
 /* draw_order.c: the order in which objects are drawn, so that the nearer ones cover the others. */
 #include "engine/object_life.h"
 #include "engine/objects.h"
+#include "video/view.h"
 
-/* Goes in after the last one that does not stand further down. Above the screen counts as far below it. */
+/* The line an object stands on, for the order. Above the original's screen counts as far below it, but not where that can be seen. */
+static int order_line(const Actor *a) { return view.y == 0 ? (u16)a->screen_y : a->screen_y; }
+
+/* Goes in after the last one that does not stand further down. */
 static void insert(Actor **list, u8 *count, Actor *a)
 {
     int at = (*count)++;
 
-    for (; at > 0 && (u16)a->screen_y < (u16)list[at - 1]->screen_y; at--) {
+    for (; at > 0 && order_line(a) < order_line(list[at - 1]); at--) {
         list[at] = list[at - 1];
     }
     list[at] = a;

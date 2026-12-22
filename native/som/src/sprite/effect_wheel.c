@@ -4,6 +4,7 @@
 #include "sprite/effects.h"
 
 #include "data/data.h"
+#include "video/view.h"
 
 /*
  * @routine D3:F34F EffectWheelDrawFigure
@@ -54,7 +55,7 @@ static void set_next_pair(EffectWheel *wheel)
         wheel->pair_next = 0;
         wheel->rounds++;
         if (wheel->rounds >= ROUNDS) {
-            EffectSoundPlay(SOUND_WHEEL, (u8)wheel->target.x);
+            EffectSoundPlay(SOUND_WHEEL, view_side_of(wheel->target.x));
             wheel->angle_step = (s8)-wheel->angle_step;
             wheel->rounds = 0;
         }

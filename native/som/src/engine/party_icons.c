@@ -17,7 +17,7 @@ static void draw_icon(int hero)
     u16 palette = piece_look(g.actors[hero].body_list_made[0]) & PALETTE_BITS;
     Sprite *sprite = &g.sprites[g.sprite_next++];
     sprite->x = (s16)((g.gauges[hero].column % COLUMNS - ICON_TILES_ACROSS) * COLUMN);
-    sprite->y = LINE;
+    sprite->y = (s16)(LINE + view.y);       /* the status line is at the foot of the view */
     sprite->look = (u16)((ICON_TILE + hero * ICON_TILES_ACROSS) | palette | IN_FRONT);
 }
 

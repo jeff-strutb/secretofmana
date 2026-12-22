@@ -2,6 +2,7 @@
 #include "engine/object_ground.h"
 
 #include "engine/objects.h"
+#include "video/view.h"
 
 /* A stretch along one direction, in tiles: where it begins, counted from the picture's corner, and how long it is. */
 typedef struct Stretch {
@@ -14,10 +15,43 @@ static u8 edge_tile(u16 scroll, s8 offset, u8 map_tiles)
 {
     int tile = scroll / 16 + offset;
 
+    if (view_is_larger() && map_tiles != 0)     /* it can be more than once round */
+        return (u8)((tile + 2 * map_tiles) % map_tiles);
     if (offset < 0) {
         return (u8)(tile < 0 ? tile + map_tiles : tile);
     }
     return (u8)(tile >= map_tiles ? tile - map_tiles : tile);
+}
+
+/* The same stretch for a view that reaches `by` tiles past the original's picture on both sides: a strip before the picture goes that much
+   further out and keeps its width, so does one behind it; one along the picture, or into it from one side, becomes longer there. On a map not
+   much wider than the picture a strip that went too far out would come in again at the other side, in sight. */
+static Stretch moved_out(Stretch s, int by, u8 map_tiles)
+{
+    enum { STRIP = 6, FURTHEST = 8 };
+    int room = (map_tiles - SCREEN_ACROSS / 16 - FURTHEST) / 2;
+
+    if (by == 0)
+        return s;
+    if (s.size != STRIP)
+        return (Stretch){ (s8)(s.first - by), (u8)(s.size + 2 * by) };
+    if (room < 0)
+        room = 0;
+    if (by > room)
+        by = room;
+    return (Stretch){ (s8)(s.first < 0 ? s.first - by : s.first + by), s.size };
+}
+
+static AreaPart area_part(Stretch across, Stretch down)
+{
+    return (AreaPart){
+        .first_x = edge_tile(g.map_scroll_x, across.first, g.layer_1_tiles_x),
+        .first_y = edge_tile(g.map_scroll_y, down.first, g.layer_1_tiles_y),
+        .second_x = edge_tile(g.map_second_scroll_x, across.first, g.layer_2_tiles_x),
+        .second_y = edge_tile(g.map_second_scroll_y, down.first, g.layer_2_tiles_y),
+        .width = across.size,
+        .height = down.size
+    };
 }
 
 /*
@@ -28,12 +62,9 @@ static MapArea ObjectAreaAroundPicture(Stretch across, Stretch down)
 {
     return (MapArea){
         .whole_map = false,
-        .first_x = edge_tile(g.map_scroll_x, across.first, g.layer_1_tiles_x),
-        .first_y = edge_tile(g.map_scroll_y, down.first, g.layer_1_tiles_y),
-        .second_x = edge_tile(g.map_second_scroll_x, across.first, g.layer_2_tiles_x),
-        .second_y = edge_tile(g.map_second_scroll_y, down.first, g.layer_2_tiles_y),
-        .width = across.size,
-        .height = down.size
+        .screen = area_part(across, down),
+        .view = area_part(moved_out(across, view_fields_across(), g.layer_1_tiles_x),
+                          moved_out(down, view_fields_down(), g.layer_1_tiles_y))
     };
 }
 

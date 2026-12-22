@@ -26,5 +26,6 @@ void ActorNoteLayerPlace(const Actor *a);       /* where it belongs on the map: 
 void ActorScrollLayer(const Actor *a);          /* scrolls it there */
 void ActorLayerChanged(bool turning);           /* it has a new picture, which is sent when the actor is shown */
 void ActorLayerForget(void);                    /* it has none */
+bool ActorLayerPlace(s16 *x, s16 *y);           /* the second layer's scroll in a view larger than the screen; false: nobody is drawn as it */
 
 #endif

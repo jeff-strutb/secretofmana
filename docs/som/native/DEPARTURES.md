@@ -19,6 +19,13 @@ been compared with the original is in [PLAN.md](PLAN.md), "State of the testing"
 - The limit of 22 copies of tiles a frame is gone; a spell that is ready still waits for a frame in which none were sent.
 - Three pads are read, not the five an adapter could carry; the game uses three.
 
+## In a window that is not 4:3
+
+What a larger view shows and does differently is in [VIEW.md](VIEW.md). What of it can be told in playing: enemies wake and go to sleep further
+out, the walk in and out of a map takes more steps, a ring menu opens from further away and so for some frames longer, and the logo over the opening
+moves faster. Slips of the original that need the old edges are left out there: a sprite that comes round at the other side, the slanted ground's
+last line, the wrong third number of its lower lines. In a 4:3 window all of it is as before.
+
 ## Reads of memory that holds something else
 
 The original's result depends on what happened to lie there. Where the effect is known and can be seen, it is kept; the rest:

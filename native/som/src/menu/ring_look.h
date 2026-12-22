@@ -6,6 +6,7 @@
 #include "data/tables.h"
 #include "system/flow.h"
 #include "system/state.h"
+#include "video/video.h"
 
 /* ---- motion (ring_motion.c) ---- */
 /* where ring.motion (menu/ring.h) stands; the original's numbers */
@@ -22,7 +23,12 @@ enum { RING_FULL_RADIUS = 36, RING_FULL_TURN = 1024 };
 
 /* The sprites a ring uses: the marks of the three wearers, the frame's four corners, twelve entries. */
 enum { RING_MARK_SPRITES = 11, RING_FRAME_SPRITES = 14, RING_ENTRY_SPRITES = 18, RING_SPRITES_END = 30 };
-enum { RING_LINE_HIDDEN = 0xE8 };       /* the line of what is not shown */
+enum { RING_LINE_HIDDEN = SPRITE_OFF }; /* the line of what is not shown */
+
+/* A ring that comes from outside or goes there begins and ends out of sight. In a view larger than the original's screen that is so many
+   steps further away. */
+enum { RING_STEP_RADIUS = 10, RING_STEP_TURN = 18 };
+int RingFurtherSteps(void);
 
 /* Moves the ring on by one frame and draws it, opens the next ring when one has gone, and lets the icons glow. It waits
    where a held direction makes the ring pause at an entry, and for a frame when the menu's last ring has gone. */

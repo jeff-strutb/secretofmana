@@ -4,6 +4,7 @@
 #include "engine/map_return.h"
 #include "engine/objects.h"
 #include "engine/screen_fades.h"
+#include "video/view.h"
 
 enum { WALK = 2 };                      /* dots a frame */
 
@@ -39,8 +40,8 @@ static void leave_straight(u8 way)
 {
     enum { EDGE = 0x100 };
     Actor *hero = g.led_hero;
-    bool gone = hero->look_flags & OBJECT_HIDDEN || hero->screen_x < 0 || hero->screen_x >= EDGE || hero->screen_y < 0
-        || hero->screen_y >= EDGE;
+    bool gone = hero->look_flags & OBJECT_HIDDEN || hero->screen_x < -view.x || hero->screen_x >= EDGE + view.x
+        || hero->screen_y < -view.y || hero->screen_y >= EDGE + view.y;
 
     g.map_walk_way = way;
     g.leave_state |= LEAVING_WALKS;
@@ -202,7 +203,7 @@ void MapLeaveStart(void)
  */
 void ObjectAskSoundAtPlace(const Actor *a, u8 sound)
 {
-    u8 place = a->screen_x & 0xF0;
+    u8 place = view_side_of(a->screen_x) & 0xF0;
 
     g.object_sound = sound;
     g.object_sound_side = (u8)(place | place >> 4);

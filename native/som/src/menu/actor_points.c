@@ -5,6 +5,7 @@
 #include "menu/actor_acts.h"
 #include "menu/actor_death.h"
 #include "menu/actor_turn.h"
+#include "video/view.h"
 
 enum {
     MOST_HIT_POINTS = 999,      /* given or taken at a time */
@@ -32,7 +33,7 @@ static int rest_of(int had, int less)
 static void StatusSoundOfBlow(const Actor *who, u8 sound)
 {
     enum { PLAY_EFFECT = 2, START_AGAIN = 0x0F, TO_FAR_LEFT = 0x01 };
-    u8 side = (u8)who->screen_x & 0xF0;
+    u8 side = view_side_of(who->screen_x) & 0xF0;
 
     sound_send(PLAY_EFFECT, sound, START_AGAIN, side != 0 ? side : TO_FAR_LEFT);
 }

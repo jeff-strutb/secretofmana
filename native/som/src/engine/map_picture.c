@@ -3,6 +3,7 @@
 
 #include "engine/map_parts.h"
 #include "engine/map_return.h"
+#include "engine/map_view.h"
 
 enum { PICTURE_ROWS = 16 };
 
@@ -97,6 +98,7 @@ void MapPictureDraw(void)
     }
     for (int row = 0; row < PICTURE_ROWS; row++)
         draw_row(row);
+    MapViewAllDrawn();
 }
 
 /*
@@ -114,8 +116,10 @@ Progress MapPictureRedraw(void)
         step_to(&step, ROWS);
     } else {
         draw_row(row++);
-        if (row == PICTURE_ROWS)
+        if (row == PICTURE_ROWS) {
+            MapViewAllDrawn();
             return step_end(&step);
+        }
     }
     g.blank_wanted |= WANT_BLANK;
     return WAITING;

@@ -207,7 +207,7 @@ static void show_piece(const SpritePiece *piece, ShownAt at, bool behind)
     int x = (s16)(at.x + piece->x);
     int y = (s16)(at.y + piece->y);
 
-    if (x < -MARGIN || x >= SCREEN_WIDTH || y < -MARGIN || y >= SCREEN_LINES || g.sprite_next >= SPRITES)
+    if (x < -MARGIN - view.x || x >= SCREEN_WIDTH + view.x || y < -MARGIN - view.y || y >= SCREEN_LINES + view.y || g.sprite_next >= SPRITES)
         return;
     g.sprites[g.sprite_next++] = (Sprite){
         .x = (s16)x,

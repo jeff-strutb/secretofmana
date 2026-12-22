@@ -1,5 +1,6 @@
 /* The map's picture, a row or a column of fields at a time. */
 #include "engine/map_parts.h"
+#include "engine/map_view.h"
 #include "video/video.h"
 
 /*
@@ -65,6 +66,7 @@ void MapDrawRow(const MapLayer *layer, u16 y, u16 shown_y)
     int to_y = shown_y / FIELD_DOTS * 2 % MAP_HEIGHT;
     put_line(layer->map, to_x, to_y, upper, COUNT(upper));
     put_line(layer->map, to_x, to_y + 1, lower, COUNT(lower));
+    MapViewRowDrawn(layer, (y & STORE_ROWS) / FIELD_DOTS);
 }
 
 /*
@@ -87,6 +89,7 @@ void MapDrawColumn(const MapLayer *layer, u16 across)
         const TilePicture *tile = &layer->pictures[layer->fields[row][field]];
         u16 words[4] = { tile->upper_left, tile->upper_right, tile->lower_left, tile->lower_right };
         video_map(layer->map, to_x, to_y % MAP_HEIGHT, 2, 2, words);
+        MapViewFieldDrawn(layer, row, field);
         row++;
         if (--until_edge == 0)
             row = 0;

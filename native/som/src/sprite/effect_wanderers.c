@@ -116,8 +116,9 @@ static void send(Wanderer *wanderer)
     enum { ABOVE = -16, PICTURES = 4, FIRST_TILE = 0x0144 };
     int number;
 
-    wanderer->y = ABOVE * 256;
-    wanderer->x = EffectRandomBelow(256) * 256 + (wanderer->x & 0xFF);      /* the fraction stays */
+    wanderer->y = (ABOVE - view.y) * 256;
+    wanderer->x = (EffectRandomBelow(256) * (SCREEN_ACROSS + 2 * view.x) / SCREEN_ACROSS - view.x) * 256
+        + (wanderer->x & 0xFF);         /* the fraction stays */
     number = EffectRandomBelow(PICTURES);
     wanderer->sprite->tile = (u16)(number * 2 + FIRST_TILE);
     wanderer->wind = (u8)(number < WINDS ? number : EffectRandomBelow(WINDS));

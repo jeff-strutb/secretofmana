@@ -1,7 +1,9 @@
 /* The end of a frame on a map: what is shown of it. */
 #include "engine/vertical_blank.h"
 
+#include "actor/actor_drawing.h"
 #include "engine/map_screen.h"
+#include "engine/map_view.h"
 #include "engine/object_tile_sending.h"
 #include "menu/text.h"
 #include "video/video.h"
@@ -55,6 +57,18 @@ static void show_colours(void)
     video_colours(COUNT(g.screen_palettes), COUNT(g.sprite_palettes), g.sprite_palettes);
 }
 
+/* A boss that is drawn as the second layer. The original puts it aside when the most of it is off its screen; a larger view shows it on. */
+static void show_boss_layer(void)
+{
+    s16 x, y;
+
+    picture.second_alone = g.boss_in_play && g.layer_2_scrolls == 0;
+    if (picture.second_alone && view_is_larger() && ActorLayerPlace(&x, &y)) {
+        picture.scroll[1].x = x;
+        picture.scroll[1].y = y;
+    }
+}
+
 /*
  * @routine C0:C170 ScreenSetScroll
  * WHAT IT DOES: Sets the scrolling of the three layers, and of the ground of a boss's map, which goes with the first.
@@ -77,6 +91,9 @@ static void set_scroll(void)
     }
     picture.scroll[1].x = (s16)(g.layer_2_shown_x ^ shake_x);
     picture.scroll[1].y = (u8)(g.layer_2_shown_y ^ shake_y);
+
+    show_boss_layer();
+    MapViewFollow();
 
     picture.scroll[2].x = (s16)g.text_scroll_x;
     picture.scroll[2].y = (u8)g.text_scroll_y;

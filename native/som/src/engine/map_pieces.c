@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "engine/map_parts.h"
+#include "engine/map_view.h"
 #include "engine/map_picture.h"
 #include "engine/map_screen.h"
 
@@ -218,6 +219,7 @@ void MapPieceLay(int piece, bool second_layer, int column, int row)
         const PiecePart *part = &l.parts[l.notes[i].part];
         unpack(&l, part->codes, l.notes[i].to, (part->size & 0x0F) + 1, (part->size >> 4) + 1);
     }
+    MapViewLaid();
 }
 
 /*

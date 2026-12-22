@@ -8,12 +8,15 @@
 #include "engine/object_ground.h"
 #include "engine/objects.h"
 #include "sprite/script_run.h"
+#include "video/view.h"
 
 enum { STEP = 2, SCREEN_WIDTH = 256, SCREEN_HEIGHT = 224 };
 
 /* A place brought back onto a map that joins up with itself. */
 static s16 onto_map(int place, int map_size)
 {
+    if (place < 0)
+        return (s16)(place + map_size);
     return (s16)(place >= map_size ? place - map_size : place);
 }
 
@@ -63,7 +66,7 @@ static void PartyWalkInSteps(u8 way)
  * @routine C1:DECD PartyWalkInRight
  * @routine C1:DEF3 PartyWalkInStart
  * WHAT IT DOES: Lets the heroes walk in from an edge of the view, the one behind the way they face, for 36 frames.
- * HOW: The view is that of the plane the led hero is on.
+ * HOW: The view is that of the plane the led hero is on. In one larger than the original's they come from its edge, with the more steps.
  */
 static void PartyWalkInFromEdge(u8 facing)
 {
@@ -72,22 +75,27 @@ static void PartyWalkInFromEdge(u8 facing)
     int scroll_x = second ? g.map_second_scroll_x : g.map_scroll_x;
     int scroll_y = second ? g.map_second_scroll_y : g.map_scroll_y;
     bool across = facing == FACING_LEFT || facing == FACING_RIGHT;
-    int place = facing == FACING_LEFT ? onto_map(scroll_x + SCREEN_WIDTH, g.map_wrap_width)
-              : facing == FACING_RIGHT ? scroll_x
-              : facing == FACING_UP ? onto_map(scroll_y + SCREEN_HEIGHT, g.map_wrap_height)
-              : scroll_y;
+    int more = (across ? view.x : view.y) / STEP;       /* steps to the edge of the original's screen */
+    int place = facing == FACING_LEFT ? onto_map(scroll_x + SCREEN_WIDTH + more * STEP, g.map_wrap_width)
+              : facing == FACING_RIGHT ? onto_map(scroll_x - more * STEP, g.map_wrap_width)
+              : facing == FACING_UP ? onto_map(scroll_y + SCREEN_HEIGHT + more * STEP, g.map_wrap_height)
+              : onto_map(scroll_y - more * STEP, g.map_wrap_height);
+
+    int seen = facing == FACING_LEFT ? SCREEN_WIDTH + more * STEP : facing == FACING_UP ? SCREEN_HEIGHT + more * STEP : -more * STEP;
 
     for (int i = 0; i < HEROES; i++) {
         if (across) {
             g.actors[i].x = (s16)place;
+            g.actors[i].screen_x = (s16)seen;
         } else {
             g.actors[i].y = (s16)place;
+            g.actors[i].screen_y = (s16)seen;
         }
     }
     if (across) {
-        all_heroes_go(facing == FACING_LEFT ? -STEP : STEP, 0, FRAMES);
+        all_heroes_go(facing == FACING_LEFT ? -STEP : STEP, 0, (u8)(FRAMES + more));
     } else {
-        all_heroes_go(0, facing == FACING_UP ? -STEP : STEP, FRAMES);
+        all_heroes_go(0, facing == FACING_UP ? -STEP : STEP, (u8)(FRAMES + more));
     }
 }
 
@@ -209,6 +217,8 @@ static void PartyPlaceHero(Actor *hero)
     hero->plane = second ? PLANE_SECOND : 0;
     hero->x = onto_map((second ? g.map_second_scroll_x : g.map_scroll_x) + MIDDLE_X, g.map_wrap_width);
     hero->y = onto_map((second ? g.map_second_scroll_y : g.map_scroll_y) + MIDDLE_Y, g.map_wrap_height);
+    hero->screen_x = MIDDLE_X;
+    hero->screen_y = MIDDLE_Y;
 }
 
 /*

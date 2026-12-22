@@ -75,6 +75,8 @@ static bool move_hop(Hop *hop)
     shown = (u8)((hop->line >> 8) - hop->height);           /* above the top it goes on from below, as there */
     hop->sprite->x = (s16)(hop->column >> 8);
     hop->sprite->y = (s16)(shown >= 0xF0 ? RING_LINE_HIDDEN : shown);
+    if (view.y != 0)                                        /* there it can be seen */
+        hop->sprite->y = (s16)((hop->line >> 8) - hop->height);
     return false;
 }
 

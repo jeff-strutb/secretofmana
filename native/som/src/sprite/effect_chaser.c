@@ -5,6 +5,7 @@
 
 #include "engine/object_tiles.h"
 #include "sprite/effect_angles.h"
+#include "video/view.h"
 
 enum { FULL_TURN = 256, QUARTER = FULL_TURN / 4 };
 enum { HEAD_PIECES = 3, HEADINGS = 8, TAIL_SHAPE = HEADINGS };
@@ -76,7 +77,7 @@ static Sight look(const EffectChaser *chaser)
     Shares across = shares_of(chaser->target.x - x, chaser->heading);
     Shares down = shares_of(chaser->target.y - y, chaser->heading);
 
-    EffectSoundPlay(SOUND_CHASER, (u8)x);
+    EffectSoundPlay(SOUND_CHASER, view_side_of(x));
     return (Sight){ (s16)(across.cosine + down.sine), (s16)(down.cosine - across.sine) };
 }
 
@@ -152,12 +153,12 @@ static void make_chaser(EffectPart *part, const Effect *effect, u8 heading, int 
     part->step = chaser_step;
     part->end = chaser_end;
     chaser->heading = heading;
-    chaser->x = (u8)effect->x * DOT;
-    chaser->y = (u8)effect->y * DOT;
+    chaser->x = view_byte_across(effect->x) * DOT;
+    chaser->y = view_byte_down(effect->y) * DOT;
     chaser->target = EffectActorPlace(part->target);
     for (int i = 0; i < EFFECT_CHASER_TRAIL; i++)
         chaser->trail[i] = (EffectPlace){ OFF_SCREEN, OFF_SCREEN };
-    chaser->trail[0] = (EffectPlace){ (u8)effect->x, (u8)effect->y };
+    chaser->trail[0] = (EffectPlace){ (s16)view_byte_across(effect->x), (s16)view_byte_down(effect->y) };
     chaser->target_distance = FARTHER_THAN_ANY;
     for (int i = 0; i < EFFECT_CHASER_PIECES; i++) {
         EffectChaserPiece *piece = &chaser->pieces[i];

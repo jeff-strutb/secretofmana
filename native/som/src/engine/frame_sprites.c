@@ -21,6 +21,8 @@ static void spoil_first_eight(void)
         { true, true }, { true, true }, { true, true }, { true, true }, { false, false }, { false, false }, { false, true }, { true, true }
     };
 
+    if (view.x != 0)
+        return;                         /* a screen's width to the left can be in sight */
     for (int i = 0; i < COUNT(marks); i++) {
         g.sprites[i].x = (s16)((u8)g.sprites[i].x - (marks[i].aside ? WHOLE_WIDTH : 0));
         g.sprites[i].large = marks[i].large;
@@ -60,7 +62,8 @@ void SpriteBeginFrame(void)
 
     g.sprite_next = 0;
     for (int i = 0; i < SPRITES; i++) {
-        g.sprites[i].x = (u8)g.sprites[i].x;
+        if (view.x == 0)
+            g.sprites[i].x = (u8)g.sprites[i].x;
         g.sprites[i].large = false;
     }
     if (g.event_flags[FLAG_WANDERERS] != 0)

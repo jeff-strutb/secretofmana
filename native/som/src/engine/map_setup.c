@@ -9,6 +9,7 @@
 #include "engine/health_frames.h"
 #include "engine/map_parts.h"
 #include "engine/map_screen.h"
+#include "engine/map_view.h"
 #include "engine/object_appear.h"
 #include "engine/object_draw.h"
 #include "engine/party_walk.h"
@@ -104,6 +105,7 @@ void MapSetUp(void)
     MapSetScreenMode();
     MapDriftSetUp();
     PartyEnterMap();
+    MapViewForget();                    /* only now is all there that it goes by */
     ObjectPlacesStart();
     ScreenHealthRebuild();
     SpriteTableClear();

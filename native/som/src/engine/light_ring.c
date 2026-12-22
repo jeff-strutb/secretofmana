@@ -9,6 +9,7 @@
 #include "system/state.h"
 #include "video/video.h"
 
+enum { ALL_LINES = VIEW_Y_MOST + LINES + VIEW_Y_MOST };
 enum { SPARKS = 20, FIRST_SPRITE = 64, LARGEST = 255, HEIGHTS = 256, TILE_BYTES = 32 };
 enum { SPRITES_USE = 4, SUMS_USE = 5 };         /* of picture.window_use */
 
@@ -73,19 +74,45 @@ static void make_circle(void)
 
 /* Half the width of the round on each line, counted from its middle. Every second line is worked out, the one between
    is the mean of its neighbours. */
-static void find_widths(u8 widths[LINES])
+static void find_widths(u8 widths[ALL_LINES])
 {
     int step = 0xFF00 / (ring.size != 0 ? ring.size : 1);       /* how far a line goes in the circle, in 256ths */
     int height = step;
 
-    for (int line = 0; line < LINES; line++)
+    for (int line = 0; line < ALL_LINES; line++)
         widths[line] = 0;
     widths[0] = (u8)(ring.size * ring.circle[0] >> 8);
-    for (int line = 2; line < LINES && height < HEIGHTS * 256; line += 2) {
+    for (int line = 2; line < ALL_LINES && height < HEIGHTS * 256; line += 2) {
         widths[line] = (u8)(ring.size * ring.circle[height >> 8] >> 8);
         widths[line - 1] = (u8)((widths[line] + widths[line - 2]) >> 1);
         height += step;
     }
+}
+
+/* In a view that is higher than the screen: the round's edges on the lines above and below it. */
+static void show_beyond_screen(const u8 widths[ALL_LINES], int first, int count)
+{
+    s32 left[VIEW_Y_MOST], right[VIEW_Y_MOST];
+
+    for (int i = 0; i < count; i++) {
+        int half = widths[abs(first + i - ring.middle_y)];
+
+        left[i] = half == 0 ? 1 : ring.middle_x > half ? ring.middle_x - half : 0;
+        right[i] = half == 0 ? 0 : ring.middle_x + half < 255 ? ring.middle_x + half : 255;
+    }
+    video_lines(LINE_WINDOW_1_LEFT, first, count, left);
+    video_lines(LINE_WINDOW_1_RIGHT, first, count, right);
+}
+
+/* In a view wider than the screen the round goes on past the screen's edges; the edge itself would mean all that lies beyond. */
+static void widen(s32 *left, s32 *right, int half)
+{
+    int from = ring.middle_x - half, to = ring.middle_x + half;
+
+    if (half == 0)
+        return;
+    *left = from == 0 ? 1 : from < -view.x ? -view.x : from;
+    *right = to == 255 ? 254 : to > 255 + view.x ? 255 + view.x : to;
 }
 
 /*
@@ -96,7 +123,7 @@ static void find_widths(u8 widths[LINES])
  */
 static void show_ring(void)
 {
-    u8 widths[LINES];
+    u8 widths[ALL_LINES];
     s32 left[LINES], right[LINES];
     int middle = ring.middle_x;
 
@@ -110,12 +137,18 @@ static void show_ring(void)
             right[line] = (u8)(middle - 1);
         else
             right[line] = middle + half < 255 ? middle + half : 255;
+        if (view.x != 0)
+            widen(&left[line], &right[line], half);
     }
     /* the last line of the screen has no edges of its own */
     left[LINES - 1] = left[LINES - 2];
     right[LINES - 1] = right[LINES - 2];
     video_lines(LINE_WINDOW_1_LEFT, 0, LINES, left);
     video_lines(LINE_WINDOW_1_RIGHT, 0, LINES, right);
+    if (view.y != 0) {
+        show_beyond_screen(widths, -view.y, view.y);
+        show_beyond_screen(widths, LINES, view.y);
+    }
 
     u16 light = ring.size >> 3;
     picture.fixed_colour = (u16)(light << 10 | light << 5 | light);
@@ -178,7 +211,7 @@ static bool move_spark(Spark *spark, Sprite *sprite)
 
     int x = ring.middle_x - HALF_SPRITE + across;
     int y = (u8)(ring.middle_y - HALF_SPRITE) + down;
-    if (x < 0 || x > 255 || y < 0 || y > 255)
+    if (x < -view.x || x > 255 + view.x || y < -view.y || y > 255 + view.y)
         return false;
     sprite->x = (s16)x;
     sprite->y = (s16)y;

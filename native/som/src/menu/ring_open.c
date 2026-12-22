@@ -163,11 +163,12 @@ static void set_entry(int place, int spin)
  * WHAT IT DOES: Builds the ring that is set: its list, its pictures and all its sprites, ready to open. False if it has no
  * entry.
  * HOW: A ring that opens from the middle begins at radius 0 and turned on by 72, one from outside at 232 and turned back by
- * 360, so that both have spun into place when they settle.
+ * 360, so that both have spun into place when they settle. For a larger view the second has some steps more of both.
  */
 static bool build(void)
 {
     bool from_middle = ring.motion == RING_GROWS_OPEN;
+    int further = RingFurtherSteps();
 
     ring.turn_delay = 0;
     ring.turn = 0;
@@ -179,14 +180,14 @@ static bool build(void)
     RingSendIcons();
     RingColors();
 
-    ring.radius = from_middle ? 0 : 232;
+    ring.radius = from_middle ? 0 : 232 + further * RING_STEP_RADIUS;
     ring.blink = 0;
     ring.picture_shift = 0;
     RingHideMarks();
     set_mark_sprites();
     set_frame_sprites();
     for (int place = 0; place < ring.count; place++)
-        set_entry(place, from_middle ? 72 : -360);
+        set_entry(place, from_middle ? 72 : -360 - further * RING_STEP_TURN);
     return true;
 }
 

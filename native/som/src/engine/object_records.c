@@ -155,8 +155,8 @@ Actor *ObjectFindSpare(const Actor *asks)
         if (a->state == ACTOR_FREE) {
             return a;
         }
-        if (a != asks && (a->screen_x < -MARGIN || a->screen_x >= WIDTH + MARGIN
-                          || a->screen_y < -MARGIN || a->screen_y >= HEIGHT + MARGIN)) {
+        if (a != asks && (a->screen_x < -MARGIN - view.x || a->screen_x >= WIDTH + MARGIN + view.x
+                          || a->screen_y < -MARGIN - view.y || a->screen_y >= HEIGHT + MARGIN + view.y)) {
             return a;
         }
     }

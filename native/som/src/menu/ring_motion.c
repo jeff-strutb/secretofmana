@@ -9,11 +9,18 @@
 #include "menu/ring_place.h"
 #include "menu/ring_wait.h"
 
-enum { STEP_PER_FRAME = 18, RADIUS_STEP = 10, SMALLEST = 16, GONE_RADIUS = 254 };
+enum { STEP_PER_FRAME = RING_STEP_TURN, RADIUS_STEP = RING_STEP_RADIUS, SMALLEST = 16, GONE_RADIUS = 254 };
 enum { TURN_BUTTONS = BUTTON_LEFT | BUTTON_RIGHT };
 
 static int turn_step;                   /* how far the entries turn in this frame */
 static bool out_of_sight;               /* no entry has been drawn inside the screen in this frame */
+
+int RingFurtherSteps(void)
+{
+    int further = view.x > view.y ? view.x : view.y;
+
+    return (further + RING_STEP_RADIUS - 1) / RING_STEP_RADIUS;
+}
 
 /*
  * @routine C0:6C4F RingSettle
@@ -41,8 +48,8 @@ static void place_frame(void)
         upper = ring.menu == RING_MENU_BUY ? ring.middle_y + ring.radius - 8 : ring.middle_y - ring.radius - 8;
         lower = upper + 16;
     }
-    corner[0].y = corner[1].y = (u8)upper;
-    corner[2].y = corner[3].y = (u8)lower;
+    corner[0].y = corner[1].y = (s16)upper;
+    corner[2].y = corner[3].y = (s16)lower;
 }
 
 /*
@@ -94,11 +101,13 @@ static void step_choice(void)
 
 /*
  * @routine C0:6E8D RingIsOutside
- * WHAT IT DOES: Tells whether an entry of the ring lies outside the screen.
+ * WHAT IT DOES: Tells whether an entry of the ring lies outside the view.
  */
 static bool RingIsOutside(const RingEntry *entry)
 {
-    return entry->x < 0 || entry->x >= 256 || entry->y < 0 || entry->y >= RING_LINE_HIDDEN;
+    enum { LOWER_END = 0xE8 };
+
+    return entry->x < -view.x || entry->x >= SCREEN_ACROSS + view.x || entry->y < -view.y || entry->y >= LOWER_END + view.y;
 }
 
 /* The blinking of a picked entry: true in the frames in which it is hidden. */
@@ -120,7 +129,7 @@ static void draw_mark(const RingEntry *entry)
     enum { LAST_COLUMN = 0xFA };
     Sprite *mark = &g.sprites[RING_MARK_SPRITES + entry->mark - 1];
 
-    if (entry->y == RING_LINE_HIDDEN || entry->x < 0 || entry->x > LAST_COLUMN) {
+    if (entry->y == RING_LINE_HIDDEN || entry->x < -view.x || entry->x > LAST_COLUMN + view.x) {
         mark->y = RING_LINE_HIDDEN;
         return;
     }
@@ -156,7 +165,7 @@ static void RingDrawEntry(RingEntry *entry, Sprite *sprite)
         entry->y = RING_LINE_HIDDEN;
 
     *sprite = (Sprite){
-        .x = entry->x & 0xFF, .y = entry->y, .look = entry->look + (entry->two_pictures ? ring.picture_shift : 0)
+        .x = entry->x, .y = entry->y, .look = entry->look + (entry->two_pictures ? ring.picture_shift : 0)
     };
     if (entry->mark != 0 && ring.menu != RING_MENU_BUY)
         draw_mark(entry);
@@ -219,7 +228,7 @@ static bool step_radius(void)
         break;
     case RING_GROWS_AWAY:
     case RING_CLOSES:
-        if (ring.radius >= GONE_RADIUS)
+        if (ring.radius >= GONE_RADIUS + RingFurtherSteps() * RADIUS_STEP)
             return false;
         ring.radius += RADIUS_STEP;
         break;

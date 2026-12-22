@@ -11,8 +11,8 @@ ScreenSpot WeaponMissileOnScreen(const Missile *m)
     u16 scroll_y = m->second_layer ? g.map_second_scroll_y : g.map_scroll_y;
 
     return (ScreenSpot){
-        place_seen((u16)m->x, scroll_x, g.map_wrap_width, NEAR_ACROSS),
-        place_seen((u16)m->y, scroll_y, g.map_wrap_height, NEAR_DOWN)
+        place_seen_across((u16)m->x, m->second_layer, scroll_x),
+        place_seen_down((u16)m->y, m->second_layer, scroll_y)
     };
 }
 

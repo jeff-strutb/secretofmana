@@ -25,6 +25,10 @@ static inline s16 place_seen(u16 at, u16 scroll, u16 map_size, u16 near)
 
     return (s16)(at < scroll && round < near ? round : at - scroll);
 }
+/* The same for the view as it is now, for something on the first or the second plane: in one that is larger than the original's screen it can
+   also lie before that or behind it. */
+s16 place_seen_across(u16 at, bool second, u16 scroll);
+s16 place_seen_down(u16 at, bool second, u16 scroll);
 
 /* A place in the air beside an object: `y` is counted from where it stands, and its height over the ground is taken off. By a slip of the
    original all places above that spot, whose y is below 0, come out a dot too low, and those at least as far below it as it is high. */

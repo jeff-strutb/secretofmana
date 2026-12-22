@@ -1,0 +1,244 @@
+id,name,outcome,where,note
+C0:0000,TextDoorInit,merged,TextInit,a jump into the bank; callers call that (doors.csv)
+C0:0003,TextDoorTalkFrame,merged,TextTalkFrame,a jump into the bank; callers call that (doors.csv)
+C0:0006,TextDoorScreenUpdate,merged,TextFrameEnd,a jump into the bank; callers call that (doors.csv)
+C0:0009,MenuDoorTitleChoice,merged,MenuTitleChoice,a jump into the bank; callers call that (doors.csv)
+C0:000C,SaveDoorMenu,merged,SaveMenuOpen,a jump into the bank; callers call that (doors.csv)
+C0:000F,MenuDoorOpen,merged,MenuRun,a jump into the bank; callers call that (doors.csv)
+C0:0012,RingDoorInit,merged,RingStartGame,a jump into the bank; callers call that (doors.csv)
+C0:0015,RingDoorOpen,merged,RingOpenMember,a jump into the bank; callers call that (doors.csv)
+C0:0018,StatusDoorRandom,merged,StatusRandom,a jump into the bank; callers call that (doors.csv)
+C0:001B,StatusDoorPairHit,merged,MagicSpellCast,a jump into the bank; callers call that (doors.csv)
+C0:001E,StatusDoorPairTouch,merged,StatusSpellLand (JP: StatusSpellStrikes),a jump into the bank; callers call that (doors.csv)
+C0:0021,StatusDoorPartyClear,merged,StatusPartyClear,a jump into the bank; callers call that (doors.csv)
+C0:0024,StatusDoorPairRelease,merged,StatusChestSpring,a jump into the bank; callers call that (doors.csv)
+C0:0027,StatusDoorMessage,merged,TextSayEnemyAttack,a jump into the bank; callers call that (doors.csv)
+C0:002A,StatusDoorEffectOnActor,merged,StatusItemUse,a jump into the bank; callers call that (doors.csv)
+C0:002D,StatusDoorActorStruck,merged,StatusActorTurn,a jump into the bank; callers call that (doors.csv)
+C0:0030,StatusDoorNewGame,merged,SaveNewGameBags,a jump into the bank; callers call that (doors.csv)
+C0:0033,StatusDoorNothing,merged,its callers,a jump into the bank to an empty routine; the calls are left out (doors.csv)
+C0:0036,StatusDoorActorUpdate,merged,StatusActorUpdate,a jump into the bank; callers call that (doors.csv)
+C0:0039,StatusDoorActorBuild,merged,StatusHeroBuild,a jump into the bank; callers call that (doors.csv)
+C0:003C,StatusDoorActorMarkUpdate,merged,StatusEnemyUpdate,a jump into the bank; callers call that (doors.csv)
+C0:003F,EnemyDoorLoadValues,merged,EnemySetUpRecord,a jump into the bank; callers call that (doors.csv)
+C0:0045,StatusDoorMapStart,merged,StatusVariablesClear,a jump into the bank; callers call that (doors.csv)
+C0:0048,RingDoorEventFirst,merged,RingShopBuy,a jump into the bank; callers call that (doors.csv)
+C0:004B,RingDoorEventSecond,merged,RingShopSell,a jump into the bank; callers call that (doors.csv)
+C0:004E,RingDoorEventThird,merged,RingForge,a jump into the bank; callers call that (doors.csv)
+C0:0051,RingDoorDirectAction,merged,SaveBagAdd,a jump into the bank; callers call that (doors.csv)
+C0:0054,StatusDoorPairExtra,merged,MagicSpellReach,a jump into the bank; callers call that (doors.csv)
+C0:0057,StatusDoorMoney,merged,StatusMoneyAdd or StatusMoneyPay,a jump into the bank; callers call that (doors.csv)
+C0:005A,StatusDoorPartyWeapons,merged,StatusPartyWeapons,a jump into the bank; callers call that (doors.csv)
+C0:005D,StatusDoorMessageFrame,merged,TextQueueShowNext,a jump into the bank; callers call that (doors.csv)
+C0:0060,StatusDoorFightReset,merged,TextQueueReset,a jump into the bank; callers call that (doors.csv)
+C0:0063,StatusDoorWeaponValue,merged,StatusSkillPercent,a jump into the bank; callers call that (doors.csv)
+C0:0066,StatusDoorActorCopy,merged,StatusChestOpen,a jump into the bank; callers call that (doors.csv)
+C0:006C,StatusDoorActorSetKind,merged,StatusActorSetWeapon,a jump into the bank; callers call that (doors.csv)
+C0:006F,StatusDoorActorEnd,merged,StatusEnemyBeaten,a jump into the bank; callers call that (doors.csv)
+C0:0072,StatusDoorPlayers,merged,StatusPlaceMark,a jump into the bank; callers call that (doors.csv)
+C0:0075,TitleDoorFromEvent,merged,BootTitleSecond,a jump into the bank; callers call that (doors.csv)
+C0:0080,TextGateInit,merged,TextInit,a jump into the bank; callers call that (doors.csv)
+C0:0083,TextGateTalkFrame,merged,TextTalkFrame,a jump into the bank; callers call that (doors.csv)
+C0:0086,TextGateScreenUpdate,merged,TextFrameEnd,a jump into the bank; callers call that (doors.csv)
+C0:0089,MenuGateTitleChoice,merged,MenuTitleChoice,a jump into the bank; callers call that (doors.csv)
+C0:008C,SaveGateMenu,merged,SaveMenuOpen,a jump into the bank; callers call that (doors.csv)
+C0:008F,MenuGateOpen,merged,MenuRun,a jump into the bank; callers call that (doors.csv)
+C0:0092,TextDoorMessageFrame,merged,TextMessageFrame,a jump into the bank; callers call that (doors.csv)
+C0:0095,TextDoorReset,merged,TextResetSteps,a jump into the bank; callers call that (doors.csv)
+C0:0098,TextDoorClearAll,merged,TextClearAll,a jump into the bank; callers call that (doors.csv)
+C0:009B,TitleGateFromEvent,merged,BootTitleSecond,a jump into the bank; callers call that (doors.csv)
+C0:009F,FlightDoorTextActor,merged,FlightTextActorSetUp,a jump into the bank; callers call that (doors.csv)
+C0:00A2,FlightDoorTextActorFrame,merged,its callers,a jump into the bank to an empty routine; the calls are left out (doors.csv)
+C0:00A5,FlightTextActorStart,converted,src/menu/text_start.c,
+C0:00B9,FlightTextActorFrame,merged,FlightTextActorSetUp,empty
+C0:00BA,SaveMenuOpen,converted,src/menu/text_start.c,
+C0:00C9,MenuTitleChoice,converted,src/menu/text_start.c,
+C0:0E40,TextInit,converted,src/menu/text_start.c,
+C0:0E8D,WindowLoadSkinColours,converted,src/menu/text_start.c,
+C0:0EBF,TextResetSteps,converted,src/menu/text_start.c,
+C0:0FAA,MenuClearForTitle,converted,src/menu/text_start.c,
+C0:0FD5,SoundLeaveTitleMenu,converted,src/menu/text_start.c,
+C0:0FE1,TextRestartAsTalk,converted,src/menu/text_script.c,
+C0:1024,FlightTextActorSetUp,converted,src/menu/text_start.c,
+C0:1063,TextClearAll,converted,src/menu/text_start.c,
+C0:0113,TextMessageFrame,converted,src/menu/text_script.c,
+C0:012C,TextTalkFrame,converted,src/menu/text_script.c,
+C0:0165,TextScriptFrame,converted,src/menu/text_script.c,
+C0:0D8B,WindowLoadPlace,converted,src/menu/text_script.c,
+C0:0F08,TextKeepPlace,converted,src/menu/text_script.c,
+C0:0F2C,TextGoBackToPlace,converted,src/menu/text_script.c,
+C0:0F59,TextOrderCloseMoney,converted,src/menu/text_script.c,
+C0:0F6C,TextOrderOpenMoney,converted,src/menu/text_script.c,
+C0:0F7D,TextTurnToMoney,converted,src/menu/text_script.c,
+C0:0F86,TextTurnReturn,merged,turn_to_money,empty
+C0:0F87,TextOrderPrintMoney,converted,src/menu/text_script.c,
+C0:0FFA,TextAskScreenUpdate,converted,src/menu/text_script.c,
+C0:111A,TextOrderLetters,converted,src/menu/text_print.c,
+C0:113F,TextStepReadLine,converted,src/menu/text_print.c,
+C0:1150,TextStepLoadLetters,converted,src/menu/text_print.c,
+C0:1157,TextStepLoadMarks,converted,src/menu/text_print.c,
+C0:115E,TextStepFourth,converted,src/menu/text_print.c,
+C0:1165,TextStepFifth,converted,src/menu/text_print.c,
+C0:1175,TextStepShow,converted,src/menu/text_print.c,
+C0:118B,TextStepShowMore,converted,src/menu/text_print.c,
+C0:1197,TextShowWholeLine,converted,src/menu/text_typing.c,
+C0:11AA,TextAskWindowSend,converted,src/menu/text_print.c,
+C0:199F,TextReadLineKana,converted,src/menu/text_reader.c,
+C0:16B8,TextReadLine,converted,src/menu/text_reader.c,
+C0:179E,TextLineFull,converted,src/menu/text_reader.c,
+C0:17B0,TextMarkEnd,converted,src/menu/text_reader.c,
+C0:17BA,TextKeepPointer,converted,src/menu/text_reader.c,
+C0:1ACA,TextPutRun,converted,src/menu/text_reader.c,
+C0:1AE3,TextPutSingle,converted,src/menu/text_reader.c,
+C0:17C7,TextPutChar,converted,src/menu/text_reader.c,
+C0:1804,TextCodeEnemyName,converted,src/menu/text_reader.c,
+C0:1806,TextInsertEnemyName,converted,src/menu/text_reader.c,
+C0:1811,TextCodeThingName,converted,src/menu/text_reader.c,
+C0:1813,TextInsertThingName,converted,src/menu/text_reader.c,
+C0:181E,TextCodeSpellName,converted,src/menu/text_reader.c,
+C0:1820,TextInsertSpellName,converted,src/menu/text_reader.c,
+C0:182B,TextCodePersonName,converted,src/menu/text_reader.c,
+C0:182D,TextInsertPersonName,converted,src/menu/text_reader.c,
+C0:1877,TextCodeNothing,converted,src/menu/text_reader.c,
+C0:1878,TextCodeChoicesClear,converted,src/menu/text_reader.c,
+C0:1883,TextCodeColumnWide,converted,src/menu/text_reader.c,
+C0:1893,TextCodeColumn,converted,src/menu/text_reader.c,
+C0:189D,TextCodeChoice,converted,src/menu/text_reader.c,
+C0:18BA,TextCodeChoicesEnd,converted,src/menu/text_reader.c,
+C0:18FB,TextSetColumn,converted,src/menu/text_reader.c,
+C0:190A,TextInsertNameWide,converted,src/menu/text_reader.c,
+C0:190C,TextInsertName,converted,src/menu/text_reader.c,
+C0:18E2,TextUnpackRows,converted,src/menu/text_font.c,
+C0:1663,TextUnpackNothing,merged,TextLoadLetters,empty
+C0:1664,TextDrawLine,converted,src/menu/text_font.c,
+C0:15B9,TextBorderUpDown,converted,src/menu/text_font.c,
+C0:162C,TextBorderSides,converted,src/menu/text_font.c,
+C0:13A0,TextShowNextKana,converted,src/menu/text_typing.c,
+C0:13A0,TextShowNextChar,converted,src/menu/text_typing.c,
+C0:13A3,TextCountChar,converted,src/menu/text_typing.c,
+C0:13CD,TextNextLine,converted,src/menu/text_typing.c,
+C0:13FC,TextCountDone,merged,count_letter,empty; src/menu/text_typing.c
+C0:13FD,TextPutTiles,converted,src/menu/text_typing.c,the Japanese routine of this place is keep_edge in the same file
+C0:144D,TextTakeKana,converted,src/menu/text_typing.c,
+C0:1461,TextTakeKanaFirst,converted,src/menu/text_typing.c,
+C0:1496,TextTakeKanaSecond,converted,src/menu/text_typing.c,
+C0:14C0,TextTakeKanaThird,converted,src/menu/text_typing.c,
+C0:14EA,TextTakeKanaFourth,converted,src/menu/text_typing.c,
+C0:1506,TextPutTwoColumns,converted,src/menu/text_typing.c,
+C0:1509,TextPutTileColumn,converted,src/menu/text_typing.c,
+C0:153D,TextReadOnTwoPairs,converted,src/menu/text_typing.c,
+C0:154C,TextCutColumn,converted,src/menu/text_typing.c,
+C0:155E,TextFillUpperTile,converted,src/menu/text_typing.c,
+C0:157C,TextFillLowerTile,converted,src/menu/text_typing.c,
+C0:1431,TextPrepareChar,converted,src/menu/text_typing.c,
+C0:15B5,TextCopyKana,converted,src/menu/text_typing.c,
+C0:1450,TextSizeChar,converted,src/menu/text_typing.c,
+C0:146A,TextCopyChar,converted,src/menu/text_typing.c,
+C0:1479,TextPrepareLine,converted,src/menu/text_typing.c,
+C0:14C6,TextCopyTiles,engine,video_tiles,copied the tiles to where the DMA read them; they are shown from text.drawn
+C0:14DB,TextClearTile,converted,src/menu/text_sprite_page.c,
+C0:1936,TextSetSendSize,engine,video_tiles,set the length of the DMA; it is an argument of the call
+C0:1BBD,WindowPutEmptyTile,converted,src/menu/text_typing.c,
+C0:1BC0,WindowPutTile,converted,src/menu/text_typing.c,
+C0:11B6,TextSpritesNextBlock,converted,src/menu/text_sprite_page.c,
+C0:11CA,TextStepDone,merged,TextAskWindowSend,empty
+C0:11CB,TextSpritesCutBlock,converted,src/menu/text_sprite_page.c,
+C0:1235,TextSpritesCopyTiles,converted,src/menu/text_sprite_page.c,
+C0:1257,TextSpritesReadOn,converted,src/menu/text_sprite_page.c,
+C0:126F,TextNextStep,converted,src/menu/text_print.c,
+C0:12BE,TextPageDone,converted,src/menu/text_print.c,
+C0:12FF,TextPageTurn,converted,src/menu/window_close.c,
+C0:1322,TextSpritesReport,converted,src/menu/text_sprite_page.c,
+C0:133C,TextSpritesPlace,converted,src/menu/text_sprite_page.c,
+C0:193F,TextStartPage,converted,src/menu/text_print.c,
+C0:197C,TextStartLine,converted,src/menu/text_print.c,
+C0:1A46,ChoiceRunStep,converted,src/menu/text_choice.c,
+C0:1A52,ChoiceStart,converted,src/menu/text_choice.c,
+C0:1A76,ChoiceWait,converted,src/menu/text_choice.c,
+C0:1A7A,ChoiceEnd,converted,src/menu/text_choice.c,
+C0:1A96,ChoiceReadPad,converted,src/menu/text_choice.c,
+C0:1ACF,ChoiceConfirm,converted,src/menu/text_choice.c,
+C0:1AF1,ChoiceCancel,converted,src/menu/text_choice.c,
+C0:1B20,ChoiceLeft,converted,src/menu/text_choice.c,
+C0:1B3B,ChoiceRight,converted,src/menu/text_choice.c,
+C0:1B55,ChoiceTurnMark,converted,src/menu/text_choice.c,
+C0:1BA5,MenuSoundConfirm,converted,src/menu/text_choice.c,
+C0:1BAA,MenuSoundCursor,converted,src/menu/text_choice.c,
+C0:1BAF,MenuSoundCancel,converted,src/menu/text_choice.c,
+C0:1BB2,MenuSoundPlay,converted,src/menu/text_choice.c,
+C0:1999,TextPrepareMoney,converted,src/menu/text_money.c,
+C0:19C7,TextMoneyDigits,converted,src/menu/text_money.c,
+C0:0229,TextOrderOpenWindow,converted,src/menu/window_open.c,
+C0:090F,WindowOpenStart,converted,src/menu/window_open.c,
+C0:0968,WindowLoadColours,converted,src/menu/window_open.c,
+C0:09BA,WindowLoadTiles,converted,src/menu/window_open.c,
+C0:0A34,WindowOpenSquare,converted,src/menu/window_open.c,
+C0:0A8D,WindowOpenGrowSides,converted,src/menu/window_open.c,
+C0:0B4F,WindowOpenFrameRows,converted,src/menu/window_open.c,
+C0:0C2A,WindowOpenGrowRows,converted,src/menu/window_open.c,
+C0:0D51,WindowOpenEnd,converted,src/menu/window_open.c,
+C0:0DFC,WindowLoadPalette,converted,src/menu/window_open.c,
+C0:0611,TextOrderCloseWindow,converted,src/menu/window_close.c,
+C0:062A,WindowClearUpperHalf,converted,src/menu/window_close.c,
+C0:0638,WindowClearLowerHalf,converted,src/menu/window_close.c,
+C0:0644,WindowClearRows,converted,src/menu/window_close.c,
+C0:06A8,WindowClearEnd,converted,src/menu/window_close.c,
+C0:06DA,WindowCloseFlight,converted,src/menu/window_flight.c,
+C0:06EA,WindowCloseShrinkRows,converted,src/menu/window_close.c,
+C0:07E0,WindowCloseFlatten,converted,src/menu/window_close.c,
+C0:0844,WindowCloseShrinkSides,converted,src/menu/window_close.c,
+C0:089E,WindowCloseSquare,converted,src/menu/window_close.c,
+C0:08C3,WindowCloseEnd,converted,src/menu/window_close.c,
+C0:0B1D,WindowPullRightColumn,converted,src/menu/window_close.c,
+C0:0B36,WindowPullLeftColumn,converted,src/menu/window_close.c,
+C0:0261,WindowFlightStart,converted,src/menu/window_flight.c,
+C0:02BD,WindowFlightFrameRow,converted,src/menu/window_flight.c,
+C0:0348,WindowFlightInside,converted,src/menu/window_flight.c,
+C0:040F,WindowFlightPause,converted,src/menu/window_flight.c,
+C0:0413,WindowFlightSideTile,converted,src/menu/window_flight.c,
+C0:0435,WindowFlightEmptyTile,converted,src/menu/window_flight.c,
+C0:044C,WindowFlightBackground,converted,src/menu/window_flight.c,
+C0:0478,WindowFlightFrameTiles,converted,src/menu/window_flight.c,
+C0:04D0,WindowFlightTile,converted,src/menu/window_flight.c,
+C0:04E2,WindowFlightTilePlain,converted,src/menu/window_flight.c,
+C0:0515,WindowFlightTileUpsideDown,converted,src/menu/window_flight.c,
+C0:054D,WindowFlightTileMirrored,converted,src/menu/window_flight.c,
+C0:0583,WindowFlightTileTurned,converted,src/menu/window_flight.c,
+C0:05C3,WindowFlightLoadColours,converted,src/menu/window_flight.c,
+C0:0D7F,WindowSetStripLength,merged,show_strip,the length is in the call of video_send; src/menu/window_flight.c
+C0:0E2A,WindowMirrorByte,converted,src/menu/window_flight.c,
+C0:2443,WindowDrawList,converted,src/menu/window_draw.c,
+C0:248F,WindowDraw,converted,src/menu/window_draw.c,
+C0:24E3,WindowDrawInside,converted,src/menu/window_draw.c,
+C0:2523,WindowSkipInside,converted,src/menu/window_draw.c,
+C0:2870,WindowFillLetterGrid,dead,,only in the Japanese program; nothing calls it: neither its name nor C0:2870 is in any other routine or table of src/som or asm/som
+C0:2533,WindowFillInside,converted,src/menu/window_draw.c,
+C0:2556,WindowDrawTop,converted,src/menu/window_draw.c,
+C0:2576,WindowDrawBottom,converted,src/menu/window_draw.c,
+C0:2596,WindowDrawEdge,converted,src/menu/window_draw.c,
+C0:2626,WindowPieceTinted,converted,src/menu/window_draw.c,
+C0:2642,WindowPiecePad,converted,src/menu/window_draw.c,
+C0:266D,WindowPieceFour,converted,src/menu/window_draw.c,
+C0:267B,WindowPieceFive,converted,src/menu/window_draw.c,
+C0:2689,WindowPieceSix,converted,src/menu/window_draw.c,
+C0:2697,WindowPieceSeven,converted,src/menu/window_draw.c,
+C0:26A5,WindowPieceGauge,converted,src/menu/window_draw.c,
+C0:26B3,WindowPieceBoard,converted,src/menu/window_draw.c,
+C0:26FC,WindowBoardSquare,converted,src/menu/window_draw.c,
+C0:272B,WindowDrawPiece,converted,src/menu/window_draw.c,
+C0:2169,TextWidenFrameTiles,converted,src/menu/menu_text.c,
+C0:2191,TextWidenByte,converted,src/menu/menu_text.c,
+C0:21BE,TextLoadFrameTiles,converted,src/menu/menu_text.c,
+C0:21DB,MenuDrawScreen,converted,src/menu/menu_text.c,
+C0:21F9,MenuDrawMap,converted,src/menu/menu_text.c,
+C0:2227,TextMakeLabels,converted,src/menu/menu_text.c,
+C0:2293,TextMakeHelp,converted,src/menu/menu_text.c,
+C0:266E,TextMakeMenuLine,converted,src/menu/menu_text.c,
+C0:2354,TextMakeMenuLineUs,converted,src/menu/menu_text.c,
+C0:2366,TextLettersToTiles,converted,src/menu/menu_text.c,
+C0:268B,TextLetterToFourTiles,converted,src/menu/menu_text.c,
+C0:2387,TextLetterToTiles,converted,src/menu/menu_text.c,
+C0:23AD,TextLetterMargins,converted,src/menu/menu_text.c,
+C0:23CF,TextPlaceLabels,converted,src/menu/menu_text.c,
+C0:2985,TextHideMagicLabel,converted,src/menu/menu_text.c,
+C0:29A5,TextMakeMemberName,converted,src/menu/menu_text.c,

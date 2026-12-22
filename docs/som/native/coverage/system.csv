@@ -1,0 +1,122 @@
+id,name,outcome,where,note
+C0:8000,MenuReadPadsDoor,merged,src/engine/pads.c,into ScreenReadPads
+C0:8004,BootRestartFar,merged,src/sprite/unpacker.c,into BootTitleFirst
+C0:800C,BootEnterGame,converted,src/engine/boot_game.c,
+C0:87C4,ScreenSwitchOff,converted,src/engine/boot_game.c,
+C0:87E0,FlightReadPads,converted,src/engine/pads.c,
+C1:EC46,EventOrderFlagUp,converted,src/engine/event_flags.c,
+C1:EC7F,EventOrderFlagDown,converted,src/engine/event_flags.c,
+C1:EC8D,EventSetFlagAndRun,converted,src/engine/event_flags.c,as set_flag(); each order goes on by its answer
+C1:EE8C,EventOrderFlagSet,converted,src/engine/event_flags.c,
+C1:F140,EventOrderIfFlag,converted,src/engine/event_flags.c,
+C1:F16F,EventOrderFlagBits,converted,src/engine/event_flags.c,
+C1:F175,EventFlagBits,converted,src/engine/event_flags.c,
+C1:F1BE,EventPassFive,dead,,"nothing calls it, in the C nor in the asm"
+C1:F1C6,EventGoOnAt,merged,src/engine/event_flags.c,into EventOrderFlagBits
+C1:F1CF,EventOrderTwoFlags,converted,src/engine/event_flags.c,its mistake with a result of 0 is kept
+C2:C757,EventFlagInRange,converted,src/engine/event_flags.c,
+C2:A943,ObjectFindOtherHero,converted,src/engine/hero_change.c,
+C2:A9F4,ObjectHeroIsTaken,converted,src/engine/hero_change.c,
+C0:B710,ObjectSteerHero,converted,src/engine/hero_pads.c,
+C0:B799,ObjectActOnButtons,converted,src/engine/hero_pads.c,
+C0:B851,ObjectTalkOrStrike,converted,src/engine/hero_pads.c,
+C0:B9B6,MapLeaveWalkEnds,converted,src/engine/map_leave.c,
+C0:B9C5,MapLeaveStart,converted,src/engine/map_leave.c,
+C0:BAD5,MapLeaveDoorSound,converted,src/engine/map_leave.c,
+C0:BB11,ObjectAskSoundAtPlace,converted,src/engine/map_leave.c,
+C0:BB27,ObjectAskSoundIfPlayer,converted,src/engine/map_leave.c,
+C0:BB32,MapLeaveOpenDoor,converted,src/engine/map_leave.c,
+C0:BBD1,MapLeaveTakenBack,converted,src/engine/map_leave.c,
+C0:BC01,MapLeaveForFlight,converted,src/engine/map_leave.c,
+C1:CBCB,MapNoteReturnFar,merged,src/engine/map_return.c,into MapNoteReturn
+C1:CBCF,MapNoteReturnAndKeep,converted,src/engine/map_return.c,
+C1:CBEA,MapNoteReturn,converted,src/engine/map_return.c,
+C1:CCBA,MapNoteObjectPlace,merged,src/engine/object_appear.c,"into ObjectWritePlace, which does the same; MapNoteReturn calls it"
+C1:CCF5,MapRecallReturn,converted,src/engine/map_return.c,
+C1:CD17,MapScrollAsNoted,converted,src/engine/map_return.c,
+C0:B03F,MapRun,converted,src/engine/map_run.c,
+C0:B08C,MapRunFrame,converted,src/engine/map_run.c,
+C0:B0D3,MapRunShare,converted,src/engine/map_run.c,
+C0:B102,MapReleaseHold,converted,src/engine/map_run.c,
+C0:B4FE,MapCheckLeaving,converted,src/engine/map_run.c,
+CF:FE00,ScreenFetchPadWords,engine,src/input/controls.c,the engine reads keyboard and controllers; ScreenFetchPads takes what they hold
+CF:FE70,ScreenFindPadAdapter,engine,src/input/controls.c,controls_connected() tells of a third controller
+CF:FF2A,ScreenReadPadAdapter,engine,src/input/controls.c,as ScreenFetchPadWords; the pads 4 and 5 were never used
+C0:939F,ScreenReadPadsFar,merged,src/engine/pads.c,into ScreenReadPads
+C0:93B3,BootRestartFromPads,merged,src/engine/pads.c,into ScreenReadPads
+C0:93B9,ScreenReadPads,converted,src/engine/pads.c,
+C0:9434,ScreenTurnPads,merged,src/engine/pads.c,into ScreenTurnPad
+C0:9476,ScreenTurnPad,converted,src/engine/pads.c,
+C0:951C,ScreenFetchPads,converted,src/engine/pads.c,
+C0:B136,PlayerObeyMenuButtons,converted,src/engine/player_buttons.c,
+C0:B69C,PlayerSteerHeroes,converted,src/engine/player_buttons.c,
+C0:BCF3,HeroChangeForPlayer,converted,src/engine/player_change.c,
+C0:BD3D,HeroTakeOver,converted,src/engine/player_change.c,
+C0:BD91,HeroLetGoFirst,merged,src/engine/player_change.c,into HeroLetGo
+C0:BD98,HeroLetGoSecond,merged,src/engine/player_change.c,into HeroLetGo
+C0:BD9F,HeroLetGoThird,merged,src/engine/player_change.c,into HeroLetGo
+C0:BDA4,HeroLetGo,converted,src/engine/player_change.c,
+C0:BDB0,HeroStartOwnAction,converted,src/engine/player_change.c,
+C0:BDBB,PartyJoinOrLeaveFar,merged,src/engine/player_change.c,into PartyJoinOrLeave
+C0:BDC5,PartyJoinOrLeave,converted,src/engine/player_change.c,
+C0:BDC9,PartyJoinRefused,merged,src/engine/player_change.c,"into PartyJoinOrLeave; an empty routine, only a way out"
+C0:BDCA,PartyJoinOrLeaveAndShow,merged,src/engine/player_change.c,into PartyJoinOrLeave
+C0:BDD0,PartyJoinOrLeaveStep,merged,src/engine/player_change.c,into PartyJoinOrLeave; its mistake with the third hero is kept
+C0:BF38,HeroShowPlayers,converted,src/engine/player_change.c,
+C0:BF73,HeroShowPlayer,converted,src/engine/player_change.c,
+C2:B665,PlayerRunAll,converted,src/engine/player_run.c,
+C2:B6CD,PlayerRunOne,converted,src/engine/player_run.c,
+C0:55EC,EnemySetUpRecord,converted,src/menu/record_setup.c,
+C0:5745,SaveNewGameBags,converted,src/menu/record_setup.c,
+C7:5BCA,SaveCheckSlots,converted,src/save/save.c,
+C7:5BDA,SaveCheckMarks,merged,src/save/save.c,into SaveCheckSlots
+C7:5C04,SaveCheckMark,merged,src/save/save.c,into SaveCheckSlots
+C7:5C1F,SaveCheckSums,merged,src/save/save.c,into SaveCheckSlots
+C7:5C3B,SaveCheckSum,merged,src/save/save.c,into SaveCheckSlots
+C7:5C74,SaveCompareCopies,merged,src/save/save.c,into SaveCheckSlots; the original writes over what it finds
+C7:5CDC,SaveAddUp,converted,src/save/save.c,
+C7:5D00,SaveFindShownSlot,converted,src/save/save.c,
+C7:51C2,SaveClearGame,converted,src/save/save.c,
+C7:557A,SaveLoadSlot,converted,src/save/save.c,
+C7:583C,SavePickCopy,converted,src/save/save.c,
+C7:587A,SaveLoadBlock,merged,src/save/save_slot.c,into SaveWriteBlock
+C7:588B,SaveLoadFlags,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:58A8,SaveLoadHeads,merged,src/save/save_slot.c,into SaveWriteHeads
+C7:58D1,SaveLoadThree,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:58EB,SaveLoadLastWord,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:58FA,SaveLoadLeader,merged,src/save/save_slot.c,into SaveWriteLeader
+C7:5906,SaveLoadSeventeen,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:591A,SaveLoadEight,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:592E,SaveLoadPair,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:593C,SaveLoadSum,merged,src/save/save.c,into SaveLoadSlot
+C7:5948,SaveLoadGrids,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:5F4A,SaveStartNewGame,converted,src/save/save.c,
+C0:29FC,StatusCountMana,converted,src/save/save_slot.c,
+C0:2A14,SaveCountMana,converted,src/save/save_slot.c,
+C7:55D6,SaveWriteSlot,converted,src/save/save.c,
+C7:5618,SaveWriteNumber,converted,src/save/save.c,
+C7:5653,SaveShareNumber,converted,src/save/save.c,
+C7:5682,SaveFindNumber,converted,src/save/save.c,
+C7:56A9,SaveWriteMarks,converted,src/save/save.c,its mistake with the second copy is kept
+C7:56D0,SaveWriteLastWord,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:56E1,SaveWriteBlock,converted,src/save/save_slot.c,
+C7:56F6,SaveWriteFlags,converted,src/save/save_slot.c,
+C7:571E,SaveWriteHeads,converted,src/save/save_slot.c,
+C7:5731,SaveWriteThree,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:574F,SaveWriteLeader,converted,src/save/save_slot.c,
+C7:576F,SaveWriteSeventeen,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:5787,SaveWriteTwelve,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:579F,SaveWritePair,merged,src/save/save_slot.c,"in move_game(), which goes both ways"
+C7:57B1,SaveWriteSix,merged,src/save/save_slot.c,into SaveWriteHeads
+C7:57C6,SaveFindChosenSlot,merged,src/save/save.c,into SaveWriteSlot
+C1:26FB,SpriteRandom,converted,src/sprite/random_and_bits.c,
+C1:2710,SpriteHighestBit,converted,src/sprite/random_and_bits.c,
+C1:2729,SpriteSpareHighestBit1,dead,,"nothing calls it, in the C nor in the asm"
+C1:275A,SpriteSpareRandom1,dead,,"nothing calls it, in the C nor in the asm"
+C1:276F,SpriteSpareHighestBit2,dead,,"nothing calls it, in the C nor in the asm"
+C1:279F,SpriteSpareRandom2,dead,,"nothing calls it, in the C nor in the asm"
+C1:27B4,SpriteSpareHighestBit3,dead,,"nothing calls it, in the C nor in the asm"
+C1:4C30,BootUnpack,engine,tools/convert.py,unpack(): the converter unpacks; the game never sees packed data
+C1:4CE5,BootTitleFirst,converted,src/sprite/unpacker.c,
+C1:4CFA,BootTitleSecond,converted,src/sprite/unpacker.c,
+C1:4D0F,BootTitleUnpack,engine,tools/convert.py,the title is code of its own; its data are unpacked by the converter

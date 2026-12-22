@@ -1,0 +1,123 @@
+id,name,outcome,where,note
+C2:30C2,SoundActorOrderOne,merged,src/audio/sound.c: SoundPlaySong,order 1 with the echo setting 4 and the volumes 0 and 15
+C2:30E3,SoundActorEffect,converted,src/audio/sound.c,SoundPlayEffect; one that moves across goes through sound_send
+C2:30FD,SoundActorOrderPlain,dead,,"no caller in src/som, asm/som or config/som"
+C2:310A,SoundActorOrderEighty,converted,src/audio/sound.c,SoundFadeMusic
+D0:CEDF,RingSoundPlay,converted,src/audio/sound.c,ring_sound
+D0:CEF8,RingSoundTarget,converted,src/audio/sound.c,
+D0:CF00,RingSoundRefuse,converted,src/audio/sound.c,
+D0:CF08,RingSoundAccept,converted,src/audio/sound.c,
+D0:CF10,RingSoundTurn,converted,src/audio/sound.c,
+D0:CF18,RingSoundOpen,converted,src/audio/sound.c,
+D0:CF20,RingSoundComeIn,converted,src/audio/sound.c,
+D0:CF28,ShopRingSoundTrade,converted,src/audio/sound.c,
+D0:CF30,RingSoundEndIn,converted,src/audio/sound.c,
+D0:CF38,RingSoundEndOut,converted,src/audio/sound.c,
+D0:CF40,RingSoundEnemyMarked,converted,src/audio/sound.c,
+C3:0198,SoundPlaySong,converted,src/audio/sound.c,
+C3:060A,SoundSendEcho,engine,nshvc_music_send,the setting goes with the order; songs.c takes it from data.echo_settings
+C3:067E,SoundSendEffects,engine,SET_EFFECTS,the effects are always there: a long song does not run over them
+C3:0000,SoundStartDoor,merged,src/audio/sound.c: SoundStart,
+C3:0004,SoundOrderDoor,merged,src/audio/sound.c: sound_send,
+C3:0160,SoundOrder,merged,src/audio/sound.c: sound_send,
+C3:0175,SoundTakeOrder,converted,src/audio/sound.c,sound_send
+C3:018D,SoundOrderEnd,engine,a return,only put back registers for the caller
+C3:059F,SoundSendCommand,merged,src/audio/sound.c: sound_send,the song before is not noted: nothing reads it
+C3:05F3,SoundReadyOrder,merged,src/audio/sound.c: sound_send,
+C3:05E0,SoundUnusedSum,dead,,"no caller in src/som, asm/som or config/som; not about sound"
+C3:002C,SoundStart,converted,src/audio/sound.c,
+C3:005D,SoundStopLeftOver,merged,src/audio/sound.c: SoundStart,
+C3:007E,SoundUpload,merged,src/audio/sound.c: sound_init,what it does in the driver is in DriverStart
+SPC:0CAF,PollCommand,merged,src/audio/driver/driver.c: take_order,the queue is read in sound_tick
+SPC:0FF9,RunControlCommand,merged,src/audio/driver/driver.c: take_order,
+SPC:111F,SetMono,converted,src/audio/driver/driver.c,
+SPC:112C,StopSounds,converted,src/audio/driver/driver.c,
+SPC:117A,MuteVoices,converted,src/audio/driver/driver.c,
+SPC:1181,ArmSongJump,converted,src/audio/driver/driver.c,
+SPC:1185,SwapEffectSides,merged,src/audio/driver/driver.c: take_order,
+SPC:118E,PauseSounds,converted,src/audio/driver/driver.c,
+SPC:12AC,SetFastForward,converted,src/audio/driver/driver.c,
+SPC:12C6,SetLevelReport,dead,,only switches ReportLevels
+SPC:12DD,NoCommand,merged,src/audio/driver/driver.c: take_order,
+SPC:061B,WriteDsp,engine,the engine's sound calls,a register write
+SPC:12DE,BeginEchoDelay,merged,src/audio/driver/songs.c: clear_echo,the engine has the buffer
+SPC:132F,FinishEchoDelay,merged,src/audio/driver/songs.c: begin_tracks,the engine has the buffer
+SPC:0E10,PlayEffect,converted,src/audio/driver/effects.c,
+SPC:0EF6,PlaySystemSound,converted,src/audio/driver/effects.c,
+SPC:0F11,PlayOnOneVoice,converted,src/audio/driver/effects.c,
+SPC:0F91,PrepareEffectPan,converted,src/audio/driver/effects.c,
+SPC:0FCE,FindPlayingEffect,converted,src/audio/driver/effects.c,
+SPC:138E,ReportLevels,dead,,"its only result is bytes in the ports; the game reads those only in src/som/sound for its handshakes, so nothing is heard or seen of it. Order $FF does nothing here"
+SPC:0200,DriverStart,converted,src/audio/driver/driver.c,
+SPC:0279,MainLoop,converted,src/audio/driver/driver.c,step and sound_tick
+SPC:02F7,TickTracks,converted,src/audio/driver/driver.c,
+SPC:04ED,WorkOutPitch,converted,src/audio/driver/voices.c,
+SPC:0620,SetTempo,converted,src/audio/driver/track_commands.c,
+SPC:062D,FadeTempo,converted,src/audio/driver/track_commands.c,
+SPC:0665,SetSongVolume,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:09B4,SetFullVolumeInstrument,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:0CF1,PlaySong,converted,src/audio/driver/songs.c,
+SPC:0DE5,ResetTrack,converted,src/audio/driver/songs.c,
+SPC:100F,FadeMusicAndReport,merged,src/audio/driver/songs.c: SetMusicVolume,"the answer in a port is for the game, whose wait for the fade is flow_hold"
+SPC:1011,SetMusicVolume,converted,src/audio/driver/songs.c,
+SPC:1066,SetTempoScale,converted,src/audio/driver/songs.c,
+SPC:10C0,SetPitchScale,converted,src/audio/driver/songs.c,
+SPC:13E5,StepSoundFades,converted,src/audio/driver/songs.c,
+SPC:0905,JumpTrack,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:0917,JumpOnPass,converted,src/audio/driver/track_commands.c,
+SPC:093A,ClearPass,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:0944,StartLoop,converted,src/audio/driver/track_commands.c,
+SPC:096B,EndLoop,converted,src/audio/driver/track_commands.c,
+SPC:0995,JumpIfArmed,converted,src/audio/driver/track_commands.c,
+SPC:0668,SetTrackVolume,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:0674,FadeTrackVolume,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:06B4,SetTrackPan,converted,src/audio/driver/track_commands.c,
+SPC:06E4,FadeTrackPan,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:0737,SetVibrato,merged,src/audio/driver/track_commands.c: set_lfo,
+SPC:0749,StopVibrato,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:074D,SetTremolo,merged,src/audio/driver/track_commands.c: set_lfo,
+SPC:075F,StopTremolo,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:0763,SetPanLoop,converted,src/audio/driver/track_commands.c,
+SPC:07B4,StopPanLoop,converted,src/audio/driver/track_commands.c,
+SPC:0720,SetSlide,converted,src/audio/driver/track_commands.c,
+SPC:072B,AddTranspose,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:072F,SetTranspose,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:07C0,RaiseOctave,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:07C6,LowerOctave,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:07CA,SetOctave,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:0866,SetInstrument,converted,src/audio/driver/track_commands.c,
+SPC:0883,WriteInstrument,converted,src/audio/driver/voices.c,
+SPC:0890,SetAttack,merged,src/audio/driver/track_commands.c: set_envelope,
+SPC:08A0,WriteEnvelope,converted,src/audio/driver/voices.c,
+SPC:08BE,SetDecay,merged,src/audio/driver/track_commands.c: set_envelope,
+SPC:08D1,SetSustainLevel,merged,src/audio/driver/track_commands.c: set_envelope,
+SPC:08E3,SetSustainRate,merged,src/audio/driver/track_commands.c: set_envelope,
+SPC:08F3,ResetEnvelope,merged,src/audio/driver/track_commands.c: set_envelope,
+SPC:09B0,SetDetune,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:07CE,EchoOn,merged,src/audio/driver/track_commands.c: set_echo,
+SPC:07DA,UpdateEcho,converted,src/audio/driver/track_commands.c,
+SPC:07E5,EchoOff,merged,src/audio/driver/track_commands.c: set_echo,
+SPC:07F5,NoiseOn,merged,src/audio/driver/track_commands.c: set_noise,
+SPC:0803,UpdateNoise,converted,src/audio/driver/track_commands.c,
+SPC:081D,NoiseOff,merged,src/audio/driver/track_commands.c: set_noise,
+SPC:0831,SetNoiseFrequency,converted,src/audio/driver/track_commands.c,
+SPC:083F,PitchModOn,merged,src/audio/driver/track_commands.c: set_pitch_mod,
+SPC:084B,UpdatePitchMod,converted,src/audio/driver/track_commands.c,
+SPC:0856,PitchModOff,merged,src/audio/driver/track_commands.c: set_pitch_mod,
+SPC:03B1,StepTrack,converted,src/audio/driver/tracks.c,
+SPC:054E,RunTrackCommand,converted,src/audio/driver/track_commands.c,
+SPC:0562,ReadTrackByte,merged,src/audio/driver/tracks.c: StepTrack,and RunTrackCommand
+SPC:056D,FindNextNote,converted,src/audio/driver/tracks.c,the wrong jump of song 16 track 3 at every fourth time round is not carried: it read leftover sound memory
+SPC:06B0,SkipCommandF6,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:06B3,SkipCommandF5,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:0733,SkipCommandF7,merged,src/audio/driver/track_commands.c: RunTrackCommand,
+SPC:09BC,EndTrack,converted,src/audio/driver/track_commands.c,
+SPC:11EA,ReceiveTransfer,engine,the data sets,songs and samples are not sent
+SPC:1214,ReceiveTriples,engine,nshvc_sample_load,sending of samples
+SPC:1237,ReceiveWords,engine,the data sets,sending of a song and its tables
+SPC:1251,ReceiveBytes,engine,the data sets,the game sends no block of this kind
+SPC:1263,SkipTransfer,engine,the data sets,the game sends no block of this kind
+SPC:1270,MoveBlocks,engine,nshvc_sample_load,moved samples together to make room; all are loaded
+SPC:09DF,StepTrackFades,converted,src/audio/driver/voices.c,
+SPC:0AC0,UpdateVoice,converted,src/audio/driver/voices.c,
+SPC:0C5E,TurnLfo,converted,src/audio/driver/voices.c,

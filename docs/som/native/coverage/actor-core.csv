@@ -1,0 +1,174 @@
+id,name,outcome,where,note
+C2:3224,ActorFindNearestHero,converted,src/actor/actor_aim.c,
+C2:325A,ActorFindFarthestHero,converted,src/actor/actor_aim.c,
+C2:328D,ActorFindAilingHero,dead,,no caller in src/som
+C2:32BC,ActorSpeedUpTowards,converted,src/actor/actor_aim.c,
+C2:3313,ActorSpeedStraightAtHero,converted,src/actor/actor_aim.c,
+C2:3372,ActorSetAttackWait,converted,src/actor/actor_aim.c,
+C2:3A41,ActorLookAtNearestEight,converted,src/actor/actor_aim.c,
+C2:3A52,ActorLookAtNearestFour,converted,src/actor/actor_aim.c,
+C2:3A63,ActorIsOffHeroLines,converted,src/actor/actor_aim.c,
+C2:1394,ActorSetAnimation,converted,src/actor/actor_animation.c,
+C2:13AD,ActorAnimate,converted,src/actor/actor_animation.c,
+C2:13EB,ActorReadAnimation,converted,src/actor/actor_animation.c,
+C2:1425,ActorAnimationCommand,converted,src/actor/animation_commands.c,
+C2:001B,ActorResetAll,converted,src/actor/actor_begin.c,
+C2:0040,ActorSetupBigEnemies,converted,src/actor/actor_begin.c,
+C2:019E,ActorReloadBigEnemy,converted,src/actor/actor_begin.c,
+C2:01E3,ActorReloadColours,converted,src/actor/actor_begin.c,
+C2:0396,ActorMarkGone,converted,src/actor/actor_begin.c,
+C2:0CEA,ActorClearMemory,converted,src/actor/actor_begin.c,
+C2:0D53,ActorMake,converted,src/actor/actor_begin.c,
+C2:023A,ActorShowOneFar,merged,src/actor/actor_display.c,into ActorShowOne
+C2:0250,ActorStepBetweenFar,merged,src/actor/actor_step.c,into ActorStepBetween
+C2:0F91,ActorShowOne,converted,src/actor/actor_display.c,
+C2:102B,ActorPlaceLayer,converted,src/actor/actor_display.c,
+C2:10AC,ActorRunColourOrders,converted,src/actor/actor_display.c,
+C2:0501,ActorWasStruck,converted,src/actor/actor_measure.c,
+C2:051C,ActorTakeSecondMark,converted,src/actor/actor_measure.c,
+C2:08BC,ActorNearnessOfHero,converted,src/actor/actor_measure.c,
+C2:08D9,ActorDistanceSteps,converted,src/actor/actor_measure.c,
+C2:08E3,ActorDistanceToHero,converted,src/actor/actor_measure.c,
+C2:08F1,ActorDistanceToRecord,merged,src/actor/actor_measure.c,into ActorDistanceToHero
+C2:091D,ActorHeroDirection4,converted,src/actor/actor_measure.c,
+C2:0941,ActorHeroDirection8,converted,src/actor/actor_measure.c,
+C2:0965,ActorHeroDirection256,converted,src/actor/actor_measure.c,
+C2:0989,ActorHeroLossUnused,dead,,no caller in src/som
+C2:09B4,ActorOwnLoss,converted,src/actor/actor_measure.c,
+C2:09D6,ActorHeroConditionUnused,dead,,no caller in src/som
+C2:0A25,ActorHeroChargeUnused,dead,,no caller in src/som
+C2:36BC,ActorMoveWhole,converted,src/actor/actor_motion.c,
+C2:36FF,ActorMoveFine,converted,src/actor/actor_motion.c,
+C2:3F4C,ActorMoveFree,converted,src/actor/actor_motion.c,
+C2:1C37,ActorMakePicture,converted,src/actor/actor_picture.c,
+C2:1CA4,ActorMapPieces,converted,src/actor/actor_picture.c,
+C2:1CCF,ActorWriteMapPiece,converted,src/actor/actor_picture.c,
+C2:1E06,ActorReadBoxes,merged,src/actor/actor_picture.c,into ActorMakePicture
+C2:1E80,ActorMakeSprites,converted,src/actor/actor_picture.c,
+C2:1EEB,ActorSpriteAcross,merged,src/actor/actor_picture.c,into piece_place
+C2:1F07,ActorSpriteDown,merged,src/actor/actor_picture.c,into piece_place
+C2:1F25,ActorSpriteLook,converted,src/actor/actor_picture.c,
+C2:1F80,ActorShow,converted,src/actor/actor_picture.c,
+C2:1FB5,ActorWriteSprites,merged,src/actor/actor_picture.c,into ActorShow
+C2:2005,ActorPlaceOnScreen,converted,src/actor/actor_picture.c,
+C2:0A47,ActorMoveChoosing,converted,src/actor/actor_motion.c,
+C2:0A9A,ActorMoveFineUnused,dead,,no caller in src/som
+C2:300B,ActorRandom,converted,src/actor/actor_random.c,
+C2:302C,ActorRandomByte,merged,src/actor/actor_random.c,into random_byte
+C2:3048,ActorRandomStep,merged,src/actor/actor_random.c,into random_byte
+C2:3057,ActorRandomStart,converted,src/actor/actor_random.c,
+C2:206D,ActorPieceInFront,merged,src/actor/actor_picture.c,into show_piece
+C2:2081,ActorPieceBehind,merged,src/actor/actor_picture.c,into show_piece
+C2:2095,ActorPieceAcross,merged,src/actor/actor_picture.c,into show_piece
+C2:20C0,ActorPieceDown,merged,src/actor/actor_picture.c,into show_piece
+C2:20ED,ActorPieceTileInFront,merged,src/actor/actor_picture.c,into show_piece
+C2:2150,ActorPieceTileBehind,merged,src/actor/actor_picture.c,into show_piece
+C2:11F4,ActorStep,converted,src/actor/actor_step.c,
+C2:1226,ActorFall,converted,src/actor/actor_step.c,
+C2:133F,ActorStepBetween,converted,src/actor/actor_step.c,
+C2:1A81,ActorAskTiles,converted,src/actor/actor_tiles.c,
+C2:1A91,ActorAskTilesFirst,merged,src/actor/actor_tiles.c,into ActorAskTiles
+C2:1ACA,ActorAskTilesSecond,merged,src/actor/actor_tiles.c,into ActorAskTiles
+C2:1B03,ActorAskBlockFirst,converted,src/actor/actor_tiles.c,
+C2:1B18,ActorAskBlockSecond,merged,src/actor/actor_tiles.c,into ask_block_second
+C2:1B2D,ActorBlockOfTile,converted,src/actor/actor_tiles.c,
+C2:1B41,ActorFindBlockFirst,merged,src/actor/actor_tiles.c,into has_slot
+C2:1B53,ActorFindBlockSecond,merged,src/actor/actor_tiles.c,into has_slot
+C2:1B65,ActorFindSlotFirst,merged,src/actor/actor_tiles.c,into ActorAskBlockFirst
+C2:1B7F,ActorFindSlotSecond,merged,src/actor/actor_tiles.c,into ask_block_second
+C2:1B93,ActorTakeSlotFirst,merged,src/actor/actor_tiles.c,into take_slot
+C2:1BE5,ActorTakeSlotSecond,merged,src/actor/actor_tiles.c,into take_slot
+C2:01F9,ActorRunFrame,converted,src/actor/actor_turns.c,
+C2:0363,ActorBarHeroes,converted,src/actor/actor_walls.c,
+C2:0DB2,ActorRunAll,merged,src/actor/actor_turns.c,into ActorRunFrame
+C2:0DC7,ActorTakeTurn,merged,src/actor/actor_turns.c,into run_routine
+C2:0E21,ActorEndTurn,merged,src/actor/actor_turns.c,into end_turn
+C2:0E36,ActorTurnOver,merged,src/actor/actor_turns.c,into ActorRunFrame
+C2:0E39,ActorNextTurn,merged,src/actor/actor_turns.c,into ActorRunFrame
+C2:0E42,ActorAfterRoutine,merged,src/actor/actor_turns.c,into end_turn
+C2:0E6A,ActorCopyLineTable,converted,src/actor/actor_tiles.c,
+C2:0E9B,ActorNoteDistances,converted,src/actor/actor_turns.c,
+C2:0F27,EnemyCheckBlows,converted,src/actor/actor_turns.c,
+C2:0F59,EnemyShowStruck,converted,src/actor/actor_turns.c,
+C2:0F83,ActorRunRoutine,merged,src/actor/actor_turns.c,into run_routine
+C2:125B,ActorStopHeroes,merged,src/actor/actor_walls.c,into ActorBarHeroes
+C2:12A2,ActorStopHero,merged,src/actor/actor_walls.c,into stop_hero
+C2:12E2,ActorBarHero,merged,src/actor/actor_walls.c,into stop_hero
+C2:152B,ActorSlideDown,converted,src/actor/actor_walls.c,
+C2:1571,ActorSlideAcross,converted,src/actor/actor_walls.c,
+C2:15B7,ActorTouchesWall,converted,src/actor/actor_walls.c,
+C2:1683,ActorNoteSquare,merged,src/actor/actor_walls.c,into ActorTouchesWall
+C2:16B6,ActorTryWall,merged,src/actor/actor_walls.c,into try_wall
+C2:1706,ActorNoteBarredSide,merged,src/actor/actor_walls.c,into try_wall
+C2:1723,ActorTouchesHero,converted,src/actor/actor_walls.c,
+C2:17A9,ActorMeetsHero,converted,src/actor/actor_walls.c,
+C2:2F61,ActorAimVector,converted,src/actor/aim_vector.c,
+C2:2FCC,ActorAimLength,merged,src/actor/aim_vector.c,into ActorAimVector
+C2:1462,AnimationTurnAcross,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:146E,AnimationTurnDown,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:147A,AnimationPlainAcross,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1486,AnimationPlainDown,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1492,AnimationMirrorAcross,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:149E,AnimationMirrorDown,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:14AA,AnimationMove,converted,src/actor/animation_commands.c,
+C2:17E4,AnimationNothing,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:17E7,AnimationGoTo,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:17F0,AnimationSetNumber,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1802,AnimationChange,converted,src/actor/animation_commands.c,
+C2:181A,AnimationSound,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1827,AnimationSetBank,merged,tools/formats/actor_core.py,the link to each picture has its bank
+C2:1834,AnimationRepeat,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:183A,AnimationHeroPose,converted,src/actor/animation_commands.c,
+C2:186C,AnimationPlaceHero,converted,src/actor/animation_commands.c,
+C2:18D6,AnimationHeroPush,converted,src/actor/animation_commands.c,
+C2:1906,AnimationHeroSpeed,converted,src/actor/animation_commands.c,
+C2:1933,AnimationAddActor,merged,src/actor/animation_commands.c,into add_actor
+C2:1978,AnimationReadPlace,merged,src/actor/animation_commands.c,into add_actor
+C2:19CE,AnimationClearLayer,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1A06,AnimationFlickerOn,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1A12,AnimationFlickerOff,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1A1E,AnimationEvent,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1A2A,AnimationSetLine,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1A34,AnimationShiftPicture,merged,src/actor/animation_commands.c,into ActorAnimationCommand
+C2:1A3E,AnimationAddActorAs,merged,src/actor/animation_commands.c,into add_actor
+C2:2E2A,ActorDirectionOf4,converted,src/actor/direction.c,
+C2:2E50,ActorDirectionOf8,converted,src/actor/direction.c,
+C2:2E77,ActorDirectionOf256,converted,src/actor/direction.c,
+C2:2EA0,ActorDirectionWay,merged,src/actor/direction.c,into way_between
+C2:2EAF,ActorDirectionQuarter,merged,src/actor/direction.c,into way_between
+C2:2ECC,ActorDirectionLengths,merged,src/actor/direction.c,into way_between
+C2:2EE3,ActorDirectionPartOf2,merged,src/actor/direction.c,into ActorDirectionOf4
+C2:2EF4,ActorDirectionPartOf3,merged,src/actor/direction.c,into ActorDirectionOf8
+C2:2F1A,ActorDirectionPartOf64,merged,src/actor/direction.c,into ActorDirectionOf256
+C2:2C91,ActorDivideBytes,dead,,only ActorDivideSignedBytes calls it which is dead
+C2:2CBF,ActorDivideWords,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2CE6,ActorDivideLongs,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2D2E,ActorDivideSignedBytes,dead,,no caller in src/som
+C2:2D69,ActorDivideSignedWords,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2DA5,ActorDivideSignedLongs,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2DF9,ActorSquareRoot,converted,src/actor/aim_vector.c,
+C2:2AA6,ActorMultiplyBytes,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2AC3,ActorMultiplyWords,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2B2F,ActorMultiplyLongs,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2B68,ActorMultiplySignedBytes,dead,,no caller in src/som
+C2:2B94,ActorMultiplySignedWords,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2BC3,ActorMultiplySignedLongs,engine,src/actor/actor_math.h,plain arithmetic of C
+C2:2C0A,ActorMatrixMultiplyBytes,dead,,no caller in src/som
+C2:2C2F,ActorMatrixMultiplyWords,dead,,no caller in src/som
+C2:2476,EffectUnpackPieces,converted,src/actor/picture_unpack.c,
+C2:2482,EffectUnpackNextPiece,merged,src/actor/picture_unpack.c,into EffectUnpackPieces
+C2:249D,EffectUnpackPiece,merged,src/actor/picture_unpack.c,into EffectUnpackPieces
+C2:24C2,EffectUnpackEnd,merged,tools/formats/actor_core.py,only returns
+C2:24C3,ActorUnpackToRam,merged,src/actor/picture_unpack.c,into ActorTilesLoad
+C2:24F1,ActorUnpackBytes,merged,tools/formats/actor_core.py,the converter unpacks the tiles
+C2:2534,ActorUnpackToVram,merged,src/actor/picture_unpack.c,into ActorTilesLoad
+C2:255E,ActorUnpackVramBytes,merged,tools/formats/actor_core.py,the converter unpacks the tiles
+C2:25AD,ActorUnpackTurnPicture,merged,src/actor/picture_unpack.c,into ActorTilesLoad
+C2:25D7,ActorUnpackTurnBytes,merged,tools/formats/actor_core.py,the converter unpacks the tiles
+C2:2614,ActorUnpackTwiceToVram,merged,src/actor/picture_unpack.c,into ActorTilesLoad
+C2:2660,ActorUnpackTwiceTurnPicture,merged,src/actor/picture_unpack.c,into ActorTilesLoad
+C2:2A59,ActorCosine,converted,src/actor/sine.c,
+C2:2A60,ActorSine,converted,src/actor/sine.c,
+C2:2A67,ActorSineTurn,merged,src/actor/sine.c,into ActorSine
+C2:2A7B,ActorSineHalf,merged,src/actor/sine.c,into sine_half
+C2:2A92,ActorSineQuarter,merged,src/actor/sine.c,into sine_half

@@ -1,0 +1,153 @@
+id,name,outcome,where,note
+C0:6420,SaveBagAddDoor,merged,SaveBagAdd,door
+C0:6423,SaveBagAddMarkedDoor,merged,SaveBagAddMarked,door
+C0:64B3,SaveBagAddMarked,converted,src/menu/bag_add.c,
+C0:64BD,SaveBagAdd,converted,src/menu/bag_add.c,
+C0:64C5,SaveBagAddNoted,merged,SaveBagAddMarked,
+C0:64D1,SaveBagPlace,merged,SaveBagAddMarked,
+C0:3F69,StatusSpellCost,converted,src/menu/mana_magic.c,
+C0:3F94,StatusSpellLand,converted,src/menu/mana_magic.c,
+C0:4000,StatusSpellReturn,merged,StatusSpellLand,an empty return the routines shared
+C0:1D97,MenuRun,converted,src/menu/menu_loop.c,
+C0:1E94,MenuSendChanges,converted,src/menu/menu_loop.c,screen 5 sends its tiles itself
+D0:DE29,MenuShowPlace,converted,src/menu/menu_place_digits.c,
+D0:DE82,MenuSendDigit,converted,src/menu/menu_place_digits.c,
+D0:DEE1,MenuPlaceDigits,merged,MenuShowPlace,
+D0:DEE9,MenuPlaceDigitsRest,dead,,"the end of an older copy of MenuPlaceDigits, in SD2 alone; no line of src/som or asm/som calls it"
+D0:DEF0,MenuPlaceDigitsScrap,dead,,"the end of an older copy of MenuPlaceDigits, in SD2 alone; no line of src/som or asm/som calls it"
+D0:D397,RingCaptionFrame,converted,src/menu/ring_caption.c,
+D0:D3F0,RingCaptionName,converted,src/menu/ring_caption.c,
+D0:D530,RingEntryPlace,converted,src/menu/ring_caption.c,
+D0:D572,RingWaitText,merged,RingOpenWindow,
+D0:D576,RingOpenWindow,converted,src/menu/ring_caption.c,
+D0:D599,ShopRingWriteMoney,converted,src/menu/ring_caption.c,
+D0:D5A0,RingCloseWindow,converted,src/menu/ring_caption.c,
+D0:D5B2,RingRunText,merged,RingRunTextOf,
+D0:D5B5,RingRunTextOf,converted,src/menu/ring_caption.c,
+D0:D5C1,RingWaitTextEnd,converted,src/menu/ring_caption.c,
+D0:D5CE,RingTextReturn,merged,RingWaitTextEnd,an empty return the routines shared
+D0:D5D7,RingStartText,converted,src/menu/ring_caption.c,
+D0:CB11,RingColorsOfTwelve,converted,src/menu/ring_colors.c,the icons are given to it; it shows the colours itself
+D0:CB1F,RingColors,converted,src/menu/ring_colors.c,
+D0:CB2C,RingColorsSecondHalf,merged,RingColors,
+D0:CB2F,RingColorsAt,merged,RingColors,
+D0:CBA2,RingCopyColor,merged,RingColors,
+D0:CBBF,RingPutColor,merged,RingColors,
+D0:CBD6,RingKeepColors,converted,src/menu/ring_colors.c,
+D0:CBF6,RingGlow,converted,src/menu/ring_colors.c,
+D0:CC11,RingGlowElements,converted,src/menu/ring_colors.c,
+D0:CC78,RingGlowReturn,merged,RingGlow,an empty return the routines shared
+D0:CC79,RingGlowSpells,converted,src/menu/ring_colors.c,
+D0:CCD6,RingTurnSpellColors,converted,src/menu/ring_colors.c,
+D0:CD18,RingPalettes,converted,src/menu/ring_colors.c,
+D0:CD27,RingShopkeeperAndDarken,converted,src/menu/ring_colors.c,
+D0:CD2A,RingDarkenScreen,converted,src/menu/ring_colors.c,
+D0:CD35,RingKeepAndDarken,merged,RingDarkenScreen,
+D0:CD5C,RingDarkenColor,converted,src/menu/ring_colors.c,
+D0:CD6D,RingLightenScreen,converted,src/menu/ring_colors.c,
+D0:CD8E,RingSpriteColors,converted,src/menu/ring_colors.c,
+D0:CDA9,RingColorsChanged,merged,RingColors,sets WANT_COLOURS in g.blank_wanted; written out at each place
+D0:CDB2,ShopRingKeeperColors,converted,src/menu/ring_colors.c,
+D0:D7F9,RingWriteDigitOf,merged,RingWriteDigit,
+D0:D7FD,RingWriteDigit,converted,src/menu/ring_numbers.c,
+D0:D9B4,RingItemCount,merged,RingCaptionItemCount,
+D0:D9BF,RingItemByte,merged,RingCaptionItemCount,
+D0:D9CE,RingWorkOutMember,merged,RingCaptionAttack,
+D0:D9DE,RingArmorDefense,merged,RingCaptionDefense,
+D0:C856,RingLoadTwelveIcons,converted,src/menu/ring_icons.c,
+D0:C868,RingIconsReturn,merged,RingLoadTwelveIcons,an empty return the routines shared
+D0:C86C,RingListByNumbers,merged,RingLoadTwelveIcons,
+D0:C8A3,RingSendTwelveIcons,merged,RingLoadTwelveIcons,
+D0:C8FB,RingSendIcons,converted,src/menu/ring_icons.c,
+D0:C90B,RingSendSpellIcons,merged,RingSendIcons,
+D0:C91E,RingSendSpellIcon,merged,RingSendIcons,
+D0:C94B,RingSendTwelve,merged,RingSendIcons,
+D0:C976,RingSendIconTo,merged,RingSendIcons,
+D0:C979,RingSendEntryIcon,merged,RingSendIcons,
+D0:C986,RingSendIcon,converted,src/menu/ring_icons.c,
+D0:C9FC,RingNextIconColors,merged,RingSendIcon,
+D0:CA10,RingUnpackTile,dead,,"called only by RingLoadColors (rings.csv: dead); no other line of src/som or asm/som names it"
+D0:CA6E,RingUnpackIcon,merged,RingSendIcon,
+D0:CA8B,RingUnpackIconTile,converted,src/menu/ring_icons.c,
+D0:CAD6,RingTileToFourPlanes,merged,unpack_tile,
+D0:CDF9,RingSendFrameTiles,converted,src/menu/ring_icons.c,
+C0:6594,RingOpenMember,converted,src/menu/ring_menu.c,
+C0:65BE,RingClose,converted,src/menu/ring_menu.c,
+C0:65D4,RingCloseReturn,merged,RingOpenMember,a jump to the end
+C0:65D7,RingRunMember,converted,src/menu/ring_menu.c,
+C0:6608,RingRestoreScreen,converted,src/menu/ring_menu.c,
+C0:6610,RingForgetPad,converted,src/menu/ring_menu.c,
+C0:6617,RingShopBuy,converted,src/menu/ring_menu.c,
+C0:6624,RingShopRun,converted,src/menu/ring_menu.c,
+C0:6627,RingShopOpenAndRun,merged,RingShopRun,
+C0:662D,RingShopClose,converted,src/menu/ring_menu.c,
+C0:663E,RingShopSell,converted,src/menu/ring_menu.c,
+C0:6653,RingForge,converted,src/menu/ring_menu.c,
+C0:666F,RingRunShop,merged,RingRunMember,one loop for all four menus
+C0:6696,RingStart,converted,src/menu/ring_menu.c,
+C0:66B5,RingOpen,converted,src/menu/ring_menu.c,
+C0:6BF8,RingMove,converted,src/menu/ring_motion.c,
+C0:6C1D,RingShrinkAway,merged,step_radius,the change of the radius for each motion
+C0:6C28,RingGrowOpen,merged,step_radius,the change of the radius for each motion
+C0:6C33,RingGrowAway,merged,step_radius,the change of the radius for each motion
+C0:6C3E,RingShrinkOpen,merged,step_radius,the change of the radius for each motion
+C0:6C47,RingSetRadius,merged,step_radius,
+C0:6C4C,RingMotionDone,merged,RingMotionNext,
+C0:6C4F,RingSettle,converted,src/menu/ring_motion.c,
+C0:6C6D,RingDraw,converted,src/menu/ring_motion.c,
+C0:6D1C,RingDrawEntries,converted,src/menu/ring_motion.c,
+C0:6D37,RingNextEntry,converted,src/menu/ring_motion.c,
+C0:6D55,RingTurnOn,merged,RingMove,
+C0:6D74,RingDrawEntry,converted,src/menu/ring_motion.c,
+C0:6E8D,RingIsOutside,converted,src/menu/ring_motion.c,
+C0:6E9F,RingMotionNext,converted,src/menu/ring_motion.c,
+D0:D5F3,RingCaptionNumbers,converted,src/menu/ring_numbers.c,
+D0:D624,RingCaptionItemCount,converted,src/menu/ring_numbers.c,
+D0:D66F,RingCaptionMagicPoints,converted,src/menu/ring_numbers.c,
+D0:D6BF,RingCaptionNoNumbers,merged,RingCaptionNumbers,the settings have none
+D0:D6C0,RingCaptionAttack,converted,src/menu/ring_numbers.c,
+D0:D720,RingCaptionDefense,converted,src/menu/ring_numbers.c,
+D0:D787,RingWriteFirstNumber,converted,src/menu/ring_numbers.c,
+D0:D7A5,RingWriteSign,merged,RingWriteFirstNumber,
+D0:D7A9,RingWriteSecondNumber,converted,src/menu/ring_numbers.c,
+D0:D7AE,RingWriteLastNumber,merged,RingWriteSecondNumber,
+D0:D7B1,RingWriteEnd,merged,RingWriteSecondNumber,
+D0:D7B8,RingWriteNumber,converted,src/menu/ring_numbers.c,
+D0:D7E2,RingDivide,engine,,the divider of the console: / and %
+D0:D822,ShopRingWritePrice,converted,src/menu/shop_price_text.c,
+D0:D89E,ShopRingWriteNumber,converted,src/menu/shop_price_text.c,
+D0:D8C6,ShopRingWriteDigitOf,merged,ShopRingWriteNumber,
+D0:D8DE,ShopRingPrice,converted,src/menu/shop_price_text.c,
+D0:D8E8,ShopRingLookUpPrice,merged,ShopRingPrice,
+D0:D9F6,ShopMarkWearers,converted,src/menu/shop_price_text.c,
+D0:DA3D,ShopMarkWearer,merged,ShopMarkWearers,
+C0:7E30,ShopAsk,converted,src/menu/shop_talk.c,
+C0:7E80,ShopFrame,converted,src/menu/shop_talk.c,
+C0:7E95,ShopShowText,converted,src/menu/shop_talk.c,
+C0:7ED5,ShopRingText,converted,src/menu/shop_talk.c,
+C0:7EDE,ShopTalkReturn,merged,ShopShowText,an empty return the routines shared
+C0:7AB5,ShopPress,converted,src/menu/shop_trade.c,
+C0:7AD1,ShopBuy,converted,src/menu/shop_trade.c,
+C0:7AF7,ShopThanks,converted,src/menu/shop_trade.c,
+C0:7B00,ShopShowMoney,converted,src/menu/shop_trade.c,
+C0:7B0C,ShopReturn,merged,ShopPress,an empty return the routines shared
+C0:7B0D,ShopNoMoney,merged,ShopBuy,the reason goes to ShopPress
+C0:7B12,ShopNoRoom,merged,ShopBuy,the reason goes to ShopPress
+C0:7B17,ShopSell,converted,src/menu/shop_trade.c,
+C0:7B7D,ShopRefuse,merged,ShopPress,
+C0:7B81,ShopSay,merged,ShopShowText,
+C0:7B84,ForgeNoMoney,merged,raise_weapon,the reason goes to ShopPress
+C0:7B89,ForgeNoOrb,merged,raise_weapon,the reason goes to ShopPress
+C0:7B90,ForgeAtTop,merged,raise_weapon,the reason goes to ShopPress
+C0:7B95,ForgeWeapon,converted,src/menu/shop_trade.c,
+C0:7C4C,ForgeFindWeapon,converted,src/menu/shop_trade.c,
+C0:7C7B,ShopCheckPrice,merged,ShopBuy,
+C0:7C86,MoneyIsShort,converted,src/menu/shop_trade.c,
+C0:7CA5,ShopPrice,converted,src/menu/shop_trade.c,
+C0:7CD4,ShopPriceForTrade,converted,src/menu/shop_trade.c,
+C0:7D0D,MoneyPay,converted,src/menu/shop_trade.c,
+C0:7D34,MoneyEarn,converted,src/menu/shop_trade.c,
+C0:7D83,ShopPackBought,converted,src/menu/shop_trade.c,
+C0:7DB1,ShopTakeSold,converted,src/menu/shop_trade.c,
+C0:7E12,PackCloseUp,converted,src/menu/shop_trade.c,
+C0:7E2A,PackTaken,merged,ShopTakeSold,says yes always

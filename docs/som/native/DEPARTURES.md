@@ -1,0 +1,57 @@
+# Departures: where the native game does not do what the cartridge does
+
+The game's logic is the reference's on every path. What is listed here is left out, replaced or guessed on purpose. What of it has
+been compared with the original is in [PLAN.md](PLAN.md), "State of the testing". Mistakes of the original that a player can see are kept, and are not listed.
+
+## Time the console needed and the native game does not
+
+- Unpacking pictures and sending them to video memory over several frames; the ring menu's icons; the time a song took to be sent to the
+  sound program. The program of the title does not stop for the check for a five player adapter.
+- Two paces came from how long the console took to compute, so they are set by hand from cycle counts: the turning globe (34 frames a step)
+  and the drawing of the flat map (about 570 frames). The globe's picture comes whole, where the original shows it in thirds.
+- The title's scene changes are not interrupted in the middle of a frame.
+
+## Limits of the console
+
+- The menus are 512 dots wide. The console got there by weaving two half-wide pictures; here their letters, frames and background are tiles
+  of that fineness (video/video.c). The console's first half column, which that trick leaves black, has the background.
+- As many sprites can stand on a line as there are; the original drops the ones past its limit.
+- The limit of 22 copies of tiles a frame is gone; a spell that is ready still waits for a frame in which none were sent.
+- Three pads are read, not the five an adapter could carry; the game uses three.
+
+## Reads of memory that holds something else
+
+The original's result depends on what happened to lie there. Where the effect is known and can be seen, it is kept; the rest:
+
+| Where | Here |
+|---|---|
+| A boss casts a flying spell with no hero left standing | the shot ends |
+| Arms boss: which arm folds first on its way to the boy; orders left for the arms after a flying spell; rows of the map from the wrong layer after a strike at full length | the left arm; none; left out |
+| Rooted boss: colours put back when its ball ends early on the boy; the second arm's wrong place | the boss's own; places near the map kept, the others far outside |
+| Spell $0C: palette of its extra chasers, distance of the swinging one | chosen, see PLAN.md |
+| The side a spark is heard from | the middle |
+| Title: high byte of the limit for the nearest colour | 0 |
+| Light ring's circle, last line of the slanted ground | 0 |
+| Song 16, track 3, every fourth time round: a note may last two ticks longer | it does not |
+| The guard's mark for a strike from far above or below | kept where it met an actor's data, else no mark |
+| An enemy on the second layer whose left edge is off the map, from row 97 on (`tile_at`, actor/actor_walls.c) | the ground there is tile 0 |
+| Setup commands $25 and $33 with all nine records taken | make no actor; the original overwrites low memory |
+| `ActorMakeFlashNear` in the Japanese version without a free actor: one byte of the last event's object | left alone |
+
+## Ends of the original that hang or run wild
+
+- Event order $3B with player 0: the original can loop for ever; here it means the third player. No event uses it.
+- Two events wanted in one frame: the original can run into bytes that are no program. Left out.
+- Moving tiles of kind 11: an endless loop in the original; no map has the kind.
+- Maps without a header, pieces of a map that do not exist: the game stops with a message. No door that is used leads to one.
+
+- An animation a kind does not have (0xFFFF): on map 368 an event asks for one, and the original reads its steps from the beginning of the
+  bank. The converter lays down those bytes, with an end behind them.
+
+## Choices that would do harm
+
+- An empty place chosen in the item ring is refused; the original goes on with a number that is no item.
+- A shop can be paid for an empty place, as in the original, but no nameless thing is put into the bags.
+- The gauge of a character without defence stops at the edge of the status screen's map instead of writing past it.
+- US version: "'s unconscious!" and "'s transformed!" are told while the actor still has the ailment, as they were meant. The original compares
+  bytes that nothing writes when they are not the first message in an open window.

@@ -1,0 +1,113 @@
+id,name,outcome,where,note
+C0:1BF7,TextSendAll,merged,src/menu/text_script.c,into TextFrameEnd
+C0:1C1A,WindowSendMap,merged,src/menu/text_script.c,into TextFrameEnd
+C0:1C75,WindowClearMap,merged,src/menu/text_script.c,into TextFrameEnd
+C0:1CBE,TextSendTiles,engine,src/video/video.c,letters are shown with video_tiles or video_send where they are made
+C0:1CDE,TextSendSpriteTiles,engine,src/video/video.c,letters are shown with video_tiles or video_send where they are made
+C0:1D24,TextSendWindowTiles,engine,src/video/video.c,letters are shown with video_tiles or video_send where they are made
+C0:1D52,TextSendTwoBlocks,merged,src/menu/staff_roll.c,
+C0:1D81,TextSendBlock,engine,src/video/video.c,letters are shown with video_tiles or video_send where they are made
+C0:1F5B,MenuSendSprites,converted,src/menu/menu_transfer.c,
+C0:1F97,MenuSendBackground,converted,src/menu/menu_transfer.c,
+C0:2010,MenuSendCursorTiles,converted,src/menu/menu_transfer.c,
+C0:205A,MenuBackgroundBlock,merged,src/menu/menu_transfer.c,into MenuSendBackground
+C0:2082,MenuSendGaugeTiles,engine,src/menu/window_edit.c,"the screen shows its own tiles, colours and map at once"
+C0:20E4,MenuSendColorsFor,merged,src/menu/menu_transfer.c,door for another bank
+C0:20E5,MenuSendColors,converted,src/menu/menu_transfer.c,
+C0:212F,MenuColorsExchange,merged,src/menu/menu_transfer.c,into MenuSendColors
+C0:23BA,TextSendMenuLine,merged,src/menu/text_lines.c,into MenuTextLine
+C0:25AD,MenuSendTileMap,converted,src/menu/menu_transfer.c,
+C0:25C8,MenuSendVramFromC7,engine,src/video/video.c,video_tiles and video_map take their place
+C0:25CC,MenuSendVram,engine,src/video/video.c,video_tiles and video_map take their place
+C0:25CE,MenuSendVramFromBank,engine,src/video/video.c,video_tiles and video_map take their place
+C0:25F7,MenuSendColorsFromC7,engine,src/video/video.c,video_colours takes their place
+C0:25FB,MenuSendColorsFromRam,engine,src/video/video.c,video_colours takes their place
+C0:25FD,MenuSendColorsFromBank,engine,src/video/video.c,video_colours takes their place
+C0:279E,MenuSendEditedRows,engine,src/menu/window_edit.c,"the screen shows its own tiles, colours and map at once"
+C0:8B09,ScreenFadeOutFast,converted,src/engine/screen_fades.c,
+C0:8B16,ScreenFadeOut,converted,src/engine/screen_fades.c,
+C0:8B23,ScreenFadeIn,dead,,nothing calls it: its name and address stand nowhere in src/som or asm/som but at its own definition
+C0:8B30,ScreenFadeFromTo,converted,src/engine/screen_fades.c,
+C0:8B36,ScreenFadeStart,converted,src/engine/screen_fades.c,
+C0:8B3D,ScreenMosaicStart,dead,,nothing calls it: its name and address stand nowhere in src/som or asm/som but at its own definition
+C0:8B4C,ScreenFlashStart,dead,,nothing calls it: its name and address stand nowhere in src/som or asm/som but at its own definition
+C0:8B5E,ScreenEffectsStep,converted,src/engine/screen_fades.c,
+C0:BCAB,SpriteHideLeftOver,converted,src/engine/frame_sprites.c,
+C0:BCCC,SpriteBeginFrame,converted,src/engine/frame_sprites.c,
+C0:C0A8,ScreenVerticalBlank,converted,src/engine/vertical_blank.c,
+C0:C170,ScreenSetScroll,converted,src/engine/vertical_blank.c,
+C0:C1CF,ScreenLineInterrupt,merged,src/video/video.c,end_ground; it begins at picture.ground_ends
+C0:C1E7,ScreenServeText,converted,src/engine/vertical_blank.c,
+C0:C238,ScreenSendMapParts,merged,src/engine/vertical_blank.c,into ScreenVerticalBlank; the moving tiles and the logo's column are shown where they are made (map-load)
+C0:C42C,ScreenRestoreTextColours,converted,src/engine/vertical_blank.c,
+C0:ED08,EffectCyclePalette,converted,src/engine/palette_cycle.c,
+C0:EDA8,EffectRotateColours,converted,src/engine/palette_cycle.c,
+C0:EDD7,EffectCyclePart,converted,src/engine/palette_cycle.c,
+C1:280F,EffectQueueOpen,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:284B,EffectQueueClose,dead,,nothing calls it: its name and address stand nowhere in src/som or asm/som but at its own definition
+C1:286C,EffectQueueTakeCounter,dead,,nothing calls it: its name and address stand nowhere in src/som or asm/som but at its own definition
+C1:2896,EffectQueueTakeRecord,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:2923,EffectQueueDropRecord,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:2997,EffectQueueAdd,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:2A1E,EffectQueueFlush,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:2A4D,EffectQueueReady,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:2A5C,EffectQueueSendNow,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:2A80,EffectQueueSend,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:2B80,EffectQueueClear,engine,src/video/video.c,the list of transfers is gone: all is shown at once
+C1:2EEC,EffectBlankTake,converted,src/sprite/transfer_queue.c,
+C1:2F33,EffectBlankGive,converted,src/sprite/transfer_queue.c,
+C1:2F5E,EffectBlankHandler,converted,src/sprite/transfer_queue.c,
+C1:2FE4,EffectWaitBlank,engine,src/system/main.c,a frame is waited for by returning WAITING
+C1:3007,EffectUnpackPictures,merged,src/sprite/effect_start.c,into bring_tiles
+C1:302E,EffectSendPictures,converted,src/sprite/transfer_queue.c,
+C1:950D,ScreenSendObjectTiles,converted,src/engine/object_tile_sending.c,
+C1:9566,ScreenSendBossFirst,merged,src/engine/object_tile_sending.c,into send_boss
+C1:956D,ScreenSendBossSecond,merged,src/engine/object_tile_sending.c,into send_boss
+C1:9574,ScreenSendBossThird,merged,src/engine/object_tile_sending.c,into send_boss
+C1:9579,ScreenSendBossRecord,converted,src/engine/object_tile_sending.c,
+C1:95BC,ScreenSendHeroBodies,converted,src/engine/object_tile_sending.c,
+C1:99CB,ScreenSendHeroHeld,converted,src/engine/object_tile_sending.c,
+C1:9D7F,ScreenSendEnemyFirst,converted,src/engine/object_tile_sending.c,
+C1:9FAA,ScreenSendEnemyFirstHeld,converted,src/engine/object_tile_sending.c,
+C1:A185,EnemyTilesSendSecondBig,merged,src/engine/object_tile_sending.c,into send_enemy
+C1:A3B0,EnemyTilesSendSecondHeld,merged,src/engine/object_tile_sending.c,into send_enemy_held
+C1:A58B,EnemyTilesSendThirdBig,merged,src/engine/object_tile_sending.c,into send_enemy
+C1:A7B6,EnemyTilesSendThirdHeld,merged,src/engine/object_tile_sending.c,into send_enemy_held
+C1:A991,EnemyTilesSendSmallFirst,converted,src/engine/object_tile_sending.c,
+C1:ABC7,EnemyTilesSendSmallMiddle,merged,src/engine/object_tile_sending.c,into send_small
+C1:ADFD,EnemyTilesSendSmallLast,merged,src/engine/object_tile_sending.c,into send_small
+C1:F3EA,ScreenAfterRing,converted,src/engine/screen_after_menu.c,
+C1:F3F3,ScreenBeforeRing,converted,src/engine/screen_after_menu.c,
+C1:FD37,PartyShiftLeft,converted,src/engine/map_screen_mode.c,
+C1:FD4E,MapSetScreenModeFar,merged,src/engine/map_screen_mode.c,door for another bank
+C1:FD52,MapSetScreenMode,converted,src/engine/map_screen_mode.c,
+C1:FF3A,ScreenAfterMenu,converted,src/engine/screen_after_menu.c,
+C1:FF6B,ScreenRestoreMap,converted,src/engine/screen_after_menu.c,
+C2:0266,ActorBlankTransfers,converted,src/actor/actor_vblank.c,
+C2:03D1,ScreenSendLayerMap,converted,src/actor/actor_vblank.c,
+C2:0439,ScreenSendTurnLayer,converted,src/actor/actor_vblank.c,
+C2:AA5C,MapScreenSetUpFar,merged,src/engine/map_screen.c,door for another bank
+C2:AA60,MapScreenSetUp,converted,src/engine/map_screen.c,
+C2:AB03,MapNoteWayBack,converted,src/engine/map_screen.c,
+C2:AB30,ScreenSpriteColoursBack,converted,src/engine/kept_tables.c,
+C2:AB42,ScreenSpriteColoursKeep,converted,src/engine/kept_tables.c,
+C2:AEF4,ObjectStepTableCopy,engine,src/data/tables.h,data.ready_speeds is read where it is
+C2:B517,MapTileCopyFirst,converted,src/engine/map_tile_copies.c,
+C2:B55A,MapTileCopySecond,converted,src/engine/map_tile_copies.c,
+C2:B5E7,ScreenResetRegisters,engine,src/video/video.c,video_init
+C2:BAD6,MapColourMotionStep,converted,src/engine/map_colour_motion.c,
+C2:BB0F,MapColourMotionMove,converted,src/engine/map_colour_motion.c,
+C2:BC7E,MapColourMotionBegin,converted,src/engine/map_colour_motion.c,
+C2:BCD9,MapColourMotionAdd,converted,src/engine/map_colour_motion.c,
+C2:BD8D,MapColourMotionMix,converted,src/engine/map_colour_motion.c,
+C2:BEB1,MapColourMotionFindPart,converted,src/engine/map_colour_motion.c,
+C2:C7B2,MapBandSetChannels,merged,src/engine/map_band.c,into MapBandSetUp
+C2:C7DD,ScreenColoursExchange,converted,src/engine/colour_shift.c,
+C2:C806,ScreenColoursKeep,converted,src/engine/colour_shift.c,
+C2:C820,ScreenColoursStep,converted,src/engine/colour_shift.c,
+C2:CEC1,MapBandSetUp,converted,src/engine/map_band.c,
+C2:CFB8,ScreenSwapLetters,converted,src/engine/letter_swap.c,
+C2:CFD5,ScreenWaitBlank,merged,src/engine/letter_swap.c,into ScreenSwapLetters
+C2:CFE0,ScreenSendLetters,converted,src/engine/letter_swap.c,
+DB:F900,SpriteStoreSendAgain,converted,src/menu/tile_store_send.c,
+DB:F936,SpriteStoreSendSlot,merged,src/actor/actor_tiles.c,into ActorSendSlot

@@ -1,0 +1,1402 @@
+reference,native,part,note,owner
+object_state,a->state,engine,record +$000,object-life
+member_in_use,a->state,menu,record +$000,rules
+actor_in_use,a->state,actor,record +$000,bosses-1
+object_effect_done,a->effect_done,engine,record +$001,spells
+object_x,a->x,common,record +$002,object-move
+hero_x,a->x,actor,record +$002,bosses-1
+object_y,a->y,common,record +$004,object-move
+hero_y,a->y,actor,record +$004,bosses-3
+object_speed_x,a->speed_x,engine,record +$006,object-life
+hero_speed_x,a->speed_x,actor,record +$006,actor-core
+object_speed_y,a->speed_y,engine,record +$007,object-life
+hero_speed_y,a->speed_y,actor,record +$007,actor-core
+object_rise,a->rise,engine,record +$008,object-life
+object_stun,a->stun,engine,record +$00A,object-move
+hero_stun,a->stun,actor,record +$00A; in zoom_boss.c a->boss.spell_last_on_it which spell_rules.c sets beside a->stun,bosses-2
+object_plane,a->plane,common,PLANE_ bits,object-move
+actor_plane,a->plane,actor,PLANE_ bits,actor-scripts
+object_new_frame,a->new_frame,engine,record +$00C,spells
+object_shake,(none),engine,record +$00D; always 0: nothing ever starts it,object-draw
+object_look_flags,a->look_flags,engine,record +$00E,object-life
+actor_look_marks,a->look_flags,actor,record +$00E,bosses-2
+object_hidden,a->hidden,engine,record +$00F,object-draw
+object_facing,a->facing,engine,FACING_ values (engine/objects.h),object-life
+actor_facing,a->facing,sprite,FACING_ values (engine/objects.h),scripts-2
+actor_facing,a->facing,actor,FACING_ values (engine/objects.h),scripts-2
+object_animation,a->animation,engine,record +$011,object-life
+hero_animation_now,a->animation,sprite,record +$011,scripts-1
+hero_animation_now,a->animation,actor,record +$011,scripts-1
+object_frame_time,a->frame_time,engine,record +$012,spells
+object_slant,a->slant,engine,record +$013,object-life
+object_unread_word,(none),engine,record +$014; nothing reads it,object-life
+actor_step_time,a->boss.step_time,actor,record +$014,actor-scripts
+object_script_next,a->script_next,engine,record +$016,object-life
+object_script_start,a->script_start,engine,record +$018,object-life
+actor_palettes,a->boss.palettes[],actor,record +$018,actor-scripts
+hero_charge_step,a->charge_step,engine,record +$01A,object-draw
+hero_charge_level,a->charge_level,engine,record +$01B,object-move
+object_deed,a->deed,common,record +$01C,object-life
+hero_buttons,"a->buttons, a->runs for bit 7",engine,record +$01D,system
+hero_unread_number,(none),engine,record +$01E; nothing reads it,object-move
+actor_body_size,a->boss.body_size,actor,record +$01E,bosses-1
+hero_charge_wait,a->charge_wait,engine,record +$01F,object-draw
+object_screen_x,a->screen_x,common,record +$020,object-draw
+actor_x,a->screen_x,sprite,record +$020,scripts-2
+actor_screen_x,a->screen_x,actor,record +$020,actor-core
+object_screen_y,a->screen_y,common,record +$022,object-draw
+actor_screen_y,a->screen_y,menu,record +$022,actor-scripts
+actor_y,a->screen_y,sprite,record +$022,scripts-2
+actor_screen_y,a->screen_y,actor,record +$022,actor-scripts
+object_held_form,a->held_form,engine,record +$024,object-move
+object_held_shift,"a->held_shift_x, .held_shift_y",engine,"record +$025; two signed numbers, once low and high digit",spells
+object_frame_offset,a->frame,engine,the number of the frame; the original times two,object-move
+object_flags,a->flags,engine,record +$028,object-move
+object_met_flags,a->met_flags,engine,record +$029,object-life
+actor_x_part,a->boss.place_x,actor,record +$029; its low 16 bits (16.16),actor-scripts
+object_frame_list,a->frame_list,engine,const FrameEntry *,object-move
+flight_text_actor_x,a->boss.place_x,menu,record +$02B: set_whole(...),text
+actor_map_x,a->boss.place_x,actor,record +$02B; its high 16 bits: whole(...) (16.16),bosses-2
+object_player,a->player,common,record +$02C,object-life
+ordered_target,a->turn_targets[0],menu,record +$1AC: the place $2C is counted from $E180 on,rings
+object_blocked,a->blocked,engine,record +$02D,object-move
+actor_pause,a->boss.pause,actor,record +$02D,bosses-1
+object_detour_and_hits,a->detour_and_hits,engine,record +$02E,object-move
+object_set_animation,a->set_animation,engine,record +$02F,object-move
+object_animated,a->animated,engine,record +$030,object-life
+icon_upper_planes,(none),menu,a local of menu/ring_icons.c,ring-look
+actor_y_part,a->boss.place_y,actor,record +$030; its low 16 bits (16.16),actor-scripts
+object_leaves_for_good,a->leaves_for_good,engine,record +$032,object-life
+flight_text_actor_y,a->boss.place_y,menu,record +$032: set_whole(...),text
+actor_map_y,a->boss.place_y,actor,record +$032; its high 16 bits: whole(...) (16.16),bosses-2
+object_body_bank,a->body_set,common,$D2 SET_PERSON_FRAMES; $D3 SET_ENEMY_FRAMES; written only where the original writes it,object-move
+object_place,a->place,engine,record +$034,object-life
+actor_struck_marks,a->boss.struck_marks,actor,record +$034,actor-core
+actor_second_mark,a->boss.second_mark,actor,record +$035,actor-core
+object_pace,a->pace,engine,record +$036,object-move
+object_pace_count,a->pace_count,engine,record +$037,object-move
+object_unread_byte,(none),engine,record +$038; nothing reads it,object-life
+object_tremble_time,a->tremble_time,engine,record +$039,object-life
+object_pushed_x,a->pushed_x,engine,record +$03A,object-life
+actor_speed_x_part,a->boss.speed_x,actor,record +$03A; its low 16 bits (16.16),actor-core
+object_pushed_y,a->pushed_y,engine,record +$03B,object-life
+object_place_looks,(none),engine,record +$03C,object-life
+actor_speed_x,a->boss.speed_x,actor,record +$03C; its high 16 bits: whole(...) (16.16),actor-core
+object_place_kind,a->place_kind,engine,record +$03D,object-life
+object_event,a->event / a->event_by / a->can_be_pushed,common,record +$03E,object-life
+actor_speed_y_part,a->boss.speed_y,actor,record +$03E; its low 16 bits (16.16),bosses-1
+object_forced_frame,a->forced_frame,engine,record +$040,flight
+actor_speed_y,a->boss.speed_y,actor,record +$040; its high 16 bits: whole(...) (16.16),bosses-1
+object_forced_time,a->forced_time,engine,record +$041,object-move
+object_event_waits,a->event_waits,engine,record +$042,object-life
+actor_variant,a->boss.variant,actor,record +$042,bosses-1
+object_asleep,a->asleep,engine,record +$043,object-life
+object_place_flags,a->scriptless / a->stays,engine,record +$044,object-life
+object_lift,a->lift,common,s16; the bosses write both bytes,object-draw
+actor_height,a->lift,sprite,record +$045,actor-scripts
+actor_height,a->lift,actor,record +$045,actor-scripts
+object_colour_pace,a->colour_pace,engine,record +$047; the high digit; the low one is a->colour_wait,video
+actor_colour_pace,a->colour_pace,actor,record +$047; the high digit; the low one is a->colour_wait,bosses-1
+object_ground,a->ground,engine,the high byte is a->ground_event,object-move
+actor_step_routine,a->boss.step_routine,actor,record +$048,bosses-1
+object_tile_calls,a->tile_calls,engine,"record +$04A; true for $80",system
+actor_step_condition,a->boss.step_condition,actor,record +$04A,actor-scripts
+object_tile_new,a->tile_new,engine,record +$04B,system
+object_tile,a->tile,engine,record +$04C,object-move
+actor_end_routines,a->boss.end_routines,actor,record +$04C; a list of ActorTest,actor-scripts
+object_ground_seen,a->ground_seen,engine,record +$04D,object-move
+object_near_marks,a->near_marks,engine,record +$04E,object-life
+actor_barred_side,a->boss.barred_side,actor,record +$04E,actor-core
+object_effect_colours,a->effect_colours,engine,record +$04F,spells
+object_gaps_first,a->gaps[0],engine,record +$050,object-life
+actor_hero_distances,a->gaps[],actor,"record +$050; HeroGap, 128 dots at most",actor-core
+object_sides_first,a->gaps[0],engine,record +$052,object-life
+object_gaps_second,a->gaps[1],engine,record +$053,object-life
+object_sides_second,"a->gaps[1].hero_left, .hero_above",engine,record +$055,system
+object_gaps_third,a->gaps[2],engine,record +$056,object-life
+object_sides_third,a->gaps[2],engine,record +$058,object-life
+object_hit_by,a->hit_by,engine,record +$059,object-draw
+menu_actor_hit_by,a->hit_by,menu,record +$059,rules
+actor_hit_by,a->hit_by,actor,record +$059,actor-scripts
+object_hit_by,a->hit_by,actor,record +$059,object-draw
+object_strike_marks,a->has_hit,engine,record +$05A,object-life
+actor_has_hit,a->has_hit,actor,record +$05A,actor-scripts
+object_pusher,a->pusher,engine,record +$05B,object-move
+actor_touches,a->boss.touches,actor,record +$05B,actor-core
+object_steps_away,a->steps_away,engine,record +$05D,spells
+object_target,"a->target; a->steps_back",engine,"record +$05E; the actor attacked, or where a script comes back to",spells
+object_effect,a->effect,common,"record +$060; EFFECT_ kinds",spells
+actor_effect,a->effect,menu,record +$060,bosses-2
+actor_effect,a->effect,sprite,record +$060,bosses-2
+actor_effect,a->effect,actor,record +$060,bosses-2
+object_missiles_fly,"a->missiles_fly; a->effect_tiles_new",common,"the second where a boss's number or effect asks for its tiles to be sent",object-draw
+object_walk_length,a->walk_length,engine,record +$062,object-life
+actor_burst_offset,a->boss.burst_offset,actor,record +$062,actor-scripts
+hero_run_and_figure,"a->may_run for bit 0, a->figure_time for the high digit",engine,record +$063,system
+object_order_done,a->order_done,engine,record +$064,object-life
+actor_altitude_part,a->boss.altitude,actor,record +$064; its low 16 bits (16.16),bosses-2
+object_action_list,a->action_list,engine,const u16le *: links into SET_OBJECT_ANIMATIONS,object-move
+actor_altitude,a->boss.altitude,actor,record +$066; its high 16 bits: whole(...) (16.16),bosses-3
+object_walking,a->walking,engine,record +$067,object-life
+object_shape,a->shape,engine,record +$068,object-move
+object_colours,a->colours,engine,record +$069,object-life
+object_held_list,a->held_list,engine,"record +$06A; const u16le *: for each frame the link of its picture in the set that a->effect asks for, read by ObjectHeldFrame",spells
+object_held_tiles,a->held_tiles[],engine,"the list itself, no pointer; NULL is an empty tile",object-draw
+object_body_tiles,a->body_tiles,engine,record +$06E,object-move
+object_body_picture,a->body_source,engine,places in the picture become a pointer when the kind is copied,object-move
+actor_flags,a->boss.flags,actor,record +$070,actor-core
+object_body_traits,a->body_traits,engine,TRAIT_ bits only,object-move
+object_body_list,"a->person_list, a->enemy_list",engine,const u16le *: the list in either set; a->body_set says which counts,object-move
+actor_end_event,a->boss.end_event,actor,record +$072,bosses-2
+object_height,"a->height; a->has_shadow",engine,"bit 7 is has_shadow, both set where the values of the kind are copied",object-draw
+actor_object_height,a->height,actor,record +$074,bosses-1
+object_animation_list,a->animation_list,engine,const u16le *: links into SET_OBJECT_ANIMATIONS,object-move
+actor_step_table,a->boss.step_table,actor,record +$076,bosses-1
+object_kind_action_list,a->kind_action_list,engine,const u16le *: links into SET_OBJECT_ANIMATIONS,object-move
+actor_vanish_routine,a->boss.vanish_routine,actor,record +$078,actor-scripts
+actor_step,a->boss.step,actor,record +$07A,bosses-1
+object_frame_list_first,a->frame_list_first,engine,const FrameEntry *,object-move
+actor_step_flags,a->boss.step_flags,actor,record +$07C,actor-scripts
+object_frame_list_second,a->frame_list_second,engine,const FrameEntry *,object-move
+object_shift_list,a->shift_list,engine,record +$07E,object-move
+actor_mode,a->boss.mode,actor,record +$07E,bosses-2
+object_body_source,a->body_source,engine,const u8 *: the tiles,object-move
+actor_spell_waits,a->boss.spell_waits,actor,record +$080,bosses-1
+object_body_tile_bank,a->body_source,engine,part of the pointer,object-move
+actor_mood,a->boss.mood,actor,record +$082,actor-scripts
+object_body_pieces,a->body_pieces,engine,record +$083,object-life
+object_held_pieces,a->held_pieces,engine,record +$084,object-draw
+object_charges_alone,a->charges_alone,engine,record +$085,object-life
+object_held_tile,a->held_tile,engine,record +$086,object-move
+object_flips,a->flips,engine,record +$088,object-move
+actor_picture_shift,"a->boss.picture_shift_x, .picture_shift_y",actor,record +$088,actor-core
+object_shadow_size,a->shadow_size,engine,record +$089,object-move
+object_body_tile,a->body_tile,engine,record +$08A,object-life
+object_player_waits,a->player_waits,engine,record +$08C,system
+actor_every_other_frame,a->boss.every_other_frame,actor,record +$08C,actor-core
+object_held_last_block,a->held_last_block,engine,record +$08D,video
+object_priority,a->priority,engine,record +$08E,object-move
+actor_routine,a->boss.routine,actor,record +$08E; an ActorTest,bosses-1
+object_body_list_made,a->body_list_made[],engine,Piece,object-draw
+actor_move_routine,a->boss.move_routine,actor,record +$090,bosses-1
+actor_first_piece_look,a->body_list_made[0],actor,"record +$092; its .tile and .look (0x3000: tile 0, look 0x30)",bosses-1
+actor_state,a->boss.state,actor,record +$094,bosses-1
+actor_frames,a->boss.frames,actor,record +$096,bosses-1
+actor_look,a->boss.look,actor,record +$098,actor-core
+actor_animation,a->boss.animation,menu,record +$09A,actor-scripts
+actor_animation,a->boss.animation,actor,record +$09A,actor-scripts
+actor_animation_at,a->boss.animation_at,menu,"record +$09C; a place in SET_ACTOR_ANIMATIONS, set by ActorSetAnimation",actor-scripts
+actor_animation_at,a->boss.animation_at,actor,"record +$09C; a place in SET_ACTOR_ANIMATIONS, set by ActorSetAnimation",actor-scripts
+actor_animation_runs,a->boss.animation_runs,menu,record +$09E,actor-scripts
+actor_animation_runs,a->boss.animation_runs,actor,record +$09E,actor-scripts
+actor_picture,a->boss.picture,menu,record +$0A0,actor-core
+actor_picture,a->boss.picture,actor,record +$0A0,actor-core
+actor_tile_and_palette,a->boss.tile_and_palette,actor,record +$0A3,actor-scripts
+actor_feet,a->boss.feet,actor,record +$0A5,bosses-1
+actor_shadow_size,a->boss.shadow_size,actor,record +$0A7,actor-scripts
+actor_nearest_hero,a->boss.nearest_hero,actor,record +$0A9,bosses-2
+actor_hero_direction,a->boss.hero_direction,actor,record +$0AB,bosses-3
+actor_rested,a->boss.rested,actor,record +$0AD,bosses-1
+actor_owner,"a->boss.owner; an enemy's running script: a->boss.script; the spell last cast on it: a->boss.spell_last_on_it; other uses: a view of boss.own",actor,record +$0B0,bosses-2
+actor_script_place,a->boss.script_place,actor,record +$0B2,bosses-1
+actor_start_routine,a->boss.start_routine,actor,record +$0B4,bosses-1
+actor_move_choice,a->boss.move_choice,actor,record +$0B6; an ActorChoice; for other uses a view of boss.own,bosses-1
+actor_attack_choice,a->boss.attack_choice,actor,record +$0B8; an ActorChoice; for other uses a view of boss.own,bosses-1
+actor_struck_choice,a->boss.struck_choice,actor,record +$0BA; an ActorChoice; for other uses a view of boss.own,bosses-1
+actor_first_script,a->boss.first_script,actor,record +$0BC,bosses-1
+actor_struck_script,a->boss.struck_script,actor,record +$0BE,bosses-1
+object_held_box,a->strike_box,engine,record +$0C0,object-life
+actor_strike_box,a->strike_box,actor,record +$0C0,bosses-1
+object_weapon_size,a->strike_box.w,engine,record +$0C2,object-move
+actor_rise_part,a->boss.rise,actor,record +$0C4; its low 16 bits (16.16),bosses-3
+actor_rise,a->boss.rise,actor,record +$0C6; its high 16 bits: whole(...) (16.16),bosses-3
+object_box_1,a->body_box,engine,record +$0C8,object-move
+actor_body_box,a->body_box,actor,record +$0C8,actor-core
+object_box_2,a->guard_box,engine,record +$0CC,object-move
+actor_guard_box,a->guard_box,actor,record +$0CC,actor-core
+object_held_list_made,a->held_list_made[],engine,Piece,object-draw
+object_colours_at,a->colours_at,engine,record +$0F8,object-life
+object_few_colours_at,a->few_colours_at,engine,record +$0FA,video
+object_effect_script,a->effect_script,engine,"record +$0FC; in SET_SPELL_SCRIPTS",spells
+object_effect_script_start,a->effect_script_start,engine,record +$0FE,spells
+palette_cycle_flags,a->palette_cycle.flags,engine,record +$100,object-life
+actor_colour_order,a->colour_orders.order,actor,"record +$100; a union with palette_cycle",actor-scripts
+palette_cycle_first,a->palette_cycle.first,engine,record +$101,object-life
+actor_colour_order_number,a->colour_orders.number,actor,record +$101,actor-core
+palette_cycle_last,a->palette_cycle.last,engine,record +$102,object-life
+actor_second_colour_order,a->colour_orders.second_order,actor,record +$102,actor-core
+palette_cycle_now,a->palette_cycle.now,engine,record +$103,object-life
+actor_second_order_number,a->colour_orders.second_number,actor,record +$103,actor-core
+part_cycle_flags,a->part_cycle.flags,engine,record +$104,object-life
+part_cycle_first,a->part_cycle.first,engine,record +$105,video
+part_cycle_last,a->part_cycle.last,engine,record +$106,spells
+part_cycle_now,a->part_cycle.now,engine,record +$107,video
+object_spell_waits,a->spell_waits,engine,"record +$108; a bool, once bit 7",spells
+object_spell_kind,a->spell_kind,engine,record +$109,spells
+object_spell_number,a->spell_number,engine,record +$10A,spells
+object_spell_power,"a->spell_power, .spell_on_several",engine,"record +$10B; the second was bit 7",spells
+object_spell_caster,a->spell_caster,engine,record +$10C,spells
+shot_kind,"a->shots[0].kind; a->landed_kind",engine,"the caster's; the kind of the spell on the target. When a caster is himself the first target of a kind 7 without flight the original clears his kind for the targets after him",object-draw
+object_cast_power,"a->cast_power, .cast_on_several",engine,"record +$111; the second was bit 7",spells
+shot_heading,a->shots[0].heading,engine,kept with the caster; kind 4 has a->trail besides,object-draw
+shot_speed,"a->shots[0].speed; a->trail.part[0].count",engine,"trail: pieces, not pieces times four",object-draw
+object_held_motion,"a->held_motion; a->shots[0].wait",engine,"HeldMotion of a landed picture; frames until the first shot leaves",object-draw
+object_chain_next,"a->chain_next; a->shots[0].top_speed",engine,"in pieces, not bytes",object-draw
+object_chain_shown,"a->chain_shown; a->shots[0].target",engine,"the target's record is the word at +$116",object-draw
+object_chain_left,"a->chain_left; a->shots[0].target",engine,"the target's record is the word at +$116",object-draw
+object_free_x,"a->free_x; a->shots[0].x",engine,"a picture apart from its object; the first shot",object-draw
+object_free_y,"a->free_y; a->shots[0].y",engine,"a picture apart from its object; the first shot",object-draw
+object_free_speed_x,"a->free_speed_x; a->shots[0].rest_x; a->trail.part[0].first; a->number_swing.pace",engine,"signed; pieces, not bytes, in the trail",object-draw
+object_free_speed_y,"a->free_speed_y; a->shots[0].rest_y; a->number_swing.height",engine,signed,object-draw
+object_free_pause,"a->free_pause; a->trail.next_point; a->number_swing.phase",engine,"the point is 0 to 2",object-draw
+object_free_pause_left,"a->free_pause_left; a->number_swing.time_left",engine,record +$11F,object-draw
+second_shot_kind,a->shots[1].kind,engine,kept with the caster; kind 4 has a->trail besides,object-draw
+object_used_item,a->used_item,engine,record +$121,spells
+second_shot_heading,"a->shots[1].heading; a->trail.part[1].count_next; a->kept.rise",engine,record +$122,object-draw
+second_shot_speed,"a->shots[1].speed; a->trail.part[1].count",engine,record +$123,object-draw
+second_shot_wait,"a->shots[1].wait; a->trail.frames_left; a->kept.part_cycle.last, .now",engine,record +$124,object-draw
+second_shot_top_speed,"a->shots[1].top_speed; a->kept.part_cycle.now",engine,record +$125,object-draw
+second_shot_target,"a->shots[1].target; a->chain_place",engine,record +$126,object-draw
+second_shot_x,"a->shots[1].x; a->kept.deed, .steps_away",engine,record +$128,object-draw
+second_shot_y,"a->shots[1].y; a->kept.target, .script_back",engine,record +$12A,object-draw
+second_shot_sprites,"a->shots[1].rest_x, .rest_y; a->trail.part[1].first",engine,record +$12C,object-draw
+object_part_cycle_kept,"a->kept.part_cycle.flags, .first",engine,record +$12E,object-draw
+third_shot_kind,a->shots[2].kind,engine,kept with the caster; kind 4 has a->trail besides,object-draw
+third_shot_heading,"a->shots[2].heading; a->trail.part[2].count_next",engine,record +$132,object-draw
+third_shot_speed,"a->shots[2].speed; a->trail.part[2].count",engine,record +$133,object-draw
+third_shot_wait,"a->shots[2].wait; a->kept.speed_x, .speed_y",engine,record +$134,object-draw
+third_shot_top_speed,"a->shots[2].top_speed; a->kept.speed_y",engine,record +$135,object-draw
+third_shot_target,a->shots[2].target,engine,record +$136,object-draw
+third_shot_x,a->shots[2].x,engine,record +$138,object-draw
+third_shot_y,a->shots[2].y,engine,record +$13A,object-draw
+third_shot_sprites,"a->shots[2].rest_x, .rest_y; a->trail.part[2].first",engine,record +$13C,object-draw
+object_order,a->order,engine,record +$140,object-life
+actor_order,a->order,sprite,record +$140,scripts-1
+object_order_values,a->order_values[],engine,record +$141,object-life
+actor_order_way,a->order_values[],sprite,record +$141,scripts-1
+actor_order_pose,a->order_values[1],sprite,"record +$142; in a spark or gust target.x",scripts-1
+actor_order_length,a->order_values[2],sprite,record +$143,scripts-1
+actor_script_pos,a->script_at,sprite,record +$144,scripts-1
+actor_script_counters,a->script_counters[],sprite,record +$146,scripts-1
+actor_kept_x,a->kept_x,sprite,"record +$148; EffectSpark speed_y, EffectGust wait",scripts-1
+actor_kept_line,a->kept_line,sprite,"record +$14A; EffectSpark speed_x",scripts-1
+actor_script_flags,a->charge_ordered,sprite,record +$14C: bit 0; bit 1 is a->follows,scripts-1
+actor_order_last,(none),sprite,record +$14D: written and never read,scripts-1
+spark_steps_left,steps_left,sprite,"field of EffectSpark (sprite/effect_kinds.h); a script's start sets it to 0 in an actor and nothing reads it: drop that",effects
+actor_script_returns,a->script_depth,menu,record +$14F,rules
+actor_script_depth,a->script_depth,sprite,record +$14F,scripts-1
+actor_script_stack,a->script_returns[],sprite,"record +$150; EffectSpark piece_last, wait, state",scripts-1
+actor_spell,a->spell,common,record +$170,bosses-1
+object_cast_spell,a->spell,engine,record +$170,spells
+menu_actor_spell,a->spell,menu,record +$170,ring-look
+actor_spell_level,a->spell_level,engine,record +$171,spells
+actor_spell_reached,a->spell_reached[],engine,record +$172,spells
+actor_show_number,a->show_number,common,record +$175,rules
+actor_number_waits,a->show_number,actor,record +$175,actor-scripts
+object_spell_target_count,a->spell_target_count,engine,record +$176,spells
+actor_spell_target_count,a->spell_target_count,sprite,record +$176,scripts-1
+actor_target_count,a->spell_target_count,actor,record +$176,bosses-1
+cast_spell_spirit,a->spell_spirit,common,record +$177,scripts-1
+actor_spell_spirit,a->spell_spirit,common,record +$177,spells
+actor_spell_targets,a->spell_targets[],engine,record +$178,spells
+actor_spell_target_1,a->spell_targets[],sprite,record +$178,scripts-1
+actor_targets,a->spell_targets[],actor,record +$178,bosses-1
+actor_spell_target_2,a->spell_targets[1],sprite,record +$179,scripts-1
+actor_spell_target_3,a->spell_targets[2],sprite,record +$17A,scripts-1
+actor_number,a->number,menu,record +$17B,rules
+actor_next_level_at,a->next_level_at,menu,record +$17D,rules
+actor_kind,a->kind,common,record +$180,scripts-1
+object_body_kind,a->kind,engine,record +$180,object-life
+member_kind,a->kind,menu,record +$180,rules
+object_body_kind,a->kind,sprite,record +$180,object-life
+object_body_kind,a->kind,actor,record +$180,object-life
+actor_level,a->level,common,record +$181,rules
+object_hit_points,a->hit_points,common,record +$182,rules
+actor_hit_points,a->hit_points,actor,record +$182,bosses-1
+object_hit_points_most,a->hit_points_most,common,record +$184,rules
+actor_hit_points_full,a->hit_points_most,actor,record +$184,bosses-2
+actor_magic_points,a->magic_points,common,record +$186,bosses-2
+object_magic_points,a->magic_points,common,record +$186,rules
+object_magic_points_most,a->magic_points_most,common,record +$187,rules
+actor_strength,a->strength,menu,record +$188,rules
+actor_agility,a->agility,common,record +$189,rules
+actor_quickness,a->agility,actor,record +$189,actor-core
+actor_constitution,a->constitution,menu,record +$18A,rules
+actor_intelligence,a->intelligence,common,record +$18B,rules
+actor_wisdom,a->wisdom,common,record +$18C,rules
+actor_experience,a->experience,menu,record +$18D,rules
+actor_condition_now,a->condition,common,record +$190,rules
+actor_condition,a->condition,menu,record +$190,scripts-1
+actor_condition,a->condition,sprite,record +$190,scripts-1
+actor_conditions,a->condition,actor,record +$190,bosses-1
+actor_family,a->family,common,record +$192,rules
+actor_family_and_elements,a->family,actor,record +$192,bosses-2
+actor_elements,a->elements,menu,record +$193,rules
+actor_weapon_against,(none),menu,never had an effect,rules
+actor_weapon_elements,a->weapon_elements,common,record +$195,rules
+actor_critical,a->critical,menu,record +$196,rules
+actor_hit_percent,a->hit_percent,menu,record +$197,rules
+actor_attack,a->attack,menu,record +$198,rules
+actor_weapon_ailments,a->weapon_ailments,common,record +$199,rules
+actor_strike_charge,a->charge,common,record +$19B,scripts-1
+actor_charge,a->charge,common,record +$19B,object-draw
+actor_weapon_skill,a->weapon_skill,common,record +$19C,rules
+actor_weapon_magic_left,a->weapon_magic_left,common,record +$19D,spells
+actor_condition_before,a->condition_before,menu,record +$19E,rules
+actor_weak_elements,a->weak_elements,common,one byte: the high one of the original's word,rules
+actor_resisted_elements,a->resisted_elements,common,one byte: the high one of the original's word,rules
+actor_evade_percent,a->evade_percent,menu,record +$1A4,rules
+actor_defence,a->defence,common,record +$1A5,rules
+actor_magic_evade_percent,a->magic_evade_percent,common,record +$1A7,rules
+actor_magic_defence,a->magic_defence,common,record +$1A8,spells
+actor_guarded_ailments,a->guarded_ailments,common,record +$1AA,rules
+object_target_number,a->turn_targets[],engine,record +$1AC,spells
+menu_actor_targets,a->turn_targets[],menu,record +$1AC,rules
+actor_first_target,a->turn_targets[],sprite,record +$1AC,scripts-1
+actor_second_target,a->turn_targets[1],sprite,record +$1AD,scripts-1
+actor_weapon_magic,a->weapon_magic,common,the low half; the high half is a->sure_criticals,rules
+actor_blow_sound,a->blow_sound,menu,record +$1AF,rules
+actor_magic,a->magic,common,record +$1B0,spells
+actor_magic_marks,a->magic,actor,record +$1B0,bosses-3
+actor_shields,a->shields,common,record +$1B1,rules
+actor_shield_marks,a->shields,actor,record +$1B1,bosses-2
+actor_ailment_timers,a->ailment_timers[],common,record +$1B2,rules
+actor_held_time,a->ailment_timers[2],common,record +$1B4,bosses-2
+actor_attack_magic_time,a->attack_magic_time,common,record +$1B7,spells
+actor_wall_count,a->wall_count,common,record +$1B8,spells
+actor_look_timer,a->look_timer,common,record +$1B9,rules
+actor_hit_magic_time,a->hit_magic_time,common,record +$1BA,spells
+actor_evade_magic_time,a->evade_magic_time,common,record +$1BB,spells
+actor_defence_magic_time,a->defence_magic_time,common,record +$1BC,spells
+actor_wall_points,a->wall_points,common,record +$1BD,rules
+actor_wall_strength,a->wall_strength,common,record +$1BF,rules
+actor_weapon_skills,a->weapon_skills[],menu,whole levels: one a kind of weapon; an enemy's in the first,rules
+actor_strike_skill,a->weapon_skills[],sprite,record +$1C0,scripts-1
+actor_magic_skills,a->magic_skills[],common,whole levels: one a spirit; an enemy's in the first,spells
+actor_chest_outcome,a->chest_outcome,engine,record +$1C8,object-draw
+actor_money,a->money,menu,"of a chest: a->chest_outcome, and its high byte a->drop_weapon",save-screens
+actor_drop_weapon,a->drop_weapon,common,record +$1C9,object-draw
+actor_drop_number,a->drop_number,common,"of an enemy that is no chest yet: a->chest_kind, bits 1 to 4",rules
+actor_chest_chance,a->chest_chance,menu,record +$1CE,rules
+actor_chest_effect,a->chest_effect,menu,record +$1CF,rules
+actor_weapon_skill_points,a->weapon_skill_points[],menu,record +$1D0,rules
+actor_magic_skill_points,a->magic_skill_points[],common,record +$1D8,spells
+actor_armour,a->armour[],menu,record +$1E0,rules
+actor_weapon_in_hand,a->weapon_in_hand,common,record +$1E3,spells
+actor_weapon,a->weapon_in_hand,sprite,record +$1E3,scripts-1
+actor_object_kind,a->weapon_in_hand,actor,record +$1E3,actor-scripts
+actor_weapon_type,a->weapon_type,menu,bit 7 is a->second_in_hand,rules
+actor_weapon_look,a->weapon_type,sprite,record +$1E4,scripts-1
+actor_act,a->act,common,record +$1E5,rules
+actor_act_wanted,a->act,actor,record +$1E5,bosses-2
+actor_extra_force,a->extra_force,common,record +$1E6,rules
+actor_name,a->name,common,record +$1E7,rules
+actor_first_weapon,a->first_weapon,common,record +$1E8,rules
+actor_weapon_first,a->first_weapon,sprite,record +$1E8,scripts-1
+actor_second_weapon,a->second_weapon,common,record +$1E9,spells
+actor_weapon_second,a->second_weapon,sprite,record +$1E9,scripts-1
+actor_killer,a->killer,common,record +$1EC,rules
+object_recharge,a->recharge,engine,record +$1ED,object-draw
+actor_recharge,a->recharge,menu,record +$1ED,rules
+actor_strike_recharge,a->recharge,sprite,record +$1ED,scripts-1
+actor_condition_in_force,a->condition_in_force,common,record +$1EE,spells
+actor_attacker,a->attacker,common,record +$1F0,rules
+actor_damage,a->damage,common,record +$1F1,rules
+actor_healing,a->healing,common,record +$1F3,rules
+actor_magic_loss,a->magic_loss,common,record +$1F5,rules
+actor_magic_gain,a->magic_gain,common,record +$1F6,rules
+actor_ailment_chance,a->ailment_chance,menu,record +$1F7,rules
+actor_rest,a->rest,common,record +$1F8,spells
+actor_changes,a->changes,common,record +$1FA,rules
+actor_marks,a->marks,common,record +$1FB,rules
+actor_effect_turns,a->effect_turns,menu,record +$1FC,rules
+actor_magic_forces,a->magic_forces[],common,record +$1FD,spells
+save_memory,(none),common,"save_slot(slot), save/save.h",system
+saved_mana_seeds,(none),menu,"SaveCountMana(slot), save/save.h",system
+saved_last_file,"save_last_slot(), save_set_last_slot(slot)",menu,save/save.h,system
+layer_movements_mirror,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+wild_read_place,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+scratch_a,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+at_pointer,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",rings
+scratch_b,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+scratch_c,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-draw
+scratch_d,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+scratch_e,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+scratch_f,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-life
+scratch_g,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+scratch_h,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-life
+scratch_i,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+scratch_k,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-draw
+scratch_m,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-life
+scratch_n,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+scratch_o,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",flight
+scratch_p,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-life
+work_a,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+work_b,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+work_c,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+work_d,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+object_now,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+work_f,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",world
+work_g,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+work_h,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+work_i,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+work_j,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",world
+work_k,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+work_l,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+work_m,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+work_n,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",map-load
+work_o,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+work_p,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",object-move
+map_mosaic,g.map_mosaic,engine,,map-load
+map_main_screens,g.map_main_screens,engine,,video
+map_main_screens,g.map_main_screens,actor,,video
+map_sub_screens,g.map_sub_screens,engine,,video
+map_colour_sums,g.map_colour_sums,common,,video
+map_pieces_end,(none),engine,a local while the pieces are laid; what the screen setting writes there nobody reads,map-load
+map_piece_note,(none),engine,a local while the pieces are laid; what the screen setting writes there nobody reads,map-load
+map_back_colour,g.map_back_colour,engine,,video
+map_screen_mode,g.map_screen_mode,engine,TWO_LAYERS 1 or TURNING_GROUND 7 (engine/map_screen.h),video
+map_screen_mode,g.map_screen_mode,menu,1 or 7 (without bit 3),video
+colour_shift_mode,g.colour_shift,engine,bits 6 and 7 are sprites_too and goes_back; not 0: on,video
+secret_presses,g.secret_presses,engine,,system
+line_effect_channels,(none),engine,video_lines() and video_lines_clear() take its place,video
+flight_window_state,flight.shadow,engine,engine/flight_parts.h,flight
+map_rows_wanted,(none),engine,a local in MapScrollFindEdges; in a flight g.flight_row_wanted,map-load
+map_columns_wanted,(none),engine,a local in MapScrollFindEdges; in a flight g.flight_column_wanted,map-load
+flight_sine,g.flight_sine,engine,s16 with its sign; the map's setup and screen: g.map_screen_setting,world
+flight_cosine,g.flight_cosine,engine,s16 with its sign,world
+flight_flat_sine,(none),engine,local of FlightMakeGround,world
+flight_flat_cosine,(none),engine,local of FlightMakeGround,world
+flight_matrix_cosine,g.flight_matrix_cosine,engine,,world
+flight_matrix_sine,g.flight_matrix_sine,engine,,world
+event_object,g.event_object,engine,,object-life
+flight_turn_last,"flight.turn_way, .turn_count",engine,engine/flight_parts.h,flight
+flight_turn_wait,flight.turn_wait,engine,engine/flight_parts.h,flight
+text_or_ground_scroll_x,g.text_scroll_x,engine,the map's meaning; in a flight the flight files' own,map-load
+text_layer_x,g.text_scroll_x,menu,,menu-screens
+text_or_ground_scroll_y,g.text_scroll_y,engine,the map's meaning; the flight's comes from world_y where it is shown,flight
+text_layer_y,g.text_scroll_y,menu,,menu-screens
+pads_held,g.pads_held[],engine,,system
+pads_held,g.pads_held,menu,,system
+event_text_runs,(none),engine,,object-life
+screen_shake,g.screen_shake,engine,,object-life
+unread_before_flight_signs,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",world
+flight_signs,(none),engine,local of FlightMakeGround,world
+event_field_first,g.event_field_first,engine,,system
+party_gathering,g.party_gathering,engine,,object-move
+event_wait_frames,(none),engine,,object-life
+enemy_strike_bit,(none),engine,,object-life
+strike_bit_or_brightness,g.flight_fade_brightness,engine,,object-life
+logo_stage,g.logo_stage,engine,LogoStage,map-load
+frame_turn,g.frame_turn,engine,,system
+sprite_high_bit,(none),engine,"part of g.sprites[].x, which is 16 bits wide",object-draw
+sprite_high_byte,(none),engine,"part of g.sprites[].x, which is 16 bits wide",object-draw
+sprite_high_byte,(none),sprite,"part of g.sprites[].x, which is 16 bits wide",object-draw
+boss_flags,g.boss_in_play,engine,,object-life
+flight_best_backwards,(none),engine,always $80: a constant of engine/flight_steer.c,flight
+flight_slowness_or_shake_x,g.map_shake_x,engine,in a flight flight.slowness; for the globe the parameter of FlightSplitSpeed,flight
+flight_facing_or_shake_y,g.map_shake_y,engine,in a flight flight.from_front,flight
+flight_ground_ready,(none),engine,only for the second set of tables; the ground is ready when FlightMakeGround returns,world
+flight_step_rest_x,flight.rest_x,engine,engine/flight_parts.h,flight
+flight_step_rest_y,flight.rest_y,engine,engine/flight_parts.h,flight
+flight_step_x,(none),engine,"FlightStep of engine/flight.h, a parameter and a result",flight
+flight_step_y,(none),engine,"FlightStep of engine/flight.h, a parameter and a result",flight
+flight_climb_last,"flight.climb_way, .climb_count",engine,engine/flight_parts.h,flight
+flight_climb_wait,flight.climb_wait,engine,engine/flight_parts.h,flight
+map_row_first_part,(none),engine,rows and columns are drawn at once,map-load
+map_row_rest,(none),engine,rows and columns are drawn at once,map-load
+map_second_row_first_part,(none),engine,rows and columns are drawn at once,map-load
+map_second_row_rest,(none),engine,rows and columns are drawn at once,map-load
+flight_tile_x,flight.tile_x,engine,engine/flight_parts.h,flight
+flight_tile_y,flight.tile_y,engine,engine/flight_parts.h,flight
+row_from_or_logo_column_to,(none),engine,the logo's column is drawn at once; in a flight a local,map-load
+map_row_to,(none),engine,rows and columns are drawn at once,map-load
+map_column_to,(none),engine,rows and columns are drawn at once,map-load
+flight_turn,flight.turn,engine,engine/flight_parts.h,flight
+flight_turn_before,flight.aimed_turn,engine,engine/flight_parts.h,flight
+sprite_next,g.sprite_next,engine,"an index into g.sprites, 0 to 128, not an offset in bytes",flight
+sprite_next,g.sprite_next,sprite,"an index into g.sprites, 0 to 128, not an offset in bytes",flight
+layer_movement,g.layer_movement,engine,the number alone,map-load
+changed_field_layer,g.changed_field_layer,engine,,object-draw
+changed_field_line,g.changed_field_line,engine,,map-load
+scroll_step_x,g.scroll_step_x,engine,s16: less than 0 to the left,map-load
+scroll_step_y,g.scroll_step_y,engine,s16: less than 0 upwards,map-load
+pulse_actor_now,(none),engine,the actor is a parameter,
+map_x_tile_or_show_way_y,g.map_x_tile,engine,"in a flight g.flight_show.down.step, in circles .middle_y",map-load
+map_y_tile_or_show_part_y,g.map_y_tile,engine,"in a flight g.flight_show.down.part, in circles .uncovered_at",map-load
+second_x_tile_or_flight_show,g.map_second_x_tile,engine,in a flight g.flight_by_itself,flight
+flight_goal_back,"g.flight_show.across.back, .down.back",engine,,world
+second_y_tile_or_show_frames,g.map_second_y_tile,engine,in a flight g.flight_show.frames_left,map-load
+map_pictures_state_or_scale,(none),engine,static in engine/map_pictures.c; in a flight g.flight_show.scale,map-load
+map_sprite_setup,(none),engine,always the same: SCREEN_MAP has the sizes,video
+picture_part_from,(none),engine,"no use left on the map's side; the flight's is flight.mist_picture",flight
+flight_mist_to,(none),engine,a place in video memory,object-life
+object_sound,g.object_sound,engine,,system
+picture_part_to_or_heading,g.flight_goal_heading,engine,,object-life
+object_tiles_flip,g.object_palettes_swapped,engine,,object-life
+object_tiles_flip,g.object_palettes_swapped,sprite,,object-life
+moving_tiles,(none),engine,static in engine/map_tile_animation.c,map-load
+colour_motion_count,(static),engine,engine/map_colour_motion.c,video
+layer_1_tiles_x,g.layer_1_tiles_x,engine,,map-load
+layer_1_tiles_y,g.layer_1_tiles_y,engine,,object-move
+layer_1_corner_x,(none),engine,"every layer begins at field 0, 0; in a flight flight.sunk_to_above",flight
+layer_1_corner_y,(none),engine,"every layer of every map that has a header begins at field 0, 0",map-load
+layer_2_tiles_x,g.layer_2_tiles_x,engine,,map-load
+layer_2_tiles_y,g.layer_2_tiles_y,engine,,map-load
+film_from_or_corner_x,(none),engine,"every layer begins at field 0, 0; in a flight flight.moving_picture",flight
+layer_2_corner_y,(none),engine,"every layer of every map that has a header begins at field 0, 0",map-load
+second_row_or_film_to,(none),engine,rows are drawn at once; in a flight the flight files' own,map-load
+map_second_column_to,(none),engine,rows and columns are drawn at once,map-load
+map_scroll_x,g.map_scroll_x,engine,,object-move
+map_scroll_y,g.map_scroll_y,engine,,map-load
+map_second_scroll_x,g.map_second_scroll_x,engine,,object-move
+map_second_scroll_y,g.map_second_scroll_y,engine,,map-load
+layer_1_shown_x,g.layer_1_shown_x,engine,,map-load
+layer_1_shown_y,g.layer_1_shown_y,engine,,map-load
+layer_2_shown_x,g.layer_2_shown_x,engine,,map-load
+layer_2_shown_y,g.layer_2_shown_y,engine,,map-load
+map_header_marks,g.map_header_marks,engine,MAP_ bits,map-load
+layer_2_scrolls,g.layer_2_scrolls,engine,,map-load
+leader_record,g.leader_record,engine,,object-move
+place_count,g.place_count,engine,,object-life
+place_next,(none),engine,,object-life
+hero_change_turn,g.hero_change_turn,engine,in a flight flight.hover_in_sight,flight
+arrival_plane_or_entering,g.arrival_second_plane,engine,in a flight flight.entering,flight
+map_wrap_width,g.map_wrap_width,engine,,object-move
+map_wrap_height,g.map_wrap_height,engine,,object-draw
+map_second_wrap_width,g.map_second_wrap_width,engine,,map-load
+second_wrap_or_hover_drift,g.map_second_wrap_height,engine,in a flight flight.drift_way and the flight files' own count,map-load
+flight_hover_drift_way,flight.drift_way,engine,engine/flight_parts.h,flight
+layer_1_fields,(none),engine,g.map_fields itself,map-load
+layer_2_fields,(none),engine,g.map_second_fields itself,map-load
+pads_pressed,g.pads_pressed[],"BUTTON_ bits,"BUTTON_ bits, no longer the packed byte",system
+pads_pressed,g.pads_pressed[],"BUTTON_ bits,"BUTTON_ bits, no longer the packed byte",system
+flight_creature_lift,flight.lift,engine,engine/flight_parts.h,flight
+event_state,g.event_state,engine,,object-life
+event_pointer,(none),engine,,object-life
+led_hero,g.led_hero,engine,,object-life
+event_return_pointer,(none),engine,,object-life
+player_hero_bits_from_one,(index less 1),menu,the byte before the table without _from_one,text
+player_hero_bits,g.player_hero_bits[],common,,system
+map_number,g.map_number,engine,,map-load
+map_next_x,g.map_next_x,engine,,object-life
+map_next_y,g.map_next_y,engine,,object-life
+leave_way_and_facing,"g.leave_way for the low five bits, g.arrive_facing for bits 5 to 7",engine,ARRIVE_AS_BEFORE when bit 7 is clear,system
+map_walk_way,g.map_walk_way,engine,,system
+screen_effects,g.screen_effects,engine,,video
+flight_kind,g.flight_kind,engine,FLIGHT_ bits of engine/flight_shows.h,world
+fade_count,g.fade_count,engine,,video
+fade_pace,g.fade_pace,engine,,object-life
+screen_brightness,g.screen_brightness,engine,0 for the $80 bit too: dark is dark,video
+fade_goal,g.fade_goal,engine,,video
+map_arrival_kind,g.map_arrival_kind,engine,,object-life
+pads_held_before,g.pads_held_before[],engine,"BUTTON_ bits, no longer the packed byte",system
+blank_wanted,g.blank_wanted,common,WANT_ bits,map-load
+map_has_fights,g.map_has_fights / g.menu_draws,engine,,object-life
+pad_layouts_from_one,(index less 1),menu,the byte before the table without _from_one,save-screens
+map_has_fights,g.map_has_fights / g.menu_draws,actor,,object-life
+pad_layouts,g.pad_layouts[],common,,system
+hold_marks,g.hold_marks,engine,,object-move
+flight_view,"g.flight_from_above, g.flight_fade",engine,bit 7; bits 0 and 1,flight
+frame_counter,g.frame_counter,engine,,flight
+flight_heading,g.flight_heading,engine,,flight
+flight_height,g.flight_height,engine,,flight
+world_x,g.world_x,engine,,flight
+world_y,g.world_y,engine,,flight
+flight_spin,"g.flight_spin, g.flight_spin_count",engine,bits 7 and 6; the rest. Bit 7 set by the map when a flight by itself begins: g.flight_show_asked,flight
+leave_state,g.leave_state,engine,,system
+vertical_blank_jump,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",world
+vertical_blank_jump,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",world
+vertical_blank_jump,(none),sprite,"scratch, jump or mirror of the console: a local, a parameter, or gone",world
+line_interrupt_jump,(none),common,"scratch, jump or mirror of the console: a local, a parameter, or gone",title-1
+door_kept,g.door_kept,engine,,object-life
+door_kept,g.door_kept,menu,,object-life
+colour_shift_now,g.colour_shift.now,engine,a part each,video
+colour_shift_end,g.colour_shift.end,engine,a part each; bit 15 is takes_away,video
+door_number,g.door_number,engine,,map-load
+flight_goal_x,g.flight_goal_x,engine,,object-life
+flight_goal_y,g.flight_goal_y,engine,,world
+object_sound_digit,(none),engine,,object-life
+object_sound_side,g.object_sound_side,engine,,system
+place_before,(none),engine,a local of MapNoteWayBack,video
+place_now,g.place_now,engine,the header's byte; MapNoteWayBack (engine/map_screen.h),video
+place_forbids,g.place_now,menu,,rings
+sprites_before,g.sprites_before,engine,,video
+flight_hover_mix,(none),engine,static in engine/flight_hover.c,flight
+flight_hover_x,g.flight_hover_x,engine,,flight
+flight_hover_y,g.flight_hover_y,engine,,flight
+boss_scratch_1,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-1
+boss_scratch_2,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-1
+arm_history_part,(none),actor,an index into the history of the links (actor/arms_chain.c),bosses-1
+arm_history_start,(none),actor,an index into the history of the links (actor/arms_chain.c),bosses-1
+arm_history_scratch,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-1
+arm_link_now,(none),actor,a loop count in actor/arms_chain.c,bosses-1
+actor_scratch_pointer,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-scripts
+colour_row_first_at,(a local),actor,,actor-scripts
+setup_progress,(a local),actor,,actor-scripts
+setup_progress_low,(none),actor,"a local or a parameter",actor-core
+setup_enemy_kind,(none),actor,"a local",actor-core
+strike_hero,(a local),actor,,actor-scripts
+target_tried,(a local),actor,,actor-scripts
+setup_script_at,(a local),actor,,actor-scripts
+command_pointer,(a local),actor,,actor-scripts
+script_place_next,EnemySkipNextStep(a),actor,when a called routine counts it up,actor-scripts
+unread_code_operand,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-1
+wall_middle_x,(none),actor,"a local or a parameter",actor-core
+wall_middle_y,(none),actor,"a local or a parameter",actor-core
+wall_half_width,(none),actor,"a local or a parameter",actor-core
+wall_half_height,(none),actor,"a local or a parameter",actor-core
+multiply_a,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+multiply_a_high,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+body_half_width,g.body_half_width,actor,,actor-core
+body_half_height,(a local),actor,,actor-scripts
+multiply_b,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+multiply_b_high,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+guard_half_width,(a local),actor,,actor-scripts
+guard_half_height,(a local),actor,,actor-scripts
+product_low,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+product_word_1,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+product_word_2,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+product_word_3,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+remainder,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+remainder_high,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+strike_body_height,(a local),actor,,actor-scripts
+strike_height,(a local),actor,,actor-scripts
+actor_count_scratch,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+tile_block_sent,(none),menu,ActorSendSlot() (actor/actor_tiles.h) works it out,
+picture_scratch_1,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+tile_slot_sent,(none),menu,the argument of ActorSendSlot() (actor/actor_tiles.h),
+picture_scratch_2,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+tile_block_row,(none),menu,ActorSendSlot() (actor/actor_tiles.h) works it out,
+picture_scratch_3,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+picture_scratch_4,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+picture_scratch_5,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+map_piece_width,(none),actor,"a local or a parameter",actor-core
+map_piece_left,(none),actor,"a local or a parameter",actor-core
+actor_script,(a local),actor,,actor-scripts
+actor_source,(none),actor,"a local or a parameter",actor-core
+actor_target,(none),actor,"a local or a parameter",actor-core
+actor_next_sprite,(none),actor,"a local or a parameter",actor-core
+unread_sprite_high_place,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+unread_sprite_constant,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+sprite_pieces_left,(none),actor,"a local or a parameter",actor-core
+actor_now,g.actor_now,common,,bosses-1
+actor_pieces_now,&g.actor_now->boss.pieces,common,a PieceList,bosses-1
+actor_now_number,actor_number(a),actor,,actor-scripts
+actor_now_look,(none),actor,"a local or a parameter",actor-core
+actor_now_screen_x,(none),actor,"a local or a parameter",actor-core
+actor_now_screen_y,(none),actor,"a local or a parameter",actor-core
+actor_now_picture_shift,(none),actor,"a local or a parameter",actor-core
+actor_scratch_1,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-1
+actor_scratch_2,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-1
+actor_scratch_3,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-3
+actor_scratch_4,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-3
+actor_scratch_5,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-3
+actor_scratch_6,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-3
+actor_scratch_7,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-3
+actor_scratch_8,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-2
+aim_step_x_part,(none),actor,"AimVector: actor/actor_math.h",actor-core
+aim_step_x,(none),actor,"AimVector: actor/actor_math.h",actor-core
+aim_step_y_part,(none),actor,"AimVector: actor/actor_math.h",actor-core
+aim_step_y,(none),actor,"AimVector: actor/actor_math.h",actor-core
+aim_length,(none),actor,"AimVector: actor/actor_math.h",actor-core
+aim_square_high,(none),actor,"a local or a parameter",actor-core
+actor_move_order,(none),actor,"a local or a parameter",actor-core
+word_zero,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+word_ones,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",bosses-2
+actor_place_now,(none),actor,"a local or a parameter",actor-core
+tile_copies,(none),actor,"gone: a block is sent at once (actor/actor_tiles.h)",actor-core
+tile_slot_start_table,g.tile_slot_start_table,actor,,actor-core
+turn_matrix_a,g.turn.a,actor,,bosses-2
+turn_matrix_b,g.turn.b,actor,,bosses-2
+turn_matrix_c,g.turn.c,actor,,bosses-2
+turn_matrix_d,g.turn.d,actor,,bosses-2
+turn_centre_x,g.turn.centre_x,actor,,bosses-2
+turn_centre_y,g.turn.centre_y,actor,,bosses-2
+boss_start_x,(none),engine,,object-life
+boss_start_y,(none),engine,,object-life
+setup_variant,g.setup_variant,actor,,actor-scripts
+random_ring,(none),actor,"static in actor/actor_random.c",actor-core
+random_places,(none),actor,"static in actor/actor_random.c",actor-core
+colour_row_palettes,g.colour_row_palettes[],actor,,actor-scripts
+burst_copy_wanted,(none),actor,ActorSendBurst() (actor/actor_vblank.h),video
+picture_copy_wanted,(none),actor,ActorSendTurnTiles() (actor/actor_vblank.h) at once,video
+picture_copy_from,(none),actor,ActorSendTurnTiles() (actor/actor_vblank.h) at once,video
+picture_copy_to,(none),actor,ActorSendTurnTiles() (actor/actor_vblank.h) at once,video
+boss_own_word_1,(static in each boss's file),actor,the holder: middle across; the hovering boss: fraction of its height; the marksman: angle of its wave; the recolouring boss: a local,bosses-1
+hover_middle,(none),actor,only hover_enemy.c: always 96; a constant there,bosses-2
+boss_own_word_2,(static in each boss's file),actor,the holder: middle down; the hovering boss: angle of its bobbing; the marksman: middle of its wave,bosses-1
+spell_caster,g.spell_caster,actor,,actor-core
+actor_messages_off,g.actor_messages_off,actor,a bool; $FFFF is true,bosses-3
+big_enemy_brought_back,g.big_enemy_brought_back,actor,a bool,bosses-2
+rules_flags,g.party_changed,common,bit 6; bit 7 is g.fight_over,rules
+rules_second_number,(none),engine,a parameter,spells
+rules_first_number,(none),common,actor_number() of the first actor,rules
+rules_first,(none),engine,a parameter,spells
+rules_second,(none),engine,a parameter,spells
+blow_defence_full,(none),menu,a local or a parameter,rules
+magic_strength,(none),engine,strength in struct SpellWork (engine/spell_work.h),spells
+blow_strength,(none),menu,a local or a parameter,rules
+magic_hit_percent,(none),engine,a local of MagicStrength,spells
+blow_hit_percent,(none),menu,a local or a parameter,rules
+blow_evade_percent,(none),menu,a local or a parameter,rules
+magic_element_factor,g.magic_element_factor,engine,shared by spells and blows: a later spell can use what is left,spells
+blow_element_factor,(none),menu,a local or a parameter,rules
+blow_wall,(none),menu,a local or a parameter,rules
+magic_ability,(none),engine,ability in struct SpellWork (engine/spell_work.h),spells
+blow_attackers,(none),menu,a local or a parameter,rules
+blow_attacker_count,(none),menu,a local or a parameter,rules
+magic_defence,(none),engine,defence in struct SpellWork (engine/spell_work.h),spells
+blow_defence,(none),menu,a local or a parameter,rules
+rules_strength,g.rules_strength,engine,,spells
+blow_strength_kept,g.rules_strength,menu,,rules
+rules_ailments_begun,g.rules_ailments_begun,common,,spells
+rules_ailments_given,g.rules_ailments_given,engine,,spells
+blow_ailments,g.rules_ailments_given,menu,,rules
+rules_effect_time,(none),engine,effect_time in struct SpellWork (engine/spell_work.h); a local in engine/ailment_rules.c,spells
+magic_level,g.magic_level,engine,,spells
+blow_charge_twice,g.magic_level,menu,,save-screens
+rules_skill_points,(none),engine,a local in engine/spell_levels.c,spells
+message_count,(none),menu,static in menu/battle_messages.c; clearing it for a new map is TextQueueStartMap(),save-screens
+message_wait,(none),menu,static in menu/battle_messages.c; clearing it for a new map is TextQueueStartMap(),save-screens
+message_last,(none),menu,static in menu/battle_messages.c; clearing it for a new map is TextQueueStartMap(),save-screens
+message_first,(none),menu,static in menu/battle_messages.c; clearing it for a new map is TextQueueStartMap(),save-screens
+message_shown,(none),menu,static in menu/battle_messages.c; clearing it for a new map is TextQueueStartMap(),save-screens
+rules_scratch,(none),common,"scratch, jump or mirror of the console: a local, a parameter, or gone",rules
+rules_scratch_second,(none),common,"scratch, jump or mirror of the console: a local, a parameter, or gone",rules
+rules_scratch_third,(none),common,"scratch, jump or mirror of the console: a local, a parameter, or gone",rules
+spell_way_down,(none),engine,a local in engine/spell_levels.c,spells
+rules_scratch_fourth,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",rules
+rules_scratch_fifth,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",spells
+rules_new_conditions,(none),menu,a local or a parameter,rules
+ended_ailments_or_spell_y,(none),engine,a local in engine/ailment_rules.c and engine/spell_levels.c,spells
+rules_share,(none),menu,a local or a parameter,rules
+rules_life_unchanged,(none),engine,a local in engine/ailment_rules.c,spells
+rules_count_or_limit,(none),menu,a local or a parameter,rules
+rules_count,(none),common,scratch: a local,save-screens
+chest_member,(none),engine,a local of StatusChestSpring,object-draw
+rules_seed,(none),menu,scratch: a local,save-screens
+rules_table_bank,(none),menu,gone,save-screens
+update_number,(none),menu,a local or a parameter,rules
+update_actor,(none),menu,a local or a parameter,rules
+weapon_pointer,(none),menu,data.weapons[] or data.boss_weapons[],rules
+armour_pointer_3,(none),menu,data.armour_data[a->armour[2]],rules
+armour_pointer_2,(none),menu,data.armour_data[a->armour[1]],rules
+armour_pointer_1,(none),menu,data.armour_data[a->armour[0]],rules
+rules_place,(none),engine,scratch: a local,spells
+rules_product,(none),menu,a local or a parameter,rules
+rules_first_factor,(none),engine,scratch: a local,spells
+rules_sum,(none),menu,a local or a parameter,rules
+rules_second_factor,(none),engine,scratch: a local,spells
+rules_factor,(none),menu,a local or a parameter,rules
+rules_work_number,(none),menu,a local or a parameter,rules
+bits_to_tell_high,(none),menu,scratch: a local,save-screens
+spell_pointer,(none),engine,spell in struct SpellWork (engine/spell_work.h): an entry of data.spells,spells
+rules_unread_words,(none),menu,nothing reads them,menu-screens
+random_turn,(static),menu,menu/status_random.c,menu-screens
+random_numbers,(static),menu,menu/status_random.c,menu-screens
+draw_list_0,g.draw_list_0[],engine,Actor *,object-draw
+draw_list_0_bytes,g.draw_list_0_count,engine,,object-life
+draw_list_1,g.draw_list_1[],engine,Actor *,object-draw
+draw_list_1_bytes,g.draw_list_1_count,engine,,object-life
+map_kept_places,(none),engine,only kept direct page places; in map_colour_motion the address of screen_palettes less 2,map-load
+screen_palettes,g.screen_palettes[],common,,video
+staff_roll_palette,g.screen_palettes[1] to [3],menu,,text
+sprite_palettes,g.sprite_palettes[],common,,video
+run_colours,EffectColourSet(13)[12..15],actor,,actor-scripts
+leaper_turning_colours,g.sprite_palettes[],actor,colours 7 to 11 of row 6: they lie in the copy of the sprites' palettes,bosses-3
+shine_colour_1,EffectColourSet(14)[12],actor,,actor-scripts
+shine_colour_2,EffectColourSet(14)[13],actor,,actor-scripts
+shine_colour_3,EffectColourSet(14)[14],actor,,actor-scripts
+shine_colour_4,EffectColourSet(14)[15],actor,,actor-scripts
+sprite_palette_last_row,EffectColourSet(15)[],actor,,actor-scripts
+sprite_table,g.sprites[],common,typed Sprite records,world
+ring_mark_sprite_boy,g.sprites[RING_MARK_SPRITES + BOY],menu,,rings
+ring_mark_sprite_girl,g.sprites[RING_MARK_SPRITES + GIRL],menu,,rings
+ring_mark_sprite_sprite,g.sprites[RING_MARK_SPRITES + SPRITE_CHILD],menu,,rings
+sprite_high_table,"g.sprites[].large, .x",common,part of the Sprite record,flight
+creature_swings,flight.swings[],engine,engine/flight_parts.h,flight
+creature_places,flight.places[],engine,engine/flight_parts.h,flight
+creature_goals,flight.goals[],engine,engine/flight_parts.h,flight
+recharge_tiles,g.gauges[hero],engine,"HeroGauge; +21 and +37 are .column of heroes 1 and 2",object-draw
+status_line_place,g.gauges[0].column,engine,,object-draw
+layer_follow_way,g.layer_motion[layer][way].follows,engine,LayerMotion; [FIRST_LAYER][ACROSS] is the first record,map-load
+layer_follow_count,g.layer_motion[layer][way].half_steps,engine,LayerMotion; [FIRST_LAYER][ACROSS] is the first record,map-load
+layer_own_motion,g.layer_motion[layer][way].own,engine,LayerMotion; [FIRST_LAYER][ACROSS] is the first record,map-load
+layer_drift_part,g.layer_motion[layer][way].part,engine,LayerMotion; [FIRST_LAYER][ACROSS] is the first record,map-load
+layer_drift_back,g.layer_motion[layer][way].backwards,engine,LayerMotion; [FIRST_LAYER][ACROSS] is the first record,map-load
+layer_drift_speed,g.layer_motion[layer][way].speed,engine,swaying: .part,map-load
+layer_wave_place,g.layer_motion[layer][way].wave_at,engine,LayerMotion; [FIRST_LAYER][ACROSS] is the first record,map-load
+layer_wave_size,g.layer_motion[layer][way].wave_size,engine,LayerMotion; [FIRST_LAYER][ACROSS] is the first record,map-load
+layer_wave_speed,g.layer_motion[layer][way].wave_speed,engine,LayerMotion; [FIRST_LAYER][ACROSS] is the first record,map-load
+layer_1_follow_way_y,g.layer_motion[FIRST_LAYER][DOWN].follows,engine,,map-load
+next_layer_own_motion,(none),engine,.own of the next record,map-load
+layer_2_follow_way_x,g.layer_motion[SECOND_LAYER][ACROSS].follows,engine,,map-load
+layer_2_follow_way_y,g.layer_motion[SECOND_LAYER][DOWN].follows,engine,,map-load
+world_unpacker,(none),engine,"scratch, jump or mirror of the console: a local, a parameter, or gone",world
+flight_column_fields,(none),engine,static in engine/flight_map.c,world
+hero_body_tile_lists,a->body_tiles,engine,each actor has his own list,video
+ground_sines_low,a->body_tiles,engine,the third hero's; in a flight static lines in engine/flight_ground.c,world
+hero_held_tile_lists,a->held_tiles[],engine,each actor has his own list,video
+ground_sines_negated_low,a->held_tiles[],engine,the second hero's; in a flight static lines in engine/flight_ground.c,world
+ground_rows_low,(none),engine,static lines in engine/flight_ground.c,world
+ground_cosines_low_second,a->held_tiles[],engine,the third hero's; in a flight static lines in engine/flight_ground.c,world
+ground_sines_low_second,(none),engine,static lines in engine/flight_ground.c,world
+enemy_held_tile_list,a->held_tiles[],engine,each actor has his own list,video
+ground_sines_negated_low_second,(none),engine,static lines in engine/flight_ground.c,world
+enemy_held_tiles_2,a->held_tiles[],engine,each actor has his own list,video
+ground_rows_low_second,(none),engine,static lines in engine/flight_ground.c,world
+enemy_held_tiles_3,a->held_tiles[],engine,each actor has his own list,video
+enemy_tiles_1,a->body_tiles,engine,each actor has his own list,video
+actor_taken,g.actor_taken[],actor,"bool, by actor_number(a) - HEROES",actor-core
+unread_cleared_each_frame,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+tile_copy_from,(none),actor,ActorSendSlot() (actor/actor_tiles.h) at once,video
+tile_copy_to,(none),actor,ActorSendSlot() (actor/actor_tiles.h) at once,video
+enemy_tiles_2,a->body_tiles,engine,each actor has his own list,video
+enemy_tiles_3,a->body_tiles,engine,each actor has his own list,video
+enemy_tiles_4,a->body_tiles,engine,each actor has his own list,video
+tile_block_slots,(none),actor,"static in actor/actor_tiles.c",actor-core
+enemy_tiles_5,a->body_tiles,engine,each actor has his own list,video
+enemy_tiles_6_or_haze_head,(none),engine,"a->body_tiles, each actor has his own list; in a flight flight.haze_from, flight.horizon",flight
+haze_lines,(none),engine,a local of engine/flight_blank.c,flight
+enemy_tiles_7,a->body_tiles,engine,each actor has his own list,video
+enemy_tiles_8,a->body_tiles,engine,each actor has his own list,video
+tile_slot_blocks,g.tile_slot_blocks[],actor,,actor-core
+enemy_tiles_9,a->body_tiles,engine,each actor has his own list,video
+setup_enemy,g.setup_enemy,actor,,actor-scripts
+setup_enemies_before,g.setup_enemies_before,actor,,actor-core
+setup_enemy_entry,g.setup_enemy_place,actor,a Place *,actor-scripts
+tile_slots_first_end,(none),actor,"static in actor/actor_tiles.c",actor-core
+tile_slots_second_end,(none),actor,"static in actor/actor_tiles.c",actor-core
+unread_actors_drawn_mark,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+actor_layer_wanted,(none),actor,ScreenSendLayerMap() and ScreenSendTurnLayer() (actor/actor_vblank.h),video
+actor_layer_x,g.actor_layer_x,actor,,actor-core
+actor_layer_y,g.actor_layer_y,actor,,actor-core
+actor_layer_shift_x,g.actor_layer_shift_x,actor,,actor-core
+actor_layer_shift_y,g.actor_layer_shift_y,actor,,actor-core
+unread_map_piece_height,(none),actor,"scratch, jump or mirror of the console: a local, a parameter, or gone",actor-core
+actor_layer_screen_y,g.actor_layer_screen_y,actor,,actor-core
+actor_layer_scroll_x,g.actor_layer_scroll_x,actor,,actor-core
+leap_pull_part,g.leap_pull,actor,its low 16 bits (16.16),bosses-3
+leap_pull,g.leap_pull,actor,its high 16 bits: whole(...) (16.16),bosses-3
+ground_line_tables,flight.horizon,engine,the lines above the ground; the rest was the console's,flight
+ground_cosines,(none),engine,static lines in engine/flight_ground.c; the byte at +88 is written by the flicker and never read,world
+flicker_step,g.flicker_step,engine,,video
+colour_end_count,g.colour_end_count,engine,,object-life
+ground_sines,(none),engine,static lines in engine/flight_ground.c,world
+ground_sines_negated,(none),engine,static lines in engine/flight_ground.c,world
+ground_rows,(none),engine,static lines in engine/flight_ground.c,world
+ground_cosines_second,(none),engine,static lines in engine/flight_ground.c,world
+ground_sines_second,(none),engine,static lines in engine/flight_ground.c,world
+ground_sines_negated_second,(none),engine,static lines in engine/flight_ground.c,world
+ground_rows_second,(none),engine,static lines in engine/flight_ground.c,world
+ring_pad,ring.pad,menu,BUTTON_ bits; menu/ring.h,rings
+ring_pad_high,ring.pad,menu,the same word,rings
+ring_flags,(split),menu,"ring.upper_palettes, ring.caption_wanted, ring.player",rings
+ring_pick_flags,(split),menu,"ring.window_was_open, gear_changed, armour_only, picking_target, first_picked, spells_open; bit 4 is never set",rings
+ring_end_flags,(split),menu,"ring.back_held, refused, swaps, trading, text_stays",rings
+ring_opener,ring.opener,menu,,rings
+ring_turn,ring.turn,menu,"-1 right, 1 left",rings
+ring_turning,ring.between,menu,,rings
+ring_character,ring.hero,menu,,rings
+ring_kind,ring.kind,menu,,rings
+ring_entry,ring.entry,menu,,rings
+ring_count,ring.count,menu,,rings
+ring_out_of_sight,(none),menu,"local: a flag in menu/ring_motion.c, the tile being filled in menu/ring_icons.c",ring-look
+ring_angle_list,data.ring_angles[ring.count - 1],menu,,rings
+ring_entry_word,(none),menu,"local: the entry's marks in menu/ring_open.c, the first colour in menu/ring_icons.c",ring-look
+ring_motion,ring.motion,menu,while a target is picked ring.targets.who[0],rings
+ring_step,ring.step,menu,while a target is picked ring.targets.who[1],rings
+ring_spin,(local),menu,while a target is picked ring.targets.who[2],rings
+ring_target_all,ring.targets.all_allowed,menu,,rings
+ring_middle_x,ring.middle_x,menu,,rings
+ring_middle_y,ring.middle_y,menu,menu/ring.h,ring-look
+ring_radius,ring.radius,menu,a target pick counts in a local of its own,ring-look
+shadow_transfer,(none),engine,local in engine/flight_shadow.c,flight
+ring_scratch_word,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",ring-look
+ring_scratch,"ring.blink, ring.picture_shift",menu,the two uses that last from frame to frame; a target pick has its own in menu/ring_targets.c; else a local,ring-look
+ring_turn_step,(none),menu,local of menu/ring_motion.c,ring-look
+ring_stays_open,ring.stays_open,menu,in the flight of an exchange a local,rings
+ring_icons_place,(local),menu,,rings
+ring_worn_place,(local),menu,,rings
+ring_first_place,(local),menu,,rings
+ring_turned,ring.turned,menu,,rings
+shadow_line_sides,(none),engine,local in engine/flight_shadow.c,flight
+ring_unread_word,(none),menu,nothing reads it,ring-look
+ring_sprite_next,(local),menu,,rings
+ring_target_count,ring.targets.count,menu,,rings
+ring_entry_number,RingEntryNumber(),menu,,rings
+ring_pad_number,ring.player,menu,,rings
+ring_glow_frames,(static),menu,menu/ring_colors.c,ring-look
+ring_picture_frames,(static),menu,menu/ring_colors.c,ring-look
+ring_spell,RingChosenSpell(),menu,,rings
+ring_goods,ring.goods,menu,a local for the armour rings,rings
+ring_owner_record,ring.keeper,menu,in a shop; for a hero's own menu a parameter of RingOpenMember,ring-look
+ring_opener_record,(parameter),menu,,rings
+target_kind,data.spells[RingChosenSpell()].targets,menu,a local elsewhere,rings
+spell_cost,data.spells[RingChosenSpell()].cost,menu,a local elsewhere,rings
+ring_record,RingHero(),menu,,rings
+ring_element,(local),menu,at the smith's ring.smith_entry,rings
+ring_menu_kind,ring.menu,menu,RingMenuKind,ring-look
+ring_turn_delay,ring.turn_delay,menu,,ring-look
+ring_member_record,RingHero(),menu,,ring-look
+caption_worn_place,(none),menu,local,ring-look
+caption_first_place,(none),menu,local,ring-look
+swap_first_record,ring.swap_first,menu,a local elsewhere,rings
+swap_second_record,ring.swap_second,menu,a local elsewhere,rings
+swap_place,(local),menu,,rings
+swap_first_slot,(local),menu,,rings
+swap_second_slot,(local),menu,,rings
+ring_caption_kind,(none),menu,local,ring-look
+shop_price_code,ring.keeper->kind == 0x99,menu,the shopkeeper who takes double prices; written as scratch in ring_choice.c,ring-look
+first_pick,ring.first_pick,menu,,rings
+first_pick_owner,ring.first_owner,menu,,rings
+ring_remembered_kept,(static),menu,menu/ring_menu.c,ring-look
+ring_place_angle,(parameter),menu,of RingPlaceOnCircle,rings
+ring_place_x,(parameter),menu,of RingPlaceOnCircle; a local in an exchange,rings
+ring_place_y,(parameter),menu,of RingPlaceOnCircle; a local in an exchange,rings
+ring_place_radius,(parameter),menu,of RingPlaceOnCircle,rings
+ring_remembered,ring.kind_left[],menu,,rings
+ring_items_entry,ring.items_left_at,menu,,rings
+ring_girl_entry,ring.magic_left_at[GIRL],menu,,rings
+ring_sprite_entry,ring.magic_left_at[SPRITE_CHILD],menu,,rings
+ring_settings_entry,ring.settings_left_at,menu,,rings
+ring_other_character,ring.other_hero,menu,,rings
+ring_spell_entries,ring.spell_left_at[hero][element],menu,,rings
+ring_icon_list,ring.list[].icon,menu,ring.count for the end mark,rings
+ring_entry_marks,ring.list[],menu,"wearer, refused, two_pictures",rings
+ring_entries,ring.entries[],menu,struct RingEntry,rings
+ring_stack,RING_LEFT,menu,the result of RingButtonsMember,rings
+ring_caption,(static),menu,menu/ring_caption.c; what ring_choice.c writes to it is never read,ring-look
+menu_action,g.menu_action,common,,rings
+menu_action_what,g.menu_action_what,common,,rings
+menu_action_who,g.menu_action_who,common,,rings
+menu_action_target,g.menu_action_target,common,,rings
+menu_pad,g.menu_pad,menu,,menu-screens
+menu_character,g.menu_character,menu,,menu-screens
+text_state,(static in menu/text*.c or menu/window*.c),menu,"cleared by TextEnterMenu(), TextLeaveMenu(), MenuTextBegin()",text
+text_pointer,g.text_pointer,common,,text
+text_bank,g.text_pointer,menu,one with it,text
+text_status,g.text_status,common,bools: .runs 1; .tiles 2; .update 4; .window_open $20; .map_changed $40; .answered $80; to clear it: (TextStatus){0},text
+text_mode,g.text_mode,common,,text
+window_tiles_vram,(gone),menu,drawn at once,text
+window_tiles_bytes,(gone),menu,drawn at once,text
+message_text_flags,(static in menu/text*.c or menu/window*.c),menu,,text
+window_requests,(none),menu,TextFrameEnd() (menu/text.h); the staff roll shows its own,video
+text_send_wanted,g.text_window_open,menu,only bit $20 is read,text
+text_caller,(gone),menu,the argument of TextMessageFrame(),text
+text_owner_flag,(static in menu/text*.c or menu/window*.c),menu,the actor of FlightTextActorSetUp(): its state,text
+text_owner_sprites,(static in menu/text*.c or menu/window*.c),menu,the same actor: its boss.pieces,text
+text_vram_row_step,(gone),menu,drawn at once,text
+window_map_bytes,(static in menu/text*.c or menu/window*.c),menu,,text
+sound_order,SoundPlayEffect(...),common,the arguments of audio/orders.h: SoundPlaySong and the others; sound_send() of audio/sound.h for bytes of the data,sound
+sound_request_number,(none),menu,argument of SoundPlayEffect or sound_send (audio/orders.h and sound.h),rules
+sound_request_loudness,(none),menu,argument of SoundPlayEffect (again: true for $0F) or sound_send,rules
+sound_request_side,(none),menu,argument of SoundPlayEffect or sound_send,rules
+object_tile_rooms,"ObjectTile(a, tile)",engine,"engine/object_tiles.h; static there",object-draw
+screen_colors_kept,(static),menu,menu/ring_colors.c,ring-look
+ring_colors_kept,(static),menu,menu/ring_colors.c,ring-look
+tile_before_line,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",save-screens
+menu_tilemap,g.menu_tilemap[],menu,,text
+window_tile_buffer,(none),menu,a buffer: a local of whoever fills it,text
+text_buffer_back_four,(none),menu,a place in the text being made: a pointer,menu-screens
+window_map_from_one,(index less 1),menu,the byte before the table without _from_one,save-screens
+window_map,g.window_map[],menu,"the tile map of the window layer; its other uses: g.menu_sprites[] the sprites of the menus, MenuText (menu/text_lines.h) a text put together",save-screens
+number_digits,(none),menu,"scratch: TextMakeDigits() of menu/text_lines.h; the action grid's cursor is g.action_grid_square, the kept edge of the Japanese text is static in the text's files",save-screens
+number_decimal_from_one,(index less 1),menu,the byte before the table without _from_one,save-screens
+number_decimal,(none),menu,scratch: gone,save-screens
+window_put_row,(static in menu/text*.c or menu/window*.c),menu,the name screen has a variable of its own,text
+window_put_column,(static in menu/text*.c or menu/window*.c),menu,the name screen has a variable of its own,text
+menu_sprite_x,g.menu_frame_x,menu,the frame of the name screen; elsewhere a local,menu-screens
+menu_sprite_y,g.menu_frame_y,menu,the frame of the name screen; elsewhere a local,menu-screens
+skill_icon_sprite,(none),menu,a local of menu/skill_icons.c; the text's own use is not read,menu-screens
+window_open_step,(static in menu/text*.c or menu/window*.c),menu,,text
+text_step,(static in menu/text*.c or menu/window*.c),menu,,text
+window_close_step,(static in menu/text*.c or menu/window*.c),menu,,text
+window_clear_step,(static in menu/text*.c or menu/window*.c),menu,,text
+choice_step,(static in menu/text*.c or menu/window*.c),menu,,text
+staff_roll_step,(static),menu,menu/staff_roll.c; TextRollReset() for TextInit,menu-screens
+window_kind,(static in menu/text*.c or menu/window*.c),menu,the save slot of the save screens is their own variable,text
+window_rows_left,(static in menu/text*.c or menu/window*.c),menu,elsewhere a local,text
+window_columns_left,(static in menu/text*.c or menu/window*.c),menu,elsewhere a local,text
+window_top,(static in menu/text*.c or menu/window*.c),menu,,text
+window_left,(static in menu/text*.c or menu/window*.c),menu,,text
+window_bottom,(static in menu/text*.c or menu/window*.c),menu,on the status screen a local,text
+window_right,(static in menu/text*.c or menu/window*.c),menu,,text
+ailment_lines,(none),menu,stays 0 on the status screen; the text's own use is another variable,menu-screens
+window_line_chars,(static in menu/text*.c or menu/window*.c),menu,,text
+window_rows,(static in menu/text*.c or menu/window*.c),menu,elsewhere a local,text
+window_columns,(static in menu/text*.c or menu/window*.c),menu,elsewhere a local,text
+window_work_byte,(static in menu/text*.c or menu/window*.c),menu,,text
+status_level_shown,(none),menu,a local of the status screen,text
+window_clears_inside,(static in menu/text*.c or menu/window*.c),menu,,text
+text_command,(static in menu/text*.c or menu/window*.c),menu,TextRollFrame() returns DONE instead of clearing it,text
+menu_count_inner,(none),menu,scratch: a local; the number of lines is a parameter of TextDrawLines(),save-screens
+menu_scratch,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",text
+menu_count_rows,(none),menu,a local everywhere,menu-screens
+menu_count_outer,(none),menu,a local count,text
+save_member_shown,(none),menu,scratch: a parameter or local,save-screens
+menu_work_word,(none),menu,a local or a parameter everywhere,menu-screens
+weapon_skill_cursor,g.weapon_skill_cursor,menu,,save-screens
+magic_skill_cursor,g.magic_skill_cursor,menu,,menu-screens
+text_row,(static in menu/text*.c or menu/window*.c),menu,,text
+text_column,(static in menu/text*.c or menu/window*.c),menu,,text
+text_free_tile,g.text_free_tile,menu,,menu-screens
+text_line,(static in menu/text*.c or menu/window*.c),menu,the controller screen has a variable of its own,text
+text_line_shown,(static in menu/text*.c or menu/window*.c),menu,,text
+window_pattern_from,(static in menu/text*.c or menu/window*.c),menu,,text
+skill_icons_shown,(none),menu,a local of menu/skill_icons.c,menu-screens
+skill_icon_place,(none),menu,a local of menu/skill_icons.c,menu-screens
+window_strip_turn,(static in menu/text*.c or menu/window*.c),menu,,text
+money_window_open,(static in menu/text*.c or menu/window*.c),menu,,text
+window_kind_kept,(static in menu/text*.c or menu/window*.c),menu,,text
+text_dots_from,(static in menu/text*.c or menu/window*.c),menu,,text
+text_dot_mask,(static in menu/text*.c or menu/window*.c),menu,,text
+text_vram_next,(static in menu/text*.c or menu/window*.c),menu,in the menus the argument first_tile of MenuTextLine(),text
+text_vram_words,(gone),menu,the values are not read,text
+staff_roll_line,(static),menu,menu/staff_roll.c,menu-screens
+menu_dma_bytes,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",video
+text_columns_left,(gone),menu,nothing reads it,text
+menu_dma_source,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",video
+text_top_row,(static in menu/text*.c or menu/window*.c),menu,,text
+text_left_column,(static in menu/text*.c or menu/window*.c),menu,,text
+piece_attributes,(none),menu,the argument of WindowDrawPiece(); elsewhere a local,text
+text_draw_step,(none),menu,a parameter of TextDrawLines(); elsewhere scratch,save-screens
+staff_roll_put_at,(static),menu,menu/staff_roll.c,menu-screens
+cursor_blink_wait,(static),menu,menu/menu_sprites.c; the text's own use is not read,menu-screens
+menu_second_work_word,(none),menu,a local or a static of whoever uses it,text
+menu_third_work_word,(none),menu,"scratch: a local; in window_flight.c the place in the skin's list of frame tiles, which outlasts the frame: static there",save-screens
+text_line_buffer,(static in menu/text*.c or menu/window*.c),menu,,text
+sample_background_palette,(none),menu,local to menu/window_edit.c,save-screens
+sample_frame_palette,(none),menu,local to menu/window_edit.c,save-screens
+text_font_page,(static in menu/text*.c or menu/window*.c),menu,,text
+text_page_run,(static in menu/text*.c or menu/window*.c),menu,,text
+menu_next_tile,g.menu_next_tile,menu,elsewhere scratch: a local,menu-screens
+font_row_pairs_left,(static in menu/text*.c or menu/window*.c),menu,,text
+text_places_left,(static in menu/text*.c or menu/window*.c),menu,,text
+pad_setup_bits,(none),menu,scratch: a local,save-screens
+name_length,(none),menu,static in menu/name_entry.c,save-screens
+letter_bytes_left,(none),menu,scratch: a local,save-screens
+text_line_count,(static in menu/text*.c or menu/window*.c),menu,on the window screen a local,text
+text_shown_count,(static in menu/text*.c or menu/window*.c),menu,in the menus a local count,text
+text_return_or_colour,(static in menu/text*.c or menu/window*.c),menu,on the window screen three variables of its own,text
+text_bank_kept,(static in menu/text*.c or menu/window*.c),menu,,text
+choice_count,(static in menu/text*.c or menu/window*.c),menu,,text
+choice_pointer,(static in menu/text*.c or menu/window*.c),menu,,text
+choice_columns,g.choice_columns[],menu,the two buttons of the controller screen are static in menu/controller_edit.c,save-screens
+choice_windows,g.choice_windows[].cell/.rows/.columns,menu,the text and the status screen used it as a buffer: a local there,menu-screens
+menu_choice_count,g.menu_choice_count,menu,the text's answer that is marked is another variable,menu-screens
+menu_pad_wait,g.menu_pad_wait,menu,,ring-look
+menu_screen,g.menu_screen,menu,,menu-screens
+menu_pads_held_before,g.menu_pads_held_before[],menu,,save-screens
+menu_button,(none),menu,a local of menu/menu_buttons.c,menu-screens
+menu_flags,g.menu_leave 1; g.menu_map_changed 2; g.menu_sprites_changed 4; g.menu_keep_inside 8; g.menu_letter_grid $10; g.menu_next_is_choice $20; g.menu_grid_lit $40,menu,a bool for each bit; bit $80 kept the interrupt from the screen being set up,menu-screens
+menu_scroll,(static),menu,menu/menu_setup.c,menu-screens
+menu_blank_count,(static),menu,menu/menu_setup.c; the staff roll has its own,menu-screens
+menu_record,&data.menu_screens[g.menu_screen],menu,,text
+help_text,g.help_text,menu,,save-screens
+menu_next_screen,g.menu_next_screen,menu,,menu-screens
+menu_choice,g.menu_choice,menu,,menu-screens
+menu_state,g.menu_text_ended 1; g.menu_files_wanted 2; 4 is the result of SaveLoadSlot(); g.menu_skills_started 8; g.menu_dark $10; g.menu_charge_chosen $20; g.menu_button_lit $40; g.menu_setup_changed $80,menu,a bool for each bit,menu-screens
+menu_idle_frames,g.menu_idled_out,menu,the word is $0707 = 1799 when the wait ran out: menu/menu_setup.c,menu-screens
+save_bad_copies,save_slot_good(slot),menu,save/save.h; $FF is !save_any_good(),system
+save_bad_copies_shifted,save_slot_good(slot),menu,save/save.h,system
+text_vram_tile,(static in menu/text*.c or menu/window*.c),menu,,text
+nmi_jump_kept,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",text
+menu_character_kept,(static),menu,menu/menu_loop.c,ring-look
+menu_player,g.menu_player,menu,,save-screens
+window_skin_kept,(none),menu,static in menu/window_edit.c,save-screens
+skin_backgrounds_kept,(none),menu,static in menu/window_edit.c,save-screens
+menu_member,g.menu_member,menu,,menu-screens
+menu_blink_colour,g.menu_blink_colour,menu,,save-screens
+letters_or_pad_setups,g.person_name[],menu,"the setups are static in menu/controller_edit.c, a number as letters is made by menu/text_lines.h",save-screens
+pad_setups_kept,(none),menu,static in menu/controller_edit.c,save-screens
+save_loaded_checksum,save_loaded_sum(),menu,save/save.h,system
+skin_main_colour,g.skin_main_colour[],menu,,save-screens
+window_skin,g.window_skin,menu,,text
+skin_backgrounds,g.skin_backgrounds[],menu,,text
+member_grid_square,g.member_grid_square[],menu,,system
+saved_map,g.saved_map,menu,,system
+moved_palettes,g.moved_palettes[],engine,,video
+object_held_sprites,(none),engine,"static in engine/held_*.c; a trail's lists are emptied by MagicTrailTilesEmpty()",object-draw
+held_glide_sums,(none),engine,"static in engine/held_*.c; a trail's lists are emptied by MagicTrailTilesEmpty()",object-draw
+held_glide_ways,(none),engine,"static in engine/held_*.c; a trail's lists are emptied by MagicTrailTilesEmpty()",object-draw
+held_glide_parts,(none),engine,"static in engine/held_*.c; a trail's lists are emptied by MagicTrailTilesEmpty()",object-draw
+object_shot_lists,(none),engine,"static in engine/held_*.c; a trail's lists are emptied by MagicTrailTilesEmpty()",object-draw
+held_glide_frames,(none),engine,"static in engine/held_*.c; a trail's lists are emptied by MagicTrailTilesEmpty()",object-draw
+gather_spark_place,(none),engine,"static in engine/held_*.c; a trail's lists are emptied by MagicTrailTilesEmpty()",object-draw
+sprite_palettes_kept,(static),engine,engine/kept_tables.c,video
+ready_speeds,data.ready_speeds[],engine,,object-life
+place_table,p->bytes: a Place record,engine,"Place record, 16 bytes each, 48 of them: g.places[]",object-life
+place_record,p->actor,engine,"Place record, 16 bytes each, 48 of them: g.places[]",system
+place_flags,p->state,engine,"Place record, 16 bytes each, 48 of them: g.places[]",object-life
+place_flag,p->flag,common,"Place record, 16 bytes each, 48 of them: g.places[]",actor-core
+place_flag_range,p->flag_range,common,"Place record, 16 bytes each, 48 of them: g.places[]",actor-core
+place_tile_x,p->tile_x,common,"Place record, 16 bytes each, 48 of them: g.places[]",actor-scripts
+place_tile_y,p->tile_y,common,"Place record, 16 bytes each, 48 of them: g.places[]",actor-scripts
+place_looks,p->second_plane / p->facing / p->palette / p->cover,engine,"Place record, 16 bytes each, 48 of them: g.places[]",object-life
+place_kind,p->kind,common,"Place record, 16 bytes each, 48 of them: g.places[]",actor-core
+place_event,p->event,actor,"Place record, 16 bytes each, 48 of them: g.places[]",actor-scripts
+empty_tiles,(none),engine,,object-life
+names_and_pack_from_one,(index less 1),menu,the byte before the table without _from_one,ring-look
+names_and_pack,"g.names[who][i] below 36, g.pack[place - 36] from there on",menu,"PackPlace: thing, wearer, count",ring-look
+pack_armour,g.pack[PACK_HELMETS + i],menu,"PackPlace: thing, wearer; places 11, 23, 35 PACK_CLOSED",ring-look
+pack_items,g.pack[PACK_ITEMS + i],menu,"PackPlace: thing, count",ring-look
+weapon_kinds_owned,g.pack[PACK_WEAPONS + kind],menu,"PackPlace: thing is the level, wearer; PACK_FREE for none",ring-look
+party_money,g.party_money,menu,,ring-look
+pad_setups_chosen,g.pad_setups_chosen[],menu,,rules
+unread_after_pad_setups,(none),menu,"scratch, jump or mirror of the console: a local, a parameter, or gone",system
+member_fighting_ways,g.member_fighting_ways[],menu,,menu-screens
+mana_sword_strength,g.mana_sword_strength,menu,,rules
+hero_weapon_kept,g.hero_weapon_kept,common,,rules
+mana_magic_timers,g.mana_magic_timers[],common,,rules
+action_grid_chosen,g.action_grid_chosen[],menu,,system
+hero_charge_wanted,g.hero_charge_wanted[],common,,object-draw
+return_scroll_x,g.way_back.scroll_x,engine,,system
+return_scroll_y,g.way_back.scroll_y,engine,,system
+return_second_scroll_x,g.way_back.second_scroll_x,engine,,system
+return_second_scroll_y,g.way_back.second_scroll_y,engine,,system
+return_map_number,g.way_back.map,engine,,system
+return_plane,g.return_plane,engine,PLANE_SECOND only,object-move
+return_places,"g.way_back.places[].x, .y, .looks",engine,,system
+kept_return,"g.kept_way_back, g.kept_return_plane",engine,,system
+event_flags_from_one,(index less 1),menu,the byte before the table without _from_one,system
+event_flags,g.event_flags[],common,,system
+pack_or_money_refusal,g.event_flags[FLAG_PACK_OR_MONEY_REFUSAL],menu,one of the event flags,ring-look
+mana_seeds,g.event_flags[FLAG_MANA_SEEDS + i],menu,one of the event flags,menu-screens
+weapon_levels,g.event_flags[FLAG_WEAPON_LEVELS + i],menu,one of the event flags,ring-look
+weapon_orbs,g.event_flags[FLAG_WEAPON_ORBS + i],menu,one of the event flags,save-screens
+weapon_orbs_most,g.event_flags[FLAG_WEAPON_ORBS_MOST + i],menu,one of the event flags,save-screens
+show_place_flag,g.event_flags[FLAG_SHOW_PLACE_FLAG],menu,one of the event flags,ring-look
+leftover_call_flag,g.event_flags[FLAG_LEFTOVER_CALL_FLAG],menu,one of the event flags,ring-look
+frameless_window_flag,g.event_flags[FLAG_FRAMELESS_WINDOW_FLAG],menu,one of the event flags,text
+enemy_extra_force,g.event_flags[FLAG_ENEMY_EXTRA_FORCE],menu,one of the event flags,rules
+hero_extra_force,g.event_flags[FLAG_HERO_EXTRA_FORCE],menu,one of the event flags,rules
+actors_halted,g.event_flags[FLAG_ACTORS_HALTED],actor,one of the event flags,actor-core
+missile_kind,"a->missiles[n].kind, .wait",engine,the high five bits are .wait,object-draw
+missile_way,"a->missiles[n].way, .second_layer",engine,bit 7 is .second_layer,object-draw
+missile_x,a->missiles[n].x,engine,Missile,object-draw
+missile_y,a->missiles[n].y,engine,Missile,object-draw
+missile_height,a->missiles[n].height,engine,Missile,object-draw
+missile_lies_time,a->missiles[n].lies_time,engine,Missile,object-draw
+missile_time,a->missiles[n].time,engine,Missile,object-draw
+missile_arc,a->missiles[n].arc,engine,Missile,object-draw
+missile_time_step,a->missiles[n].time_step,engine,Missile,object-draw
+missile_first_height,(none),engine,written and never read,object-draw
+missile_sprite_shift,"a->missiles[n].piece.x, .piece.y",engine,Missile,object-draw
+missile_tile,"a->missiles[n].piece.tile, .piece.look",engine,Missile,object-draw
+second_missile,a->missiles[1],engine,Missile,object-draw
+third_missile,a->missiles[2],engine,Missile,object-draw
+object_second_shape,a->shot_shape,engine,,object-draw
+colour_motion_kind,(static),engine,engine/map_colour_motion.c,video
+colour_motion_back,(static),engine,engine/map_colour_motion.c,video
+colour_motion_wait,(static),engine,engine/map_colour_motion.c,video
+colour_motion_pace,(static),engine,engine/map_colour_motion.c,video
+colour_motion_row,(static),engine,engine/map_colour_motion.c,video
+colour_motion_step,(static),engine,engine/map_colour_motion.c,video
+colour_motion_sets,(static),engine,engine/map_colour_motion.c,video
+colour_motion_ends,(static),engine,engine/map_colour_motion.c,video
+colour_motion_length,(static),engine,engine/map_colour_motion.c,video
+colour_motion_mixed,(static),engine,engine/map_colour_motion.c,video
+map_colours,g.map_colours[],engine,,video
+sprite_palettes_plain,g.sprite_palettes_plain[],engine,,video
+actor_records_from_one,(index less 1),menu,the byte before the table without _from_one,text
+girl_state,g.actors[1].state,common,,object-move
+girl_x,g.actors[1].x,engine,,object-move
+girl_y,g.actors[1].y,engine,,object-move
+girl_speed_x,g.actors[1].speed_x,engine,,spells
+girl_speed_y,g.actors[1].speed_y,engine,,spells
+girl_rise,g.actors[1].rise,engine,,spells
+girl_stun,g.actors[1].stun,engine,,
+girl_plane,g.actors[1].plane,engine,,object-move
+girl_look_flags,g.actors[1].look_flags,engine,,object-life
+girl_hidden,g.actors[1].hidden,engine,,map-load
+girl_facing,g.actors[1].facing,engine,,object-move
+girl_buttons,g.actors[1].buttons,engine,,spells
+girl_unread_number,(none),engine,nothing reads it,object-move
+girl_screen_y,g.actors[1].screen_y,engine,,map-load
+girl_player,g.actors[1].player,engine,,object-move
+girl_forced_frame,g.actors[1].forced_frame,engine,,flight
+girl_tile_calls,g.actors[1].tile_calls,engine,,system
+girl_gaps_second,g.actors[1].gaps_second,engine,,spells
+girl_hit_by,g.actors[1].hit_by,common,,bosses-2
+girl_walking,g.actors[1].walking,engine,,object-move
+girl_held_tiles,g.actors[1].held_tiles,engine,,
+girl_body_tiles,g.actors[1].body_tiles,engine,,
+girl_body_tile_bank,g.actors[1].body_tile_bank,engine,,
+girl_body_pieces,g.actors[1].body_pieces,engine,,
+girl_held_pieces,g.actors[1].held_pieces,engine,,
+girl_charges_alone,g.actors[1].charges_alone,engine,,system
+girl_held_tile,g.actors[1].held_tile,engine,,
+girl_body_tile,g.actors[1].body_tile,engine,,flight
+girl_held_last_block,g.actors[1].held_last_block,engine,,
+girl_priority,g.actors[1].priority,engine,,object-move
+girl_body_list_made,g.actors[1].body_list_made,engine,,flight
+girl_colours_at,g.actors[1].colours_at,engine,,
+girl_few_colours_at,g.actors[1].few_colours_at,engine,,
+girl_body_kind,g.actors[1].kind,common,,system
+girl_hit_points,g.actors[1].hit_points,common,,spells
+girl_hit_points_most,g.actors[1].hit_points_most,engine,,
+girl_magic_points,g.actors[1].magic_points,common,,ring-look
+girl_magic_points_most,g.actors[1].magic_points_most,common,,ring-look
+girl_condition,g.actors[1].condition,common,,rules
+girl_spells,g.actors[GIRL].spells_known[],menu,bits 3 to 5,rings
+girl_name_number,g.actors[1].name,menu,,system
+sprite_child_state,g.actors[2].state,engine,,flight
+sprite_child_x,g.actors[2].x,engine,,object-move
+sprite_child_y,g.actors[2].y,engine,,object-move
+sprite_child_speed_x,g.actors[2].speed_x,engine,,spells
+sprite_child_speed_y,g.actors[2].speed_y,engine,,spells
+sprite_child_rise,g.actors[2].rise,engine,,spells
+sprite_child_stun,g.actors[2].stun,engine,,
+sprite_child_plane,g.actors[2].plane,engine,,object-move
+sprite_child_look_flags,g.actors[2].look_flags,engine,,object-life
+sprite_child_hidden,g.actors[2].hidden,engine,,map-load
+sprite_child_facing,g.actors[2].facing,engine,,object-move
+sprite_child_buttons,g.actors[2].buttons,engine,,spells
+sprite_child_unread_number,(none),engine,nothing reads it,object-move
+sprite_child_screen_y,g.actors[2].screen_y,engine,,map-load
+sprite_child_player,g.actors[2].player,engine,,object-move
+sprite_child_forced_frame,g.actors[2].forced_frame,engine,,flight
+sprite_child_tile_calls,g.actors[2].tile_calls,engine,,system
+sprite_child_gaps_third,g.actors[2].gaps_third,engine,,spells
+sprite_child_hit_by,g.actors[2].hit_by,common,,bosses-2
+sprite_child_walking,g.actors[2].walking,engine,,object-move
+sprite_child_held_tiles,g.actors[2].held_tiles,engine,,
+sprite_child_body_tiles,g.actors[2].body_tiles,engine,,
+sprite_child_body_tile_bank,g.actors[2].body_tile_bank,engine,,
+sprite_child_body_pieces,g.actors[2].body_pieces,engine,,
+sprite_child_held_pieces,g.actors[2].held_pieces,engine,,
+sprite_child_charges_alone,g.actors[2].charges_alone,engine,,system
+sprite_child_held_tile,g.actors[2].held_tile,engine,,
+sprite_child_body_tile,g.actors[2].body_tile,engine,,flight
+sprite_child_held_last_block,g.actors[2].held_last_block,engine,,
+sprite_child_priority,g.actors[2].priority,engine,,object-move
+sprite_child_body_list_made,g.actors[2].body_list_made,engine,,flight
+sprite_child_colours_at,g.actors[2].colours_at,engine,,
+sprite_child_few_colours_at,g.actors[2].few_colours_at,engine,,
+sprite_child_body_kind,g.actors[2].kind,common,,system
+sprite_child_hit_points,g.actors[2].hit_points,common,,spells
+sprite_child_hit_points_most,g.actors[2].hit_points_most,engine,,
+sprite_magic_points,g.actors[2].magic_points,common,,ring-look
+sprite_magic_points_most,g.actors[2].magic_points_most,common,,ring-look
+sprite_child_condition,g.actors[2].condition,common,,rules
+sprite_spells,g.actors[SPRITE_CHILD].spells_known[],menu,bits 0 to 2,rings
+sprite_child_name_number,g.actors[2].name,menu,,system
+first_enemy_state,g.actors[3].state,engine,,object-life
+first_enemy_effect_done,g.actors[3].effect_done,engine,,
+first_enemy_held_tiles,g.actors[3].held_tiles,engine,,object-life
+first_enemy_body_tiles,g.actors[3].body_tiles,engine,,object-life
+first_enemy_body_tile_bank,(none),engine,part of the pointers in a->body_tiles,video
+first_enemy_body_pieces,g.actors[3].body_pieces,engine,,video
+first_enemy_held_pieces,g.actors[3].held_pieces,engine,,
+first_enemy_held_tile,g.actors[3].held_tile,engine,,object-life
+first_enemy_body_tile,g.actors[3].body_tile,engine,,object-life
+first_enemy_held_last_block,g.actors[3].held_last_block,engine,,
+first_enemy_own_word,flyer_own(&g.actors[3])->from_front,actor,only the flying boss has one here when it is read,actor-scripts
+first_enemy_colours_at,g.actors[3].colours_at,engine,,object-life
+first_enemy_few_colours_at,g.actors[3].few_colours_at,engine,,object-life
+flight_hero_pieces,(none),engine,static in engine/flight_heroes.c,flight
+object_count_or_ground,(none),engine,the count is in SET_MAP_OBJECTS; in a flight g.flight_ground_hidden[]; behind +2 an enemy's record: g.actors[],world
+second_enemy_in_use,g.actors[4].state,actor,,bosses-1
+map_object_list,(none),engine,the objects of g.map_number in SET_MAP_OBJECTS (engine/object_appear.h),map-load
+second_enemy_body_tile_bank,(none),engine,part of the pointers in a->body_tiles,video
+second_enemy_body_pieces,g.actors[4].body_pieces,engine,,video
+second_enemy_held_pieces,g.actors[4].held_pieces,engine,,video
+second_enemy_held_last_block,g.actors[4].held_last_block,engine,,video
+second_enemy_conditions,g.actors[4].condition,actor,,bosses-1
+third_enemy_state,g.actors[5].state,engine,,spells
+third_enemy_in_use,g.actors[5].state,actor,,bosses-1
+third_enemy_body_tile_bank,(none),engine,part of the pointers in a->body_tiles,video
+third_enemy_body_pieces,g.actors[5].body_pieces,engine,,video
+third_enemy_held_pieces,g.actors[5].held_pieces,engine,,video
+third_enemy_held_last_block,g.actors[5].held_last_block,engine,,video
+third_enemy_conditions,g.actors[5].condition,actor,,bosses-1
+flight_ground_shown,g.flight_ground_shown[],engine,,flight
+fourth_enemy_body_tile_bank,g.actors[6].body_tiles,engine,part of the pointers in it,map-load
+fourth_enemy_body_pieces,g.actors[6].body_pieces,engine,,map-load
+fifth_actor_in_use,g.actors[7].state,actor,,actor-core
+fifth_enemy_body_tile_bank,(none),engine,part of the pointers in a->body_tiles,video
+fifth_enemy_body_pieces,g.actors[7].body_pieces,engine,,video
+fifth_actor_routine,g.actors[7].priority,actor,,actor-core
+band_window_table,(none),engine,video_lines() in engine/map_band.c,video
+band_mode_table,(none),engine,video_lines() in engine/map_band.c,video
+band_window_edges,(none),engine,"video_lines() in engine/map_band.c; from +64 on, in a flight, the last tile of g.flight_ground_shown",video
+flight_moving_pictures,g.flight_moving_pictures[],engine,,world
+sixth_actor_in_use,g.actors[8].state,actor,,actor-core
+light_ring_table,(none),engine,static in engine/light_ring.c,world
+light_ring_edges,(none),engine,static in engine/light_ring.c,world
+sixth_enemy_body_tile_bank,(none),engine,part of the pointers in a->body_tiles,video
+sixth_enemy_body_pieces,g.actors[8].body_pieces,engine,,video
+sixth_actor_routine,g.actors[8].priority,actor,,actor-core
+light_ring_next_edges,(none),engine,static in engine/light_ring.c,world
+seventh_enemy_body_tile_bank,(none),engine,part of the pointers in a->body_tiles,video
+seventh_enemy_body_pieces,g.actors[9].body_pieces,engine,,video
+eighth_enemy_body_tile_bank,(none),engine,part of the pointers in a->body_tiles,video
+eighth_enemy_body_pieces,g.actors[10].body_pieces,engine,,video
+light_ring_widths,(none),engine,static in engine/light_ring.c,world
+arm_link_history,(static in actor/arms_chain.c),actor,,bosses-1
+spark_distance,s->distance,engine,Spark record of engine/light_ring.c,world
+spark_time,s->time,engine,Spark record of engine/light_ring.c,world
+spark_speed,s->speed,engine,Spark record of engine/light_ring.c,world
+spark_direction,s->direction,engine,Spark record of engine/light_ring.c,world
+spark_picture_time,s->picture_time,engine,Spark record of engine/light_ring.c,world
+spark_tile,s->tile,engine,Spark record of engine/light_ring.c,world
+ninth_enemy_body_tile_bank,(none),engine,part of the pointers in a->body_tiles,video
+ninth_enemy_body_pieces,g.actors[11].body_pieces,engine,,video
+circle_table,(none),engine,static in engine/light_ring.c,world
+actor_piece_lists,a->boss.pieces,actor,a PieceList in each record,bosses-1
+message_queue,(none),menu,static in menu/battle_messages.c; clearing it for a new map is TextQueueStartMap(),save-screens
+marked_places,(none),menu,static in menu/actor_timers.c,rules
+map_fields,g.map_fields[row][column],engine,"the map's alone; under a flight FlightFieldAt(), elsewhere static in engine/map_globe.c and map_flat.c",map-load
+burst_dot_x,(static in enemy_burst.c),actor,,actor-scripts
+burst_dot_y,(static in enemy_burst.c),actor,,actor-scripts
+burst_dot_speed_x,(static in enemy_burst.c),actor,,actor-scripts
+burst_dot_speed_y,(static in enemy_burst.c),actor,,actor-scripts
+burst_dots,(static in enemy_burst.c),actor,,actor-scripts
+map_second_fields,g.map_second_fields[row][column],engine,,
+globe_row_lists,(none),engine,static in engine/map_globe.c,world
+globe_row_sizes,(none),engine,static in engine/map_globe.c,world
+burst_picture,(static in enemy_burst.c),actor,,actor-scripts
+map_picture_order,(none),engine,"TurningPicture (engine/map_parts.h), static in engine/map_pictures.c",map-load
+map_picture_step,(none),engine,"TurningPicture (engine/map_parts.h), static in engine/map_pictures.c",map-load
+map_picture_frames,(none),engine,"TurningPicture (engine/map_parts.h), static in engine/map_pictures.c",map-load
+map_picture_vram,(none),engine,"TurningPicture (engine/map_parts.h), static in engine/map_pictures.c",map-load
+map_picture_at,(none),engine,"TurningPicture (engine/map_parts.h), static in engine/map_pictures.c",map-load
+map_pictures_after_first,(none),engine,"TurningPicture (engine/map_parts.h), static in engine/map_pictures.c",
+moving_tile_send,(none),engine,"MovingTile (engine/map_parts.h), static in engine/map_tile_animation.c",map-load
+moving_tile_kind,(none),engine,"MovingTile (engine/map_parts.h), static in engine/map_tile_animation.c",map-load
+moving_tile_frames,(none),engine,"MovingTile (engine/map_parts.h), static in engine/map_tile_animation.c",map-load
+moving_tile_at,(none),engine,"MovingTile (engine/map_parts.h), static in engine/map_tile_animation.c",map-load
+moving_tile_vram,(none),engine,"MovingTile (engine/map_parts.h), static in engine/map_tile_animation.c",map-load
+moving_tile_timer,(none),engine,"MovingTile (engine/map_parts.h), static in engine/map_tile_animation.c",map-load
+moving_tile_pace,(none),engine,"MovingTile (engine/map_parts.h), static in engine/map_tile_animation.c",map-load
+moving_tile_source,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_tile_target,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_row_target_1,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_row_word_1,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_row_target_2,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_row_word_2,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_row_target_3,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_row_word_3,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_row_target_4,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+moving_row_word_4,(none),engine,video_tiles() and video_tile_rows() as each frame is made,video
+map_tile_grounds,g.map_tile_grounds[tile],engine,TileGround: .flags with GROUND_ bits; .edge; .other,video
+map_second_tile_grounds,g.map_second_tile_grounds[tile],engine,TileGround,video
+map_tile_pictures,g.map_tile_pictures[tile],engine,TilePicture: .upper_left and so on,video
+map_second_tile_pictures,g.map_second_tile_pictures[tile],engine,TilePicture,video
+map_row_upper,(none),engine,rows and columns are drawn at once,map-load
+map_row_lower,(none),engine,rows and columns are drawn at once,map-load
+map_second_row_upper,(none),engine,rows and columns are drawn at once,map-load
+map_second_row_lower,(none),engine,rows and columns are drawn at once,map-load
+map_column_left,(none),engine,rows and columns are drawn at once,map-load
+map_column_right,(none),engine,rows and columns are drawn at once,map-load
+map_second_column_left,(none),engine,rows and columns are drawn at once,map-load
+map_second_column_right,(none),engine,rows and columns are drawn at once,map-load
+field_red,(none),engine,static in engine/map_flat.c,world
+field_green,(none),engine,static in engine/map_flat.c,world
+field_blue,(none),engine,static in engine/map_flat.c,world
+world_rows,(none),engine,static in engine/map_flat.c,world
+world_row,(none),engine,static in engine/map_globe.c,world
+map_work_area,(none),engine,locals,map-load
+map_piece_part_places,(none),engine,locals,map-load

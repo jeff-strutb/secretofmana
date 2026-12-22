@@ -1,0 +1,247 @@
+id,name,outcome,where,note
+C1:00DB,ActorScriptSpareCounter1,dead,,no caller and in no table of the reference
+C1:00E9,ActorScriptSpareCounter2,dead,,no caller and in no table of the reference
+C1:015B,ActorScriptCounter1,converted,src/sprite/script_commands.c,
+C1:0169,ActorScriptCounter2,merged,src/sprite/script_commands.c,with ActorScriptCounter1
+C1:0179,ActorScriptCounter3,merged,src/sprite/script_commands.c,with ActorScriptCounter1
+C1:0187,ActorScriptCounter4,merged,src/sprite/script_commands.c,with ActorScriptCounter1
+C1:0197,ActorScriptSetCounter1,converted,src/sprite/script_commands.c,
+C1:01AE,ActorScriptSetCounter2,merged,src/sprite/script_commands.c,with ActorScriptSetCounter1
+C1:01C7,ActorScriptSetCounter3,merged,src/sprite/script_commands.c,with ActorScriptSetCounter1
+C1:01DE,ActorScriptSetCounter4,merged,src/sprite/script_commands.c,with ActorScriptSetCounter1
+C1:05DA,ActorScriptCounter1Up,converted,src/sprite/script_commands.c,
+C1:05E4,ActorScriptCounter2Up,merged,src/sprite/script_commands.c,with ActorScriptCounter1Up
+C1:05EE,ActorScriptCounter3Up,merged,src/sprite/script_commands.c,with ActorScriptCounter1Up
+C1:05F8,ActorScriptCounter4Up,merged,src/sprite/script_commands.c,with ActorScriptCounter1Up
+C1:0602,ActorScriptCounter1Down,converted,src/sprite/script_commands.c,
+C1:060C,ActorScriptCounter2Down,merged,src/sprite/script_commands.c,with ActorScriptCounter1Down
+C1:0616,ActorScriptCounter3Down,merged,src/sprite/script_commands.c,with ActorScriptCounter1Down
+C1:0620,ActorScriptCounter4Down,merged,src/sprite/script_commands.c,with ActorScriptCounter1Down
+C1:062A,ActorScriptCounter1To2,converted,src/sprite/script_commands.c,
+C1:0633,ActorScriptCounter1To3,merged,src/sprite/script_commands.c,with ActorScriptCounter1To2
+C1:063C,ActorScriptCounter1To4,merged,src/sprite/script_commands.c,with ActorScriptCounter1To2
+C1:0645,ActorScriptJumpCounter1Set,converted,src/sprite/script_commands.c,
+C1:0655,ActorScriptJumpCounter2Set,merged,src/sprite/script_commands.c,with ActorScriptJumpCounter1Set
+C1:0665,ActorScriptJumpCounter3Set,merged,src/sprite/script_commands.c,with ActorScriptJumpCounter1Set
+C1:0675,ActorScriptJumpCounter4Set,merged,src/sprite/script_commands.c,with ActorScriptJumpCounter1Set
+C1:0685,ActorScriptJumpCounter1Zero,converted,src/sprite/script_commands.c,
+C1:0695,ActorScriptJumpCounter2Zero,merged,src/sprite/script_commands.c,with ActorScriptJumpCounter1Zero
+C1:06A5,ActorScriptJumpCounter3Zero,merged,src/sprite/script_commands.c,with ActorScriptJumpCounter1Zero
+C1:06B5,ActorScriptJumpCounter4Zero,merged,src/sprite/script_commands.c,with ActorScriptJumpCounter1Zero
+C1:0091,ActorScriptSpareAdvanceStop,dead,,no caller and in no table of the reference
+C1:00A1,ActorScriptSpareAdvance1,dead,,no caller and in no table of the reference
+C1:00AB,ActorScriptSpareAdvance2,dead,,no caller and in no table of the reference
+C1:00BB,ActorScriptSpareAdvance3,dead,,no caller and in no table of the reference
+C1:00CB,ActorScriptSpareAdvance4,dead,,no caller and in no table of the reference
+C1:0100,ActorScriptRestart,converted,src/sprite/script_run.c,
+C1:0111,ActorScriptAdvanceStop,merged,src/sprite/script_run.c,with ActorScriptStep
+C1:0121,ActorScriptAdvance1,merged,src/sprite/script_run.c,with ActorScriptStep
+C1:012B,ActorScriptAdvance2,merged,src/sprite/script_run.c,with ActorScriptStep
+C1:013B,ActorScriptAdvance3,dead,,no caller and in no table of the reference
+C1:014B,ActorScriptAdvance4,merged,src/sprite/script_run.c,with ActorScriptStep
+C1:01F7,ActorScriptSkipJump,converted,src/sprite/script_run.c,
+C1:0213,ActorScriptSkipJumpAt1,merged,src/sprite/script_run.c,with ActorScriptSkipJump
+C1:021B,ActorScriptSkipJumpAt2,merged,src/sprite/script_run.c,with ActorScriptSkipJump
+C1:0224,ActorScriptSkipJumpAt3,dead,,no caller and in no table of the reference
+C1:022E,ActorScriptSkipJumpAt4,merged,src/sprite/script_run.c,with ActorScriptSkipJump
+C1:0239,ActorScriptSkipJumpAt5,merged,src/sprite/script_run.c,with ActorScriptSkipJump
+C1:0245,ActorScriptTakeJump,converted,src/sprite/script_run.c,
+C1:0285,ActorScriptJumpAt1,merged,src/sprite/script_run.c,with ActorScriptTakeJump
+C1:028D,ActorScriptJumpAt2,merged,src/sprite/script_run.c,with ActorScriptTakeJump
+C1:0296,ActorScriptJumpAt3,dead,,no caller and in no table of the reference
+C1:02A0,ActorScriptJumpAt4,merged,src/sprite/script_run.c,with ActorScriptTakeJump
+C1:02AB,ActorScriptJumpAt5,merged,src/sprite/script_run.c,with ActorScriptTakeJump
+C1:02B7,ActorScriptCall,converted,src/sprite/script_run.c,
+C1:02F8,ActorScriptReturn,converted,src/sprite/script_run.c,
+C1:16B8,ActorScriptSetFirstCounter,converted,src/sprite/script_commands.c,
+C1:16C7,ActorScriptSetSecondCounter,merged,src/sprite/script_commands.c,with ActorScriptSetFirstCounter
+C1:16D6,ActorScriptSetThirdCounter,merged,src/sprite/script_commands.c,with ActorScriptSetFirstCounter
+C1:16E5,ActorScriptSetFourthCounter,merged,src/sprite/script_commands.c,with ActorScriptSetFirstCounter
+C1:16F4,ActorScriptRollCounter,converted,src/sprite/script_commands.c,
+C1:171D,ActorScriptRollFirstCounter,merged,src/sprite/script_commands.c,with ActorScriptRollCounter
+C1:1726,ActorScriptRollSecondCounter,merged,src/sprite/script_commands.c,with ActorScriptRollCounter
+C1:172F,ActorScriptRollThirdCounter,merged,src/sprite/script_commands.c,with ActorScriptRollCounter
+C1:1738,ActorScriptRollFourthCounter,merged,src/sprite/script_commands.c,with ActorScriptRollCounter
+C1:1741,ActorScriptIfFirstCounterIs,converted,src/sprite/script_commands.c,
+C1:1756,ActorScriptIfSecondCounterIs,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterIs
+C1:176B,ActorScriptIfThirdCounterIs,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterIs
+C1:1780,ActorScriptIfFourthCounterIs,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterIs
+C1:1795,ActorScriptIfFirstCounterIsNot,converted,src/sprite/script_commands.c,
+C1:17AA,ActorScriptIfSecondCounterIsNot,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterIsNot
+C1:17BF,ActorScriptIfThirdCounterIsNot,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterIsNot
+C1:17D4,ActorScriptIfFourthCounterIsNot,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterIsNot
+C1:17E9,ActorScriptIfFirstCounterAtMost,converted,src/sprite/script_commands.c,
+C1:1800,ActorScriptIfSecondCounterAtMost,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterAtMost
+C1:1817,ActorScriptIfThirdCounterAtMost,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterAtMost
+C1:182E,ActorScriptIfFourthCounterAtMost,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterAtMost
+C1:1845,ActorScriptIfFirstCounterAtLeast,converted,src/sprite/script_commands.c,
+C1:185A,ActorScriptIfSecondCounterAtLeast,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterAtLeast
+C1:186F,ActorScriptIfThirdCounterAtLeast,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterAtLeast
+C1:1884,ActorScriptIfFourthCounterAtLeast,merged,src/sprite/script_commands.c,with ActorScriptIfFirstCounterAtLeast
+C1:1F37,ActorScriptChangeKind,merged,src/sprite/script_orders.c,with ActorScriptStand
+C1:1F4B,ActorScriptChangeSprite,merged,src/sprite/script_orders.c,with ActorScriptStand
+C1:1F66,ActorScriptSound,converted,src/sprite/script_orders.c,
+C1:1F98,ActorScriptOrder82,merged,src/sprite/script_orders.c,with ActorScriptStand
+C1:1FB3,ActorScriptCallChest,merged,src/sprite/script_orders.c,with ActorScriptChestSpring
+C1:1FC8,ActorScriptChestSpring,converted,src/sprite/script_orders.c,
+C1:1FD1,ActorScriptNameFirstTarget,converted,src/sprite/script_commands.c,
+C1:1FDE,ActorScriptNameSecondTarget,merged,src/sprite/script_commands.c,with ActorScriptNameFirstTarget
+C1:131F,ActorScriptFirstTargetHeroAt16,converted,src/sprite/script_commands.c,
+C1:1331,ActorScriptFirstTargetHeroAt32,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1343,ActorScriptFirstTargetHeroAt48,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1355,ActorScriptFirstTargetHeroAt64,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1367,ActorScriptFirstTargetHeroBeyond64,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1379,ActorScriptFirstTargetHeroWithin32,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:138B,ActorScriptFirstTargetHeroWithin48,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:139D,ActorScriptFirstTargetHeroWithin64,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:13AF,ActorScriptFirstTargetEnemyAt16,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:13C1,ActorScriptFirstTargetEnemyAt32,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:13D3,ActorScriptFirstTargetEnemyAt48,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:13E5,ActorScriptFirstTargetEnemyAt64,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:13F7,ActorScriptFirstTargetEnemyWithin32,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1409,ActorScriptFirstTargetEnemyWithin48,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:141B,ActorScriptFirstTargetEnemyWithin64,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:142D,ActorScriptFirstTargetPersonAt16,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:143F,ActorScriptFirstTargetPersonAt32,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1451,ActorScriptFirstTargetPersonAt48,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1463,ActorScriptFirstTargetPersonAt64,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1475,ActorScriptFirstTargetPersonWithin32,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1487,ActorScriptFirstTargetPersonWithin48,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:1499,ActorScriptFirstTargetPersonWithin64,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetHeroAt16
+C1:14AB,ActorScriptFirstTargetSelf,converted,src/sprite/script_commands.c,
+C1:14BC,ActorScriptFirstTargetCopy,converted,src/sprite/script_commands.c,
+C1:14C5,ActorScriptFirstTargetNone,converted,src/sprite/script_commands.c,
+C1:1899,ActorScriptIfNamedAt16,converted,src/sprite/script_commands.c,
+C1:18C4,ActorScriptIfNamedAt32,merged,src/sprite/script_commands.c,with ActorScriptIfNamedAt16
+C1:18EF,ActorScriptIfNamedAt48,merged,src/sprite/script_commands.c,with ActorScriptIfNamedAt16
+C1:191A,ActorScriptIfNamedAt64,merged,src/sprite/script_commands.c,with ActorScriptIfNamedAt16
+C1:1945,ActorScriptIfNamedNotAt16,dead,,no caller and in no table of the reference
+C1:1970,ActorScriptIfNamedNotAt32,dead,,no caller and in no table of the reference
+C1:199B,ActorScriptIfNamedNotAt48,dead,,no caller and in no table of the reference
+C1:19C6,ActorScriptIfNamedNotAt64,dead,,no caller and in no table of the reference
+C1:1657,ActorScriptSetChargeFromCounter,converted,src/sprite/script_orders.c,
+C1:1660,ActorScriptReloadWeapon,merged,src/sprite/script_orders.c,with ActorScriptSwapWeapon
+C1:1673,ActorScriptSwapWeapon,converted,src/sprite/script_orders.c,
+C1:19F1,ActorScriptSetCharge,converted,src/sprite/script_orders.c,
+C1:1D52,ActorScriptStand,converted,src/sprite/script_orders.c,
+C1:1D5C,ActorScriptStrike,converted,src/sprite/script_orders.c,
+C1:1D74,ActorScriptStrikePlain,converted,src/sprite/script_orders.c,
+C1:1D8E,ActorScriptStrikeWith,converted,src/sprite/script_orders.c,
+C1:1DAA,ActorScriptOrder3,merged,src/sprite/script_orders.c,with ActorScriptStand
+C1:1DB4,ActorScriptOrder7,converted,src/sprite/script_orders.c,
+C1:1DCD,ActorScriptOrder6,converted,src/sprite/script_orders.c,
+C1:1DF8,ActorScriptVanish,merged,src/sprite/script_orders.c,with ActorScriptStand
+C1:1E02,ActorScriptPose,merged,src/sprite/script_orders.c,with ActorScriptStand
+C1:0E3F,ActorScriptIfPersonAt48,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:0E4F,ActorScriptFindPersonAt64,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:0E86,ActorScriptIfPersonAt64,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:0E96,ActorScriptFindPersonWithin32,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:0ECF,ActorScriptIfPersonWithin32,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:0EDF,ActorScriptFindPersonWithin48,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:0F18,ActorScriptIfPersonWithin48,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:0F28,ActorScriptFindPersonWithin64,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:0F61,ActorScriptIfPersonWithin64,merged,src/sprite/script_commands.c,with ActorScriptIfHeroAt16
+C1:214D,ActorScriptIfMoved,converted,src/sprite/script_values.c,
+C1:2168,ActorScriptIfNotMoved,converted,src/sprite/script_values.c,
+C1:2183,ActorScriptKeepPlace,converted,src/sprite/script_values.c,
+C1:2194,ActorScriptIfOnScreen,converted,src/sprite/script_values.c,
+C1:21DD,ActorScriptIfOffScreen,converted,src/sprite/script_values.c,
+C1:2226,ActorScriptIfChargeWanted,converted,src/sprite/script_values.c,
+C1:1CB0,ActorScriptIfPlayerFarOrCalm,converted,src/sprite/script_commands.c,
+C1:1CFF,ActorScriptIfPlayerNearInFight,converted,src/sprite/script_commands.c,
+C1:1FEB,ActorScriptFindValue,converted,src/sprite/script_values.c,
+C1:2042,ActorScriptIfBitsClear,merged,src/sprite/script_values.c,with ActorScriptFindValue
+C1:205A,ActorScriptIfBitsSet,converted,src/sprite/script_values.c,
+C1:2072,ActorScriptIfAtLeast,converted,src/sprite/script_values.c,
+C1:208A,ActorScriptIfAtMost,converted,src/sprite/script_values.c,
+C1:20A4,ActorScriptIfWordBitsClear,converted,src/sprite/script_values.c,
+C1:20BE,ActorScriptIfWordBitsSet,converted,src/sprite/script_values.c,
+C1:20D8,ActorScriptIfWordAtLeast,converted,src/sprite/script_values.c,
+C1:20F2,ActorScriptIfWordAtMost,converted,src/sprite/script_values.c,
+C1:210E,ActorScriptSetBits,converted,src/sprite/script_values.c,
+C1:2124,ActorScriptKeepBits,converted,src/sprite/script_values.c,
+C1:213A,ActorScriptSetValue,converted,src/sprite/script_values.c,
+C1:2457,ActorScriptHeroFollows,converted,src/sprite/script_run.c,
+C1:24D7,ActorScriptTurnRound,converted,src/sprite/script_run.c,
+C1:251A,ActorScriptStep,converted,src/sprite/script_run.c,
+C1:2534,ActorScriptWalkAhead,converted,src/sprite/script_walk.c,
+C1:2552,ActorScriptRun,converted,src/sprite/script_run.c,
+C1:2599,ActorScriptHeroValues,merged,src/sprite/script_run.c,with ActorScriptStart
+C1:25B6,ActorScriptStart,converted,src/sprite/script_run.c,
+C1:263C,ActorScriptRestartKind,converted,src/sprite/script_run.c,
+C1:2698,ActorScriptInterrupt,converted,src/sprite/script_run.c,
+C1:14CD,ActorScriptSecondTargetHeroAt16,converted,src/sprite/script_commands.c,
+C1:14DF,ActorScriptSecondTargetHeroAt32,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:14F1,ActorScriptSecondTargetHeroAt48,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1503,ActorScriptSecondTargetHeroAt64,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1515,ActorScriptSecondTargetHeroBeyond64,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1527,ActorScriptSecondTargetHeroWithin32,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1539,ActorScriptSecondTargetHeroWithin48,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:154B,ActorScriptSecondTargetHeroWithin64,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:155D,ActorScriptSecondTargetEnemyAt16,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:156F,ActorScriptSecondTargetEnemyAt32,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1581,ActorScriptSecondTargetEnemyAt48,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1593,ActorScriptSecondTargetEnemyAt64,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:15A5,ActorScriptSecondTargetEnemyWithin32,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:15B7,ActorScriptSecondTargetEnemyWithin48,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:15C9,ActorScriptSecondTargetEnemyWithin64,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:15DB,ActorScriptSecondTargetPersonAt16,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:15ED,ActorScriptSecondTargetPersonAt32,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:15FF,ActorScriptSecondTargetPersonAt48,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1611,ActorScriptSecondTargetPersonAt64,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1623,ActorScriptSecondTargetPersonWithin32,merged,src/sprite/script_commands.c,with ActorScriptSecondTargetHeroAt16
+C1:1635,ActorScriptSecondTargetSelf,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetSelf
+C1:1646,ActorScriptSecondTargetCopy,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetCopy
+C1:164F,ActorScriptSecondTargetNone,merged,src/sprite/script_commands.c,with ActorScriptFirstTargetNone
+C1:1E16,ActorScriptStartSpell,merged,src/sprite/script_orders.c,with ActorScriptCastOnSecond
+C1:1E2C,ActorScriptSpellPaid,merged,src/sprite/script_orders.c,with ActorScriptCastOnSecond
+C1:1E47,ActorScriptCastOnSecond,converted,src/sprite/script_orders.c,
+C1:1E98,ActorScriptCastOnSide,converted,src/sprite/script_orders.c,
+C1:1195,ActorScriptIfFirstAt16,converted,src/sprite/script_commands.c,
+C1:11AA,ActorScriptIfFirstAt32,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:11BF,ActorScriptIfFirstAt48,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:11D4,ActorScriptIfFirstAt64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:11E9,ActorScriptIfFirstWithin32,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:1200,ActorScriptIfFirstWithin48,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:1217,ActorScriptIfFirstWithin64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:122E,ActorScriptIfFirstAnywhere,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:1245,ActorScriptIfFirstBeyond64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:125A,ActorScriptIfSecondAnywhere,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:1271,ActorScriptIfSecondBeyond64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:1286,ActorScriptIfSecondAt16,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:129B,ActorScriptIfSecondAt32,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:12B0,ActorScriptIfSecondAt48,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:12C5,ActorScriptIfSecondAt64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:12DA,ActorScriptIfSecondWithin32,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:12F1,ActorScriptIfSecondWithin48,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:1308,ActorScriptIfSecondWithin64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAt16
+C1:0F71,ActorScriptIfFirstInColumnWithin64,converted,src/sprite/script_commands.c,
+C1:0F90,ActorScriptIfFirstInColumnWithin48,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:0FAF,ActorScriptIfFirstInColumnAnywhere,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:0FCE,ActorScriptIfFirstInRowWithin64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:0FED,ActorScriptIfFirstInRowWithin48,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:100C,ActorScriptIfFirstInRowAnywhere,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:102B,ActorScriptIfSecondInColumnWithin64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:104A,ActorScriptIfSecondInColumnWithin48,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:1069,ActorScriptIfSecondInColumnAnywhere,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:1088,ActorScriptIfSecondInRowWithin64,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:10A7,ActorScriptIfSecondInRowWithin48,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:10C6,ActorScriptIfSecondInRowAnywhere,merged,src/sprite/script_commands.c,with ActorScriptIfFirstInColumnWithin64
+C1:10E5,ActorScriptIfFirstAbove,converted,src/sprite/script_commands.c,
+C1:10FB,ActorScriptIfFirstBelow,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAbove
+C1:1111,ActorScriptIfFirstLeft,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAbove
+C1:1127,ActorScriptIfFirstRight,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAbove
+C1:113D,ActorScriptIfSecondAbove,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAbove
+C1:1153,ActorScriptIfSecondBelow,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAbove
+C1:1169,ActorScriptIfSecondLeft,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAbove
+C1:117F,ActorScriptIfSecondRight,merged,src/sprite/script_commands.c,with ActorScriptIfFirstAbove
+C1:19FE,ActorScriptWalkToFirst,converted,src/sprite/script_walk.c,
+C1:1A40,ActorScriptWalkToSecond,merged,src/sprite/script_walk.c,with ActorScriptWalkToFirst
+C1:1A82,ActorScriptWalkFromFirst,converted,src/sprite/script_walk.c,
+C1:1AC8,ActorScriptWalkFromSecond,merged,src/sprite/script_walk.c,with ActorScriptWalkFromFirst
+C1:1B0E,ActorScriptWalkToFirstStraight,merged,src/sprite/script_walk.c,with ActorScriptWalkToFirst
+C1:1B51,ActorScriptWalkFromFirstStraight,merged,src/sprite/script_walk.c,with ActorScriptWalkFromFirst
+C1:1B98,ActorScriptWalkToFirstSlanting,merged,src/sprite/script_walk.c,with ActorScriptWalkToFirst
+C1:1BDC,ActorScriptWalkFromFirstSlanting,merged,src/sprite/script_walk.c,with ActorScriptWalkFromFirst
+C1:1C24,ActorScriptWalkOn,converted,src/sprite/script_walk.c,
+C1:1C8E,ActorScriptWalk,converted,src/sprite/script_walk.c,

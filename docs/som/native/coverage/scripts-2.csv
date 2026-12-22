@@ -1,0 +1,202 @@
+id,name,outcome,where,note
+C1:0D7A,ActorFindBystanderAt16,converted,src/sprite/actor_sight.c,ActorFind
+C1:0DB1,ActorScriptIfBystanderAt16,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0DC1,ActorFindBystanderAt32,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0DF8,ActorScriptIfBystanderAt32,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0E08,ActorFindBystanderAt48,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0875,ActorFindHeroAt16,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:08AC,ActorScriptIfHeroAt16,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:08BC,ActorFindHeroAt32,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:08F3,ActorScriptIfHeroAt32,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0903,ActorFindHeroAt48,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:093A,ActorScriptIfHeroAt48,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:094A,ActorFindHeroAt64,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0981,ActorScriptIfHeroAt64,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0991,ActorFindHeroBeyond64,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:09C8,ActorFindHeroWithin32,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0A01,ActorScriptIfHeroWithin32,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0A11,ActorFindHeroWithin48,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0A4A,ActorScriptIfHeroWithin48,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0A5A,ActorFindHeroWithin64,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0A93,ActorScriptIfHeroWithin64,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0AA3,ActorFindHeroAnywhere,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0ADC,ActorScriptIfHeroAnywhere,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:06C5,ActorFindHeroAlong,converted,src/sprite/actor_sight.c,ActorFindInLine
+C1:06FD,ActorScriptIfHeroAlong,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:070D,ActorFindHeroAcross,merged,src/sprite/actor_sight.c,with ActorFindHeroAlong
+C1:0745,ActorScriptIfHeroAcross,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0755,ActorFindMonsterAlong,merged,src/sprite/actor_sight.c,with ActorFindHeroAlong
+C1:078D,ActorScriptIfMonsterAlong,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:079D,ActorFindMonsterAcross,merged,src/sprite/actor_sight.c,with ActorFindHeroAlong
+C1:07D5,ActorScriptIfMonsterAcross,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:07E5,ActorFindBystanderAlong,merged,src/sprite/actor_sight.c,with ActorFindHeroAlong
+C1:081D,ActorScriptIfBystanderAlong,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:082D,ActorFindBystanderAcross,merged,src/sprite/actor_sight.c,with ActorFindHeroAlong
+C1:0865,ActorScriptIfBystanderAcross,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0AEC,ActorFindMonsterAt16,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0B23,ActorScriptIfMonsterAt16,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0B33,ActorFindMonsterAt32,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0B6A,ActorScriptIfMonsterAt32,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0B7A,ActorFindMonsterAt48,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0BB1,ActorScriptIfMonsterAt48,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0BC1,ActorFindMonsterAt64,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0BF8,ActorScriptIfMonsterAt64,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0C08,ActorFindMonsterWithin32,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0C41,ActorScriptIfMonsterWithin32,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0C51,ActorFindMonsterWithin48,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0C8A,ActorScriptIfMonsterWithin48,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0C9A,ActorFindMonsterWithin64,merged,src/sprite/actor_sight.c,with ActorFindBystanderAt16
+C1:0CD3,ActorScriptIfMonsterWithin64,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0CE3,ActorFindMonsterWithin96,converted,src/sprite/actor_sight.c,
+C1:0D20,ActorScriptTargetMonster,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:0D33,ActorCountMonsters,converted,src/sprite/actor_sight.c,
+C1:0D63,ActorScriptIfFewMonsters,merged,src/sprite/script_commands.c,a command of the scripts; the search is in src/sprite/actor_sight.c
+C1:032E,ActorSeenLineSelf,converted,src/sprite/actor_sight.c,ActorSeenLine
+C1:0343,ActorSeenLineOther,merged,src/sprite/actor_sight.c,with ActorSeenLineSelf
+C1:0358,ActorRangeTo,converted,src/sprite/actor_sight.c,
+C1:0404,ActorDirectionTo,converted,src/sprite/actor_sight.c,
+C1:04D3,ActorOfPlayer,converted,src/sprite/actor_sight.c,
+C1:0502,ActorFacingDirection,converted,src/sprite/actor_sight.c,
+C1:0526,ActorIsOnScreen,converted,src/sprite/actor_sight.c,
+C1:054A,ActorIsTarget,converted,src/sprite/actor_sight.c,
+C1:057E,ActorSpareIsMonster,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:058B,ActorIsNoMonsterTarget,converted,src/sprite/actor_sight.c,ActorIsMonsterTarget
+C1:0598,ActorIsBystanderTarget,converted,src/sprite/actor_sight.c,
+C1:05A5,ActorTargetFirst,converted,src/sprite/actor_sight.c,
+C1:05BA,ActorTargetSecond,converted,src/sprite/actor_sight.c,
+C1:05CF,ActorNumber,merged,actor_number,system/state.h
+D3:ED5F,EffectChaserMake,converted,src/sprite/effect_chaser.c,make_chaser
+D3:EE14,EffectChaserCloseFar,merged,EffectChaserClose,door for another bank
+D3:EE18,EffectChaserClose,converted,src/sprite/effect_chaser.c,chaser_end
+D3:EE5C,EffectChaserOpenFar,merged,EffectChaserOpen,door for another bank
+D3:EE60,EffectChaserOpen,converted,src/sprite/effect_chaser.c,
+D3:EF74,EffectChaserDrawPiece,converted,src/sprite/effect_chaser.c,draw_piece
+D3:EFAE,EffectChaserTrailPlace,converted,src/sprite/effect_chaser.c,move
+D3:EFC4,EffectChaserMove,merged,src/sprite/effect_chaser.c,with EffectChaserTrailPlace
+D3:F0B1,EffectChaserLook,converted,src/sprite/effect_chaser.c,look
+D3:F159,EffectChaserStepFar,merged,EffectChaserStep,door for another bank
+D3:F15D,EffectChaserStep,converted,src/sprite/effect_chaser.c,chaser_step
+C1:34E1,EffectColoursNextOfFive,converted,src/sprite/effect_colours.c,next_own_colours
+C1:3527,EffectColoursNextOfThree,merged,src/sprite/effect_colours.c,with EffectColoursNextOfFive
+C1:356D,EffectColoursTurn,converted,src/sprite/effect_colours.c,turn_own_colours
+C1:3597,EffectBlendFlicker,converted,src/sprite/effect_colours.c,blend_flicker
+C1:35CD,EffectBlendRiseBlueGreen,converted,src/sprite/effect_colours.c,blend_rise
+C1:35F2,EffectBlendFullBlueGreen,converted,src/sprite/effect_colours.c,blend_full_blue_green
+C1:3614,EffectBlendRise,merged,src/sprite/effect_colours.c,with EffectBlendRiseBlueGreen
+C1:3637,EffectBlendRiseThenFall,converted,src/sprite/effect_colours.c,blend_rise_then_fall
+C1:366D,EffectBlendRiseHalf,merged,src/sprite/effect_colours.c,with EffectBlendRiseBlueGreen
+C1:3690,EffectBlendFall,converted,src/sprite/effect_colours.c,blend_fall
+C1:36B3,EffectColoursStay,merged,EffectColoursStep,OWN_STAY and BLEND_STAY
+C1:36D4,EffectTargetColoursTurn,converted,src/sprite/effect_colours.c,turn_target_colours
+C1:3711,EffectColoursStep,converted,src/sprite/effect_colours.c,
+C1:30E2,EffectPalettesDrop,merged,EffectColoursOpen,only palettes that are used are taken
+C1:3113,EffectPalettesForBoss,converted,src/sprite/effect_colours.c,take_boss_palettes
+C1:31E4,EffectPalettesForTargets,converted,src/sprite/effect_colours.c,take_target_palettes
+C1:3297,EffectPalettesChoose,converted,src/sprite/effect_colours.c,take_palettes
+C1:332C,EffectColoursOpen,converted,src/sprite/effect_colours.c,
+C1:345A,EffectColoursClose,converted,src/sprite/effect_colours.c,
+D3:EA00,EffectGatherOpenFar,merged,EffectGatherOpen,door for another bank
+D3:EA04,EffectGatherOpen,converted,src/sprite/effect_gather.c,
+D3:EA93,EffectGatherLaunch,converted,src/sprite/effect_gather.c,launch
+D3:EB83,EffectGatherMake,converted,src/sprite/effect_gather.c,make_lights
+D3:EBFF,EffectGatherCloseFar,merged,EffectGatherClose,door for another bank
+D3:EC03,EffectGatherClose,converted,src/sprite/effect_gather.c,gather_end
+D3:EC44,EffectGatherMovePiece,converted,src/sprite/effect_gather.c,move_light
+D3:ED09,EffectGatherStepFar,merged,EffectGatherStep,door for another bank
+D3:ED0D,EffectGatherStep,converted,src/sprite/effect_gather.c,gather_step
+C1:4801,EffectDoorKind6Open,merged,EffectKind6Open,door
+C1:4806,EffectDoorKind6Close,merged,sprite/effects.h,gone: reached through the part: part->end
+C1:480B,EffectDoorKind6Step,merged,sprite/effects.h,gone: reached through the part: part->step
+C1:4810,EffectDoorSpareOpen,dead,,"a further set of doors to the gust: nothing opens it, so its other two are never put in a record; checked in src/som and asm/som"
+C1:4815,EffectDoorSpareClose,dead,,"a further set of doors to the gust: nothing opens it, so its other two are never put in a record; checked in src/som and asm/som"
+C1:481A,EffectDoorSpareStep,dead,,"a further set of doors to the gust: nothing opens it, so its other two are never put in a record; checked in src/som and asm/som"
+C1:3BD3,EffectMemoryOpen,engine,,no shared-out memory: each part has its struct in EffectPart.own
+C1:3C04,EffectMemoryFindBlocks,engine,,as EffectMemoryOpen
+C1:3CB8,EffectMemoryFreeBlocks,engine,,as EffectMemoryOpen
+C1:3D29,EffectMemoryTake,engine,,as EffectMemoryOpen
+C1:3D48,EffectMemoryTakeFilled,engine,,as EffectMemoryOpen
+C1:3D7D,EffectMemoryGive,engine,,as EffectMemoryOpen
+C1:4161,EffectPalettesOpen,merged,EffectColoursOpen,the palettes are in EffectColours
+C1:4190,EffectPalettesClose,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:41A5,EffectPaletteTake,converted,src/sprite/effect_colours.c,take_palette
+C1:41E1,EffectPaletteGive,merged,EffectColoursOpen,only palettes that are used are taken
+C1:41F8,EffectPaletteSend,converted,src/sprite/effect_colours.c,show_palette
+C1:4240,EffectPaletteFetch,merged,src/sprite/effect_colours.c,with EffectPaletteTake
+C1:4297,EffectPaletteCopyColours,converted,src/sprite/effect_colours.c,copy_colours
+C1:42E6,EffectPaletteTurnDown,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:433E,EffectPaletteTurnUp,converted,src/sprite/effect_colours.c,turn_colours
+C1:4398,EffectPaletteNumber,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:43B6,EffectPaletteKeep,merged,src/sprite/effect_colours.c,with EffectPaletteTake
+C1:43D3,EffectPaletteRestore,merged,src/sprite/effect_colours.c,with EffectColoursClose
+C1:43F1,EffectRegistersOpen,engine,,the settings are in picture (video.h)
+C1:445D,EffectRegistersReset,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:44A1,EffectRegistersShadow,engine,,EffectColours.strength
+C1:44B3,EffectRegisterTake,engine,,picture (video.h)
+C1:44F7,EffectRegisterGive,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:4514,EffectRegisterAdd,engine,,picture (video.h)
+C1:453C,EffectRegistersSend,engine,,picture (video.h)
+C1:45E0,EffectRegistersNote,engine,,picture (video.h)
+C1:397D,EffectDirection,converted,src/sprite/effect_run.c,direction_of
+C1:39A1,EffectKeepVideoMemory,engine,,"the tiles have a set of their own, TILES_EFFECT"
+C1:39BA,EffectRestoreVideoMemory,engine,,as EffectKeepVideoMemory
+C1:39CD,EffectOpen,converted,src/sprite/effect_run.c,effect_open
+C1:3AC5,EffectClose,converted,src/sprite/effect_run.c,end_showing
+C1:3B3C,EffectRun,converted,src/sprite/effect_run.c,
+C1:3312,EffectScreenColoursKeep,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:331F,EffectScreenColoursRestore,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:376A,EffectSoundPlay,converted,src/sprite/effect_start.c,
+C1:37AD,EffectSoundStart,converted,src/sprite/effect_start.c,EffectPicturesOpen
+C1:37E7,EffectPicturesOpen,merged,src/sprite/effect_start.c,with EffectSoundStart
+C1:38EA,EffectActorPlace,converted,src/sprite/effect_start.c,
+C1:46B0,EffectRandom,converted,src/sprite/effect_tools.c,EffectRandomBelow
+C1:46C3,EffectRandomBelow,merged,src/sprite/effect_tools.c,with EffectRandom
+C1:4708,EffectBitOf,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:4720,EffectHighestBit,merged,SpriteHighestBit,
+C1:4738,EffectMemoryFill,engine,,memset
+C1:4761,EffectMemoryCopy,engine,,memcpy
+C1:479D,EffectMemoryCopyFar,dead,,"no caller in src/som or asm/som; its address stands in its bank only at C1:D7B5, inside the code there"
+C1:47EC,EffectSignExtend,dead,,no caller in src/som or asm/som; its address stands nowhere in its bank or as a long one in either ROM
+C1:2800,EffectDoorKind3Open,merged,EffectGatherOpen,door
+C1:2805,EffectDoorKind3Step,merged,sprite/effects.h,gone: reached through the part: part->step
+C1:280A,EffectDoorKind3Close,merged,sprite/effects.h,gone: reached through the part: part->end
+C1:2BE8,EffectDoorKind0Open,merged,EffectChaserOpen,door
+C1:2BED,EffectDoorKind0Step,merged,sprite/effects.h,gone: reached through the part: part->step
+C1:2BF2,EffectDoorKind0Close,merged,sprite/effects.h,gone: reached through the part: part->end
+C1:2BF7,EffectDoorKind2Open,merged,EffectKind2Open,door
+C1:2BFC,EffectDoorKind2Close,merged,sprite/effects.h,gone: reached through the part: part->end
+C1:2C01,EffectDoorKind2Step,merged,sprite/effects.h,gone: reached through the part: part->step
+C1:2C06,EffectDoorStarOpen,merged,EffectStarOpen,door
+C1:2C0B,EffectDoorStarClose,merged,sprite/effects.h,gone: reached through the part: part->end
+C1:2C10,EffectDoorStarStep,merged,sprite/effects.h,gone: reached through the part: part->step
+C1:2E78,EffectDoorMemoryTake,engine,,each part has its struct in part->own
+C1:2E7C,EffectDoorMemoryGive,engine,,as EffectDoorMemoryTake
+C1:2E80,EffectDoorSpriteTake,merged,EffectSpriteTake,door
+C1:2E84,EffectDoorSpriteShow,merged,EffectSpriteShow,door
+C1:2E88,EffectDoorSpriteGive,merged,EffectSpriteFree,door
+C1:2E8C,EffectDoorSpriteHide,merged,EffectSpriteHide,door
+C1:2E90,EffectDoorPicturesOpen,merged,EffectPicturesOpen,door
+C1:2E94,EffectDoorPieceDraw,merged,EffectSpritePieceDraw,door
+C1:2EB1,EffectDoorActorPlace,merged,EffectActorPlace,door
+C1:2EB5,EffectDoorSpritesTake,merged,EffectSpritesTake,door
+C1:2EB9,EffectDoorSpritesGive,merged,EffectSpritesGive,door
+C1:2EBD,EffectDoorSound,merged,EffectSoundPlay,door
+C1:2EC1,EffectDoorCosine,merged,EffectCosineTimes,door
+C1:2EC5,EffectDoorSine,merged,EffectSineTimes,door
+C1:2EC9,EffectDoorLongSine,merged,EffectSineTimesLong,door
+C1:2ECD,EffectDoorLongCosine,merged,EffectCosineTimesLong,door
+C1:2ED1,EffectDoorRandomBelow,merged,EffectRandomBelow,door
+C1:2ED5,EffectDoorRegisterTake,engine,,set picture.subtract; picture.half; picture.sum_layers
+C1:2ED9,EffectDoorRegisterAdd,engine,,as EffectDoorRegisterTake
+C1:2EDD,EffectDoorKind4Open,merged,EffectWheelOpen,door
+C1:2EE2,EffectDoorKind4Close,merged,sprite/effects.h,gone: reached through the part: part->end
+C1:2EE7,EffectDoorKind4Step,merged,sprite/effects.h,gone: reached through the part: part->step
+C1:0010,SpriteDoorRestartFirst,merged,BootTitleFirst,door
+C1:0014,SpriteDoorBlockCopy,engine,,the converter unpacks
+C1:0018,SpriteDoorRestartSecond,merged,BootTitleSecond,door
+C1:0020,ActorDoorScriptStart,merged,ActorScriptStart,door
+C1:0024,ActorDoorScriptInterrupt,merged,ActorScriptInterrupt,door
+C1:0028,ActorDoorScriptRun,merged,ActorScriptRun,door
+C1:0030,EffectDoorSetUp,merged,EffectWanderersOpen,door
+C1:0034,EffectDoorUpdate,merged,EffectWanderersUpdate,door
+C1:0038,SpriteDoorRunParts,merged,EffectRun,door
+C1:0040,SpriteWaitPadTwoR,dead,,"called only by the far door in front of it at C1:000C, whose address no code or table of either ROM has"

@@ -11,7 +11,8 @@ a shipped cartridge back to readable, commented source that rebuilds the
 original ROM byte for byte, and check every routine's C against the
 original's own code. From there that source can run natively on today's
 hardware, with no emulation of any processor, as my Aladdin and Stunt Race
-FX remasters do, all without losing the game your players remember.
+FX remasters do and this game now does too, all without losing the game
+your players remember.
 
 - **Preserve** it: source you own and can read, maintain and build on,
   recovered from the code that shipped, checked against the original at
@@ -30,7 +31,10 @@ If you have a game you would like to see again, write to me at
 **Started and completed December 21, 2026:** every routine the code map finds
 in *Secret of Mana* (US), in *Seiken Densetsu 2* (Japan) and in the sound
 driver they share is filed as assembly and typed C. M1 and M2 stand at 100%.
-One C and one assembly tree build both versions. The game is
+One C and one assembly tree build both versions. The native game, **Secret of
+Mana Remastered**, is written from that C on nativeshvc and builds for both
+versions; the US one is compared with the original in part
+([below](#the-native-game-secret-of-mana-remastered)). The game is
 decompiled twice, to one standard:
 
 | | Decompilation | Exact when |
@@ -64,6 +68,90 @@ CC0 asserts nothing over the reconstructed game, and it gives everything
 that is mine to the public domain, with a fallback licence for countries
 where copyright cannot be waived outright. That fallback is why CC0 was
 chosen over the Unlicense, which has the same intent but no fallback.
+
+## The native game: Secret of Mana Remastered
+
+`native/som` is the whole game on
+[nativeshvc](https://github.com/jeff-strutb/nativeshvc), a native engine that
+provides what the Super NES provided with zero emulation. Each `update` is one
+60 Hz frame of the original's work; `draw` hands the picture to the engine from
+the game's state. The game is ordinary typed C written from the certified
+decompilation, routine by routine, and reaches the engine only through its
+calls (`nshvc_*`): no processor instructions run, and there is no imitated
+PPU, DMA, sound chip or bus. The decompilation stays as it is, the record the
+native game was written from. The plan, its rules and the state of the testing
+are in [docs/som/native/PLAN.md](docs/som/native/PLAN.md).
+
+The game's logic is the original's, so a crash, a wrong value or a misplaced
+object is a bug. What is left out or replaced on purpose is listed in
+[DEPARTURES.md](docs/som/native/DEPARTURES.md).
+
+| ![The title](docs/som/native/shots/title.png)<br>The title | ![The flight](docs/som/native/shots/flight.png)<br>The flight over the world |
+|---|---|
+| ![The item ring](docs/som/native/shots/ring.png)<br>The item ring, with the whole party | ![Window edit](docs/som/native/shots/window.png)<br>The menus, drawn as true 512-dot pictures |
+
+### Progress
+
+| Phase | State |
+|---|---|
+| Converted | The whole game, title to staff roll, both versions from one source: 344 C files, about 70,000 lines with headers. [docs/som/native/coverage](docs/som/native/coverage) says what became of each routine of the original |
+| Built | macOS (Metal), both versions, December 21, 2026; the US version headless too |
+| Compared with the original | US, in part: see [Checks](#checks). Japan: not run yet |
+| Enhanced | Not started |
+
+### What is already better than the console
+
+- **Menus at their true width.** The menus are 512 dots wide. The console wove
+  two half-wide pictures together to get there; here letters, frames and
+  background are drawn whole at that fineness.
+- **No loading.** Pictures, maps and songs are there at once, where the console
+  unpacked and sent them over many frames.
+- **No sprite limit.** The original drops what is past its limit on a line;
+  here everything is drawn.
+
+### Not done
+
+- **The comparison with the original:** the staff roll, the story's events one by
+  one, whole boss fights side by side and the sound have not been compared.
+- **The Japanese version** converts and builds, and has not been run.
+- **Playing it through** from the title to the end by hand.
+- **Where the original reads memory that holds something else,** a few results
+  are chosen, not known ([PLAN.md](docs/som/native/PLAN.md), "Still open").
+- **Platforms:** nativeshvc also builds for Windows, Linux, iOS and Android;
+  none of these has been built for this game. No builder or package yet.
+- **Enhancements:** none yet. The view is the original's 256 x 224 at 4:3, 60
+  pictures a second.
+
+### Building it from source
+
+The build expects nativeshvc's checkout beside this one (`../nativeshvc`) and
+the ROM in `references/` ([below](#reference-roms-you-supply-not-tracked-in-git)):
+
+```sh
+python3 native/som/tools/convert.py us    # writes native/som/assets/game.dat; the ROM is checked by SHA-1
+../nativeshvc/tools/nshvc-build macos native/som
+open native/som/build/macos/som.app
+```
+
+`game.dat` holds data only, turned into the forms the game uses, and is never
+committed. The Japanese version is `convert.py jp` and one option more
+([BUILD.md](docs/som/native/BUILD.md)).
+
+### Checks
+
+`native/checks` holds the tools: one script of buttons is played on the port
+and on the original in the bsnes core, with pictures and the game's state taken
+on both sides. By December 21, 2026, for the US version:
+
+- **The opening:** the title, the name screen and the way to the first map that
+  is played.
+- **Maps:** 392 entered through a door on both sides, 308 of them the same dot
+  for dot. The differences looked at in the others were moments of an
+  animation, a text or a monster; not every one was looked at.
+- **Bosses:** the beginning of 41 fights, with every kind of boss. On the port
+  alone each was then fought on for 12,000 frames of chance buttons, with the
+  whole party, its magic and its items, without a stop.
+- **Menus:** the rings, the full screen menus, the shops, saving and loading.
 
 ## The Decompilation Standard
 
@@ -207,6 +295,10 @@ Query the tree; do not trust a number in this file.
   named, filed and checked.
 - [docs/som/SOUND_DRIVER.md](docs/som/SOUND_DRIVER.md): the SPC700 sound
   driver: its memory, its commands and how its C is proven.
+- [docs/som/native/BUILD.md](docs/som/native/BUILD.md): building the native
+  game; [PLAN.md](docs/som/native/PLAN.md) and
+  [DEPARTURES.md](docs/som/native/DEPARTURES.md): its rules, its state and
+  where it differs on purpose.
 
 ## Secret of Mana decompilation
 
@@ -295,6 +387,8 @@ provenance check.
     src/som/                the C decompilation, behaviour exact, by area: engine, actor, menu,
                             sprite, mode7, title, sound, and the headers in include/
     asm/som/                the ASM decompilation, byte exact, same areas
+    native/som/             Secret of Mana Remastered, the native game on nativeshvc (src/, tools/)
+    native/checks/          the tools that compare it with the original
     config/som/             names of RAM and ROM tables, jump tables, entries, places that are not code
     tools/som/              ROM reader, code map, version match, generators, build, checks, progress
     tools/common/           the commit checks

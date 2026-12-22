@@ -1,0 +1,191 @@
+id,name,outcome,where,note
+C0:568E,StatusItemUse,converted,src/menu/item_effect.c,both versions; also the American half of C0:54E7 StatusItemUseOrChestOpen
+C0:5536,StatusItemHeal,converted,src/menu/item_effect.c,
+C0:554C,StatusItemReturn,merged,StatusItemUse,empty
+C0:5550,StatusItemHealAll,merged,StatusItemUse,
+C0:555A,StatusItemMagic,converted,src/menu/item_effect.c,
+C0:5573,StatusItemCure,converted,src/menu/item_effect.c,
+C0:5591,StatusItemReturnNear,merged,StatusItemUse,a branch to an empty routine
+C0:5593,StatusItemRevive,converted,src/menu/item_effect.c,
+C0:55B2,StatusItemMoogle,converted,src/menu/item_effect.c,
+C0:55CA,StatusItemPygmy,merged,change_shape,the same with another ailment
+C0:55E1,StatusItemBarrel,merged,StatusItemUse,
+C0:66F3,RingTurn,converted,src/menu/ring_buttons.c,
+C0:6740,RingUpDown,converted,src/menu/ring_buttons.c,
+C0:6775,RingButtonsMember,converted,src/menu/ring_buttons.c,
+C0:67A8,RingButtons,converted,src/menu/ring_buttons.c,
+C0:6875,RingShowChosen,converted,src/menu/ring_buttons.c,
+C0:6887,RingShowNew,converted,src/menu/ring_buttons.c,
+C0:6894,RingButtonsDoneNear,merged,choose,a branch
+C0:6896,RingWaitButtonsUp,converted,src/menu/ring_wait.c,also the loop of the same kind for one button in three other places
+C0:68A7,RingChoose,converted,src/menu/ring_buttons.c,
+C0:68E0,RingButtonsDone,converted,src/menu/ring_buttons.c,
+C0:71A2,RingPress,converted,src/menu/ring_choice.c,
+C0:7212,RingUseItem,converted,src/menu/ring_choice.c,an empty place of the pack is refused; the original jumps into other code there
+C0:7271,RingRefuse,converted,src/menu/ring_choice.c,
+C0:7275,RingCallOff,converted,src/menu/ring_choice.c,
+C0:727F,RingUseRopeOrDrum,converted,src/menu/ring_choice.c,
+C0:72B3,RingCastSpell,converted,src/menu/ring_choice.c,
+C0:731F,RingWriteSpellOrder,converted,src/menu/ring_choice.c,
+C0:73AC,RingCheckMagicPoints,converted,src/menu/ring_choice.c,
+C0:73DB,RingOpenSetting,converted,src/menu/ring_choice.c,
+C0:787E,RingNoteTarget,converted,src/menu/ring_choice.c,
+C0:78C3,ItemCountChange,converted,src/menu/ring_choice.c,the adding of one is left out: nobody asks for it
+C0:6400,RingStartGameDoor,merged,RingStartGame,door for another bank
+C0:6403,RingOpenDoor,merged,RingOpenMember,door for another bank
+C0:6409,RingLoadIconsDoor,merged,RingLoadTwelveIcons,door for another bank
+C0:6411,RingShopBuyDoor,merged,RingShopBuy,door for another bank
+C0:6414,RingShopSellDoor,merged,RingShopSell,door for another bank
+C0:6417,RingForgeDoor,merged,RingForge,door for another bank
+C0:641A,RingScreenPutAwayDoor,dead,,"called only by EffectScreenColoursKeep (C1:3312), which nothing calls"
+C0:641D,RingScreenBringBackDoor,dead,,"called only by EffectScreenColoursRestore (C1:331F), which nothing calls"
+C0:6426,RingWeaponNumberDoor,merged,RingWeaponNumber,door for another bank
+C0:6429,RingLoadIcons,merged,RingLoadTwelveIcons,only calls it
+C0:642E,RingLoadColors,dead,,"only an unnamed door at C0:640E leads to it, and neither ROM has a call, a jump or a pointer to that"
+C0:6433,RingStartGame,converted,src/menu/ring_owner.c,
+C0:645C,RingFarReturn,engine,,empty: puts back registers of the console
+C0:6460,RingScreenPutAway,dead,,"called only by RingScreenPutAwayDoor, which is never reached"
+C0:6474,RingScreenBringBack,dead,,"called only by RingScreenBringBackDoor, which is never reached"
+C0:6481,RingWeaponNumber,converted,src/menu/ring_list.c,
+C0:64A4,RingSetBanks,engine,,sets registers of the console
+C0:747F,ExchangePressWeapon,converted,src/menu/ring_exchange.c,
+C0:748A,ExchangeSecondPick,converted,src/menu/ring_exchange.c,
+C0:74D2,ExchangeSortOwner,converted,src/menu/ring_exchange.c,
+C0:7504,ExchangeBothLoose,converted,src/menu/ring_exchange.c,
+C0:751F,ExchangePutOnFirst,converted,src/menu/ring_exchange.c,
+C0:7527,ExchangePutOn,converted,src/menu/ring_exchange.c,
+C0:7561,ExchangeThrowAwayWorn,converted,src/menu/ring_exchange.c,
+C0:7571,ExchangeTakeOff,converted,src/menu/ring_exchange.c,
+C0:7589,ExchangeDoneQuietly,converted,src/menu/ring_exchange.c,
+C0:7594,ExchangeRefuseAloud,converted,src/menu/ring_exchange.c,
+C0:7598,ExchangeRefuse,converted,src/menu/ring_exchange.c,
+C0:759E,ExchangeWeaponValues,merged,put_on,
+C0:75AE,ExchangeThrowAway,converted,src/menu/ring_exchange.c,
+C0:75E4,ExchangeFinish,converted,src/menu/ring_exchange.c,
+C0:7601,ExchangeTellGame,converted,src/menu/ring_exchange.c,
+C0:760A,ExchangeEmptyAction,converted,src/menu/ring_exchange.c,
+C0:760D,ExchangeForgetPick,converted,src/menu/ring_exchange.c,
+C0:761A,ExchangeShowRing,converted,src/menu/ring_exchange.c,
+C0:7635,ExchangeFindSlot,converted,src/menu/ring_exchange.c,
+C0:7699,ExchangeWeaponLook,converted,src/menu/ring_exchange.c,the wrong byte for the weapon's type is not written: it has no effect
+C0:76C7,ExchangeFindWorn,merged,find_worn,
+C0:76CC,ExchangeUnmarkWorn,converted,src/menu/ring_exchange.c,
+C0:76D5,ExchangeSearchWorn,converted,src/menu/ring_exchange.c,
+C0:7715,ExchangeSameOther,converted,src/menu/ring_exchange.c,
+C0:7732,ExchangeNoPartner,merged,refuse,a jump
+C0:7735,ExchangeSwapOwn,merged,swap_with_other,
+C0:773A,ExchangeSwap,converted,src/menu/ring_exchange.c,
+C0:777D,ExchangeCannotSwap,merged,refuse,a jump
+C0:777F,ExchangeDoSwap,converted,src/menu/ring_exchange.c,
+C0:77E7,ExchangeMarkSlot,converted,src/menu/ring_exchange.c,
+C0:781E,ExchangeGive,converted,src/menu/ring_exchange.c,
+C0:7866,ExchangeFindWearer,converted,src/menu/ring_exchange.c,
+C0:7908,RingStopBlinking,converted,src/menu/ring_exchange.c,
+C0:7922,RingClearRecords,merged,show_ring,its two cleared words are written again by the drawing
+C0:793D,RingHideMarks,converted,src/menu/ring_exchange.c,
+C0:794A,RingPickEntry,converted,src/menu/ring_exchange.c,
+C0:7971,RingListAgain,converted,src/menu/ring_exchange.c,
+C0:79C7,GearMayWear,converted,src/menu/ring_exchange.c,
+C0:79F9,GearIsFixed,converted,src/menu/ring_exchange.c,
+C0:7A02,GearFlags,merged,GearIsFixed,
+C0:7A28,GearWorkOutAgain,converted,src/menu/ring_exchange.c,
+C0:7A54,GearReadWorn,converted,src/menu/ring_exchange.c,
+C0:7A7D,GearWriteWorn,converted,src/menu/ring_exchange.c,
+D0:C800,RingGearPlaces,converted,src/menu/ring_list.c,
+D0:C83F,RingHideSprites,converted,src/menu/ring_list.c,
+D0:CE5D,RingChosenSpell,converted,src/menu/ring_list.c,
+D0:CEBF,RingSpellData,merged,RingCheckMagicPoints,"fields of data.spells, read where they are needed"
+D0:CF48,RingMakeList,converted,src/menu/ring_list.c,
+D0:CF61,ShopRingGoods,converted,src/menu/ring_list.c,
+D0:CF9C,RingListOwned,merged,RingMakeList,
+D0:CFC1,RingListEntries,converted,src/menu/ring_list.c,
+D0:D058,RingListSpell,converted,src/menu/ring_list.c,
+D0:D0B0,RingGirlElement,converted,src/menu/ring_list.c,
+D0:D0DA,RingSpriteElement,merged,RingMagicElement,
+D0:D0FB,RingListItems,converted,src/menu/ring_list.c,
+D0:D127,RingListReturn,merged,list_items,empty
+D0:D128,RingListMagic,converted,src/menu/ring_list.c,
+D0:D1AE,RingListSettings,converted,src/menu/ring_list.c,
+D0:D1CF,RingListWeapons,converted,src/menu/ring_list.c,
+D0:D1FB,RingThingNumber,converted,src/menu/ring_list.c,
+D0:D22F,RingListGear,converted,src/menu/ring_list.c,
+D0:D263,RingListAdd,converted,src/menu/ring_list.c,
+D0:D275,RingNoteWearerFar,merged,RingNoteWearer,door for another bank
+D0:D279,RingNoteWearer,converted,src/menu/ring_list.c,
+D0:D308,RingClearMarks,converted,src/menu/ring_list.c,
+D0:D319,RingTurnList,converted,src/menu/ring_list.c,
+C0:6986,RingNextMember,converted,src/menu/ring_member.c,
+C0:69F0,RingFindMember,converted,src/menu/ring_member.c,
+C0:6A41,RingMemberDead,merged,RingFindMember,
+C0:6EF0,RingStepKind,converted,src/menu/ring_open.c,
+C0:6F5E,RingOpenSound,converted,src/menu/ring_open.c,
+C0:6F72,RingOpenSame,converted,src/menu/ring_open.c,
+C0:6F77,RingOpenNext,converted,src/menu/ring_open.c,
+C0:6F7A,RingStepAndBuild,merged,RingOpenNext,
+C0:6F7D,RingBuild,converted,src/menu/ring_open.c,
+C0:709C,RingNextColours,converted,src/menu/ring_open.c,
+C0:70A3,RingSetMark,converted,src/menu/ring_open.c,
+C0:70DB,RingMarkColoursFar,merged,RingMarkColours,door for another bank
+C0:70DF,RingPaletteFar,merged,RingPalette,door for another bank
+C0:70E3,RingMarkColours,converted,src/menu/ring_open.c,
+C0:70EB,RingReturn,merged,RingMarkColours,empty
+C0:70EC,RingPalette,converted,src/menu/ring_open.c,
+C0:7108,RingPlaceAndCount,converted,src/menu/ring_open.c,
+C0:7134,RingSetMiddle,converted,src/menu/ring_open.c,
+C0:714C,ShopRingPlace,merged,place_ring,
+C0:715D,RingCount,merged,RingMakeList,
+C0:6A5B,RingNoteFirstOwner,merged,RingOpenMember,"ring.upper_palettes, set where a menu opens"
+C0:6A73,RingFindPad,converted,src/menu/ring_owner.c,
+C0:6AA5,ShopRingFindCustomer,converted,src/menu/ring_owner.c,
+C0:6ADE,RingPickOther,converted,src/menu/ring_owner.c,
+C0:6B03,RingDrivenCharacters,converted,src/menu/ring_owner.c,
+C0:6B0A,RingIsCharacterFree,converted,src/menu/ring_owner.c,
+C0:6B4C,RingRemember,converted,src/menu/ring_owner.c,
+C0:6BE2,RingEntryNumber,converted,src/menu/ring_owner.c,
+D9:FC00,RingPlaceOnCircle,converted,src/menu/ring_place.c,
+D9:FC50,RingPlaceGoLeft,merged,RingPlaceOnCircle,
+D9:FC54,RingPlaceGoRight,merged,RingPlaceOnCircle,
+D9:FC5C,RingPlaceCosine,converted,src/menu/ring_place.c,
+D9:FC73,RingPlaceSine,converted,src/menu/ring_place.c,
+D9:FC74,RingPlaceTimesRadius,merged,times_sine,
+D9:FC90,RingAreBagsEmpty,converted,src/menu/ring_refusals.c,
+D9:FCBD,RingMarkRefusedFar,merged,RingMarkRefused,door for another bank
+D9:FCC1,RingMarkRefused,converted,src/menu/ring_refusals.c,
+D9:FD2C,RingRefuseMagic,converted,src/menu/ring_refusals.c,
+D9:FD46,RingRefuseByState,merged,RingMarkRefused,
+D9:FD69,RingRefuseForState,converted,src/menu/ring_refusals.c,
+D9:FD72,RingRefuseAll,converted,src/menu/ring_refusals.c,
+D9:FD82,RingRefuseWeapons,converted,src/menu/ring_refusals.c,
+D9:FDE4,RingRefuseSettings,converted,src/menu/ring_refusals.c,
+D9:FDFC,RingRefuseNothing,merged,RingMarkRefused,empty
+D9:FDFD,RingRefuseKeeping,merged,RingMarkRefused,saves registers
+D9:FE08,RingRefuseEntry,merged,RingMarkRefused,
+D0:DCBE,RingSwapFly,converted,src/menu/ring_swap_flight.c,
+D0:DCF0,RingSwapStart,converted,src/menu/ring_swap_flight.c,
+D0:DD38,RingSwapSprite,merged,hop_from,
+D0:DD44,RingSwapStep,converted,src/menu/ring_swap_flight.c,
+D0:DD8F,RingSwapFrom,converted,src/menu/ring_swap_flight.c,
+D0:DDB0,RingSwapMoveBoth,converted,src/menu/ring_swap_flight.c,
+D0:DDBD,RingSwapMove,converted,src/menu/ring_swap_flight.c,
+D0:DA60,RingListTargets,converted,src/menu/ring_targets.c,
+D0:DAA1,RingAddTarget,converted,src/menu/ring_targets.c,
+D0:DB58,RingChooseTarget,converted,src/menu/ring_targets.c,
+D0:DBB5,RingTargetButtons,merged,RingChooseTarget,
+D0:DC02,RingTargetWaitUp,merged,RingChooseTarget,
+D0:DC12,RingTargetAgain,merged,RingChooseTarget,a branch
+D0:DC14,RingNextTarget,converted,src/menu/ring_targets.c,
+D0:DC44,RingMarkTargets,converted,src/menu/ring_targets.c,
+D0:DC74,RingMarkTarget,converted,src/menu/ring_targets.c,
+C0:68EA,RingMakeAndSettle,converted,src/menu/ring_wait.c,
+C0:68F1,RingRunToRest,converted,src/menu/ring_wait.c,
+C0:68FF,RingMakePlain,converted,src/menu/ring_wait.c,
+C0:6906,RingMake,converted,src/menu/ring_wait.c,
+C0:6914,RingRecallRing,converted,src/menu/ring_wait.c,
+C0:6922,RingWaitBackUp,dead,,only its own loop goes to it
+C0:692D,RingClearResult,converted,src/menu/ring_wait.c,
+C0:693F,RingWaitFrameFar,merged,RingWait,door for another bank
+C0:6943,RingWaitFrame,merged,RingWait,the wait is a returned WAITING; the caption's frame is RingCaptionFrame()
+C0:695A,RingFrameFar,merged,RingFrame,door for another bank
+C0:695E,RingFrame,converted,src/menu/ring_wait.c,
+C0:6961,RingReadPad,converted,src/menu/ring_wait.c,
+C0:6977,RingLoadNewIcons,merged,build,its two waits were for sending pictures and colours

@@ -1,0 +1,110 @@
+id,name,outcome,where,note
+E0:B312,TitleFallerThread,converted,src/title/falling_sprite.c,
+E0:B333,TitleFallerThreadEnd,merged,,no effect of its own: it only returns; the plan has no routine for the end
+E0:B342,TitleFallerInit,converted,src/title/falling_sprite.c,
+E0:B3A8,TitleFallerFall,merged,src/title/falling_sprite.c TitleFallerThread,
+E0:B3D3,TitleFallerStep,converted,src/title/falling_sprite.c,
+E0:B416,TitleFallerGive,merged,src/title/falling_sprite.c TitleFallerThread,
+E0:9793,TitleFlyerDraw,converted,src/title/flyers.c,
+E0:97EF,TitleFlyerGiveSprites,converted,src/title/flyers.c,
+E0:9808,TitleFlyerInit,converted,src/title/flyers.c,
+E0:9875,TitleFlyerStep,converted,src/title/flyers.c,
+E0:98AF,TitleFlyerThread,converted,src/title/flyers.c,
+E0:990D,TitleFlyerThreadEnd,converted,src/title/flyers.c,
+E0:CD50,TitleIntroThread,converted,src/title/intro.c,
+E0:D0CC,TitleIntroSkipThread,converted,src/title/intro.c,
+E0:D1DA,TitleIntroFadeOut,converted,src/title/intro.c,
+E0:D20D,TitleIntroFadeIn,converted,src/title/intro.c,
+E0:D23E,TitleIntroOpening,converted,src/title/intro.c,
+E0:D3AA,TitleIntroStopPicture,converted,src/title/intro.c,
+E0:D3EA,TitleIntroThreadEnd,dead,,"nothing ends the intro's thread: TitleThreadEnd is called only by the intro itself, for the threads it has started"
+E0:D40D,TitleIntroClosing,converted,src/title/intro.c,
+E0:D473,TitleIntroRun,merged,src/title/intro.c TitleIntroThread,
+E0:D54C,TitleIntroSoundThread,converted,src/title/intro.c,
+E0:D5B1,TitleIntroSoundThreadTail,dead,,the end of a routine whose loop never ends; it does nothing
+E0:D5B5,TitleIntroSoundThreadEnd,merged,,no effect of its own: it only returns; the plan has no routine for the end
+E0:CE6B,TitleIntroBandSet,converted,src/title/intro_band.c,"without the branches for a band at the edges of the screen, which the callers do not reach"
+E0:D2FC,TitleIntroBandOpen,converted,src/title/intro_band.c,
+E0:D348,TitleIntroScroll,converted,src/title/intro_band.c,
+E0:D377,TitleIntroBandWiden,converted,src/title/intro_band.c,
+E0:CFE2,TitleIntroSceneryMessage,converted,src/title/intro_messages.c,"the news no longer ends a wait, see the comment"
+E0:D023,TitleIntroSpriteMessage,converted,src/title/intro_messages.c,
+E0:D051,TitleIntroStartSprites,converted,src/title/intro_messages.c,
+E0:D081,TitleIntroTextMessage,converted,src/title/intro_messages.c,
+E0:D0AE,TitleIntroSoundMessage,converted,src/title/intro_messages.c,
+E0:D14C,TitleIntroSkip,converted,src/title/intro_messages.c,
+E0:D17F,TitleIntroWait,converted,src/title/intro_messages.c,
+E0:8E94,TitleMakersThreadEnd,converted,src/title/prologue.c,
+E0:8EA6,TitleNoticeWrongConsole,engine,,as TitleIntroCheckConsole
+E0:8EE0,TitleNoticeAdapter,engine,,there are no pad adapters
+E0:CA41,TitlePictureThread,converted,src/title/sky.c,
+E0:CA56,TitlePictureThreadEnd,merged,,no effect of its own: it only returns; the plan has no routine for the end
+E0:CA65,TitlePictureDraw,converted,src/title/sky.c,
+E0:CAF8,TitlePictureStart,converted,src/title/sky.c,
+E0:CB2B,TitlePictureLighten,merged,src/title/sky.c TitlePictureThread,
+E0:CB54,TitlePictureLightenTail,dead,,the end of a routine whose loop never ends; it does nothing
+E0:CD82,TitleIntroShowScreen,converted,src/title/intro_screens.c,
+E0:CDBF,TitleIntroScreenInit,converted,src/title/intro_screens.c,
+E0:CE62,TitleIntroNothing,merged,,no effect of its own: it only returns
+E0:D445,TitleIntroCheckConsole,engine,,there is no console of 50 Hz
+E0:D52F,TitleIntroAdapterLine,engine,,there are no pad adapters
+E0:B949,TitlePanelThread,converted,src/title/panel.c,
+E0:B96B,TitlePanelThreadEnd,merged,,no effect of its own: it only returns; the plan has no routine for the end
+E0:B97A,TitlePanelInit,converted,src/title/panel.c,
+E0:BA01,TitlePanelRun,merged,src/title/panel.c TitlePanelThread,
+E0:BA1C,TitlePanelRunTail,dead,,the end of a routine whose loop never ends; it does nothing
+E0:BA21,TitlePanelStep,converted,src/title/panel.c,
+E0:BA7F,TitlePanelDraw,converted,src/title/panel.c,
+E0:8820,TitleTextWriteLine,converted,src/title/intro_screens.c,
+E0:8B00,TitleTextWait,merged,src/title/prologue.c,its waits are TitleThreadWait; the pause for an adapter has no counterpart
+E0:8BA5,TitlePrologueScrollLine,converted,src/title/prologue.c,without the fade-out at line 43: the texts have 41 and 36 lines
+E0:8D1A,TitlePrologueThread,converted,src/title/prologue.c,
+E0:8DA0,TitlePrologueThreadEnd,converted,src/title/prologue.c,
+E0:8DCD,TitleMakersThread,converted,src/title/prologue.c,
+E0:964B,TitleSceneryInit,merged,src/title/scenery.c TitleSceneryThread,
+E0:9660,TitleSceneryFree,engine,,memory is static here
+E0:9675,TitleSceneryThreadEnd,engine,,memory is static here
+E0:968D,TitleSceneryThread,converted,src/title/scenery.c,
+E0:9716,TitleTextTilemapTail,merged,src/title/intro_screens.c TitleIntroScreenInit,with TitleSceneryTilemapTail: the tiles of the flyers
+E0:9763,TitleSceneryTilemapTail,merged,src/title/intro_screens.c load_flyers,the bytes are three tiles of the flyers and are sent with the other six
+E0:991C,TitleSceneryLoadSteps,merged,src/title/title_data.h block_steps,the unpacking reads the table where it lies
+E0:994D,TitleSceneryFreeSteps,merged,,no effect of its own: it only returns
+E0:833E,TitleSceneryColorsInit,engine,,memory is static here
+E0:8363,TitleSceneryColorsFree,engine,,memory is static here
+E0:837E,TitleSceneryReadPart,merged,src/title/scenery_colors.c TitleSceneryReadColors,
+E0:83AD,TitleSceneryReadColors,converted,src/title/scenery_colors.c,
+E0:83E2,TitleColorCubePlace,converted,src/title/scenery_colors.c,
+E0:8411,TitleColorPack,merged,src/title/scenery_colors.c TitleScenerySendColors,
+E0:8444,TitleColorCubeMark,converted,src/title/scenery_colors.c,
+E0:84AE,TitleColorIsNew,merged,src/title/scenery_colors.c TitleColorCubeMarkSigns,"marking the same distance twice changes nothing, so none is looked for"
+E0:84EB,TitleColorCubeMarkSigns,converted,src/title/scenery_colors.c,
+E0:8577,TitleColorCubeMarkOrders,merged,src/title/scenery_colors.c TitleColorCubeFill,
+E0:8607,TitleColorCubeClear,merged,src/title/scenery_colors.c TitleColorCubeFill,
+E0:8621,TitleColorCubeFill,converted,src/title/scenery_colors.c,
+E0:8686,TitleScenerySendColors,converted,src/title/scenery_colors.c,
+E0:86F1,TitleColorNearest,converted,src/title/scenery_colors.c,
+E0:87C9,TitleColorNumber,converted,src/title/scenery_colors.c,
+E0:BE5B,TitleSceneryLayTilemap,converted,src/title/scenery.c,
+E0:BEDD,TitleSceneryRenewTiles,engine,,makes room for the same tiles in the same places again; tiles have fixed places here
+E0:BF10,TitleSceneryFreeTilemap,engine,,memory is static here
+E0:BF2A,TitleSceneryAddTile,converted,src/title/scenery.c,
+E0:87DF,TitleScreenAreaSet,dead,,nothing in the program reads what it writes
+E0:934F,TitleSkyThread,converted,src/title/sky.c,
+E0:9364,TitleSkyThreadEnd,merged,,no effect of its own: it only returns; the plan has no routine for the end
+E0:9373,TitleSkyFigure,converted,src/title/sky.c,
+E0:93F4,TitleSkyLoadSprites,converted,src/title/sky.c,
+E0:945D,TitleSkyStars,converted,src/title/sky.c,
+E0:94BF,TitleSkyBackdrop,converted,src/title/sky.c,
+E0:9558,TitleSkyBuild,merged,src/title/sky.c TitleSkyThread,
+E0:95C0,TitleSkyFadeIn,merged,src/title/sky.c TitleSkyThread,
+E0:95E8,TitleSkyBlink,converted,src/title/sky.c,
+E0:9646,TitleSkyBlinkTail,dead,,the end of a routine whose loop never ends; it does nothing
+E0:886E,TitlePrologueColorTable,merged,src/title/prologue.c TitlePrologueTablesStart,
+E0:88CF,TitleTextColorTableGive,converted,src/title/prologue.c,
+E0:88E7,TitlePrologueTablesStart,converted,src/title/prologue.c,
+E0:8A54,TitleMakersColorTable,merged,src/title/prologue.c TitleMakersTablesStart,
+E0:8AB5,TitleMakersTablesStart,converted,src/title/prologue.c,
+E0:8B15,TitlePrologueStripColors,converted,src/title/prologue.c,
+E0:8B5D,TitleMakersLineColors,converted,src/title/prologue.c,
+E0:8CA6,TitlePrologueTablesStop,converted,src/title/prologue.c,
+E0:8DAC,TitleMakersTablesStop,converted,src/title/prologue.c,

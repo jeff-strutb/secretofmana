@@ -1,0 +1,178 @@
+id,name,outcome,where,note
+C2:56DB,EnemyChainArmsStartMarked,merged,src/actor/arms_boss.c,into EnemyChainArmsStart; names the pictures' bank
+C2:56DE,EnemyChainArmsStart,converted,src/actor/arms_boss.c,
+C2:5775,EnemyChainArmsBodyUpdate,converted,src/actor/arms_boss.c,
+C2:578A,EnemyChainArmsOrderWaiting,converted,src/actor/arms_boss.c,
+C2:579E,EnemyChainArmsBodyLook,converted,src/actor/arms_boss.c,
+C2:581D,EnemyChainArmsBodyAttack,converted,src/actor/arms_boss.c,
+C2:58EF,EnemyChainArmsBodyCastFlying,converted,src/actor/arms_boss.c,
+C2:5906,EnemyChainArmsBodyCastListed,converted,src/actor/arms_boss.c,
+C2:5920,EnemyChainArmsBodySetLimit,converted,src/actor/arms_boss.c,
+C2:5951,EnemyChainArmsBodyHurt,converted,src/actor/arms_boss.c,
+C2:59DD,EnemyChainArmsEndUpdate,converted,src/actor/arms_boss.c,
+C2:5CF1,EnemyChainArmMoveTip,converted,src/actor/arms_chain.c,
+C2:5D2D,EnemyChainArmGainSpeed,converted,src/actor/arms_chain.c,
+C2:5D5C,EnemyChainArmFollowBody,converted,src/actor/arms_chain.c,
+C2:5D87,EnemyChainArmTipLook,converted,src/actor/arms_chain.c,
+C2:5DF7,EnemyChainArmTipTilesAsCode,dead,,Japanese version alone: the table of the tip's tiles read as code; nothing runs it
+C2:5DEF,EnemyChainArmChooseSway,converted,src/actor/arms_chain.c,
+C2:5E44,EnemyChainArmCarryOn,converted,src/actor/arms_chain.c,
+C2:5E5D,EnemyChainArmHitHeroes,converted,src/actor/arms_chain.c,
+C2:5E7B,EnemyChainArmTipOpen,converted,src/actor/arms_chain.c,
+C2:5E8C,EnemyChainArmTipClosed,converted,src/actor/arms_chain.c,
+C2:5E9D,EnemyChainArmTakeOrder,converted,src/actor/arms_chain.c,
+C2:5EC3,EnemyChainArmHalve,merged,src/actor/arms_chain.c,a shift of a signed number, in arms_states.c too
+C2:5EC9,EnemyChainArmTrailLinks,converted,src/actor/arms_chain.c,
+C2:5F60,EnemyChainArmPicture,converted,src/actor/arms_chain.c,
+C2:59F7,EnemyChainArmGrow,converted,src/actor/arms_states.c,
+C2:5A41,EnemyChainArmFold,converted,src/actor/arms_states.c,
+C2:5A66,EnemyChainArmFoldStep,converted,src/actor/arms_states.c,
+C2:5ACF,EnemyChainArmAway,converted,src/actor/arms_states.c,
+C2:5AFC,EnemyChainArmWave,converted,src/actor/arms_states.c,
+C2:5B0E,EnemyChainArmWaveWait,merged,src/actor/arms_states.c,into EnemyChainArmWave
+C2:5B10,EnemyChainArmWaveMove,converted,src/actor/arms_states.c,
+C2:5B74,EnemyChainArmEnd,converted,src/actor/arms_states.c,
+C2:5B86,EnemyChainArmStrike,converted,src/actor/arms_states.c,
+C2:5C06,EnemyChainArmStrikeUpdate,converted,src/actor/arms_states.c,
+C2:5C0B,EnemyChainArmStrikeMove,converted,src/actor/arms_states.c,
+C2:5C61,EnemyChainArmReturn,converted,src/actor/arms_states.c,
+C2:5C70,EnemyChainArmReturnWait,converted,src/actor/arms_states.c,
+C2:5C80,EnemyChainArmReturnMove,converted,src/actor/arms_states.c,
+C2:5CC8,EnemyChainArmHang,converted,src/actor/arms_states.c,
+C2:5CD7,EnemyChainArmHangWait,merged,src/actor/arms_states.c,into EnemyChainArmHang
+C2:5CD9,EnemyChainArmHangMove,converted,src/actor/arms_states.c,
+C2:7661,EnemyHolderChooseMove,converted,src/actor/holder_enemy.c,
+C2:76D1,EnemyHolderLookUpTurn,converted,src/actor/holder_enemy.c,
+C2:76E3,EnemyHolderCatch,converted,src/actor/holder_enemy.c,
+C2:7716,EnemyHolderSwayDown,converted,src/actor/holder_enemy.c,
+C2:772A,EnemyHolderSwayUp,converted,src/actor/holder_enemy.c,
+C2:773E,EnemyHolderMoveMiddle,merged,src/actor/holder_enemy.c,into sway_across
+C2:7753,EnemyHolderSwayAcross,converted,src/actor/holder_enemy.c,
+C2:776F,EnemyHolderSwayWith,merged,src/actor/holder_enemy.c,into EnemyHolderSwayDown
+C2:778B,EnemyHolderSwayAgainst,merged,src/actor/holder_enemy.c,into EnemyHolderSwayUp
+C2:7A29,EnemyHolderLetGo,converted,src/actor/holder_enemy.c,
+C2:7A56,EnemyHolderDeathStart,converted,src/actor/holder_enemy.c,
+C2:7A6B,EnemyHolderDeathFlash,converted,src/actor/holder_enemy.c,
+C2:7A82,EnemyHolderDeathBurst,converted,src/actor/holder_enemy.c,
+C2:7AAA,EnemyHolderDeathVanish,converted,src/actor/holder_enemy.c,
+C2:7ABD,EnemyHolderDeathReward,converted,src/actor/holder_enemy.c,
+C2:7AD0,EnemyHolderDeathMessage,converted,src/actor/holder_enemy.c,
+C2:74F9,EnemyHolderStartMarked,merged,src/actor/holder_enemy.c,into EnemyHolderStart; names the pictures' bank
+C2:74FC,EnemyHolderStart,converted,src/actor/holder_enemy.c,
+C2:7605,EnemyHolderChooseStep,converted,src/actor/holder_enemy.c,
+C2:4AFB,EnemyArmUpdate,converted,src/actor/rooted_arms.c,
+C2:4B27,EnemyArmStart,converted,src/actor/rooted_arms.c,
+C2:4B7F,EnemyArmComeUp,converted,src/actor/rooted_arms.c,
+C2:4BC5,EnemyArmGoUnder,converted,src/actor/rooted_arms.c,
+C2:4BEC,EnemyArmPickHero,merged,src/actor/rooted_arms.c,into comes_up
+C2:4BF0,EnemyArmUnderGround,converted,src/actor/rooted_arms.c,
+C2:4C0D,EnemyArmGrow,converted,src/actor/rooted_arms.c,
+C2:4C43,EnemyArmStretched,converted,src/actor/rooted_arms.c,
+C2:4C74,EnemyArmShrink,converted,src/actor/rooted_arms.c,
+C2:4CEF,EnemyArmHurt,converted,src/actor/rooted_arms.c,
+C2:4D20,EnemyArmWait,converted,src/actor/rooted_arms.c,
+C2:4D4C,EnemyArmFallApart,converted,src/actor/rooted_arms.c,
+C2:4DB9,EnemyArmCheckHit,converted,src/actor/rooted_arms.c,
+C2:4DDE,EnemyArmAddPiece,converted,src/actor/rooted_arms.c,
+C2:4E35,EnemyArmTipToJoint,converted,src/actor/rooted_arms.c,
+C2:4E4F,EnemyArmStepOn,converted,src/actor/rooted_arms.c,
+C2:4E98,EnemyArmAimPiece,converted,src/actor/rooted_arms.c,
+C2:4F22,EnemyArmTurn,converted,src/actor/rooted_arms.c,
+C2:4F7D,EnemyBallUpdate,converted,src/actor/rooted_ball.c,
+C2:4F91,EnemyBallStart,converted,src/actor/rooted_ball.c,
+C2:4FEB,EnemyBallChase,converted,src/actor/rooted_ball.c,
+C2:5041,EnemyBallBurst,converted,src/actor/rooted_ball.c,
+C2:507D,EnemyBallBounce,converted,src/actor/rooted_ball.c,
+C2:44A8,EnemyRootedUpdate,converted,src/actor/rooted_boss.c,
+C2:44D9,EnemyRootedStart,converted,src/actor/rooted_boss.c,
+C2:4517,EnemyRootedComeUp,converted,src/actor/rooted_boss.c,
+C2:4535,EnemyRootedMakeGlow,dead,,no caller or table names it in either version
+C2:454E,EnemyRootedWait,converted,src/actor/rooted_boss.c,
+C2:4596,EnemyRootedGrowArms,converted,src/actor/rooted_boss.c,
+C2:4628,EnemyRootedArmPlace,merged,src/actor/rooted_boss.c,into grows_arms
+C2:4653,EnemyRootedLiftHead,converted,src/actor/rooted_boss.c,
+C2:4682,EnemyRootedHeadFalls,converted,src/actor/rooted_boss.c,
+C2:46B4,EnemyRootedHeadFallStep,merged,src/actor/rooted_boss.c,into head_comes_down
+C2:46ED,EnemyRootedThrow,converted,src/actor/rooted_boss.c,
+C2:478F,EnemyRootedHeadSinks,converted,src/actor/rooted_boss.c,
+C2:47BD,EnemyRootedGoDown,converted,src/actor/rooted_boss.c,
+C2:47D2,EnemyRootedCast,converted,src/actor/rooted_boss.c,
+C2:4812,EnemyRootedPickSpell,converted,src/actor/rooted_boss.c,
+C2:4865,EnemyRootedSwingHead,converted,src/actor/rooted_boss.c,
+C2:48F1,EnemyRootedHeadKnocked,converted,src/actor/rooted_boss.c,
+C2:492C,EnemyRootedHeadKnockStep,merged,src/actor/rooted_boss.c,into head_is_knocked
+C2:4965,EnemyRootedCheckBeaten,converted,src/actor/rooted_boss.c,
+C2:496C,EnemyRootedCheckHit,converted,src/actor/rooted_boss.c,
+C2:4974,EnemyRootedKnockHead,converted,src/actor/rooted_boss.c,
+C2:49AE,EnemyRootedCheckEnd,merged,src/actor/rooted_boss.c,empty in the original: its calls are left out
+C2:49AF,EnemyRootedNewPlace,converted,src/actor/rooted_boss.c,
+C2:4A63,EnemyRootedRest,converted,src/actor/rooted_boss.c,
+C2:4AD6,EnemyRootedWatchBall,converted,src/actor/rooted_boss.c,
+C2:4AEA,EnemyRootedEnd,converted,src/actor/rooted_boss.c,
+C2:5329,EnemySideBossLetGo,converted,src/actor/side_parts.c,
+C2:5354,EnemySidePartUpdate,converted,src/actor/side_parts.c,
+C2:5360,EnemySidePartStart,converted,src/actor/side_parts.c,
+C2:538B,EnemySidePartFollow,merged,src/actor/side_parts.c,into EnemySidePartUpdate
+C2:539F,EnemySidePartMove,converted,src/actor/side_parts.c,
+C2:53BD,EnemySidePartPicture,converted,src/actor/side_parts.c,
+C2:7AF4,EnemyWallUpdate,converted,src/actor/wall_enemy.c,
+C2:7B0F,EnemyWallStart,converted,src/actor/wall_enemy.c,
+C2:7BAE,EnemyWallWait,converted,src/actor/wall_enemy.c,
+C2:7BC0,EnemyWallWatch,converted,src/actor/wall_enemy.c,
+C2:7C0C,EnemyWallAct,converted,src/actor/wall_enemy.c,
+C2:7C22,EnemyWallEnd,converted,src/actor/wall_enemy.c,
+C2:7C38,EnemyWallNextTurn,converted,src/actor/wall_enemy.c,
+C2:7C5F,EnemyWallTakeTurn,merged,src/actor/wall_enemy.c,into next_turn
+C2:7C6D,EnemyWallTurnLeft,converted,src/actor/wall_enemy.c,
+C2:7C85,EnemyWallTurnRight,merged,src/actor/wall_enemy.c,into orders_eye
+C2:7C9D,EnemyWallTurnOwn,merged,src/actor/wall_enemy.c,into next_turn
+C2:7CAB,EnemyWallTurnFirstForm,converted,src/actor/wall_enemy.c,
+C2:7D0B,EnemyWallTurnSecondForm,converted,src/actor/wall_enemy.c,
+C2:7D5B,EnemyWallAttack,converted,src/actor/wall_enemy.c,
+C2:7DB5,EnemyWallCastOnEye,converted,src/actor/wall_enemy.c,
+C2:7DE7,EnemyWallFall,converted,src/actor/wall_enemy.c,
+C2:7E08,EnemyWallMoveDown,converted,src/actor/wall_enemy.c,
+C2:7E39,EnemyWallTouchHeroes,converted,src/actor/wall_enemy.c,
+C2:7EC3,EnemyWallLeftEyeUpdate,converted,src/actor/wall_eyes.c,
+C2:7ED5,EnemyWallLeftEyeStart,converted,src/actor/wall_eyes.c,
+C2:7F3C,EnemyWallLeftEyeWait,converted,src/actor/wall_eyes.c,
+C2:7F54,EnemyWallLeftEyeOpen,converted,src/actor/wall_eyes.c,
+C2:7F8A,EnemyWallLeftEyeShut,converted,src/actor/wall_eyes.c,
+C2:7FB5,EnemyWallLeftEyeBeaten,converted,src/actor/wall_eyes.c,
+C2:7FE5,EnemyWallEyeHit,converted,src/actor/wall_eyes.c,
+C2:8009,EnemyWallRightEyeUpdate,converted,src/actor/wall_eyes.c,
+C2:801B,EnemyWallRightEyeStart,merged,src/actor/wall_eyes.c,into starts
+C2:808B,EnemyWallRightEyeWait,merged,src/actor/wall_eyes.c,into waits
+C2:80A3,EnemyWallRightEyeOpen,merged,src/actor/wall_eyes.c,into is_open
+C2:80D9,EnemyWallRightEyeShut,merged,src/actor/wall_eyes.c,into is_shut
+C2:8106,EnemyWallRightEyeBeaten,merged,src/actor/wall_eyes.c,into is_beaten
+C2:8374,EnemyWallLeftLidUpdate,converted,src/actor/wall_lids.c,
+C2:8380,EnemyWallLeftLidStart,merged,src/actor/wall_lids.c,into EnemyWallLeftLidUpdate
+C2:839D,EnemyWallLeftLidFollow,converted,src/actor/wall_lids.c,
+C2:83B1,EnemyWallLeftLidPicture,converted,src/actor/wall_lids.c,
+C2:83D8,EnemyWallRightLidUpdate,converted,src/actor/wall_lids.c,
+C2:83E6,EnemyWallRightLidStart,merged,src/actor/wall_lids.c,into EnemyWallRightLidUpdate
+C2:8403,EnemyWallRightLidFollow,converted,src/actor/wall_lids.c,
+C2:842C,EnemyWallRightLidEnd,merged,src/actor/wall_lids.c,into EnemyWallRightLidUpdate
+C2:842E,EnemyWallRightLidPicture,merged,src/actor/wall_lids.c,into follow_eye
+C2:8138,EnemyWallLeftPupilUpdate,converted,src/actor/wall_pupils.c,
+C2:8146,EnemyWallLeftPupilStart,converted,src/actor/wall_pupils.c,
+C2:815D,EnemyWallLeftPupilWatch,converted,src/actor/wall_pupils.c,
+C2:8191,EnemyWallLeftPupilAct,converted,src/actor/wall_pupils.c,
+C2:81A9,EnemyWallLeftEyeOrder,converted,src/actor/wall_pupils.c,
+C2:81B9,EnemyWallEyeSend17,merged,src/actor/wall_pupils.c,into left_eye_acts
+C2:81C7,EnemyWallEyeSend0A,merged,src/actor/wall_pupils.c,into left_eye_acts
+C2:81D5,EnemyWallEyeCastOnWall,merged,src/actor/wall_pupils.c,into left_eye_acts
+C2:820D,EnemyWallEyeSend10,merged,src/actor/wall_pupils.c,into left_eye_acts
+C2:821B,EnemyWallRightPupilUpdate,converted,src/actor/wall_pupils.c,
+C2:8229,EnemyWallRightPupilStart,merged,src/actor/wall_pupils.c,into starts
+C2:8249,EnemyWallRightPupilWatch,merged,src/actor/wall_pupils.c,into watches
+C2:827D,EnemyWallRightPupilAct,merged,src/actor/wall_pupils.c,into acts
+C2:8295,EnemyWallRightEyeOrder,converted,src/actor/wall_pupils.c,
+C2:82A4,EnemyWallEyeCast08,merged,src/actor/wall_pupils.c,into right_eye_acts
+C2:82AB,EnemyWallEyeCast06,merged,src/actor/wall_pupils.c,into right_eye_acts
+C2:82B2,EnemyWallEyeCast13,merged,src/actor/wall_pupils.c,into right_eye_acts
+C2:82B9,EnemyWallEyeCast08Second,merged,src/actor/wall_pupils.c,into right_eye_acts
+C2:82C0,EnemyWallEyeSend,converted,src/actor/wall_pupils.c,
+C2:82E4,EnemyWallEyeCastOnTarget,merged,src/actor/wall_pupils.c,into right_eye_acts
+C2:8322,EnemyWallPupilPlace,converted,src/actor/wall_pupils.c,

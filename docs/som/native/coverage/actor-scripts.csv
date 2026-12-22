@@ -1,0 +1,254 @@
+id,name,outcome,where,note
+C2:10D2,ActorColourOrder,converted,src/actor/actor_colours.c,
+C2:1135,ActorRecolourPalette,converted,src/actor/actor_colours.c,as recolour
+C2:1171,ActorTurnColours,converted,src/actor/actor_colours.c,as turn
+C2:1187,ActorTurnPalette,merged,src/actor/actor_colours.c,into turn
+C2:11C7,ActorColourFlashStart,merged,src/actor/actor_colours.c,into ActorColourOrder
+C2:11EC,ActorColourFlashEnd,merged,src/actor/actor_colours.c,into ActorColourOrder
+C2:311D,ActorShadowUpdate,converted,src/actor/actor_companions.c,
+C2:3129,ActorShadowStart,merged,src/actor/actor_companions.c,into ActorShadowUpdate
+C2:3151,ActorShadowWatch,merged,src/actor/actor_companions.c,into ActorShadowUpdate
+C2:3182,ActorShadowMove,converted,src/actor/actor_companions.c,
+C2:3385,ActorMakeShadow,converted,src/actor/actor_companions.c,
+C2:3197,ActorFlashUpdate,converted,src/actor/actor_companions.c,
+C2:31A3,ActorFlashStart,merged,src/actor/actor_companions.c,into ActorFlashUpdate
+C2:31C9,ActorFlashWatch,merged,src/actor/actor_companions.c,into ActorFlashUpdate
+C2:31D4,ActorCarriedUpdate,converted,src/actor/actor_companions.c,
+C2:31E0,ActorCarriedStart,merged,src/actor/actor_companions.c,into ActorCarriedUpdate
+C2:31F7,ActorCarriedFollow,merged,src/actor/actor_companions.c,into ActorCarriedUpdate
+C2:3D34,ActorHelperFarUpdate,converted,src/actor/actor_companions.c,
+C2:0AFD,EnemyDefeatBegin,converted,src/actor/actor_defeat.c,
+C2:0B14,EnemyDefeatFlash,converted,src/actor/actor_defeat.c,
+C2:0B4F,EnemyDefeatNothing,merged,src/actor/actor_defeat.c,into EnemyDefeatFlash; empty
+C2:0B50,EnemyDefeatVanish,converted,src/actor/actor_defeat.c,
+C2:0B8B,EnemyDefeatSparks,converted,src/actor/actor_defeat.c,
+C2:0BC9,EnemyDefeatRunOwn,merged,src/actor/actor_defeat.c,into EnemyDefeatVanishOwn
+C2:0BCE,EnemyDefeatVanishOwn,converted,src/actor/actor_defeat.c,
+C2:0C11,EnemyStartEvent,converted,src/actor/actor_defeat.c,
+C2:0C1B,EnemyMarkFirstPlayer,merged,src/actor/actor_defeat.c,into EnemyStartEvent
+C2:0C33,EnemyDefeatMakeFlash,converted,src/actor/actor_defeat.c,
+C2:0C3C,ActorMakeFlashNear,converted,src/actor/actor_defeat.c,
+C2:0C89,ActorTurnRowColours,converted,src/actor/actor_defeat.c,
+C2:0CE0,ActorSetPictureC7,engine,,"the picture's bank alone, in the American version only; ActorSetAnimation sets it again, and a picture is a place in a set here"
+C2:0000,ActorDoorBigSetup,merged,src/actor/actor_begin.c,into ActorSetupBigEnemies; a jump into the bank
+C2:0003,ActorDoorRunAll,merged,src/actor/actor_turns.c,into ActorRunFrame; a jump into the bank
+C2:0006,ActorDoorShowOne,merged,src/actor/actor_display.c,into ActorShowOne; a jump into the bank
+C2:0009,ActorDoorBlank,merged,src/actor/actor_vblank.c,into ActorBlankTransfers; a jump into the bank
+C2:000C,ActorDoorStepBetween,merged,src/actor/actor_step.c,into ActorStepBetween; a jump into the bank
+C2:000F,ActorDoorReset,merged,src/actor/actor_begin.c,into ActorResetAll; a jump into the bank
+C2:0012,ActorDoorBigReload,merged,src/actor/actor_begin.c,into ActorReloadBigEnemy; a jump into the bank
+C2:0015,ActorDoorBarHeroes,merged,src/actor/actor_walls.c,into ActorBarHeroes; a jump into the bank
+C2:0018,ActorDoorMarkGone,merged,src/actor/actor_begin.c,into ActorMarkGone; a jump into the bank
+C2:3CAB,ActorMarkHitOnHero,converted,src/actor/actor_hits.c,
+C2:3CE8,ActorOwnerHitsHero,converted,src/actor/actor_hits.c,
+C2:3F64,ActorMissileIsOver,converted,src/actor/actor_hits.c,
+C2:052E,EnemyCheckStruck,converted,src/actor/actor_strikes.c,
+C2:055E,EnemyFindStriker,converted,src/actor/actor_strikes.c,as find_striker
+C2:058F,EnemyCheckStrikes,converted,src/actor/actor_strikes.c,
+C2:05BF,EnemyFindStruckHero,converted,src/actor/actor_strikes.c,
+C2:05F8,ActorBlowMeetsBody,converted,src/actor/actor_strikes.c,as blow_meets
+C2:062D,EnemyGuardStopsBlow,converted,src/actor/actor_strikes.c,as guard_stops
+C2:0690,ActorBlowMeetsGuard,merged,src/actor/actor_strikes.c,into blow_meets
+C2:06C5,ActorHeroOutOfHeight,converted,src/actor/actor_strikes.c,as out_of_height
+C2:06EF,ActorHeightsApart,merged,src/actor/actor_strikes.c,into out_of_height
+C2:06FE,EnemyLayOutBody,converted,src/actor/actor_strikes.c,as lay_out_enemy_body
+C2:0779,EnemyLayOutBlow,converted,src/actor/actor_strikes.c,as lay_out_enemy_blow
+C2:07C7,ActorLayOutHeroBody,converted,src/actor/actor_strikes.c,as lay_out_hero_body
+C2:0855,ActorLayOutHeroBlow,converted,src/actor/actor_strikes.c,as lay_out_hero_blow
+C2:415D,EnemyShineUpdate,converted,src/actor/boss_colours.c,
+C2:4169,EnemyShineStart,merged,src/actor/boss_colours.c,into EnemyShineUpdate
+C2:4173,EnemyShineTurn,merged,src/actor/boss_colours.c,into EnemyShineUpdate
+C2:41A0,EnemyPulseUpdate,converted,src/actor/boss_colours.c,
+C2:41AE,EnemyPulseStart,merged,src/actor/boss_colours.c,into EnemyPulseUpdate
+C2:41B8,EnemyPulseForth,merged,src/actor/boss_colours.c,into EnemyPulseUpdate
+C2:41D8,EnemyPulseBack,merged,src/actor/boss_colours.c,into EnemyPulseUpdate
+C2:41CC,EnemyPulseSecondUpdate,converted,src/actor/boss_colours.c,Japanese address
+C2:41DA,EnemyPulseSecondStart,merged,src/actor/boss_colours.c,into EnemyPulseOtherUpdate; Japanese address
+C2:41E4,EnemyPulseSecondForth,merged,src/actor/boss_colours.c,into EnemyPulseOtherUpdate; Japanese address
+C2:4204,EnemyPulseSecondBack,merged,src/actor/boss_colours.c,into EnemyPulseOtherUpdate; Japanese address
+C2:50BA,EnemyRootedGlowUpdate,dead,,"the only maker of this actor is EnemyRootedMakeGlow (C2:4535), which nothing calls; no setup script, enemy description, step or spell of either version names it"
+C2:50C8,EnemyRootedGlowStart,dead,,"the only maker of this actor is EnemyRootedMakeGlow (C2:4535), which nothing calls; no setup script, enemy description, step or spell of either version names it"
+C2:50EE,EnemyRootedGlowForth,dead,,"the only maker of this actor is EnemyRootedMakeGlow (C2:4535), which nothing calls; no setup script, enemy description, step or spell of either version names it"
+C2:511F,EnemyRootedGlowBack,dead,,"the only maker of this actor is EnemyRootedMakeGlow (C2:4535), which nothing calls; no setup script, enemy description, step or spell of either version names it"
+C2:272D,EffectFadeStart,converted,src/actor/color_fade.c,
+C2:274C,EffectFadeUpdate,converted,src/actor/color_fade.c,
+C2:27F2,EffectFadeSetSplit,converted,src/actor/color_fade.c,as split_colours
+C2:285B,EffectFadeColorSplit,merged,src/actor/color_fade.c,into split_colours
+C2:28C6,EffectColorsSplit,converted,src/actor/color_fade.c,as split
+C2:28FA,EffectFadeSetDivideFirst,converted,src/actor/color_fade.c,as work_steps_out
+C2:2913,EffectFadeSetDivideSecond,merged,src/actor/color_fade.c,into work_steps_out
+C2:2934,EffectFadeSetDivideThird,merged,src/actor/color_fade.c,into work_steps_out
+C2:2955,EffectFadeSetDivideFourth,merged,src/actor/color_fade.c,into work_steps_out
+C2:2976,EffectFadeColorDivide,merged,src/actor/color_fade.c,into work_steps_out
+C2:2992,EffectFadeColorWait,merged,src/actor/color_fade.c,into work_steps_out
+C2:2999,EffectFadeDivide,merged,src/actor/color_fade.c,into work_steps_out
+C2:29BD,EffectFadeSetStep,converted,src/actor/color_fade.c,as step_nearer
+C2:29EA,EffectFadeColorStep,merged,src/actor/color_fade.c,into step_nearer
+C2:2A17,EffectColorsAdd,merged,src/actor/color_fade.c,into step_nearer
+C2:2A27,EffectColorsJoin,converted,src/actor/color_fade.c,as join
+C2:2A57,EffectFadeEnd,dead,,"never reached: the step that sets this state brings the count of steps to 0, which EffectFadeUpdate looks at first and ends"
+C2:26AC,EffectColorsLoad,merged,src/actor/color_sets.c,into EffectColorsSet
+C2:26F9,EffectColorsSet,converted,src/actor/color_sets.c,
+C2:2700,EffectColorsCopy,converted,src/actor/color_sets.c,
+C2:8A91,EffectGlowUpdate,converted,src/actor/effect_glow.c,
+C2:8A9D,EffectGlowStart,merged,src/actor/effect_glow.c,into EffectGlowUpdate
+C2:8AC6,EffectGlowCycle,merged,src/actor/effect_glow.c,into EffectGlowUpdate
+C2:986D,EffectColourRunUpdate,converted,src/actor/effect_glow.c,
+C2:9879,EffectColourRunStart,merged,src/actor/effect_glow.c,into EffectColourRunUpdate
+C2:989C,EffectColourRunGo,merged,src/actor/effect_glow.c,into EffectColourRunUpdate
+C2:98A1,EffectColourRunTurn,merged,src/actor/effect_glow.c,into EffectColourRunUpdate
+C2:3A9A,EnemyBurstMake,converted,src/actor/enemy_burst.c,
+C2:3ADB,EnemyBurstUpdate,converted,src/actor/enemy_burst.c,
+C2:3AE7,EnemyBurstStart,converted,src/actor/enemy_burst.c,
+C2:3B2A,EnemyBurstFly,converted,src/actor/enemy_burst.c,
+C2:3B98,EnemyBurstMakeDots,converted,src/actor/enemy_burst.c,as make_dots
+C2:3C0E,EnemyBurstDrawDot,converted,src/actor/enemy_burst.c,as draw_dot
+C2:3C78,EnemyBurstWipeUpdate,converted,src/actor/enemy_burst.c,
+C2:3C84,EnemyBurstWipeStart,merged,src/actor/enemy_burst.c,into EnemyBurstWipeUpdate
+C2:3C89,EnemyBurstWipe,merged,src/actor/enemy_burst.c,into EnemyBurstWipeUpdate
+C2:33BE,EnemyMakeSpellActor,converted,src/actor/enemy_commands.c,
+C2:377A,EnemySetUpStep,converted,src/actor/enemy_commands.c,
+C2:37C7,EnemyDoCommand,converted,src/actor/enemy_commands.c,as do_command
+C2:37F8,EnemyCommandAnimation,merged,src/actor/enemy_commands.c,into do_command
+C2:3802,EnemyCommandSpeed,converted,src/actor/enemy_commands.c,as set_speed
+C2:382F,EnemyCommandMovement,merged,src/actor/enemy_commands.c,into do_command
+C2:3839,EnemyCommandStepRoutine,merged,src/actor/enemy_commands.c,into do_command
+C2:3843,EnemyCommandCondition,merged,src/actor/enemy_commands.c,into do_command
+C2:384D,EnemyCommandTime,merged,src/actor/enemy_commands.c,into do_command
+C2:3857,EnemyCommandMirrorAcross,merged,src/actor/enemy_commands.c,into do_command
+C2:3866,EnemyCommandMirrorDown,merged,src/actor/enemy_commands.c,into do_command
+C2:3875,EnemyCommandTurnAcross,merged,src/actor/enemy_commands.c,into do_command
+C2:3881,EnemyCommandTurnDown,merged,src/actor/enemy_commands.c,into do_command
+C2:388D,EnemyCommandPlainAcross,merged,src/actor/enemy_commands.c,into do_command
+C2:3899,EnemyCommandPlainDown,merged,src/actor/enemy_commands.c,into do_command
+C2:38A5,EnemyCommandSetE3,converted,src/actor/enemy_commands.c,as put_weapon_in_hand
+C2:38AF,EnemyCommandShadow,merged,src/actor/enemy_commands.c,into do_command
+C2:38B9,EnemyCommandSpell,merged,src/actor/enemy_commands.c,into do_command
+C2:38CB,EnemyCommandSpellActor,converted,src/actor/enemy_commands.c,as send_spell_actor
+C2:390F,EnemyCommandCall,merged,src/actor/enemy_commands.c,into do_command
+C2:391D,EnemyRunCalled,merged,src/actor/enemy_commands.c,into do_command
+C2:3922,EnemyCommandSetAny,converted,src/actor/enemy_commands.c,as ActorSetField
+C2:3934,EnemyCommandMessage,merged,src/actor/enemy_commands.c,into do_command
+C2:3940,EnemyCommandWeapon,merged,src/actor/enemy_commands.c,into do_command
+C2:394F,EnemyCommandSound,merged,src/actor/enemy_commands.c,into do_command
+C2:395C,EnemyCommandGoOnAt,merged,src/actor/enemy_commands.c,into do_command
+C2:3963,ActorAskForMessage,converted,src/actor/enemy_commands.c,
+C2:396D,EnemyPrepareSpell,converted,src/actor/enemy_commands.c,
+C2:3438,EnemyMakeFromDescription,converted,src/actor/enemy_script.c,
+C2:34B0,EnemyHasFallen,converted,src/actor/enemy_script.c,
+C2:34B9,EnemyMayGoOn,converted,src/actor/enemy_script.c,
+C2:34D8,EnemyUpdate,converted,src/actor/enemy_script.c,
+C2:3512,EnemyStart,converted,src/actor/enemy_script.c,
+C2:3551,EnemyNextScript,converted,src/actor/enemy_script.c,as read_step
+C2:3561,EnemyReadStep,merged,src/actor/enemy_script.c,into read_step
+C2:3594,EnemyPlayStep,converted,src/actor/enemy_script.c,as play_step
+C2:35B9,EnemyLetSpellGo,merged,src/actor/enemy_script.c,into play_step
+C2:35BF,EnemyRunStartRoutine,merged,src/actor/enemy_script.c,into EnemyStart
+C2:35CC,EnemyChooseScript,converted,src/actor/enemy_script.c,as choose_script
+C2:3617,EnemyChooseAttack,converted,src/actor/enemy_script.c,as choose_attack
+C2:3622,EnemyRunStruckRoutine,dead,,no caller and no table names it
+C2:362D,EnemyStepIsDone,converted,src/actor/enemy_script.c,as step_is_done
+C2:36B3,EnemyRunStepRoutine,merged,src/actor/enemy_script.c,into play_step
+C2:36B8,EnemyStepUntilStrike,converted,src/actor/enemy_script.c,
+C2:3766,EnemyStepUntilLanded,converted,src/actor/enemy_script.c,
+C2:98DA,MagicShowPlace,converted,src/actor/magic_common.c,as show_place
+C2:98F6,MagicTargetReact,converted,src/actor/magic_common.c,
+C2:9910,MagicTargetHold,converted,src/actor/magic_common.c,
+C2:992D,MagicTargetFree,merged,src/actor/magic_common.c,into MagicTargetHit
+C2:993D,MagicMoveOnTarget,converted,src/actor/magic_common.c,
+C2:994D,MagicStrikeUpdate,converted,src/actor/magic_common.c,
+C2:995D,MagicBoltUpdate,converted,src/actor/magic_common.c,
+C2:996D,MagicShimmerUpdate,converted,src/actor/magic_common.c,
+C2:997D,MagicPlainUpdate,converted,src/actor/magic_common.c,
+C2:998D,MagicColourUpdate,converted,src/actor/magic_common.c,
+C2:999D,MagicPullUpdate,converted,src/actor/magic_common.c,
+C2:99AD,MagicHoldUpdate,converted,src/actor/magic_common.c,
+C2:99BD,MagicDropUpdate,converted,src/actor/magic_common.c,
+C2:99CD,MagicGiveUp,converted,src/actor/magic_common.c,as gives_up
+C2:9A01,MagicCastSign,converted,src/actor/magic_common.c,
+C2:9A2B,MagicCastSound,converted,src/actor/magic_common.c,as play
+C2:9A67,MagicFirstTarget,converted,src/actor/magic_common.c,
+C2:9A74,MagicNextTarget,converted,src/actor/magic_common.c,
+C2:9AAF,MagicShowOnTarget,converted,src/actor/magic_common.c,as show_on_target
+C2:9AD1,MagicHitSound,converted,src/actor/magic_common.c,
+C2:9E55,MagicTargetDragged,converted,src/actor/magic_common.c,
+C2:9FBD,MagicTargetHit,converted,src/actor/magic_common.c,
+C2:9FF8,MagicTargetHitTail,dead,,no caller and no table names it
+C2:9A3F,MagicStrikeBegin,converted,src/actor/magic_shows.c,
+C2:9A54,MagicStrikeShow,converted,src/actor/magic_shows.c,
+C2:9AE5,MagicBoltBegin,converted,src/actor/magic_shows.c,
+C2:9AF7,MagicBoltAim,converted,src/actor/magic_shows.c,as aim_bolt
+C2:9C20,MagicBoltMove,converted,src/actor/magic_shows.c,
+C2:9C47,MagicBoltFly,converted,src/actor/magic_shows.c,
+C2:9C55,MagicShimmerBegin,converted,src/actor/magic_shows.c,
+C2:9C74,MagicShimmerShow,converted,src/actor/magic_shows.c,
+C2:9C93,MagicShimmerColours,converted,src/actor/magic_shows.c,
+C2:9CB6,MagicPlainBegin,converted,src/actor/magic_shows.c,
+C2:9CCE,MagicPlainReact,converted,src/actor/magic_shows.c,as for_each_target
+C2:9CFA,MagicPlainHold,merged,src/actor/magic_shows.c,into for_each_target
+C2:9D26,MagicPlainShow,converted,src/actor/magic_shows.c,
+C2:9D38,MagicPlainHit,merged,src/actor/magic_shows.c,into for_each_target
+C2:9D64,MagicColourShow,converted,src/actor/magic_shows.c,
+C2:9D93,MagicPullStart,converted,src/actor/magic_shows.c,
+C2:9DC6,MagicPullBegin,converted,src/actor/magic_shows.c,
+C2:9DDF,MagicPullDrag,converted,src/actor/magic_shows.c,
+C2:9E44,MagicPullEnd,converted,src/actor/magic_shows.c,
+C2:9E6F,MagicPullStep,converted,src/actor/magic_shows.c,as pull_step
+C2:9EDA,MagicHoldStart,converted,src/actor/magic_shows.c,
+C2:9F0D,MagicHoldBegin,converted,src/actor/magic_shows.c,
+C2:9F26,MagicHoldShow,converted,src/actor/magic_shows.c,
+C2:9F3C,MagicDropStart,converted,src/actor/magic_shows.c,
+C2:9F85,MagicDropFall,converted,src/actor/magic_shows.c,
+C2:9FA0,MagicDropLand,converted,src/actor/magic_shows.c,
+C2:42E1,EnemyRecolourStartMarked,merged,src/actor/recolour_boss.c,into EnemyRecolourStart
+C2:42E4,EnemyRecolourStart,converted,src/actor/recolour_boss.c,
+C2:42E8,EnemyRecolourChooseMove,converted,src/actor/recolour_boss.c,
+C2:4330,EnemyRecolourHalfGone,converted,src/actor/recolour_boss.c,as changes_mode
+C2:4341,EnemyRecolourChooseAttack,converted,src/actor/recolour_boss.c,
+C2:4412,EnemyRecolourNothing,merged,src/actor/recolour_boss.c,empty: number 0 in the data
+C2:4413,EnemyRecolourNearEnough,converted,src/actor/recolour_boss.c,
+C2:4437,EnemyRecolourChange,converted,src/actor/recolour_boss.c,
+C2:4467,EnemyRecolourChangeDone,converted,src/actor/recolour_boss.c,
+C2:4477,EnemyRecolourChangeBack,converted,src/actor/recolour_boss.c,
+C2:44A2,EnemyRecolourGlide,converted,src/actor/recolour_boss.c,
+C2:2293,ActorPlaceFromMap,converted,src/actor/setup_actor.c,
+C2:2309,ActorLoadColors,converted,src/actor/setup_actor.c,as load_colours
+C2:234B,ActorSetupBlankLayer,converted,src/actor/setup_actor.c,
+C2:238A,ActorSetupClearRecords,converted,src/actor/setup_actor.c,
+C2:23F0,ActorSetupClearTurnLayer,converted,src/actor/setup_actor.c,
+C2:21B7,ActorSetupRun,converted,src/actor/setup_script.c,
+C2:21D2,ActorSetupCommand,converted,src/actor/setup_script.c,as run_command
+C2:2218,ActorSetupColors,merged,src/actor/setup_script.c,into run_command
+C2:222A,ActorSetupNothingFirst,merged,src/actor/setup_script.c,into run_command
+C2:222B,ActorSetupActor,merged,src/actor/setup_script.c,into run_command
+C2:223C,ActorSetupNothingSecond,merged,src/actor/setup_script.c,into run_command
+C2:223D,ActorSetupClearActors,merged,src/actor/setup_script.c,into run_command
+C2:2240,ActorSetupMusic,merged,src/actor/setup_script.c,into run_command
+C2:2249,ActorSetupPictureToRam,merged,src/actor/setup_script.c,into run_command
+C2:2252,ActorSetupPictureToVram,merged,src/actor/setup_script.c,into run_command
+C2:225B,ActorSetupPutWord,converted,src/actor/setup_script.c,as put_value
+C2:226C,ActorSetupSkipFirst,merged,src/actor/setup_script.c,into run_command
+C2:2275,ActorSetupSkipSecond,merged,src/actor/setup_script.c,into run_command
+C2:227E,ActorSetupPlacedActor,merged,src/actor/setup_script.c,into run_command
+C2:23DA,ActorSetupBoss,merged,src/actor/setup_script.c,into run_command
+C2:23E7,ActorSetupTurnPicture,merged,src/actor/setup_script.c,into run_command
+C2:2459,ActorSetupCall,merged,src/actor/setup_script.c,into run_command
+C2:245D,ActorSetupJump,merged,src/actor/setup_script.c,into run_command
+C2:2464,ActorSetupTwicePackedPicture,merged,src/actor/setup_script.c,into run_command
+C2:246D,ActorSetupTwicePackedTurnPicture,merged,src/actor/setup_script.c,into run_command
+C2:272C,ActorSetupEmpty,merged,src/actor/setup_script.c,into run_command
+C2:8F20,ActorSetupFightPicture,converted,src/actor/setup_script.c,
+C2:77A7,EnemyTrailUpdate,converted,src/actor/trail_parts.c,
+C2:77BF,EnemyTrailTurningUpdate,converted,src/actor/trail_parts.c,
+C2:77D7,EnemyTrailStart,converted,src/actor/trail_parts.c,as start
+C2:7802,EnemyTrailTurningStart,merged,src/actor/trail_parts.c,into start
+C2:7831,EnemyTrailFollow,converted,src/actor/trail_parts.c,as follow
+C2:785D,EnemyTrailTurningFollow,converted,src/actor/trail_parts.c,as follow_turning
+C2:7886,EnemyTrailBurst,converted,src/actor/trail_parts.c,as burst
+C2:789C,EnemyTrailEnd,converted,src/actor/trail_parts.c,as end
+C2:78AA,EnemyTrailFaceOwner,merged,src/actor/trail_parts.c,into follow
+C2:78DC,EnemyTrailPictureToOwner,merged,src/actor/trail_parts.c,into follow_turning
+C2:7938,EnemyTrailMove,converted,src/actor/trail_parts.c,
+C2:79B8,EnemyTrailSignalFromBoss,converted,src/actor/trail_parts.c,as signal_of_owner
+C2:79E3,EnemyTrailSignalFromPart,converted,src/actor/trail_parts.c,as pass_signal
+C2:7A09,EnemyTrailSignalUnseen,merged,src/actor/trail_parts.c,into pass_signal

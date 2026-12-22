@@ -1,0 +1,250 @@
+id,name,outcome,where,note
+C7:6BE3,MenuSetupActionGrid,converted,src/menu/action_grid.c,
+C7:6C45,MenuPlaceChargeCursor,converted,src/menu/action_grid.c,
+C7:6C58,MenuDrawChargeLevels,converted,src/menu/action_grid.c,
+C7:6C92,MenuFindMemberWeapon,merged,MenuSetupActionGrid,
+C7:6CA7,MenuStoreActionGrid,converted,src/menu/action_grid.c,
+C7:6CEB,MenuMoveFigureToGrid,converted,src/menu/menu_portrait.c,as place_on_grid
+C7:6D17,MenuDrawFigureBlock,merged,draw_figure,
+C7:6D30,MenuPutFigureSprite,merged,draw_figure,
+C7:6D57,MenuShowGridHelp,converted,src/menu/action_grid.c,
+C7:6D5C,MenuShowChargeHelp,converted,src/menu/action_grid.c,
+C7:6D5F,MenuShowHelpLine,converted,src/menu/action_grid.c,
+DC:F927,EffectKind2OpenFar,merged,EffectKind2Open,
+DC:F92B,EffectKind2Open,converted,src/menu/effect_two_pictures.c,
+DC:F9B1,EffectKind2Make,converted,src/menu/effect_two_pictures.c,
+DC:FA04,EffectKind2CloseFar,merged,EffectKind2Close,
+DC:FA08,EffectKind2Close,converted,src/menu/effect_two_pictures.c,
+DC:FA25,EffectKind2Draw,converted,src/menu/effect_two_pictures.c,
+DC:FA6A,EffectKind2StepFar,merged,EffectKind2Step,
+DC:FA6E,EffectKind2Step,converted,src/menu/effect_two_pictures.c,
+C0:2B06,MenuButtons,converted,src/menu/menu_buttons.c,
+C0:2B9A,MenuButtonDo,merged,MenuButtons,
+C0:2BA5,MenuNoButton,converted,src/menu/menu_buttons.c,
+C0:2BBA,MenuColorMix,converted,src/menu/menu_buttons.c,
+C0:2BD9,MenuReadPads,merged,ScreenReadPads,MenuRun calls it (menu_loop.c); the wait for the hardware is gone
+C0:2BEA,MenuWindowEditA,converted,src/menu/menu_buttons.c,
+C0:2BEF,MenuWindowEditX,converted,src/menu/menu_buttons.c,
+C0:2BF4,MenuWindowEditY,converted,src/menu/menu_buttons.c,
+C0:2BF7,MenuWindowEditPart,merged,MenuColorMix,
+C0:2BFB,MenuWindowEditSet,converted,src/menu/menu_buttons.c,
+C0:2C0F,MenuWindowEditCancel,converted,src/menu/menu_buttons.c,
+C0:2C3C,MenuWindowPatternNext,converted,src/menu/menu_buttons.c,
+C0:2C59,MenuWindowPatternBack,converted,src/menu/menu_buttons.c,
+C0:2C76,MenuWindowColorsBack,converted,src/menu/menu_buttons.c,
+C0:2C9A,MenuWindowColorsNext,converted,src/menu/menu_buttons.c,
+C0:2CBE,MenuFileCursorUp,converted,src/menu/menu_buttons.c,
+C0:2CF2,MenuFileCursorNothing,merged,,no effect of its own: empty: the return two routines share
+C0:2CF3,MenuFileCursorDown,converted,src/menu/menu_buttons.c,
+C0:2D27,MenuGameSelectTake,converted,src/menu/menu_buttons.c,
+C0:2D36,MenuSkillsToMagic,converted,src/menu/menu_buttons.c,
+C0:2D50,MenuSkillsToWeapons,converted,src/menu/menu_buttons.c,
+C0:2D61,MenuSkillsSwitch,converted,src/menu/menu_buttons.c,
+C0:2D6F,MenuSkillsTake,converted,src/menu/menu_buttons.c,
+C0:2DAD,MenuSkillsUp,converted,src/menu/menu_buttons.c,
+C0:2DE2,MenuSkillsDown,converted,src/menu/menu_buttons.c,
+C0:2E14,MenuSkillsLeft,converted,src/menu/menu_buttons.c,
+C0:2E3C,MenuSkillsNothing,merged,,no effect of its own: empty: the return two routines share
+C0:2E3D,MenuSkillsRight,converted,src/menu/menu_buttons.c,
+C0:2E65,SaveFileTake,converted,src/menu/menu_buttons.c,
+C0:2E7D,SaveFileWrite,converted,src/menu/menu_buttons.c,
+C0:2A90,MenuOpenMagicSkill,merged,MenuSetupMagicSkills,a jump or far way in; doors.csv
+C0:2A95,MenuOpenWeaponSkill,merged,MenuSetupWeaponSkills,a jump or far way in; doors.csv
+C0:2A9A,MenuOpenStatus,merged,MenuSetupStatus,a jump or far way in; doors.csv
+C0:2A9F,MenuOpenActionGrid,merged,MenuSetupActionGrid,a jump or far way in; doors.csv
+C0:2AA4,MenuOpenNameEntry,merged,NameEntryOpen,a jump or far way in; doors.csv
+C0:2AA9,MenuOpenGameSelect,merged,SaveOpenStartList,a jump or far way in; doors.csv
+C0:2AAE,MenuOpenLoadFile,merged,SaveOpenListAtStart,a jump or far way in; doors.csv
+C0:2AB3,MenuOpenSaveFile,merged,SaveOpenListInGame,a jump or far way in; doors.csv
+C0:2AB8,MenuOpenSaveConfirm,merged,SaveOpenSlot,a jump or far way in; doors.csv
+C0:2ABD,MenuOpenWindowEdit,merged,MenuSetupWindowEdit,a jump or far way in; doors.csv
+C0:2AC2,MenuOpenControllerEdit,merged,MenuSetupController,a jump or far way in; doors.csv
+C0:2AC7,MenuFinishOpenFar,merged,MenuFinishOpen,
+C0:2ACB,MenuDrawScreenFar,merged,MenuDrawScreen,a jump or far way in; doors.csv
+C0:2ACF,MenuSpritesHideAllFar,merged,MenuSpritesHideAll,
+C0:2AD3,MenuSendSpritesFar,merged,video_sprites(g.menu_sprites),a jump or far way in; doors.csv
+C0:2AD7,MenuSendTileMapFar,merged,MenuSendTileMap,a jump or far way in; doors.csv
+C0:2ADB,TextMakeMenuLineFar,merged,MenuTextLine,a jump or far way in; doors.csv
+C0:2ADF,TextSendMenuLineFar,engine,,MenuTextLine() shows the tiles itself
+C0:2AE3,MenuDrawWindowsAnew,converted,src/menu/skill_screens.c,
+C0:2AEA,MenuWaitBlankFar,engine,,a wait to send
+C0:2AEE,MenuSendVramFromBankFar,merged,video_tiles,a jump or far way in; doors.csv
+C0:2AF2,MenuSoundMoveFar,merged,MenuSoundCursor,a jump or far way in; doors.csv
+C0:2AF6,WindowPieceSevenFar,merged,WindowPieceSeven,a jump or far way in; doors.csv
+C0:2AFA,MenuSendGaugeTilesFar,merged,MenuSendGaugeTiles,a jump or far way in; doors.csv
+C0:2AFE,TextWidenFrameTilesFar,merged,TextWidenFrameTiles,a jump or far way in; doors.csv
+C0:2B02,MenuSoundFar,merged,MenuSound,
+C7:5217,MenuShowMember,converted,src/menu/menu_portrait.c,
+C7:5DF9,MenuLoadSpriteGraphics,converted,src/menu/menu_portrait.c,
+C7:5E95,SaveShowParty,converted,src/menu/menu_portrait.c,
+C7:5EC8,MenuShowNamingFirst,merged,MenuDrawFigure,
+C7:5ECC,MenuShowNamingSecond,merged,MenuDrawFigure,
+C7:5ED0,MenuShowGridFirst,merged,MenuDrawFigure,
+C7:5ED4,MenuShowGridSecond,merged,MenuDrawFigure,
+C7:5ED8,SaveShowFirst,merged,MenuDrawFigure,
+C7:5EDC,SaveShowSecond,merged,MenuDrawFigure,
+C7:5EDE,MenuDrawFigure,converted,src/menu/menu_portrait.c,
+C7:5EE3,MenuShowGridThird,merged,MenuDrawFigure,
+C7:5EE7,MenuShowNamingThird,merged,MenuDrawFigure,
+C7:5EEB,SaveShowThird,merged,MenuDrawFigure,
+C7:5EED,MenuDrawFigureThird,merged,MenuDrawFigure,
+C7:5F13,MenuDrawFigureBlocks,converted,src/menu/menu_portrait.c,as draw_figure
+C7:5F20,MenuFindFigure,converted,src/menu/menu_portrait.c,as find_place
+C0:2EA2,SaveConfirmCancel,converted,src/menu/menu_screen_buttons.c,
+C0:2EBC,SaveLoadFileTake,converted,src/menu/menu_screen_buttons.c,
+C0:2EE0,MenuStatusNextMember,converted,src/menu/menu_screen_buttons.c,
+C0:2F15,MenuActionGridTake,converted,src/menu/menu_screen_buttons.c,
+C0:2F41,MenuActionGridUp,converted,src/menu/menu_screen_buttons.c,
+C0:2F83,MenuActionGridDown,converted,src/menu/menu_screen_buttons.c,
+C0:2FC8,MenuActionGridLeft,converted,src/menu/menu_screen_buttons.c,
+C0:2FEA,MenuActionGridRight,converted,src/menu/menu_screen_buttons.c,
+C0:3043,MenuActionGridCancel,converted,src/menu/menu_screen_buttons.c,
+C0:305A,MenuPlainLeave,converted,src/menu/menu_screen_buttons.c,
+C0:306A,MenuLoadFileCancel,converted,src/menu/menu_screen_buttons.c,
+C0:317E,MenuSkillsLeave,converted,src/menu/menu_screen_buttons.c,
+C0:325A,MenuPadSameAsBefore,converted,src/menu/menu_screen_buttons.c,
+C0:3269,MenuPadOffset,merged,MenuPadSameAsBefore,
+C0:3275,MenuButtonTablePlace,merged,MenuButtons,
+C0:3296,MenuButtonNothing,merged,,no effect of its own: empty: the table of buttons has NULL there
+C0:1F88,MenuFinishOpen,converted,src/menu/menu_setup.c,
+C0:20A7,MenuInterrupt,converted,src/menu/menu_setup.c,as MenuBackgroundDrift
+C0:2781,MenuClearBuffers,converted,src/menu/menu_setup.c,
+C0:27E0,MenuSetVideo,converted,src/menu/menu_setup.c,
+C0:281E,MenuStartFor,merged,MenuStart,
+C0:281F,MenuStart,converted,src/menu/menu_setup.c,
+C0:28A6,MenuBeginScreen,converted,src/menu/menu_setup.c,
+C0:28D9,MenuIdleCount,converted,src/menu/menu_setup.c,
+C0:28FF,MenuWaitBlank,engine,,waits for the vertical blank; the fades return WAITING once a frame
+C0:2910,MenuFadeOut,converted,src/menu/menu_setup.c,
+C0:2930,MenuFadeIn,converted,src/menu/menu_setup.c,
+C0:2955,MenuFindMember,converted,src/menu/menu_setup.c,
+C0:29D2,MenuSound,converted,src/menu/menu_setup.c,
+C0:1ED1,MenuCursorBlink,converted,src/menu/menu_sprites.c,
+C0:1EFD,MenuCursorShow,converted,src/menu/menu_sprites.c,
+C0:1F18,MenuCursorSprites,converted,src/menu/menu_sprites.c,as cursor_range
+C0:1F36,MenuSpritesHideAll,converted,src/menu/menu_sprites.c,
+C7:7001,MenuLoadMagicIcons,converted,src/menu/skill_icons.c,
+C7:7019,MenuLoadWeaponIcons,converted,src/menu/skill_icons.c,
+C7:702F,MenuSendIcons,merged,show_icons,
+C7:7040,MenuStartIcons,converted,src/menu/skill_icons.c,as show_icons
+C7:7067,MenuPickWeaponIcons,merged,MenuLoadWeaponIcons,
+C7:7092,MenuPickMagicIcons,merged,MenuLoadMagicIcons,
+C7:70BA,MenuNextIconPlace,merged,put_icon,
+C7:70D9,MenuPutIconSprite,converted,src/menu/skill_icons.c,as put_icon
+C7:62FD,MenuSetupMagicSkills,converted,src/menu/skill_screens.c,
+C7:6304,MenuSetupWeaponSkills,converted,src/menu/skill_screens.c,
+C7:6309,MenuSetupSkills,converted,src/menu/skill_screens.c,
+C7:6401,MenuShowSkillData,converted,src/menu/skill_screens.c,
+C7:6411,MenuShowWeaponData,converted,src/menu/skill_screens.c,
+C7:649E,MenuShowMagicData,converted,src/menu/skill_screens.c,
+C7:6512,MenuDrawSkillData,converted,src/menu/skill_screens.c,
+C7:6549,MenuListMagicSkills,converted,src/menu/skill_screens.c,
+C7:65B4,MenuListWeaponSkills,converted,src/menu/skill_screens.c,
+C7:6619,MenuPutWeaponExperience,merged,put_skill,
+C7:664E,MenuPutMagicExperience,merged,put_skill,
+C7:6661,MenuGetSpellsKnown,converted,src/menu/skill_screens.c,
+C7:6670,MenuPutMagicLevel,merged,put_skill,
+C7:6679,MenuPutWeaponLevel,merged,put_skill,
+C7:6680,MenuPutSkillLevel,converted,src/menu/skill_screens.c,as put_skill
+C7:66BF,MenuFindSkillByte,merged,put_skill,
+CC:0900,TextRollFrame,converted,src/menu/staff_roll.c,
+CC:091D,TextRollLoad,converted,src/menu/staff_roll.c,
+CC:095C,TextRollClear,converted,src/menu/staff_roll.c,
+CC:0997,TextRollReadLine,converted,src/menu/staff_roll.c,
+CC:09CD,TextRollColumn,merged,TextRollReadLine,
+CC:09E2,TextRollCountAfresh,merged,TextRollReadLine,
+CC:09E8,TextRollTextEnd,merged,TextRollReadLine,
+CC:09F4,TextRollLineEnd,merged,TextRollReadLine,
+CC:09FA,TextRollLetter,converted,src/menu/staff_roll.c,
+CC:0A2B,TextRollMoveLine,converted,src/menu/staff_roll.c,
+CC:0A4C,TextRollReturn,merged,,no effect of its own: empty: the return two routines share
+CC:0A4D,TextRollMoveOut,converted,src/menu/staff_roll.c,
+CC:0A85,TextRollEnd,converted,src/menu/staff_roll.c,
+CC:0AA1,TextRollLoadDots,converted,src/menu/staff_roll.c,
+CC:0B00,TextRollCopyText,merged,TextRollLoad,
+CC:0B37,TextRollNextLine,converted,src/menu/staff_roll.c,
+CC:0B4E,TextRollEmptyLine,converted,src/menu/staff_roll.c,
+C0:3800,StatusGateRandom,merged,StatusRandom,a jump or far way in; doors.csv
+C0:3803,StatusGateSpellCast,merged,MagicSpellCast,a jump or far way in; doors.csv
+C0:3806,StatusGateSpellLand,merged,StatusSpellLand (JP: StatusSpellStrikes),a jump or far way in; doors.csv
+C0:3809,StatusGatePartyClear,merged,StatusPartyClear,a jump or far way in; doors.csv
+C0:380C,StatusGateChestSpring,merged,StatusChestSpring,a jump or far way in; doors.csv
+C0:380F,StatusGateMessage,merged,TextSayEnemyAttack,a jump or far way in; doors.csv
+C0:3812,StatusGateItemUse,merged,StatusItemUse,a jump or far way in; doors.csv
+C0:3815,StatusGateActorTurn,merged,StatusActorTurn,a jump or far way in; doors.csv
+C0:3818,StatusGateNewGame,merged,SaveNewGameBags,a jump or far way in; doors.csv
+C0:381B,StatusGateNothing,merged,,no effect of its own: a jump to a routine that returns at once
+C0:381E,StatusGateActorUpdate,merged,StatusActorUpdate,a jump or far way in; doors.csv
+C0:3821,StatusGateActorBuild,merged,StatusHeroBuild,a jump or far way in; doors.csv
+C0:3824,StatusGateActorMarkUpdate,merged,StatusEnemyUpdate,a jump or far way in; doors.csv
+C0:3827,StatusGateEnemySetUp,merged,EnemySetUpRecord,a jump or far way in; doors.csv
+C0:382D,StatusGateRandomStart,merged,StatusVariablesClear,a jump or far way in; doors.csv
+C0:383C,StatusGateWeaponHit,merged,MagicSpellReach,a jump or far way in; doors.csv
+C0:383F,StatusGateMoney,merged,StatusMoneyAdd or StatusMoneyPay,a jump or far way in; doors.csv
+C0:3842,StatusGatePartyWeapons,merged,StatusPartyWeapons,a jump or far way in; doors.csv
+C0:3845,StatusGateMessageFrame,merged,TextQueueShowNext,a jump or far way in; doors.csv
+C0:3848,StatusGateFightReset,merged,TextQueueReset,a jump or far way in; doors.csv
+C0:384B,StatusGateSkillPercent,merged,StatusSkillPercent,a jump or far way in; doors.csv
+C0:384E,StatusGateChestTouch,merged,StatusChestOpen,a jump or far way in; doors.csv
+C0:3854,StatusGateActorSetWeapon,merged,StatusActorSetWeapon,a jump or far way in; doors.csv
+C0:3857,StatusGateActorEnd,merged,StatusEnemyBeaten,a jump or far way in; doors.csv
+C0:385A,StatusGatePlaceMark,merged,StatusPlaceMark,a jump or far way in; doors.csv
+C0:385D,StatusNothing,merged,,no effect of its own: returns at once
+C0:385E,StatusFarSpellLand,merged,StatusSpellLand (JP: StatusSpellStrikes),a jump or far way in; doors.csv
+C0:3862,StatusFarSpellCast,merged,MagicSpellCast,a jump or far way in; doors.csv
+C0:3866,StatusFarWeaponHit,merged,MagicSpellReach,a jump or far way in; doors.csv
+C0:386A,StatusFarChestTouch,merged,StatusChestOpen,a jump or far way in; doors.csv
+C0:386E,StatusFarChestSpring,merged,StatusChestSpring,a jump or far way in; doors.csv
+C0:395E,StatusTakePairFar,merged,the callers,the two actors are parameters
+C0:3962,StatusTakePair,merged,the callers,the two actors are parameters
+C0:3989,StatusPlaySoundFar,merged,StatusPlaySound,
+C0:398D,StatusPlaySound,converted,src/menu/status_money.c,
+C0:39A4,StatusCapSum,converted,src/menu/status_money.c,
+C0:39CF,StatusMoneyChange,converted,src/menu/status_money.c,as StatusMoneyAdd
+C0:3872,StatusRandomFar,merged,StatusRandom,
+C0:3884,StatusRandomBelowFar,merged,StatusRandomBelow,
+C0:3888,StatusRandomBelow,converted,src/menu/status_random.c,
+C0:389C,StatusRandomByteFar,merged,StatusRandom,
+C0:38A0,StatusRandom,converted,src/menu/status_random.c,
+C0:38CE,StatusVariablesClear,converted,src/menu/status_random.c,
+C7:633C,MenuSetupStatus,converted,src/menu/status_screen.c,
+C7:6367,StatusShowSeeds,converted,src/menu/status_screen.c,
+C7:63AD,StatusPutSeed,merged,StatusShowSeeds,
+C7:63C5,StatusPutSeedSprites,converted,src/menu/status_screen.c,
+C7:66E1,StatusDrawNumbers,converted,src/menu/status_screen.c,
+C7:67A6,StatusSwapNumbers,converted,src/menu/status_screen.c,as take_numbers
+C7:67BF,StatusTakeByteNumber,merged,take_numbers,
+C7:67CC,StatusTakeWordNumber,merged,take_numbers,
+C7:67CF,StatusTakeByte,merged,take_numbers,
+C7:67D8,StatusDrawGaugeOfNumber,merged,StatusDrawGauge,
+C7:67E6,StatusDrawGauge,converted,src/menu/status_screen.c,
+C7:681F,StatusSendGaugeTiles,merged,StatusDrawGauge,
+C7:684D,StatusScaleNumber,converted,src/menu/status_screen.c,
+C7:6AD2,StatusShowFigure,merged,MenuSetupStatus,
+C7:6ADF,StatusLayText,converted,src/menu/status_screen.c,
+C7:6B23,StatusLayFourRows,merged,StatusLayRows,
+C7:6B2B,StatusLayTenRows,merged,StatusLayRows,
+C7:6B31,StatusLayRows,converted,src/menu/status_screen.c,
+C7:6B55,StatusMakeGaugeTiles,converted,src/menu/status_screen.c,
+C7:6B96,StatusFillHalfTile,merged,StatusMakeGaugeTiles,
+C7:6BA5,StatusDivide,engine,,a division by the hardware; / and % in StatusScaleNumber and StatusDrawGauge
+C7:6BB7,MenuIsMemberThere,converted,src/menu/status_screen.c,
+C7:6BC7,MenuNextMember,converted,src/menu/menu_screen_buttons.c,as next_member
+C7:6890,StatusDrawLines,converted,src/menu/status_text.c,
+C7:68E7,StatusPutAilments,converted,src/menu/status_text.c,
+C7:6933,StatusPutExperience,converted,src/menu/status_text.c,
+C7:695B,StatusPutNextLevel,converted,src/menu/status_text.c,
+C7:6978,StatusPutManaPower,converted,src/menu/status_text.c,
+C7:6986,StatusPutDigit,merged,StatusPutManaPower,
+C7:6997,StatusPutMoney,converted,src/menu/status_text.c,
+C7:69C2,StatusPutHp,converted,src/menu/status_text.c,
+C7:69F8,StatusPutMp,converted,src/menu/status_text.c,
+C7:6A2F,StatusPutLevel,converted,src/menu/status_text.c,
+C7:6A4F,StatusPutName,converted,src/menu/status_text.c,
+C7:6A7B,StatusFindMissingExperience,converted,src/menu/status_text.c,
+C7:6A95,StatusFindRecord,merged,hero_shown,the record is a pointer to an Actor
+C7:6AA4,StatusGetAilments,converted,src/menu/status_text.c,
+C7:6AB7,TextPutDescription,merged,TextPutText,
+C7:6ABE,TextPutMenuText,merged,TextPutText,
+C7:6AC3,TextCopyToMenu,converted,src/menu/status_text.c,as TextPutText
+C7:6BCF,TextPutSixLineEnds,merged,,no effect of its own: writes six line ends that the text is then written over or that leave empty lines; a MenuText is empty to begin with and lines behind its end are drawn empty

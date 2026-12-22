@@ -1,0 +1,104 @@
+id,name,outcome,where,note
+C0:908B,FlightMakeGround,converted,src/engine/flight_ground.c,"the second set takes the first one's third numbers from line 128 on, as in the original (FlightGroundShowLines)"
+C0:90FA,FlightFillGroundFirst,merged,lay_lines,src/engine/flight_ground.c
+C0:91C7,FlightMakeGroundSecond,merged,FlightMakeGround,src/engine/flight_ground.c
+C0:91CF,FlightFillGroundSecond,merged,lay_lines,src/engine/flight_ground.c
+C0:929C,FlightMakeGroundFromAbove,converted,src/engine/flight_ground.c,make_ground_from_above
+C0:92E8,FlightScaleMatrix,converted,src/engine/flight_ground.c,
+C0:9332,FlightHeadingSigns,merged,FlightHeadingSines,src/engine/flight_ground.c
+C0:9368,FlightHeadingSines,converted,src/engine/flight_ground.c,
+C2:AFA9,FlightHazeStrength,converted,src/engine/flight_ground.c,
+C0:8455,FlightTurnHorizon,converted,src/engine/flight_horizon.c,
+C0:8566,FlightPlaceHorizon,converted,src/engine/flight_horizon.c,
+C1:F828,FlightLoadPictures,converted,src/engine/flight_load.c,
+C1:F83C,FlightLoadGround,converted,src/engine/flight_load.c,load_ground
+C1:F8A7,FlightLoadFlyer,converted,src/engine/flight_load.c,load_flyer
+C1:F8E5,FlightLoadColoursFar,merged,FlightLoadColours,src/engine/flight_load.c
+C1:F8E9,FlightLoadColours,converted,src/engine/flight_load.c,
+C1:F944,FlightSendAllColours,engine,src/engine/flight_load.c,video_colours in FlightLoadPictures
+C1:F96A,FlightLoadHorizon,converted,src/engine/flight_load.c,load_horizon; the upper bytes of the far layer's words come from the converter
+C1:F9E1,FlightSendByDma,engine,src/engine/flight_load.c,video_tiles and video_map_fill
+C1:FA10,FlightKeepGroundPictures,converted,src/engine/flight_load.c,keep_ground_pictures
+C1:FAAF,FlightSettleLastTile,converted,src/engine/flight_load.c,settle_last_tile
+C0:983A,FlightMapFetch,converted,src/engine/flight_map.c,
+C0:9840,FlightMapSend,engine,src/engine/flight_map.c,video_map_tiles at once in FlightMapFetch
+C0:984D,FlightMapSendColumn,engine,src/engine/flight_map.c,video_map_tiles in fetch_column
+C0:9881,FlightMapSendRow,engine,src/engine/flight_map.c,video_map_tiles in fetch_row
+C0:98E4,FlightMapFetchRow,converted,src/engine/flight_map.c,fetch_row
+C0:993C,FlightMapFetchColumn,converted,src/engine/flight_map.c,fetch_column
+C0:9985,MapWorldCopyUnpacker,engine,src/engine/flight_map.c,the converter unpacks the rows (tools/formats/world.py)
+C0:9996,FlightMapFillPicture,converted,src/engine/flight_map.c,
+C0:99F3,MapWorldUnpackRow,engine,src/engine/flight_map.c,WorldRow: the converter unpacks the rows
+C0:9A06,MapWorldUnpackRowTo,engine,src/engine/flight_map.c,WorldRow: the converter unpacks the rows
+C0:9A60,MapWorldUnpackFields,engine,src/engine/flight_map.c,the converter: unpack_row in tools/formats/world.py
+C0:8266,FlightBeginShow,converted,src/engine/flight_shows.c,
+C0:8C78,FlightShowStep,converted,src/engine/flight_shows.c,
+C0:8DEE,FlightShowDrift,converted,src/engine/flight_shows.c,drift
+C0:8E3B,FlightShowSetUp,converted,src/engine/flight_shows.c,set_up
+C0:8E9E,FlightShowFindWay,merged,set_up and find_way,src/engine/flight_shows.c
+C0:8F24,FlightShowCircle,converted,src/engine/flight_shows.c,go_round
+C2:C976,EffectLightRing,converted,src/engine/light_ring.c,
+C2:C98B,EffectLightRingRun,merged,EffectLightRing and next_size,src/engine/light_ring.c
+C2:C9D7,EffectLightRingFrame,merged,EffectLightRing,src/engine/light_ring.c
+C2:C9E0,EffectLightRingDraw,converted,src/engine/light_ring.c,find_widths and show_ring
+C2:CB1A,EffectLightRingPrepare,converted,src/engine/light_ring.c,find_middle
+C2:CB6F,EffectLightRingCircle,converted,src/engine/light_ring.c,make_circle
+C2:CBEF,EffectSparksStep,converted,src/engine/light_ring.c,step_sparks
+C2:CC07,EffectSparkMove,converted,src/engine/light_ring.c,move_spark
+C2:CD55,EffectSparksHide,converted,src/engine/light_ring.c,hide_sparks
+C2:CD67,EffectSparksPrepare,merged,EffectLightRing and load_spark_colours,src/engine/light_ring.c
+C2:CD70,EffectSparksSendTiles,converted,src/engine/light_ring.c,load_spark_colours and send_spark_tiles
+C2:CE11,EffectSparksStart,converted,src/engine/light_ring.c,start_sparks
+C0:ABB3,MapFlatShow,converted,src/engine/map_flat.c,FlatMapSetUp
+C0:AC14,MapFlatSetBlank,engine,src/engine/map_flat.c,the state machine of MapGlobeShow and FlatMapFrame
+C0:AC26,MapFlatVerticalBlank,merged,FlatMapFrame,src/engine/map_flat.c; the count of frames is in system/main.c
+C0:AC49,MapFlatFade,converted,src/engine/map_flat.c,brighten; always towards 15
+C0:AC5E,MapFlatRun,merged,FlatMapFrame,src/engine/map_flat.c
+C0:AC95,MapFlatSteer,converted,src/engine/map_flat.c,steer
+C0:AD17,MapFlatSetUp,converted,src/engine/map_flat.c,set_up_screen
+C0:ADE3,MapFlatShowLower,merged,ask_piece,src/engine/map_flat.c
+C0:ADF0,MapFlatShowUpper,merged,ask_piece,src/engine/map_flat.c
+C0:ADF9,MapFlatSwapRows,converted,src/engine/map_flat.c,show_piece
+C0:AE35,MapFlatDrawMost,merged,draw_on,src/engine/map_flat.c
+C0:AE43,MapFlatDrawRows,merged,draw_on,src/engine/map_flat.c
+C0:AE96,MapFlatDrawTiles,converted,src/engine/map_flat.c,draw_tiles
+C0:AFA3,MapFlatWaitFrame,engine,src/engine/map_flat.c,the frames counted in draw_on
+C0:AFAE,MapFlatDraw,converted,src/engine/map_flat.c,draw_on; the last two rows were drawn in the dark and take no time
+C0:AFC4,MapFlatKeepRows,engine,src/engine/map_flat.c,the shared rows are drawn anew; the frame it waits is the state DRAWN
+C0:AFF9,MapFlatDrawLast,merged,show_piece,src/engine/map_flat.c
+C0:B00D,MapFlatClearRows,engine,src/engine/map_flat.c,the tiles are emptied in set_up_screen
+C0:A5CC,MapGlobeShow,converted,src/engine/map_globe.c,also GlobeSetUp
+C0:A615,MapGlobeClear,merged,draw,src/engine/map_globe.c
+C0:A638,MapGlobeSetBlank,engine,src/engine/map_globe.c,the state machine of MapGlobeShow
+C0:A64A,MapGlobeVerticalBlank,merged,GlobeFrame,src/engine/map_globe.c; the count of frames is in system/main.c
+C0:A691,MapGlobeSetMatrix,merged,turn,src/engine/map_globe.c
+C0:A6D4,MapGlobeFade,merged,GlobeFrame,src/engine/map_globe.c; its branch that darkens is dead: only MapGlobeShow writes the count and writes 1
+C0:A6F5,MapGlobeSendPart,engine,src/engine/map_globe.c,video_map_tiles; its three frames are in GLOBE_STEP_FRAMES
+C0:A733,MapGlobeRun,merged,GlobeFrame,src/engine/map_globe.c
+C0:A7D8,MapGlobeSteer,converted,src/engine/map_globe.c,steer
+C0:A841,MapGlobeSetUp,converted,src/engine/map_globe.c,set_up_screen; its line tables are never switched on and are left out
+C0:A9E1,MapGlobeTurn,converted,src/engine/map_globe.c,turn
+C0:AA14,MapGlobeDraw,converted,src/engine/map_globe.c,draw
+C0:AAD2,MapGlobeMakeRows,converted,src/engine/map_globe.c,make_rows
+C2:A801,MapWorldFrameMiddle,converted,src/engine/world_map_marks.c,
+C2:A852,MapWorldMarksShow,converted,src/engine/world_map_marks.c,
+C2:A8C8,MapWorldMarksPlace,converted,src/engine/world_map_marks.c,place_marks
+C2:ADEE,MapWorldMarksSetUp,converted,src/engine/world_map_marks.c,
+C2:AE1D,MapWorldMarkTile,engine,src/engine/world_map_marks.c,video_tiles; the converter makes the tiles
+C2:AE39,MapWorldMarkTileSecond,engine,src/engine/world_map_marks.c,video_tiles; the converter makes the tiles
+C2:AE55,MapWorldMarksSprites,converted,src/engine/world_map_marks.c,set_up_sprites; colour $81 is left out as no sprite uses it
+C2:AEA5,MapWorldSpritesSend,engine,src/engine/world_map_marks.c,video_sprites
+C6:438F,FlightFlammieLoadPictures,converted,src/mode7/flammie_pictures.c,
+C6:4000,FlightFlammieArrives,converted,src/mode7/flammie_show.c,
+C6:4028,FlightFlammieShow,merged,FlightFlammieArrives,src/mode7/flammie_show.c
+C6:45BA,FlightFlammieFadeOut,converted,src/mode7/flammie_show.c,fade_out
+C6:41F6,FlightFlammieSkyLines,converted,src/mode7/flammie_sky.c,
+C6:4285,FlightFlammieDrawSky,converted,src/mode7/flammie_sky.c,
+C6:4604,FlightFlammieAddSprite,converted,src/mode7/flammie_sprites.c,
+C6:462B,FlightFlammieBuildSprites,engine,src/mode7/flammie_sprites.c,Sprite records and video_sprites
+C6:46C5,FlightFlammieSendSprites,converted,src/mode7/flammie_sprites.c,
+C6:44DB,FlightFlammieSetMatrix,converted,src/mode7/flammie_turn.c,
+C6:4556,FlightFlammieDivide,converted,src/mode7/flammie_turn.c,divide
+C6:45D3,FlightFlammieMultiply,engine,src/mode7/flammie_turn.c,a product in come_closer
+C6:459C,FlightFlammieWaitFrame,engine,src/mode7/flammie_show.c,the steps of FlightFlammieArrives
+C6:45A9,FlightFlammieWaitColors,engine,src/mode7/flammie_show.c,the steps of FlightFlammieArrives

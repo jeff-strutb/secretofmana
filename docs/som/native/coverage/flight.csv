@@ -1,0 +1,113 @@
+id,name,outcome,where,note
+C0:8038,FlightStartFromMap,converted,src/engine/flight_run.c,
+C0:803C,FlightRun,converted,src/engine/flight_run.c,
+C0:8093,FlightEachFrame,converted,src/engine/flight_run.c,
+C0:8159,FlightTryToLand,converted,src/engine/flight_landing.c,
+C0:81ED,FlightFindMapBelow,converted,src/engine/flight_landing.c,
+C0:8223,FlightChooseMap,converted,src/engine/flight_landing.c,
+C0:824E,FlightLandByItself,converted,src/engine/flight_landing.c,
+C0:8255,FlightEnterMap,converted,src/engine/flight_landing.c,
+C0:8260,FlightEnterSquare,converted,src/engine/flight_landing.c,
+C0:8272,FlightFadeView,converted,src/engine/flight_run.c,
+C0:82C4,FlightSetUp,converted,src/engine/flight_run.c,
+C0:8350,FlightSetInterrupts,engine,,FlightRun shows each pass itself
+C0:8366,FlightSetUpGround,converted,src/engine/flight_run.c,
+C0:83A8,FlightSteer,converted,src/engine/flight_run.c,
+C0:83C8,FlightScrollGround,converted,src/engine/flight_blank.c,
+C0:83E7,FlightTurnByPad,converted,src/engine/flight_steer.c,
+C0:8598,FlightClimbOrSink,converted,src/engine/flight_steer.c,
+C0:8638,FlightMove,converted,src/engine/flight_steer.c,
+C0:8648,FlightMoveBackwards,converted,src/engine/flight_steer.c,
+C0:8658,FlightMoveForwards,converted,src/engine/flight_steer.c,
+C0:8666,FlightNoteNewTiles,converted,src/engine/flight_steer.c,
+C0:869B,FlightSetSpeed,converted,src/engine/flight_steer.c,
+C0:8700,FlightSplitSpeed,converted,src/engine/flight_steer.c,
+C0:8779,FlightTakePresses,converted,src/engine/flight_run.c,
+C0:87A2,FlightAskOtherView,converted,src/engine/flight_run.c,
+C0:87B7,FlightDarkenView,converted,src/engine/flight_run.c,
+C0:882B,FlightSendPictures,converted,src/engine/flight_blank.c,
+C0:8890,FlightSendHorizon,merged,src/engine/flight_horizon.c,FlightTurnHorizon puts a new column on the screen at once
+C0:88CF,FlightVerticalBlank,converted,src/engine/flight_blank.c,
+C0:890B,FlightShowGround,converted,src/engine/flight_blank.c,
+C0:8A4B,FlightHorizonInterrupt,engine,src/engine/flight_blank.c,LINE_MODE; its scroll across is chosen in show_slanted
+C0:8A79,FlightSendColours,converted,src/engine/flight_blank.c,
+C0:8FF3,FlightUncoverByte,converted,src/engine/flight_goal.c,
+C0:900A,FlightHeadToGoal,converted,src/engine/flight_goal.c,
+C0:9550,FlightShadowSetUp,merged,src/engine/flight_run.c,FlightClear and video_plain: no shadow yet; its first shape is never shown
+C0:95A0,FlightShadowDraw,converted,src/engine/flight_shadow.c,
+C0:9A91,FlightSendSprites,engine,,video_sprites
+C0:9AB8,FlightDrawFlyer,converted,src/engine/flight_creature.c,
+C0:9B4B,FlightDrawPartFirst,converted,src/engine/flight_creature.c,
+C0:9B5B,FlightDrawPartFourth,converted,src/engine/flight_creature.c,
+C0:9B6B,FlightDrawPartFifth,converted,src/engine/flight_creature.c,
+C0:9B7B,FlightDrawPartSecond,converted,src/engine/flight_creature.c,
+C0:9B9A,FlightDrawPartThird,converted,src/engine/flight_creature.c,
+C0:9BB6,FlightDrawPartInTurn,merged,src/engine/flight_creature.c,FlightWingPicture and FlightPartPictureOf
+C0:9BBA,FlightDrawPartPicture,merged,src/engine/flight_creature.c,FlightPartPictureOf
+C0:9BBD,FlightDrawPart,converted,src/engine/flight_creature.c,
+C0:9BEE,FlightDrawPartLast,converted,src/engine/flight_creature.c,
+C0:9C2B,FlightPutSprites,converted,src/engine/flight_creature.c,
+C0:9CAB,FlightClearSprites,converted,src/engine/flight_creature.c,
+C0:9CEF,FlightCreatureSetUp,converted,src/engine/flight_creature.c,
+C0:9D0A,FlightMoveParts,converted,src/engine/flight_creature.c,
+C0:9D67,FlightPlaceParts,converted,src/engine/flight_creature.c,
+C0:9D78,FlightAimParts,converted,src/engine/flight_creature.c,
+C0:9DE9,FlightHideRestOfSprites,converted,src/engine/flight_creature.c,
+C0:9DFC,FlightDrawHeroes,converted,src/engine/flight_heroes.c,
+C0:9E25,FlightDrawHeroesPresent,converted,src/engine/flight_heroes.c,
+C0:9E9C,FlightDrawHeroMiddle,converted,src/engine/flight_heroes.c,
+C0:9EB8,FlightDrawHeroesThree,converted,src/engine/flight_heroes.c,
+C0:9EF5,FlightPutHero,converted,src/engine/flight_heroes.c,
+C0:9F02,FlightDrawFromAbove,converted,src/engine/flight_above.c,
+C0:9F4E,FlightDrawFirstFromAbove,converted,src/engine/flight_above.c,
+C0:9F68,FlightDrawFourthFromAbove,converted,src/engine/flight_above.c,
+C0:9F81,FlightDrawFifthFromAbove,converted,src/engine/flight_above.c,
+C0:9FA6,FlightDrawSecondFromAbove,converted,src/engine/flight_above.c,
+C0:9FD3,FlightDrawThirdFromAbove,converted,src/engine/flight_above.c,
+C0:9FF8,FlightDrawAboveInTurn,merged,src/engine/flight_above.c,FlightWingPicture and FlightPartPictureOf
+C0:9FFC,FlightDrawAbovePicture,merged,src/engine/flight_above.c,FlightPartPictureOf
+C0:9FFF,FlightDrawAbovePart,converted,src/engine/flight_above.c,
+C0:A02C,FlightDrawLastFromAbove,converted,src/engine/flight_above.c,
+C1:8000,EventDoorStart,merged,"EventStart, engine/events.h",door for other banks
+C1:8003,EffectDoorObjectOrder,merged,"ObjectColoursOrder, engine/object_orders.h",door for other banks
+C1:8009,EffectDoorUnpackTiles,merged,"ObjectTilesUnpackBySet, engine/object_tiles.h",door for other banks
+C1:800C,EffectDoorHoldAnimation,dead,,"no caller in the reference and no call, jump or pointer to it in either ROM"
+C1:800F,EffectDoorCastSpell,merged,"EffectCastSpell, src/engine/effect_doors.c",door for other banks
+C1:8012,EffectDoorScreenCall,dead,,"no caller in the reference and no call, jump or pointer to it in either ROM"
+C1:8015,EffectShowNumber,converted,src/engine/effect_doors.c,
+C1:803D,EffectScreenCall,dead,,"only EffectDoorScreenCall leads to it, which nothing uses"
+C1:8052,EffectHoldAnimation,dead,,"only EffectDoorHoldAnimation leads to it, which nothing uses"
+C1:806F,EffectCastSpell,converted,src/engine/effect_doors.c,
+C1:E61D,ScreenIconsDrawFar,merged,"ScreenIconsDraw, src/engine/party_icons.c",door for other banks
+C1:E621,ScreenIconsDraw,converted,src/engine/party_icons.c,
+C1:E668,ScreenIconDraw,converted,src/engine/party_icons.c,
+C1:E6A4,ScreenIconsSendFar,dead,,"no caller in the reference and no call, jump or pointer to it in either ROM"
+C1:E6A8,ScreenIconsRefreshFar,merged,"ScreenIconsSend, src/engine/party_icons.c",door for other banks
+C1:E6AC,ScreenIconsRefresh,merged,"ScreenIconsSend, src/engine/party_icons.c",its wait was for the vertical blank to send in
+C1:E6B6,ScreenIconsSend,converted,src/engine/party_icons.c,
+C1:E6DA,ScreenIconSend,converted,src/engine/party_icons.c,
+C1:E723,ScreenIconSendTile,engine,,video_tiles; the tile words are worked out by the converter
+C1:FB01,FlightLoadHeroes,converted,src/engine/flight_heroes.c,
+C1:FB0D,FlightMakeHeroFrames,converted,src/engine/flight_heroes.c,
+C1:FB79,FlightMakeHeroFrame,converted,src/engine/flight_heroes.c,
+C1:FBDC,FlightSendHeroTiles,converted,src/engine/flight_heroes.c,
+C1:FC49,FlightSendEightTiles,engine,,video_tiles
+C1:FCA3,FlightKeepHeroPieces,converted,src/engine/flight_heroes.c,
+C1:FCF7,FlightLoadHeroColours,converted,src/engine/flight_heroes.c,
+C1:FD10,FlightLoadObjectColours,converted,src/engine/flight_heroes.c,
+C1:FDB8,FlightCompassLoad,converted,src/engine/flight_compass.c,
+C1:FDE4,FlightCompassDraw,converted,src/engine/flight_compass.c,
+C1:FE58,FlightCompassDrawMark,converted,src/engine/flight_compass.c,
+C2:A914,FlightMusicStart,converted,src/engine/flight_begin.c,
+C2:AA17,FlightFirstValues,converted,src/engine/flight_begin.c,
+C2:ADAA,FlightLineTablesSetUp,engine,,video_lines; the lines are given in FlightShowFrame
+C2:AF7D,FlightHazeSetUp,merged,src/engine/flight_blank.c,show_haze works the 64 lines out where they are shown
+C2:B091,FlightHoverPushAway,converted,src/engine/flight_hover.c,
+C2:B0D7,FlightHoverPlace,converted,src/engine/flight_hover.c,
+C2:B10A,FlightHoverUpdate,converted,src/engine/flight_hover.c,
+C2:B247,FlightHoverPieces,converted,src/engine/flight_hover.c,
+C2:B287,FlightHoverProject,converted,src/engine/flight_hover.c,
+C2:B435,FlightHoverTimesSine,engine,,a product: times() in project()
+C2:B444,FlightHoverTimesCosine,engine,,a product: times() in project()
+C2:B453,FlightHoverTimes,merged,src/engine/flight_hover.c,times()
+C2:B75E,FlightHoverLoad,converted,src/engine/flight_hover.c,

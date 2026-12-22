@@ -1,0 +1,48 @@
+# The native game: building
+
+`native/som` is the game as C on [nativeshvc](https://github.com/jeff-strutb/nativeshvc), whose checkout is expected beside this one.
+Run everything from the root of the repository. **State: both versions convert and build for macOS. The US version has been
+compared with the original in part, the Japanese one has not been run.** What was compared and what is open is in [PLAN.md](PLAN.md),
+"State of the testing".
+
+## 1. The game's data, from your own cartridge
+
+The data is copyrighted and never committed. `convert.py` checks the ROM's SHA-1 and writes `native/som/assets/game.dat`, which the build puts
+beside the program. It holds data only, turned into the form the game uses: no program code, no addresses of the console.
+
+```bash
+python3 native/som/tools/convert.py us
+```
+
+or, for the Japanese version:
+
+```bash
+python3 native/som/tools/convert.py jp
+```
+
+| Version | File in `references/` | SHA-1 |
+|---|---|---|
+| Secret of Mana (USA) | `Secret of Mana (USA).sfc` | `8133041a363e3cc68cedef40b49b6d20d03c505d` |
+| Seiken Densetsu 2 (Japan) | `Seiken Densetsu 2 (Japan).sfc` | `b78a9a844d165345631cea1b5246c8fcbcdbc162` |
+
+A ROM elsewhere is given as a second argument. The two versions write the same file, so convert again when you change over. The game
+refuses data of the other version.
+
+## 2. The game
+
+The engine's own tool configures and builds each platform (`headless`, `macos`, `ios`, `android`, `windows`, `windows-vulkan`, `linux`):
+
+```bash
+../nativeshvc/tools/nshvc-build macos native/som
+```
+
+The result is in `native/som/build/<platform>`. The Japanese version needs its own folder and one option more:
+
+```bash
+cmake -S native/som -B native/som/build/macos-jp -G Ninja -DCMAKE_BUILD_TYPE=Release -DNSHVC_ROOT="$PWD/../nativeshvc" -DNSHVC_HOST=macos -DNSHVC_RENDER=metal -DSOM_JP=ON && cmake --build native/som/build/macos-jp
+```
+
+`native/checks` holds the tools that play one script on the port and on the original and take the same pictures of both; the commands are
+in `play.h`. They are no part of the game.
+
+The game has no code of its own for any platform; hosts and renderers are the engine's.

@@ -1,0 +1,106 @@
+id,name,outcome,where,note
+C0:D5C0,ObjectWalkParty,converted,src/engine/hero_walk.c,
+C0:D5ED,ObjectWalkHero,converted,src/engine/hero_walk.c,
+C0:D65D,ObjectWalkHeroStep,converted,src/engine/hero_walk.c,
+C0:D6C8,ObjectWalkKeepTogether,converted,src/engine/hero_walk.c,
+C0:D74F,ObjectWalkTryGround,converted,src/engine/hero_walk.c,
+C0:D890,ObjectWalkTakeStep,converted,src/engine/hero_walk.c,
+C0:D962,ObjectWalkWouldScrollAcross,converted,src/engine/hero_walk.c,
+C0:D9AE,ObjectWalkHoldAcross,converted,src/engine/hero_walk.c,
+C0:D9E8,ObjectWalkWouldScrollDown,converted,src/engine/hero_walk.c,
+C0:DA34,ObjectWalkHoldDown,converted,src/engine/hero_walk.c,
+C2:EFBE,EnemyHolderRelease,converted,src/engine/holder_release.c,
+C0:E058,ObjectAreaAhead,converted,src/engine/object_area.c,
+C0:E0EB,ObjectAreaAtStart,converted,src/engine/object_area.c,
+C0:E111,ObjectAreaAroundPicture,converted,src/engine/object_area.c,
+C1:B729,ObjectFindDetour,converted,src/engine/object_detour.c,
+C1:B78D,ObjectDetourAcross,converted,src/engine/object_detour.c,
+C1:B810,ObjectDetourLookLeft,merged,ObjectDetourAcross,one of the looks along a wall that differ in the side
+C1:B81E,ObjectDetourLookRight,merged,ObjectDetourAcross,one of the looks along a wall that differ in the side
+C1:B82B,ObjectDetourLookColumn,merged,ObjectDetourAcross,one of the looks along a wall that differ in the side
+C1:B83D,ObjectDetourLookBoth,merged,ObjectDetourAcross,one of the looks along a wall that differ in the side
+C1:B84B,ObjectDetourLookCell,converted,src/engine/object_detour.c,
+C1:B877,ObjectDetourUpDown,converted,src/engine/object_detour.c,
+C1:B8F9,ObjectDetourLookUp,merged,ObjectDetourUpDown,one of the looks along a wall that differ in the side
+C1:B90A,ObjectDetourLookDown,merged,ObjectDetourUpDown,one of the looks along a wall that differ in the side
+C1:B91A,ObjectDetourLookRow,merged,ObjectDetourUpDown,one of the looks along a wall that differ in the side
+C1:B929,ObjectDetourTurnBack,converted,src/engine/object_detour.c,
+C0:EB02,ObjectMakeFrameFar,merged,ObjectMakeBodyFrame,door for another bank
+C0:F1AE,ObjectMakeHeldSecondThird,converted,src/engine/object_animate.c,
+C0:F1C7,ObjectMakeHeldFirst,merged,ObjectAnimateParty,one call
+C0:F1CF,ObjectMakeHeldFrame,converted,src/engine/object_frame.c,
+C0:F4AB,ObjectAnimateParty,converted,src/engine/object_animate.c,
+C0:F4CB,ObjectAnimate,converted,src/engine/object_animate.c,
+C0:F52D,ObjectAnimateBody,converted,src/engine/object_animate.c,
+C0:F645,ObjectMakeBodyFrame,converted,src/engine/object_frame.c,
+C0:FC8C,ObjectAnimateFirstThird,converted,src/engine/object_animate.c,
+C0:FCB5,ObjectAnimateSecondThird,converted,src/engine/object_animate.c,
+C0:FCDE,ObjectAnimateLastThird,converted,src/engine/object_animate.c,
+C0:FD07,ObjectAnimateEnemy,converted,src/engine/object_animate.c,
+C0:FD1F,ObjectAnimatePeaceful,merged,ObjectAnimate,does nothing but call it
+C1:DF22,ObjectLookUpGroundFar,merged,ObjectLookUpGround,door for another bank
+C1:DF26,ObjectLookUpGroundParty,merged,PartyEnterMap,one call for each hero
+C1:DF37,ObjectLookUpGround,converted,src/engine/object_kind.c,
+C1:DFCF,ObjectCopyKindValuesFar,merged,ObjectCopyKindValues,door for another bank
+C1:DFD3,ObjectCopyKindValues,converted,src/engine/object_kind.c,
+C1:E01E,ObjectLoadColoursFar,merged,ObjectLoadColours,door for another bank
+C1:E022,ObjectLoadColours,converted,src/engine/object_kind.c,
+C0:E9F4,ObjectLoadLookFar,merged,ObjectLoadLook,door for another bank
+C0:E9F8,ObjectLoadPartyLooks,converted,src/engine/object_look.c,
+C0:EA19,ObjectLoadLook,converted,src/engine/object_look.c,
+C0:EA3D,ObjectSetShapeFar,merged,ObjectSetShape,door for another bank
+C0:EA41,ObjectSetShape,converted,src/engine/object_look.c,
+C1:CA4F,ObjectColoursRestOfY,merged,ObjectColoursRest,the same with the record in another register
+C1:CA58,ObjectDropAttack,converted,src/engine/object_rest.c,
+C1:CA6C,ObjectBringToRest,converted,src/engine/object_rest.c,
+C1:CAAC,ObjectColoursRest,converted,src/engine/object_rest.c,
+C1:CACD,ObjectStartRecharge,converted,src/engine/object_rest.c,
+C1:B93E,ObjectCheckStep,converted,src/engine/object_step_check.c,
+C1:B9EA,ObjectCheckAcross,converted,src/engine/object_step_check.c,
+C1:BAE2,ObjectCheckUpDown,converted,src/engine/object_step_check.c,
+C1:BBE3,ObjectCheckEdges,converted,src/engine/object_step_check.c,
+C1:BBFB,ObjectCheckSlanting,converted,src/engine/object_step_check.c,
+C1:BC2C,ObjectCheckBothUnused,dead,,no call: its name and C1:BC2C occur in src/som and asm/som and config/som only at its own definition; the code before it ends in RTS
+C1:BC37,ObjectProbeLeftwards,converted,src/engine/object_step_check.c,
+C1:BE15,ObjectProbeUpwards,converted,src/engine/object_step_check.c,
+C1:8089,ObjectTurnRules,converted,src/engine/object_turn.c,
+C1:80BA,ObjectTurnBefell,converted,src/engine/object_turn.c,
+C1:833A,ObjectEffectMove,converted,src/engine/object_turn.c,
+C0:D1FE,ObjectWalkOthers,converted,src/engine/object_walk.c,
+C0:D229,ObjectWalkOther,converted,src/engine/object_walk.c,
+C0:D2C2,ObjectRise,converted,src/engine/object_walk.c,
+C0:D2E0,ObjectWalkOnGround,converted,src/engine/object_walk.c,
+C0:D47A,ObjectForgetMeeting,converted,src/engine/object_walk.c,
+C0:D482,ObjectWalkAnimation,converted,src/engine/object_walk.c,
+C1:DC8F,PartyEnterMap,converted,src/engine/party_enter.c,
+C1:DD66,PartyWalkIn,converted,src/engine/party_enter.c,
+C1:DE00,PartyStartScripts,merged,PartyEnterMap,the call for each of three heroes
+C1:DE11,PartyStartScript,converted,src/engine/party_enter.c,
+C1:DE27,PartyWalkInSteps,converted,src/engine/party_enter.c,
+C1:DE69,PartyWalkInTop,merged,PartyWalkInFromEdge,"one of four edges, told apart by values"
+C1:DE87,PartyWalkInBottom,merged,PartyWalkInFromEdge,"one of four edges, told apart by values"
+C1:DEAF,PartyWalkInLeft,merged,PartyWalkInFromEdge,"one of four edges, told apart by values"
+C1:DECD,PartyWalkInRight,merged,PartyWalkInFromEdge,"one of four edges, told apart by values"
+C1:DEF3,PartyWalkInStart,merged,PartyWalkInFromEdge,"one of four edges, told apart by values"
+C1:DF0A,PartyPlayerOfHero,converted,src/engine/party_enter.c,
+C1:DF96,PartySetColourPlaces,converted,src/engine/party_enter.c,
+C1:E06F,PartyPlaceHero,converted,src/engine/party_enter.c,
+C0:EE8C,ObjectFollowLeader,converted,src/engine/party_follow.c,
+C0:F025,ObjectGatherParty,converted,src/engine/party_follow.c,
+C0:F0BE,ObjectGatherSecondWaitsFirst,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F0C6,ObjectGatherFirstWaitsSecond,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F0CD,ObjectCompareFirstSecond,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F0DF,ObjectCompareFirstSecondEnd,merged,ObjectGatherWaits,one of three equal comparisons of two heroes; only returns
+C0:F0E0,ObjectGatherThirdWaitsFirst,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F0E8,ObjectGatherFirstWaitsThird,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F0EF,ObjectCompareFirstThird,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F101,ObjectCompareFirstThirdEnd,merged,ObjectGatherWaits,one of three equal comparisons of two heroes; only returns
+C0:F102,ObjectGatherThirdWaitsSecond,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F10A,ObjectGatherSecondWaitsThird,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F111,ObjectCompareSecondThird,merged,ObjectGatherWaits,one of three equal comparisons of two heroes
+C0:F123,ObjectCompareSecondThirdEnd,merged,ObjectGatherWaits,one of three equal comparisons of two heroes; only returns
+C0:F124,ObjectSpeedToLeader,converted,src/engine/party_follow.c,
+C2:C171,ObjectShotAddGround,converted,src/engine/shot_ground.c,
+C2:C183,ObjectShotOverGround,converted,src/engine/shot_ground.c,
+C2:C1D1,ObjectShotGroundHeight,merged,ObjectShotAddGround,one call
+C2:C1D7,ObjectShotField,converted,src/engine/shot_ground.c,

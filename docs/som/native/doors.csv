@@ -1,0 +1,184 @@
+name,native,header
+TextDoorInit,TextInit(),menu/text.h
+TextDoorTalkFrame,TextTalkFrame(),menu/text.h
+TextDoorMessageFrame,TextMessageFrame(),menu/text.h
+TextDoorReset,TextResetSteps(),menu/text.h
+TextDoorClearAll,TextClearAll(),menu/text.h
+FlightDoorTextActor,FlightTextActorSetUp(Actor *a),menu/text.h
+FlightDoorTextActorFrame,(gone: the routine behind it returns at once),
+MenuDoorTitleChoice,MenuTitleChoice(),menu/text_start.h
+SaveDoorMenu,SaveMenuOpen(int map),menu/text_start.h
+MenuDoorOpen,MenuRun(),menu/menu_loop.h
+RingDoorInit,RingStartGame(),menu/ring_open.h
+RingDoorOpen,RingOpenMember(),menu/ring_menu.h
+RingDoorEventFirst,RingShopBuy(),menu/ring_menu.h
+RingDoorEventSecond,RingShopSell(),menu/ring_menu.h
+RingDoorEventThird,RingForge(),menu/ring_menu.h
+RingDoorDirectAction,SaveBagAdd(),menu/bag_add.h
+StatusDoorRandom,StatusRandom(),menu/status_random.h
+StatusDoorPairHit,MagicSpellCast(),engine/spell_levels.h
+StatusDoorPairTouch,StatusSpellLand() (JP: StatusSpellStrikes()),menu/mana_magic.h (JP: engine/spell_landing.h)
+StatusDoorPartyClear,StatusPartyClear(),menu/party_records.h
+StatusDoorPairRelease,StatusChestSpring(),engine/chests.h
+StatusDoorMessage,TextSayEnemyAttack(),menu/battle_messages.h
+StatusDoorEffectOnActor,StatusItemUse(),menu/item_effect.h
+StatusDoorActorStruck,StatusActorTurn(),menu/actor_turn.h
+StatusDoorNewGame,SaveNewGameBags(),menu/record_setup.h
+StatusDoorNothing,(gone: the routine behind it returns at once),
+StatusDoorActorUpdate,StatusActorUpdate(),menu/actor_values.h
+StatusDoorActorUpdate_a16,StatusActorUpdate(),menu/actor_values.h
+StatusDoorActorBuild,StatusHeroBuild(),menu/party_records.h
+StatusDoorActorMarkUpdate,StatusEnemyUpdate(),menu/actor_values.h
+EnemyDoorLoadValues,EnemySetUpRecord(),menu/record_setup.h
+StatusDoorMapStart,StatusVariablesClear(),menu/status_random.h
+StatusDoorPairExtra,MagicSpellReach(),engine/spell_levels.h
+StatusDoorMoney,StatusMoneyAdd() or StatusMoneyPay(),menu/status_money.h
+StatusDoorPartyWeapons,StatusPartyWeapons(),menu/party_records.h
+StatusDoorMessageFrame,TextQueueShowNext(),menu/battle_messages.h
+StatusDoorFightReset,TextQueueReset(),menu/battle_messages.h
+StatusDoorWeaponValue,StatusSkillPercent(),menu/actor_growth.h
+StatusDoorActorCopy,StatusChestOpen(),engine/chests.h
+StatusDoorActorSetKind,StatusActorSetWeapon(),menu/actor_values.h
+StatusDoorActorEnd,StatusEnemyBeaten(),menu/actor_death.h
+StatusDoorPlayers,StatusPlaceMark(),menu/actor_timers.h
+TitleDoorFromEvent,BootTitleSecond(),sprite/unpacker.h
+MenuOpenMagicSkill,MenuSetupMagicSkills(),menu/skill_screens.h
+MenuOpenWeaponSkill,MenuSetupWeaponSkills(),menu/skill_screens.h
+MenuOpenStatus,MenuSetupStatus(),menu/status_screen.h
+MenuOpenActionGrid,MenuSetupActionGrid(),menu/action_grid.h
+MenuOpenNameEntry,NameEntryOpen(),menu/name_entry.h
+MenuOpenGameSelect,SaveOpenStartList(),menu/save_screen.h
+MenuOpenLoadFile,SaveOpenListAtStart(),menu/save_screen.h
+MenuOpenSaveFile,SaveOpenListInGame(),menu/save_screen.h
+MenuOpenSaveConfirm,SaveOpenSlot(),menu/save_screen.h
+MenuOpenWindowEdit,MenuSetupWindowEdit(),menu/window_edit.h
+MenuOpenControllerEdit,MenuSetupController(),menu/controller_edit.h
+MenuFinishOpenFar,MenuFinishOpen(),menu/menu_setup.h
+MenuDrawScreenFar,MenuDrawScreen(),menu/menu_text.h
+MenuSpritesHideAllFar,MenuSpritesHideAll(),menu/menu_sprites.h
+MenuSendSpritesFar,video_sprites(g.menu_sprites),video/video.h
+MenuSendTileMapFar,MenuSendTileMap(),(owner video)
+TextMakeMenuLineFar,MenuTextLine(),menu/menu_text.h
+TextSendMenuLineFar,(gone: MenuTextLine() shows the tiles itself),menu/menu_text.h
+MenuWaitBlankFar,(gone: a wait to send),
+MenuSendVramFromBankFar,video_tiles(),video/video.h
+MenuSoundMoveFar,MenuSoundCursor(),menu/text_choice.h
+WindowPieceSevenFar,WindowPieceSeven(),menu/window.h
+MenuSendGaugeTilesFar,MenuSendGaugeTiles(),(owner video)
+TextWidenFrameTilesFar,TextWidenFrameTiles(),menu/menu_text.h
+MenuSoundFar,MenuSound(),menu/menu_setup.h
+StatusRandomFar,StatusRandom(),menu/status_random.h
+StatusRandomBelowFar,StatusRandomBelow(),menu/status_random.h
+StatusRandomByteFar,StatusRandom(),menu/status_random.h
+StatusPlaySoundFar,StatusPlaySound(),menu/status_money.h
+EffectKind2OpenFar,EffectKind2Open(),menu/effect_two_pictures.h
+StatusFarSpellLand,StatusSpellLand() (JP: StatusSpellStrikes()),menu/mana_magic.h (JP: engine/spell_landing.h)
+StatusFarSpellCast,MagicSpellCast(),engine/spell_levels.h
+StatusFarWeaponHit,MagicSpellReach(),engine/spell_levels.h
+StatusFarChestTouch,StatusChestOpen(),engine/chests.h
+StatusFarChestSpring,StatusChestSpring(),engine/chests.h
+StatusGateRandom,StatusRandom(),menu/status_random.h
+StatusGateSpellCast,MagicSpellCast(),engine/spell_levels.h
+StatusGateSpellLand,StatusSpellLand() (JP: StatusSpellStrikes()),menu/mana_magic.h (JP: engine/spell_landing.h)
+StatusGatePartyClear,StatusPartyClear(),menu/party_records.h
+StatusGateChestSpring,StatusChestSpring(),engine/chests.h
+StatusGateMessage,TextSayEnemyAttack(),menu/battle_messages.h
+StatusGateItemUse,StatusItemUse(),menu/item_effect.h
+StatusGateActorTurn,StatusActorTurn(),menu/actor_turn.h
+StatusGateNewGame,SaveNewGameBags(),menu/record_setup.h
+StatusGateNothing,(gone: the routine behind it returns at once),
+StatusGateActorUpdate,StatusActorUpdate(),menu/actor_values.h
+StatusGateActorBuild,StatusHeroBuild(),menu/party_records.h
+StatusGateActorMarkUpdate,StatusEnemyUpdate(),menu/actor_values.h
+StatusGateEnemySetUp,EnemySetUpRecord(),menu/record_setup.h
+StatusGateRandomStart,StatusVariablesClear(),menu/status_random.h
+StatusGateWeaponHit,MagicSpellReach(),engine/spell_levels.h
+StatusGateMoney,StatusMoneyAdd() or StatusMoneyPay(),menu/status_money.h
+StatusGatePartyWeapons,StatusPartyWeapons(),menu/party_records.h
+StatusGateMessageFrame,TextQueueShowNext(),menu/battle_messages.h
+StatusGateFightReset,TextQueueReset(),menu/battle_messages.h
+StatusGateSkillPercent,StatusSkillPercent(),menu/actor_growth.h
+StatusGateChestTouch,StatusChestOpen(),engine/chests.h
+StatusGateActorSetWeapon,StatusActorSetWeapon(),menu/actor_values.h
+StatusGateActorEnd,StatusEnemyBeaten(),menu/actor_death.h
+StatusGatePlaceMark,StatusPlaceMark(),menu/actor_timers.h
+EffectDoorKind0Open,EffectChaserOpen(),sprite/effects.h
+EffectDoorKind0Step,(gone: reached through the part: part->step),sprite/effects.h
+EffectDoorKind0Close,(gone: reached through the part: part->end),sprite/effects.h
+EffectDoorKind2Open,EffectKind2Open(),menu/effect_two_pictures.h
+EffectDoorKind2Step,(gone: reached through the part: part->step),sprite/effects.h
+EffectDoorKind2Close,(gone: reached through the part: part->end),sprite/effects.h
+EffectDoorKind3Open,EffectGatherOpen(),sprite/effects.h
+EffectDoorKind3Step,(gone: reached through the part: part->step),sprite/effects.h
+EffectDoorKind3Close,(gone: reached through the part: part->end),sprite/effects.h
+EffectDoorKind4Open,EffectWheelOpen(),sprite/effect_kinds.h
+EffectDoorKind4Step,(gone: reached through the part: part->step),sprite/effects.h
+EffectDoorKind4Close,(gone: reached through the part: part->end),sprite/effects.h
+EffectDoorStarOpen,EffectStarOpen(),sprite/effect_kinds.h
+EffectDoorStarStep,(gone: reached through the part: part->step),sprite/effects.h
+EffectDoorStarClose,(gone: reached through the part: part->end),sprite/effects.h
+EffectDoorKind6Open,EffectKind6Open(),sprite/effect_kinds.h
+EffectDoorKind6Step,(gone: reached through the part: part->step),sprite/effects.h
+EffectDoorKind6Close,(gone: reached through the part: part->end),sprite/effects.h
+EffectDoorSpareOpen,(gone: nothing uses it),
+EffectDoorSpareStep,(gone: nothing uses it),
+EffectDoorSpareClose,(gone: nothing uses it),
+EffectDoorMemoryTake,(gone: each part has its struct in part->own),sprite/effects.h
+EffectDoorMemoryGive,(gone: as EffectDoorMemoryTake),sprite/effects.h
+EffectDoorSpriteTake,EffectSpriteTake(),sprite/effect_sprites.h
+EffectDoorSpriteShow,EffectSpriteShow(),sprite/effect_sprites.h
+EffectDoorSpriteGive,EffectSpriteFree(),sprite/effect_sprites.h
+EffectDoorSpriteHide,EffectSpriteHide(),sprite/effect_sprites.h
+EffectDoorSpritesTake,EffectSpritesTake(),sprite/effect_sprites.h
+EffectDoorSpritesGive,EffectSpritesGive(),sprite/effect_sprites.h
+EffectDoorPieceDraw,EffectSpritePieceDraw(),sprite/effect_sprites.h
+EffectDoorPicturesOpen,EffectPicturesOpen(),sprite/effects.h
+EffectDoorActorPlace,EffectActorPlace(),sprite/effects.h
+EffectDoorSound,EffectSoundPlay(),sprite/effects.h
+EffectDoorRandomBelow,EffectRandomBelow(),sprite/effects.h
+EffectDoorSine,EffectSineTimes(),sprite/effect_angles.h
+EffectDoorCosine,EffectCosineTimes(),sprite/effect_angles.h
+EffectDoorLongSine,EffectSineTimesLong(),sprite/effect_angles.h
+EffectDoorLongCosine,EffectCosineTimesLong(),sprite/effect_angles.h
+EffectDoorRegisterTake,(gone: set picture.subtract; picture.half; picture.sum_layers),video/video.h
+EffectDoorRegisterAdd,(gone: as EffectDoorRegisterTake),video/video.h
+EffectDoorSetUp,EffectWanderersOpen(),sprite/effect_wanderers.h
+EffectDoorUpdate,EffectWanderersUpdate(),sprite/effect_wanderers.h
+SpriteDoorRunParts,EffectRun(),sprite/effects.h
+SpriteDoorRestartFirst,BootTitleFirst(),sprite/unpacker.h
+SpriteDoorRestartSecond,BootTitleSecond(),sprite/unpacker.h
+SpriteDoorBlockCopy,(gone: the converter unpacks),
+ActorDoorScriptStart,ActorScriptStart(),sprite/script_run.h
+ActorDoorScriptInterrupt,ActorScriptInterrupt(),sprite/script_run.h
+ActorDoorScriptRun,ActorScriptRun(),sprite/script_run.h
+EffectKind2CloseFar,(static: the end of the part EffectKind2Open() sets),
+EffectKind2StepFar,(static: the step of the part EffectKind2Open() sets),
+MenuStartFor,MenuStart(),menu/menu_setup.h
+StatusNothing,(gone: it returns at once),
+EventDoorStart,EventStart(u16 number),engine/events.h
+EffectDoorCastSpell,EffectCastSpell(Actor *caster),engine/effect_doors.h
+EffectDoorObjectOrder,ObjectColoursOrder(),engine/object_orders.h
+EffectDoorUnpackTiles,ObjectTilesUnpackBySet(),engine/object_tiles.h
+EffectDoorHoldAnimation,(gone: nothing uses it),
+EffectDoorScreenCall,(gone: nothing uses it),
+ScreenIconsDrawFar,ScreenIconsDraw(),engine/party_icons.h
+ScreenIconsRefreshFar,ScreenIconsSend(),engine/party_icons.h
+ScreenIconsSendFar,(gone: nothing uses it),
+TextDoorScreenUpdate,TextFrameEnd(),menu/text.h
+TextGateInit,TextInit(),menu/text.h
+TextGateTalkFrame,TextTalkFrame(),menu/text.h
+TextGateScreenUpdate,TextFrameEnd(),menu/text.h
+MenuGateTitleChoice,MenuTitleChoice(),menu/text_start.h
+SaveGateMenu,SaveMenuOpen(int map),menu/text_start.h
+MenuGateOpen,MenuRun(),menu/menu_loop.h
+TitleGateFromEvent,BootTitleSecond(),sprite/unpacker.h
+FlightTextActorStart,FlightTextActorSetUp(Actor *a),menu/text.h
+ActorDoorBigSetup,ActorSetupBigEnemies(),actor/ (actor-core)
+ActorDoorRunAll,ActorRunFrame(),actor/ (actor-core)
+ActorDoorShowOne,ActorShowOne(),actor/ (actor-core)
+ActorDoorBlank,ActorBlankTransfers(),actor/actor_vblank.h
+ActorDoorStepBetween,ActorStepBetween(),actor/ (actor-core)
+ActorDoorReset,ActorResetAll(),actor/ (actor-core)
+ActorDoorBigReload,ActorReloadBigEnemy(),actor/ (actor-core)
+ActorDoorBarHeroes,ActorBarHeroes(),actor/ (actor-core)
+ActorDoorMarkGone,ActorMarkGone(),actor/ (actor-core)

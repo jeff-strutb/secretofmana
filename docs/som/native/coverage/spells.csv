@@ -1,0 +1,139 @@
+id,name,outcome,where,note
+C8:E301,StatusAilmentsEnforce,converted,src/engine/ailment_rules.c,
+C8:E441,StatusAilmentsRise,converted,src/engine/ailment_rules.c,
+C8:E487,StatusAilmentsLowGroup,converted,src/engine/ailment_rules.c,
+C8:E4D7,StatusAilmentsShapeGroup,converted,src/engine/ailment_rules.c,
+C8:E50F,StatusAilmentsDrainGroup,converted,src/engine/ailment_rules.c,
+C8:E52F,StatusLookSetBody,converted,src/engine/ailment_looks.c,
+C8:E5F2,StatusLookNothing,merged,src/engine/ailment_looks.c StatusLookSetHeld,an empty way out
+C8:E5FB,StatusLookSetHeldFar,merged,src/engine/ailment_looks.c StatusLookSetHeld,the far way in
+C8:E5FF,StatusLookSetHeld,converted,src/engine/ailment_looks.c,
+C1:E40E,ObjectChooseAttack,converted,src/engine/attack_choice.c,"also for kinds from 84 on, which read behind the attacks of the enemies"
+C1:E4CC,ObjectChooseTarget,converted,src/engine/attack_choice.c,
+C2:B49C,EffectBeginOnTarget,converted,src/engine/effect_begin.c,
+C1:859B,EffectColoursLoad,converted,src/engine/effect_pictures.c,
+C1:85D8,EffectColoursOfEffect,converted,src/engine/effect_pictures.c,
+C1:85E4,EffectColoursOfWeapon,converted,src/engine/effect_pictures.c,
+C1:85F1,EffectPictureDigits,converted,src/engine/effect_pictures.c,
+C1:860A,EffectPictureCast,converted,src/engine/effect_pictures.c,
+C1:8634,EffectPictureGather,converted,src/engine/effect_pictures.c,
+C1:864D,EffectPictureGatherFar,merged,src/engine/effect_pictures.c EffectPictureGather,"the far way in, which also loads the colours; EffectPictureGather of the reference is gather_tiles"
+C1:8654,EffectPictureOfSpell,merged,src/engine/effect_pictures.c EffectSpellPicture and EffectPictureOpen,finds the picture; opening it is a second call
+C1:8686,EffectPictureOpen,converted,src/engine/effect_pictures.c,
+C1:86C6,EffectPictureOfItem,merged,src/engine/effect_pictures.c EffectPictureOpen,with the picture of data.item_effects
+C1:86D1,EffectSpellLookOf,merged,src/engine/effect_pictures.c EffectSpellLook,spell and level are parameters
+C1:86DA,EffectSpellLook,converted,src/engine/effect_pictures.c,
+C1:818F,EffectScriptStep,converted,src/engine/effect_script.c,Progress: likewise
+C1:81AF,EffectScriptOnTarget,converted,src/engine/effect_script.c,
+C1:8245,EffectScriptCasting,merged,src/engine/effect_script.c EffectScriptStep,
+C1:824E,EffectScriptShots,converted,src/engine/effect_script.c,
+C1:8276,EffectScriptFrame,converted,src/engine/effect_script.c,
+C1:82F6,EffectScriptOver,merged,src/engine/effect_script.c EffectScriptOrder,it hands back NULL
+C1:82F9,EffectScriptOrder,converted,src/engine/effect_script.c,
+C1:DB6B,MenuActionStart,converted,src/engine/menu_action_start.c,
+C1:DBAE,MenuActionShowWeapon,converted,src/engine/menu_action_start.c,
+C1:DBC6,MenuActionItem,merged,src/engine/menu_action_start.c MenuActionStart,the drum is beat_drum
+C1:DC38,MenuActionMagic,merged,src/engine/menu_action_start.c MenuActionStart,
+C1:DC48,MenuActionGiveItem,converted,src/engine/menu_action_start.c,
+C1:CAE7,ScreenRunEffect,dead,,"no call and no table names it, in C and in asm; MagicSpellWithoutFlight does the same steps by itself"
+C1:CB38,MenuOpenRing,converted,src/engine/menu_call.c,Progress: the menu waits in it
+C1:CB82,ScreenKeepColoursFar,merged,src/engine/menu_call.c ScreenKeepColours,the far way in
+C1:CB88,ScreenKeepColours,converted,src/engine/menu_call.c,
+C2:AFD0,PartyChangeBackAll,converted,src/engine/party_condition.c,
+C2:AFE3,PartyChangeBack,converted,src/engine/party_condition.c,
+C2:B01E,PartyClearCharge,converted,src/engine/party_condition.c,
+C2:B053,PartyHalt,converted,src/engine/party_condition.c,
+C2:B59D,PartyCanLeadAlone,converted,src/engine/party_condition.c,
+C2:B5C4,PartyCannotLead,merged,src/engine/party_condition.c PartyCanLeadAlone,the end for no
+C2:B5C5,PartyCanLeadEnd,merged,src/engine/party_condition.c PartyCanLeadAlone,the common end; it did nothing
+C2:B5C9,PartyCanLeadAiling,converted,src/engine/party_condition.c,
+C1:E2BC,ScreenHealthClearUnled,dead,,"no call and no table names it, in C and in asm; its loop never ends"
+C1:E2E5,ScreenHealthClearLine,converted,src/engine/party_health.c,
+C1:E2FE,ScreenHealthResetGauges,converted,src/engine/party_health.c,
+C1:E326,ScreenHealthShow,merged,src/engine/party_health.c ScreenHealthWrite,the wait for the vertical blank is gone: video_map_tiles may be called at any time
+C1:E335,ScreenHealthWriteFar,dead,,"no call and no table names it, in C and in asm; ScreenHealthWrite is there"
+C1:E339,ScreenHealthWrite,converted,src/engine/party_health.c,
+C1:E369,ScreenHealthWriteHero,merged,src/engine/party_health.c ScreenHealthWrite,
+C1:E390,ScreenHealthNumber,converted,src/engine/party_health.c,
+C1:E3FA,ScreenDivideByTen,engine,src/engine/party_health.c ScreenHealthNumber,a division by ten
+C0:EB06,ObjectUpdateParty,converted,src/engine/party_update.c,
+C0:EB18,ObjectUpdateHeroes,merged,src/engine/party_update.c ObjectUpdateParty,
+C0:EB35,ObjectUpdateHeroNothing,merged,src/engine/party_update.c ObjectUpdateHero,an empty way out
+C0:EB36,ObjectUpdateHero,converted,src/engine/party_update.c,
+C8:EAA3,MagicSaberEarth,converted,src/engine/spell_aid.c,
+C8:EAA8,MagicSaberWater,converted,src/engine/spell_aid.c,
+C8:EAAD,MagicSaberFire,converted,src/engine/spell_aid.c,
+C8:EAB2,MagicSaberWind,converted,src/engine/spell_aid.c,
+C8:EAB7,MagicSaberLight,converted,src/engine/spell_aid.c,
+C8:EABC,MagicSaberMoon,converted,src/engine/spell_aid.c,
+C8:EABF,MagicSaber,converted,src/engine/spell_aid.c,
+C8:EB04,MagicSpeedUp,converted,src/engine/spell_aid.c,
+C8:EB20,MagicDefenceUp,converted,src/engine/spell_aid.c,
+C8:EBB3,MagicHeal,converted,src/engine/spell_aid.c,
+C8:EC00,MagicAnalyze,converted,src/engine/spell_aid.c,
+C8:ECB5,MagicMoonBoost,converted,src/engine/spell_aid.c,
+C8:ECD1,MagicMoonEnergy,converted,src/engine/spell_aid.c,
+C8:ECEA,MagicManaFirst,converted,src/engine/spell_aid.c,
+C8:ED68,MagicManaSecond,converted,src/engine/spell_aid.c,
+C8:ED53,MagicWall,converted,src/engine/spell_aid.c,
+C8:EEB7,MagicBarrier,converted,src/engine/spell_aid.c,
+C1:8707,MagicSpellLetGo,converted,src/engine/spell_cast.c,Progress: a spell with a show of its own waits in it
+C1:8775,MagicSpellRelease,converted,src/engine/spell_cast.c,Progress: likewise
+C1:8898,MagicPlaceBeforeCaster,converted,src/engine/spell_cast.c,
+C1:88C7,MagicSpellGather,converted,src/engine/spell_cast.c,
+C1:8B82,MagicShotsPrepare,converted,src/engine/spell_cast.c,
+C1:8C96,MagicSpellWithoutFlight,converted,src/engine/spell_cast.c,
+C8:EA8B,MagicHarmPlain,converted,src/engine/spell_harm.c,
+C8:EA97,MagicSlowDown,converted,src/engine/spell_harm.c,"the same steps as MagicAilment, which it calls"
+C8:EB39,MagicHarmDefence,converted,src/engine/spell_harm.c,
+C8:EB54,MagicDrainHitPoints,converted,src/engine/spell_harm.c,
+C8:EBCA,MagicHarmAttack,converted,src/engine/spell_harm.c,
+C8:EBE5,MagicHarmAilment,converted,src/engine/spell_harm.c,
+C8:EBF4,MagicAilment,converted,src/engine/spell_harm.c,
+C8:EC3B,MagicDrainMagicPoints,converted,src/engine/spell_harm.c,
+C8:ED82,MagicHarmByHalf,converted,src/engine/spell_harm.c,
+CA:7433,StatusSpellAfford,converted,src/engine/spell_landing.c,JP only; the US form is in menu/mana_magic.c
+CA:745E,StatusSpellStrikes,converted,src/engine/spell_landing.c,JP only; the US form is in menu/mana_magic.c
+CA:74C9,StatusSpellLeave,merged,src/engine/spell_landing.c StatusSpellStrikes,JP only: an empty way out
+D0:4C82,MagicSpellReach,converted,src/engine/spell_levels.c,
+D0:4D9E,MagicSpellCast,converted,src/engine/spell_levels.c,
+D0:4DCD,MagicSkillGain,converted,src/engine/spell_levels.c,
+D0:4E6E,MagicTakeLevel,merged,src/engine/spell_levels.c MagicSpellCast,skill_place finds level and points; MagicSkillGain works on the record itself
+D0:4EAC,MagicSetSpellLevel,converted,src/engine/spell_levels.c,
+C8:EEF5,MagicLunarRandom,converted,src/engine/spell_lunar.c,its table MagicLunarEffectTable is the switch
+C8:EF2B,MagicLunarHealAll,converted,src/engine/spell_lunar.c,
+C8:EF48,MagicLunarAllUp,merged,src/engine/spell_lunar.c MagicLunarRandom,a case of its switch
+C8:EF5E,MagicLunarAllDown,merged,src/engine/spell_lunar.c MagicLunarRandom,a case of its switch
+C8:EF74,MagicLunarConfuseAll,merged,src/engine/spell_lunar.c MagicLunarRandom,a case of its switch
+C8:EF8A,MagicLunarMoogles,merged,src/engine/spell_lunar.c MagicLunarRandom,a case of its switch
+C8:EFA0,MagicLunarTinyHeroes,merged,src/engine/spell_lunar.c MagicLunarRandom,a case of its switch
+C8:EFB6,MagicLunarWeakEnemies,merged,src/engine/spell_lunar.c MagicLunarRandom,a case of its switch
+C8:EFD0,MagicLunarSenseless,merged,src/engine/spell_lunar.c MagicLunarRandom,a case of its switch
+C8:EFE6,MagicLunarMagicPoints,dead,,"outcome 8 of MagicLunarEffectTable: the draw is StatusRandomBelow(8), which is 8 * (0 to 255) / 256 and so 0 to 7; nothing else names it"
+C8:E6D4,MagicSpellWorks,converted,src/engine/spell_rules.c,its table MagicSpellEffectTable is spell_rules
+C8:E855,MagicTakeAbility,converted,src/engine/spell_rules.c,
+C8:E88E,MagicGiveAilments,converted,src/engine/spell_rules.c,
+C8:E8A0,MagicElement,converted,src/engine/spell_rules.c,
+C8:E8C0,MagicStrength,converted,src/engine/spell_rules.c,
+C8:E990,MagicDefence,converted,src/engine/spell_rules.c,
+C8:E9DF,MagicDealDamage,converted,src/engine/spell_rules.c,
+C8:EA69,MagicShareLevel,converted,src/engine/spell_rules.c,
+C1:894D,MagicTrailAim,converted,src/engine/spell_shots.c,
+C1:8952,MagicTrailPoint,converted,src/engine/spell_shots.c,
+C1:8A61,MagicTrailPrepare,converted,src/engine/spell_shots.c,
+C1:8B26,MagicTrailTurn,converted,src/engine/spell_shots.c,
+C1:8DC5,MagicShotsFly,converted,src/engine/spell_shots.c,
+C1:8DDE,MagicShotFly,converted,src/engine/spell_shots.c,
+C1:8E93,MagicShotSteer,converted,src/engine/spell_shots.c,
+C1:81F2,MagicTargetRestore,converted,src/engine/spell_target.c,
+C1:87C2,MagicTargetBegin,converted,src/engine/spell_target.c,
+C1:8D09,MagicSpellLandNext,merged,src/engine/spell_target.c MagicSpellLand,the target is a parameter
+C1:8D12,MagicSpellLand,converted,src/engine/spell_target.c,
+C1:8D80,MagicShotsMove,converted,src/engine/spell_target.c,
+C1:8DAB,MagicWeaponBack,converted,src/engine/spell_target.c,
+C1:8DBE,MagicWeaponBackNothing,merged,src/engine/spell_target.c MagicWeaponBack,an empty way out
+C1:8DBF,MagicWeaponBackMark,merged,src/engine/spell_target.c MagicWeaponBack,
+C8:E9FC,MagicCureAilments,converted,src/engine/spell_undo.c,
+C8:EB9F,MagicRemedy,converted,src/engine/spell_undo.c,
+C8:ED04,MagicRevive,converted,src/engine/spell_undo.c,
+C8:EDCB,MagicTakeOff,converted,src/engine/spell_undo.c,

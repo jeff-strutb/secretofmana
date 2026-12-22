@@ -1,0 +1,37 @@
+/* play.h: a script of buttons and conditions, played alike on the port (port.c) and on the original (box.c). One command a line, # begins
+ * a comment:
+ *   wait N                    N frames without buttons
+ *   hold B[+B...] N           buttons held for N frames
+ *   press B[+B...] [N]        held for N frames (4), then as long let go
+ *   until VAR OP VALUE [MAX]  waits until a value of the game fits; after MAX frames (3600) the play has failed
+ *   mash B VAR OP VALUE [MAX] the same, pressing the button now and then (8 frames held, 8 let go)
+ *   go DIR VAR OP VALUE [MAX] the same with a button held
+ *   put VAR VALUE             changes a value of the game; put door N goes through a door, put event N starts an event
+ *   orders HEX [HEX...]       starts an event made of these orders of the game, up to 90 bytes, two digits each; ends with 00
+ *   monkey N SEED             N frames of buttons by chance, on the port alone
+ *   shot NAME                 the picture
+ *   show VAR                  tells a value
+ *   tell NAME                 a line about the whole state of the game, to compare
+ *   again                     ends an event that still runs, and puts back the flags, the money and the party of `ready`
+ *   every N                   from here on a picture every N frames (0: none)
+ *   ready                     here a side that can keeps its state, and begins with it the next time
+ *   repeat N ... end
+ *   may WAITING...            before one of the three waits: goes on after MAX frames instead of failing
+ * Buttons: B Y SELECT START UP DOWN LEFT RIGHT A X L R. OP: = ! < > (numbers may be hexadecimal, 0x..).
+ */
+#ifndef CHECK_PLAY_H
+#define CHECK_PLAY_H
+
+/* What each side gives. Values have the original's form: numbers of actors, not places. */
+long side_get(const char *name, int index);
+void side_put(const char *name, int index, long value);
+void side_orders(const unsigned char *orders, int bytes);
+void side_shot(const char *name);
+int side_kept(void);            /* whether a state from `ready` has been taken up */
+void side_keep(void);
+
+void play_open(const char *script, const char *log);
+unsigned play_step(void);       /* before each frame: logs what there is, gives the buttons as BUTTON_ bits; ends the program at the script's end */
+extern long play_frame;
+
+#endif

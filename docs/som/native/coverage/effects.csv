@@ -1,0 +1,75 @@
+id,name,outcome,where,note
+C1:2C15,EffectStarOpenFar,merged,EffectStarOpen,door for another bank
+C1:2C19,EffectStarOpen,converted,src/sprite/spell_star.c,
+C1:2CC7,EffectStarMake,converted,src/sprite/spell_star.c,
+C1:2D34,EffectStarCloseFar,merged,EffectStarClose,door for another bank
+C1:2D38,EffectStarClose,converted,src/sprite/spell_star.c,
+C1:2D63,EffectStarDraw,converted,src/sprite/spell_star.c,
+C1:2DB0,EffectStarPlace,converted,src/sprite/spell_star.c,
+C1:2E02,EffectStarStepFar,merged,EffectStarStep,door for another bank
+C1:2E06,EffectStarStep,converted,src/sprite/spell_star.c,
+C1:386F,EffectSpritePieceDraw,converted,src/sprite/effect_sprites.c,
+C1:392B,EffectSpritesTake,converted,src/sprite/effect_sprites.c,
+C1:395B,EffectSpritesGive,converted,src/sprite/effect_sprites.c,
+C1:3D8F,EffectSpritesOpen,converted,src/sprite/effect_sprites.c,
+C1:3E7B,EffectSpritesClose,dead,,"no caller and no address of it in src/som, asm/som or config/som"
+C1:3E9C,EffectSpriteDraw,converted,src/sprite/effect_sprites.c,
+C1:3F71,EffectSpriteFindSingle,merged,EffectSpriteTake,its search
+C1:3FD0,EffectSpriteFindGroup,dead,,"groups only; both calls of EffectSpritesOpen ($0F01, $0F03) ask for single sprites"
+C1:402F,EffectSpriteTake,converted,src/sprite/effect_sprites.c,
+C1:4090,EffectSpriteHide,converted,src/sprite/effect_sprites.c,
+C1:40BE,EffectSpriteFreeOne,merged,EffectSpriteFree,the single sprite; groups are never taken
+C1:40E5,EffectSpriteFree,converted,src/sprite/effect_sprites.c,
+C1:4118,EffectSpriteShow,merged,EffectSpriteDraw,one call
+C1:412A,EffectSpriteQueueTable,engine,video_sprites,EffectRun hands g.sprites over each frame
+C1:481F,EffectWanderersOpen,converted,src/sprite/effect_wanderers.c,
+C1:4848,EffectWanderersReserve,converted,src/sprite/effect_wanderers.c,
+C1:4892,EffectWanderersUpdate,converted,src/sprite/effect_wanderers.c,
+C1:48D9,EffectSineOf,converted,src/sprite/effect_angles.c,
+C1:4923,EffectCosineOf,converted,src/sprite/effect_angles.c,
+C1:493A,EffectSineTimes,converted,src/sprite/effect_angles.c,
+C1:4993,EffectCosineTimes,converted,src/sprite/effect_angles.c,
+C1:49EC,EffectSineTimesLong,converted,src/sprite/effect_angles.c,
+C1:4AA8,EffectCosineTimesLong,converted,src/sprite/effect_angles.c,
+D3:F228,EffectWheelOpenFar,merged,EffectWheelOpen,door for another bank
+D3:F22C,EffectWheelOpen,converted,src/sprite/effect_wheel.c,
+D3:F287,EffectWheelMake,converted,src/sprite/effect_wheel.c,
+D3:F306,EffectWheelCloseFar,merged,EffectWheelClose,door for another bank
+D3:F30A,EffectWheelClose,converted,src/sprite/effect_wheel.c,
+D3:F34F,EffectWheelDrawFigure,converted,src/sprite/effect_wheel.c,
+D3:F398,EffectWheelNextPair,converted,src/sprite/effect_wheel.c,
+D3:F47C,EffectWheelDrawPair,converted,src/sprite/effect_wheel.c,
+D3:F4AF,EffectWheelStepFar,merged,EffectWheelStep,door for another bank
+D3:F4B3,EffectWheelStep,converted,src/sprite/effect_wheel.c,
+D3:F4F1,EffectWanderersMake,merged,EffectWanderersOpen,its record is fixed
+D3:F567,EffectWindPush,converted,src/sprite/effect_wanderers.c,
+D3:F5B8,EffectWindSlow,converted,src/sprite/effect_wanderers.c,
+D3:F683,EffectWandererMove,converted,src/sprite/effect_wanderers.c,
+D3:F6C9,EffectWindsChange,converted,src/sprite/effect_wanderers.c,
+D3:F747,EffectWandererSend,converted,src/sprite/effect_wanderers.c,
+D3:F79F,EffectWanderersStep,converted,src/sprite/effect_wanderers.c,
+D3:F831,EffectKind6OpenFar,merged,EffectKind6Open,door for another bank
+D3:F835,EffectKind6Open,converted,src/sprite/effect_spark.c,
+D3:F8C2,EffectSparkMake,converted,src/sprite/effect_spark.c,
+D3:F97F,EffectSparkCloseFar,merged,EffectSparkClose,door for another bank
+D3:F983,EffectSparkClose,converted,src/sprite/effect_spark.c,
+D3:F9B8,EffectSparkDrawTrail,converted,src/sprite/effect_spark.c,
+D3:FA1D,EffectSparkTurn,converted,src/sprite/effect_spark.c,
+D3:FA6F,EffectSparkSetSpeed,converted,src/sprite/effect_spark.c,
+D3:FB3F,EffectSparkLayPiece,converted,src/sprite/effect_spark.c,
+D3:FBB6,EffectSparkArrive,converted,src/sprite/effect_spark.c,
+D3:FC44,EffectSparkRun,converted,src/sprite/effect_spark.c,
+D3:FCA7,EffectSparkFlash,converted,src/sprite/effect_spark.c,
+D3:FCD3,EffectSparkFlashBack,converted,src/sprite/effect_spark.c,
+D3:FCF5,EffectSparkFinish,merged,EffectSparkStep,one state of it
+D3:FD0D,EffectSparkStepFar,merged,EffectSparkStep,door for another bank
+D3:FD11,EffectSparkStep,converted,src/sprite/effect_spark.c,
+D3:FD3F,EffectGustOpenFar,merged,EffectGustOpen,door for another bank
+D3:FD43,EffectGustOpen,converted,src/sprite/effect_gust.c,
+D3:FDBD,EffectGustMake,converted,src/sprite/effect_gust.c,
+D3:FE39,EffectGustCloseFar,merged,EffectGustClose,door for another bank
+D3:FE3D,EffectGustClose,converted,src/sprite/effect_gust.c,
+D3:FE71,EffectGustMove,converted,src/sprite/effect_gust.c,
+D3:FEFB,EffectGustSend,converted,src/sprite/effect_gust.c,
+D3:FFB9,EffectGustStepFar,merged,EffectGustStep,door for another bank
+D3:FFBD,EffectGustStep,converted,src/sprite/effect_gust.c,

@@ -1,0 +1,192 @@
+id,name,outcome,where,note
+E0:C34D,TitleBitOfNumber,engine,,a bit from its number: only the parts that are replaced use it
+E0:C365,TitleHighestBit,merged,src/title/random.c TitleRandomBelow,the loop that makes the mask
+E0:C37D,TitleMemoryFill,engine,,memory is static here
+E0:C3BF,TitleMemoryCopyUp,engine,,memory is static here
+E0:C44E,TitleMemoryCopyFar,engine,,plans are read where they lie
+E0:C4DC,TitleMemoryCopyDown,dead,,"called only by TitleSortedInsert, which nothing calls"
+E0:C8C8,TitleCopyInit,engine,,small copies in the vertical blank: values are set at once
+E0:C915,TitleCopyTake,engine,,as TitleCopyInit
+E0:C93A,TitleCopyGive,engine,,as TitleCopyInit
+E0:C95A,TitleCopyQueue,engine,,as TitleCopyInit
+E0:C985,TitleCopyRun,engine,,as TitleCopyInit
+E0:C9E5,TitleCopyRunAll,engine,,as TitleCopyInit
+E0:A1E2,TitleInterruptStart,engine,,main.c calls the part once a frame
+E0:A241,TitleInterruptStop,engine,,main.c calls the part once a frame
+E0:A266,TitleInterrupt,merged,src/title/program_start.c run_program,what is left of it
+E0:AF3C,TitleMemoryInit,engine,,memory is static here
+E0:AF59,TitleMemoryTakePages,engine,,memory is static here
+E0:B00F,TitleMemoryGivePages,engine,,memory is static here
+E0:B081,TitleMemoryTake,engine,,memory is static here
+E0:B0A1,TitleMemoryTakeFilled,engine,,memory is static here
+E0:B0D6,TitleMemoryGive,engine,,memory is static here
+E0:B0E8,TitleMemoryGiveThread,engine,,memory is static here
+E0:B129,TitleMessageInit,engine,,messages lie in the inbox of the thread they are for
+E0:B15A,TitleMessageFreePool,dead,,nothing calls it: no mention in asm/som but its own
+E0:B16F,TitleMessageGiveThread,engine,,as TitleMessageInit
+E0:B1A9,TitleMessageTake,merged,src/title/threads.c TitleMessageSend,
+E0:B1DD,TitleMessageGive,engine,,as TitleMessageInit
+E0:B20B,TitleMessageUnlink,merged,src/title/threads.c wake_up,
+E0:B23A,TitleMessageGiveList,engine,,as TitleMessageInit
+E0:B258,TitleMessageSend,converted,src/title/threads.c,
+E0:B2AB,TitleMessageSendFirst,engine,,puts back a message met by the interrupt; threads are not interrupted here
+E0:B2FB,TitleMessageWait,converted,src/title/threads.c,
+E0:A061,TitleBitsInit,engine,,the tree is in TitleBits
+E0:A07B,TitleBitsFree,engine,,the tree is in TitleBits
+E0:A090,TitleBitsMakeTree,converted,src/title/packed_bits.c,named TitleBitsOpen
+E0:A12E,TitleBitsOpen,merged,src/title/packed_bits.c TitleBitsOpen,with TitleBitsMakeTree
+E0:A14E,TitleBitsReadCode,converted,src/title/packed_bits.c,
+E0:A1A7,TitleBitsReadNumber,converted,src/title/packed_bits.c,
+E0:A4E9,TitlePadFindAdapters,engine,,there are no adapters
+E0:A573,TitlePadPort1First,engine,,input/controls.h reads the pads
+E0:A5A4,TitlePadPort1Second,engine,,input/controls.h reads the pads
+E0:A5B2,TitlePadPort1Third,engine,,input/controls.h reads the pads
+E0:A603,TitlePadPort1Fourth,engine,,input/controls.h reads the pads
+E0:A615,TitlePadPort2First,engine,,input/controls.h reads the pads
+E0:A646,TitlePadPort2Second,engine,,input/controls.h reads the pads
+E0:A654,TitlePadPort2Third,engine,,input/controls.h reads the pads
+E0:A6A5,TitlePadPort2Fourth,engine,,input/controls.h reads the pads
+E0:A6B7,TitlePadRead,engine,,input/controls.h reads the pads
+E0:A814,TitlePadAdapters,engine,,there are no adapters
+E0:A2EB,TitlePadInit,converted,src/title/pads.c,
+E0:A314,TitlePadFree,dead,,nothing calls it: no mention in asm/som but its own
+E0:A335,TitlePadTakeOne,dead,,nothing calls it: no mention in asm/som but its own
+E0:A351,TitlePadTake,converted,src/title/pads.c,
+E0:A3A5,TitlePadGive,converted,src/title/pads.c,
+E0:A3FC,TitlePadWantPressed,merged,src/title/pads.c TitlePadTake,
+E0:A45F,TitlePadWantReleased,dead,,nothing calls it: no mention in asm/som but its own
+E0:A4C2,TitlePadWatchAdapters,engine,,there are no adapters
+E0:A4D7,TitlePadWatchAdaptersEnd,engine,,there are no adapters
+E0:A6FF,TitlePadReadAll,converted,src/title/pads.c,
+E0:BB67,TitlePaletteInit,converted,src/title/palettes.c,
+E0:BB96,TitlePaletteFreeAll,dead,,nothing calls it: no mention in asm/som but its own
+E0:BBAB,TitlePaletteTake,converted,src/title/palettes.c,
+E0:BBE7,TitlePaletteGive,dead,,nothing calls it: no mention in asm/som but its own
+E0:BBFE,TitlePaletteSend,converted,src/title/palettes.c,
+E0:BC43,TitlePaletteFetch,dead,,nothing calls it: no mention in asm/som but its own
+E0:BC9A,TitlePaletteLoad,converted,src/title/palettes.c,
+E0:BD09,TitlePaletteSendPlain,dead,,nothing calls it: no mention in asm/som but its own
+E0:BD4F,TitlePaletteTurnDown,dead,,nothing calls it: no mention in asm/som but its own
+E0:BDA7,TitlePaletteTurnUp,converted,src/title/palettes.c,JP alone; nothing calls it in the US version
+E0:BE01,TitlePaletteNumber,dead,,nothing calls it: no mention in asm/som but its own
+E0:BE1F,TitlePaletteKeep,dead,,nothing calls it: no mention in asm/som but its own
+E0:BE3C,TitlePaletteRestore,dead,,nothing calls it: no mention in asm/som but its own
+E0:995C,TitleBlockRead,converted,src/title/picture_blocks.c,
+E0:9AA4,TitleBlockScale,converted,src/title/picture_blocks.c,
+E0:9AD4,TitleBlockTransform,converted,src/title/picture_blocks.c,
+E0:9D0E,TitleBlockUnpack,converted,src/title/picture_blocks.c,
+E0:9D1E,TitleTileMake,merged,src/title/picture_dots.c TitleBlockColor,the planes fall away: a tile is 64 colour numbers
+E0:9DB6,TitleSquareUnpack,converted,src/title/picture_dots.c,
+E0:9DF5,TitleSquareTints,converted,src/title/picture_dots.c,
+E0:9E3D,TitleBlockColor,converted,src/title/picture_dots.c,
+E0:9F74,TitleSquareDraw,converted,src/title/picture_dots.c,
+E0:9FA4,TitlePictureAskLine,engine,,the picture is unpacked at once; the answer only had colours and tiles sent again
+E0:A009,TitlePictureUnpack,converted,src/title/picture_dots.c,
+E0:AD75,TitleProgramInit,converted,src/title/program_start.c,
+E0:AE28,TitleProgramDone,engine,,only saves and restores registers
+E0:AF0B,TitleProgramIntro,converted,src/title/program_start.c,
+E0:AF28,TitleProgramSky,converted,src/title/program_start.c,
+E0:C25B,TitleRandomByte,converted,src/title/random.c,
+E0:C288,TitleRandomBelow,converted,src/title/random.c,
+E0:C2D9,TitleRandomSeed,converted,src/title/random.c,
+E0:BF6E,TitleRegisterInit,engine,,picture in video.h takes values at once
+E0:BFDA,TitleRegisterSetStart,merged,src/title/program_start.c start_picture,
+E0:C01E,TitleRegisterValues,engine,,as TitleRegisterInit
+E0:C030,TitleRegisterTake,engine,,as TitleRegisterInit
+E0:C077,TitleRegisterGive,dead,,nothing calls it: no mention in asm/som but its own
+E0:C097,TitleRegisterQueue,engine,,as TitleRegisterInit
+E0:C0C2,TitleRegisterCount,engine,,as TitleRegisterInit
+E0:C0FD,TitleRegisterWrite,engine,,as TitleRegisterInit
+E0:C18B,TitleRegisterKeep,engine,,as TitleRegisterInit
+E0:C583,TitleSortedFind,dead,,"called only by TitleSortedInsert, which nothing calls"
+E0:C5D1,TitleSortedInsert,dead,,nothing calls it: no mention in asm/som but its own
+E0:C621,TitleRectClip,dead,,nothing calls it: no mention in asm/som but its own
+E0:B840,TitleSpriteOrderApply,dead,,"called only by TitleSpriteOrderSort, which nothing calls"
+E0:B8CF,TitleSpriteOrderSort,dead,,nothing calls it: no mention in asm/som but its own
+E0:B42B,TitleSpriteInit,converted,src/title/sprite_records.c,
+E0:B51C,TitleSpriteFreeAll,dead,,nothing calls it: no mention in asm/som but its own
+E0:B53D,TitleSpriteDrawNow,merged,src/title/sprite_records.c TitleSpriteDraw,
+E0:B612,TitleSpriteFindFree,merged,src/title/sprite_records.c TitleSpriteTake,
+E0:B671,TitleSpriteFindFreeGroup,dead,,only for sprites taken in groups of four; both calls of TitleSpriteInit choose single ones
+E0:B6D0,TitleSpriteTake,converted,src/title/sprite_records.c,
+E0:B731,TitleSpriteHide,dead,,nothing calls it: no mention in asm/som but its own
+E0:B75F,TitleSpriteGiveOne,merged,src/title/sprite_records.c TitleSpriteGive,
+E0:B786,TitleSpriteGive,converted,src/title/sprite_records.c,
+E0:B7B9,TitleSpriteDraw,converted,src/title/sprite_records.c,
+E0:B7CB,TitleSpriteSetGroupKind,dead,,nothing calls it: no mention in asm/som but its own
+E0:B804,TitleSpriteSend,converted,src/title/sprite_records.c,
+E0:AAD7,TitleThreadGiveRecord,merged,src/title/threads.c TitleThreadBury,
+E0:AAFF,TitleThreadMake,merged,src/title/threads.c TitleThreadStart,
+E0:AB88,TitleThreadStart,converted,src/title/threads.c,
+E0:AC69,TitleThreadWake,converted,src/title/threads.c,
+E0:ACAC,TitleThreadEnd,converted,src/title/threads.c,
+E0:ACD0,TitleThreadParent,engine,,the field parent
+E0:ACE9,TitleThreadSelf,engine,,a thread is handed to its routine
+E0:AD02,TitleThreadFind,engine,,threads are known by pointer
+E0:AD41,TitleThreadOwnDirectPage,engine,,a register of the console
+E0:AD4B,TitleThreadOwnMemory,dead,,nothing calls it: no mention in asm/som but its own
+E0:AD60,TitleThreadOwnTimer,dead,,nothing calls it: no mention in asm/som but its own
+E0:ABAD,TitleThreadWaitMessage,converted,src/title/threads.c,named TitleThreadWaitRest
+E0:ABE7,TitleThreadWait,converted,src/title/threads.c,
+E0:AC3F,TitleThreadWaitTail,engine,,pulls registers back
+E0:AC44,TitleThreadGiveWay,engine,,the interrupt taking the turn from a running thread; here each runs until it sleeps
+E0:AE37,TitleAdapterPause,engine,,"there are no adapters, so it never pauses"
+E0:AEC4,TitleWaitOrButton,merged,src/title/threads.c TitleThreadWait,and TitleThreadWaitRest for 0 frames; got.kind says what ended the wait
+E0:A826,TitleThreadInit,converted,src/title/threads.c,
+E0:A87A,TitleThreadFree,dead,,nothing calls it: no mention in asm/som but its own
+E0:A88F,TitleThreadRunAll,converted,src/title/threads.c,
+E0:A8BE,TitleThreadLast,merged,src/title/threads.c TitleThreadRunAll,
+E0:A8D6,TitleThreadMakeReady,converted,src/title/threads.c,
+E0:A90D,TitleThreadSwitchFar,dead,,nothing calls it: no mention in asm/som but its own
+E0:A911,TitleThreadSwitch,merged,src/title/threads.c go_to_sleep,
+E0:A948,TitleThreadRunNext,merged,src/title/threads.c TitleThreadRunAll,
+E0:A961,TitleThreadGoOn,converted,src/title/threads.c,
+E0:A9C7,TitleThreadBury,converted,src/title/threads.c,
+E0:AA22,TitleThreadFinished,converted,src/title/threads.c,
+E0:AA42,TitleThreadFillStack,engine,,threads have no stacks
+E0:AA77,TitleThreadTakeStack,merged,src/title/threads.c TitleThreadStart,
+E0:8000,TitleTilesInit,engine,,tiles go to a set of video.h by number
+E0:801A,TitleTilesFreeAll,dead,,nothing calls it: no mention in asm/som but its own
+E0:805F,TitleTilesOfGroup,engine,,tiles go to a set of video.h by number
+E0:809B,TitleTilesOpen,engine,,tiles go to a set of video.h by number
+E0:81AA,TitleTilesClose,engine,,tiles go to a set of video.h by number
+E0:81D6,TitleTileTake,engine,,tiles go to a set of video.h by number
+E0:8277,TitleTileGive,dead,,nothing calls it: no mention in asm/som but its own
+E0:82D4,TitleTileSend,engine,,tiles go to a set of video.h by number
+E0:C6B1,TitleTilemapInit,engine,,maps go to video_map
+E0:C6CB,TitleTilemapFreeAll,dead,,nothing calls it: no mention in asm/som but its own
+E0:C710,TitleTilemapOfLayer,engine,,maps go to video_map
+E0:C73B,TitleTilemapOfBuffer,engine,,maps go to video_map
+E0:C76D,TitleTilemapOpen,engine,,maps go to video_map
+E0:C826,TitleTilemapClose,engine,,maps go to video_map
+E0:C858,TitleTilemapLayerBuffer,dead,,nothing calls it: no mention in asm/som but its own
+E0:C870,TitleTilemapSend,engine,,maps go to video_map
+E0:CB57,TitleTimerInit,engine,,the timer is part of the thread
+E0:CB71,TitleTimerFreeTable,dead,,nothing calls it: no mention in asm/som but its own
+E0:CB86,TitleTimerTake,engine,,the timer is part of the thread
+E0:CBCA,TitleTimerGive,engine,,only TitleAdapterPause takes a second one
+E0:CBDC,TitleTimerGiveThread,engine,,the timer is part of the thread
+E0:CC16,TitleTimerSet,merged,src/title/threads.c TitleThreadWait,
+E0:CC43,TitleTimerStop,merged,src/title/threads.c wake_up,
+E0:CC57,TitleTimerResume,merged,src/title/threads.c TitleThreadWaitRest,
+E0:CC78,TitleTimerStopAgain,dead,,nothing calls it: no mention in asm/som but its own
+E0:CC8C,TitleTimerRunOut,merged,src/title/threads.c TitleTimersCount,
+E0:CCB7,TitleTimerCountEarly,merged,src/title/threads.c TitleTimersCount,
+E0:CD05,TitleTimerCountRest,merged,src/title/threads.c TitleTimersCount,
+E0:9164,TitleTransferSend,engine,,"video.h takes tiles, maps and colours at once"
+E0:9193,TitleTransferRelease,engine,,"video.h takes tiles, maps and colours at once"
+E0:91A2,TitleTransferSendNow,engine,,"video.h takes tiles, maps and colours at once"
+E0:91B8,TitleTransferRunQueue,engine,,"video.h takes tiles, maps and colours at once"
+E0:92E9,TitleTransferClearSent,engine,,"video.h takes tiles, maps and colours at once"
+E0:8F08,TitleTransferInit,engine,,"video.h takes tiles, maps and colours at once"
+E0:8F44,TitleTransferFreeAll,dead,,nothing calls it: no mention in asm/som but its own
+E0:8F65,TitleTransferTakeCounter,dead,,nothing calls it: no mention in asm/som but its own
+E0:8F8F,TitleTransferTakeChannel,engine,,"video.h takes tiles, maps and colours at once"
+E0:8FC7,TitleTransferTake,engine,,"video.h takes tiles, maps and colours at once"
+E0:9066,TitleTransferGive,engine,,"video.h takes tiles, maps and colours at once"
+E0:90DA,TitleTransferAsk,engine,,"video.h takes tiles, maps and colours at once"
+E0:D5C4,TitleVramInit,engine,,places in video memory: video.h has named sets
+E0:D5DE,TitleVramFreeMap,dead,,nothing calls it: no mention in asm/som but its own
+E0:D5F3,TitleVramTake,engine,,places in video memory: video.h has named sets
+E0:D678,TitleVramGive,engine,,places in video memory: video.h has named sets
+E0:D6B3,TitleVramOwner,engine,,places in video memory: video.h has named sets

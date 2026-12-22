@@ -25,11 +25,14 @@ SOURCES = os.path.join(rom.ROOT, 'src', 'som', 'sound', 'driver')
 WORK = os.path.join(spcmap.BUILD, 'equiv')
 PLANTS = [('voices.c', 'pan = pan > 0xFF ? pan : 0;', 'pan = pan > 0xFF ? pan : 1;'),
           ('tracks.c', 'peek_over(3);', 'peek_over(2);'),
-          ('effects.c', 'ALL_BUT_ONE = 0xFE,', 'ALL_BUT_ONE = 0xFF,')]
+          ('effects.c', 'ALL_BUT_ONE = 0xFE,', 'ALL_BUT_ONE = 0xFF,'),
+          ('sound_fades.c', '(void)increase(zTemp);', '(void)decrease(zTemp);')]
 PROCESSES = 4
-# Code that no state can reach, and why.
-_STEP = 'a fade over at most 240 steps moves by at least 256/240, so the test for a step of 0 never holds'
-DEAD = {0x1051: (2, _STEP), 0x10AB: (2, _STEP), 0x110A: (2, _STEP)}
+# Code behind a test that never holds in the game: address -> bytes, the test's own
+# address and the word it looks at. A fade over at most 240 steps moves by at least
+# 256/240, so its step is never 0; the check sets it to 0 there, on both sides, to run
+# the code behind the test.
+SET = {0x1051: (2, 0x104D, 'zTemp'), 0x10AB: (2, 0x10A7, 'zTemp'), 0x110A: (2, 0x1106, 'zTemp')}
 ENDS = {'': 0, 'main': 'END_MAIN', 'block': 'END_BLOCK', 'never': 0}
 
 
@@ -88,7 +91,8 @@ def build(m, plant=None):
                 raise SystemExit('spcequiv.py: nothing to plant in %s' % plant[0])
             s = s.replace(plant[1], plant[2])
         open(os.path.join(WORK, os.path.basename(f)), 'w').write(s)
-    open(os.path.join(WORK, 'runner.c'), 'w').write(spccore.SOURCE.replace('@ENTRIES@', entries(m)).replace('@ROUTINES@', glue(m)))
+    open(os.path.join(WORK, 'runner.c'), 'w').write(spccore.SOURCE.replace('@ENTRIES@', entries(m)).replace('@ROUTINES@', glue(m))
+        .replace('@SETS@', ', '.join('{ 0x%04X, %s }' % (at, word) for _, at, word in SET.values())))
     open(os.path.join(WORK, 'driver.bin'), 'wb').write(m.bytes)
     exe = os.path.join(WORK, 'runner')
     p = subprocess.run(['cc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Wno-unused-parameter', '-I', WORK, '-o', exe]
@@ -153,12 +157,8 @@ def main(argv):
                 bytes_of[l[:4], a] = bytes_of.get((l[:4], a), 0) | int(v or 1)
     unrun = [a for a in range(spcmap.IMAGE, m.code_end) if ('RAN ', a) not in bytes_of]
     code = sum(r['size'] for r in m.routines)
-    dead = [a for a in unrun if any(d <= a < d + n for d, (n, _) in DEAD.items())]
-    unrun = [a for a in unrun if a not in dead]
-    if dead:
-        for d, (n, why) in DEAD.items():
-            if d in dead:
-                print('code no state can run: $%04X, %d bytes in %s: %s' % (d, n, m.owner(d)['name'], why))
+    print('run only with a value set to 0 before a test: ' + ', '.join(
+        '$%04X in %s (%d bytes)' % (a, m.owner(a)['name'], n) for a, (n, _, _) in SET.items()))
     if unrun:
         print('code bytes never run in a passing state: ' + ' '.join('$%04X' % a for a in unrun))
     for (kind, a), v in sorted(bytes_of.items()):
@@ -172,7 +172,7 @@ def main(argv):
     if os.path.exists(path):
         asm = json.load(open(path))
     json.dump({'routines': len(m.routines), 'routines_ok': ok, 'code_bytes': code, 'code_bytes_ok': code_ok,
-               'code_bytes_dead': len(dead), 'failed': failed, 'asm_bytes': asm['asm_bytes'], 'asm_diff': asm['asm_diff']},
+               'code_bytes_set': sum(n for n, _, _ in SET.values()), 'failed': failed, 'asm_bytes': asm['asm_bytes'], 'asm_diff': asm['asm_diff']},
               open(os.path.join(spcmap.BUILD, 'equiv.json'), 'w'), indent=1)
     return 1 if failed or bad_map or unrun else 0
 

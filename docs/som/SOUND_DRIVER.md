@@ -283,7 +283,8 @@ delay are waited out, so that no old echo is heard at the wrong place.
   of passes back, not even a new song.
 - `SetPitchScale` raises the command's own byte by one, which nothing reads.
 - `SetMusicVolume`, `SetTempoScale` and `SetPitchScale` test for a step of 0, which their
-  times cannot give. The six bytes behind these tests never run.
+  times cannot give. The six bytes behind these tests never run in the game; the check
+  runs them by setting the step to 0 just before the test, on both sides.
 - `WorkOutPitch` tests for a negative octave that cannot come out of its division, and
   `StepTrack` tests twice whether an effect has the voice.
 

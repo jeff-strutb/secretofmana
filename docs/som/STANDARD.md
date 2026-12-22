@@ -185,6 +185,10 @@ part of the result.
   shows, a stack the routine itself wrecks. Seven routines whose data the game
   always keeps within bounds get states within those bounds (`limits()` in
   `tools/som/equiv/host.c` names each and says why).
+- Code behind a test that never holds in the game is run all the same, in the sound
+  driver: the value the test looks at is set just before it, in both memories at the
+  same access, and what follows is compared like the rest. That is six bytes, in the
+  three fades the S-CPU starts (`SET` in `tools/som/spcequiv.py`).
 - One byte of a stack frame is read by the original before it is ever set: the
   high byte of the first distance in the title's color search. It is whatever
   the stack held there, an interrupt's push included. The C takes 0, and the

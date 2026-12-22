@@ -10,6 +10,11 @@ rd8 and wr8 must be the log's next entry with the same address and the same
 value. At the end the two memories, the DSP, the registers a caller may
 rely on and the way the routine ended must agree as well.
 
+A test that never holds in the game is made to hold in one state of eight:
+just before it the value it looks at is set to 0 in both memories, at the
+same access (SET in spcequiv.py), so the code behind it runs on both sides
+and is compared like the rest.
+
 Not compared: opcode and operand fetches, the processor's idle reads (the
 one a store makes of its own target included), and the stack, $0180 to
 $01FF, which C keeps elsewhere.
@@ -657,8 +662,25 @@ static void make_state(const Routine *r, int k)
 }
 
 /* ------------------------------------------------------------ the runner */
-static jmp_buf out_of_c;
+/* The tests made to hold: before the one at pc, the word at this address becomes 0. */
+static const struct { u16 pc, word; } SETS[] = { @SETS@ };
+static bool setting;            /* in this state */
+static int set_at;              /* the access before which it was done, or -1 */
+static u16 set_word;
+
+static void set_original(void)
+{
+    for (unsigned i = 0; i < sizeof SETS / sizeof *SETS; i++)
+        if (cpu.pc == SETS[i].pc) {
+            set_word = SETS[i].word;
+            put16(original.ram, set_word, 0);
+            set_at = logged;
+        }
+}
 static int compared;
+static void set_compiled(void) { if (compared == set_at) put16(compiled.ram, set_word, 0); }
+
+static jmp_buf out_of_c;
 static bool differs;
 static char why[256];
 
@@ -682,8 +704,8 @@ static void account(bool write, u16 a, u8 v)
     if (compared >= logged || log_of[compared] != ENTRY(write, a, v)) unlike(write, a, v);
     compared++;
 }
-u8 rd8(u16 a) { u8 v = machine_read(&compiled, a); account(false, a, v); return v; }
-void wr8(u16 a, u8 v) { account(true, a, v); machine_write(&compiled, a, v); }
+u8 rd8(u16 a) { set_compiled(); u8 v = machine_read(&compiled, a); account(false, a, v); return v; }
+void wr8(u16 a, u8 v) { set_compiled(); account(true, a, v); machine_write(&compiled, a, v); }
 
 static int run_original(const Routine *r)
 {
@@ -692,6 +714,7 @@ static int run_original(const Routine *r)
     cpu = entry;
     logged = 0;
     insane = false;
+    set_at = -1;
     if (!r->infinite) {
         push(RETURN_2 >> 8); push(RETURN_2 & 0xFF);
         push(RETURN_1 >> 8); push(RETURN_1 & 0xFF);
@@ -706,6 +729,7 @@ static int run_original(const Routine *r)
             if (cpu.pc == ReceiveTransferAt && r->ends == END_BLOCK) return END_BLOCK;
         }
         if (++steps > 4000000) return END_LOST;
+        if (setting && set_at < 0) set_original();       /* once in a run */
         step();
     }
 }
@@ -746,6 +770,7 @@ int main(int argc, char **argv)
             static u8 kept_cover[0x10000], kept_branch[0x10000];
 
             make_state(r, k);
+            setting = k % 8 == 7;
             tried++;
             memcpy(kept_cover + IMAGE, covered + IMAGE, CODE_END - IMAGE);
             memcpy(kept_branch + IMAGE, branch_seen + IMAGE, CODE_END - IMAGE);

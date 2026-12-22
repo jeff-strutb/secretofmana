@@ -1,7 +1,7 @@
 /* bag_add.c: putting a thing into the party's bags. */
 #include "menu/bag_add.h"
 
-static u8 *refusal = &g.event_flags[FLAG_PACK_OR_MONEY_REFUSAL];
+static u8 *const refusal = &g.event_flags[FLAG_PACK_OR_MONEY_REFUSAL];
 
 /* One of the rows of armour: the thing goes into its first free place. */
 static void add_armour(int thing, int wearer)

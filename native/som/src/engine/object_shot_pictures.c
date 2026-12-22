@@ -3,10 +3,10 @@
 
 enum { RING = 16 };                     /* a trail's pictures begin at these places in turn */
 
-Piece shot_pieces[EFFECT_ACTORS][SHOT_PIECES];
+KEEP Piece shot_pieces[EFFECT_ACTORS][SHOT_PIECES];
 
 /* The tiles of a trail's three pictures, four for each of their pieces. */
-static TileRef kept_tiles[EFFECT_ACTORS][SHOT_PIECES * 4];
+static KEEP TileRef kept_tiles[EFFECT_ACTORS][SHOT_PIECES * 4];
 
 void MagicTrailTilesEmpty(Actor *a)
 {

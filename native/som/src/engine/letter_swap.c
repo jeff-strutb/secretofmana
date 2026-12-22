@@ -29,8 +29,8 @@ Progress ScreenSwapLetters(void)
 {
     enum { BEGIN, WAITS };
     enum { CHANGES = 1, CHANGES_BACK = CHANGES + 64 + 1 };
-    static Step step;
-    static int frames;
+    static KEEP Step step;
+    static KEEP int frames;
 
     switch (step_at(&step)) {
     case BEGIN:

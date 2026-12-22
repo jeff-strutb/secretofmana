@@ -19,7 +19,7 @@ enum { KINDS = 15, OWN_ENDS = COUNT(((EnemyKind *)0)->end_routines) };
  */
 Actor *EnemyMakeFromDescription(int number)
 {
-    static ActorTest own_ends[KINDS][OWN_ENDS];
+    static KEEP ActorTest own_ends[KINDS][OWN_ENDS];
     const EnemyKind *kind = (const EnemyKind *)data_at(SET_ENEMY_KINDS, data.enemy_descriptions[number]);
     Actor *a = ActorMake(EnemyUpdate, kind->look);
 

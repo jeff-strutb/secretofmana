@@ -17,7 +17,7 @@ nshvc_game(somcheck SOURCES ${game_sources} port.c play.c TITLE "Secret of Mana,
 target_include_directories(somcheck PRIVATE ${game}/src .)
 target_compile_definitions(somcheck PRIVATE JP=$<BOOL:${SOM_JP}>)
 if(FAST)
-    target_compile_options(somcheck PRIVATE -std=gnu11 -Wall -Wextra -g -fno-vectorize)      # as native/som/CMakeLists.txt
+    target_compile_options(somcheck PRIVATE -std=gnu11 -Wall -Wextra -g $<$<C_COMPILER_ID:Clang,AppleClang>:-fno-vectorize>)      # as native/som/CMakeLists.txt
 else()
     target_compile_options(somcheck PRIVATE -std=gnu11 -Wall -Wextra -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined
                            -fno-sanitize-recover=undefined)

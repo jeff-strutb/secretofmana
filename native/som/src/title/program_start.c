@@ -59,7 +59,7 @@ static void TitleProgramInit(const TitlePlan *plan)
 static Progress run_program(const TitlePlan *plan)
 {
     enum { BEGIN, RUNS };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case BEGIN:

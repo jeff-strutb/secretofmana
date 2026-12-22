@@ -13,7 +13,7 @@ typedef enum Trade { TRADE_BUY, TRADE_SELL, TRADE_FORGE } Trade;
 static EventGoes trade(Trade what, int shop, int order_bytes)
 {
     enum { BEGIN, RING };
-    static Step step;
+    static KEEP Step step;
     bool upper_palettes = !g.object_palettes_swapped;
     Progress ring = DONE;
 

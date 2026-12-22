@@ -25,13 +25,13 @@ enum { ALL_ROUND = BUTTON_A | BUTTON_B | BUTTON_X | BUTTON_Y };
 enum { SHOULDERS_EXCHANGED = 0x03, PAIRS = 6, SETTINGS = 24 };
 
 /* the setups while one of the two screens is open, and as they were when it opened */
-static u8 setups[PLAYERS], setups_before[PLAYERS];
+static KEEP u8 setups[PLAYERS], setups_before[PLAYERS];
 
 typedef struct ButtonOrders { u8 of[ROUND_BUTTONS]; } ButtonOrders;
-static ButtonOrders orders_shown;
-static ButtonOrders orders_wanted;      /* the same but that no two buttons have one order */
-static ButtonOrders orders_before;      /* as they were when a button was taken */
-static int button_taken;                /* the round button that was held first; NO_BUTTON */
+static KEEP ButtonOrders orders_shown;
+static KEEP ButtonOrders orders_wanted; /* the same but that no two buttons have one order */
+static KEEP ButtonOrders orders_before; /* as they were when a button was taken */
+static KEEP int button_taken;           /* the round button that was held first; NO_BUTTON */
 
 /* ---- the orders of the four buttons ---- */
 

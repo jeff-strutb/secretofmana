@@ -10,7 +10,7 @@ enum { GAP_MOST = 128, GAP_NEAR = 24, GAP_BESIDE = 8, GAP_TOUCH = 3 };
 enum { BODIES_DOWN = 8, BODIES_ACROSS = 10, BODIES_PER_SIZE = 4 };
 
 /* The event this frame will start. The first that is asked for wins. */
-static struct {
+static KEEP struct {
     bool wanted;
     int number;
     Actor *hero;

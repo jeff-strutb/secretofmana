@@ -26,7 +26,7 @@ void EffectShowNumber(Actor *a, u16 number, u8 colours)
 Progress EffectCastSpell(Actor *caster)
 {
     enum { BEGIN, LETS_GO };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         MagicSpellGather(caster);

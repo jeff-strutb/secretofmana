@@ -9,7 +9,7 @@
 
 enum {
     ORDER_SONG = 0x01, ORDER_EFFECT = 0x02, ORDER_READY = 0x70, ORDER_VOLUME = 0x80,
-    ORDER_STOP_ALL = 0xF0, ORDER_STOP_MUSIC = 0xF1,
+    ORDER_STOP_ALL = 0xF0, ORDER_STOP_MUSIC = 0xF1, ORDER_HOLD = 0xF6, ORDER_GO_ON = 0xF7,
 
     START_AGAIN = 0x0F,                 /* of an effect's second byte */
     NO_SONG = -1
@@ -21,9 +21,9 @@ enum {
     SOUND_OPEN = 0x2A, SOUND_COME_IN = 0x2B, SOUND_TRADE = 0x2C, SOUND_END_IN = 0x4B, SOUND_MARK_ENEMY = 0xA3
 };
 
-static int song_now = NO_SONG;
-static u8 song_now_echo;
-static u8 last_third;                   /* the third byte of the last order that had one, for sound_send_short() */
+static KEEP int song_now = NO_SONG;
+static KEEP u8 song_now_echo;
+static KEEP u8 last_third;              /* the third byte of the last order that had one, for sound_send_short() */
 
 static void send(u8 order, u8 first, u8 second, u8 third)
 {
@@ -179,3 +179,5 @@ void ShopRingSoundTrade(void) { ring_sound(SOUND_TRADE); }
 void RingSoundEndIn(void) { ring_sound(SOUND_END_IN); }
 void RingSoundEndOut(void) { ring_sound(SOUND_END_OUT); }
 void RingSoundEnemyMarked(void) { ring_sound(SOUND_MARK_ENEMY); }
+
+void sound_hold(bool hold) { send(hold ? ORDER_HOLD : ORDER_GO_ON, 0, 0, 0); }

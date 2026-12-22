@@ -150,6 +150,8 @@ void controls_read(const struct nshvc_input *in)
     char path[1024];
 
     (void)in;
+    if (nshvc_ahead())          /* the script goes on with the real updates; until then the same buttons are held */
+        return;
     if (!open) {
         open = true;
         signal(SIGABRT, tell_actors);
@@ -162,3 +164,12 @@ void controls_read(const struct nshvc_input *in)
 
 u16 controls_held(int player) { return player == 0 ? (u16)now : 0; }
 bool controls_connected(int player) { return player == 0; }
+bool controls_direction_returns(int player) { (void)player; return false; }
+
+/* for the pause menu, which a script does not open */
+int controls_controller(int player) { (void)player; return -1; }
+u16 controls_on_controller(int player) { (void)player; return 0; }
+u16 controls_pressed_on_controller(int player) { (void)player; return 0; }
+bool controls_last_by_keyboard(void) { return true; }
+void controls_let_go_first(void) {}
+void controls_start_while_held(int player) { (void)player; }

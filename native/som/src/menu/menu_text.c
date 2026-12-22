@@ -260,7 +260,7 @@ void MenuDrawScreen(void)
 void TextMakeMemberName(void)
 {
     enum { FIRST_TILE = JP ? 0x68 : 0x6C, TILES = 24 };
-    static u8 name[] = { TEXT_PERSON_NAME, 0, 0 };
+    static KEEP u8 name[] = { TEXT_PERSON_NAME, 0, 0 };
 
     name[1] = g.menu_character;
     MenuTextBegin(name);

@@ -13,7 +13,7 @@ typedef struct HeroPicture {
     int count;
     Piece pieces[ROOM_PIECES];
 } HeroPicture;
-static HeroPicture hero_pictures[ROUNDS][HEROES];
+static KEEP HeroPicture hero_pictures[ROUNDS][HEROES];
 
 /* ---- drawing ---- */
 

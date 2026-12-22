@@ -21,8 +21,8 @@ typedef struct GroundLines {
 
 /* The original fills two sets in turn, and the lines of each last until it is filled again. That shows in two places: see
    FlightGroundShowLines and lay_lines. The set shown last outlives a flight. */
-static GroundLines sets[2];
-static bool second_shown;
+static KEEP GroundLines sets[2];
+static KEEP bool second_shown;
 
 void FlightGroundForget(void)
 {

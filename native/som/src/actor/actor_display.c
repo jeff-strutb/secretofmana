@@ -6,10 +6,10 @@
 #include "actor/actor_vblank.h"
 #include "video/view.h"
 
-static bool has_layer;                  /* somebody is drawn as the second layer */
-static s16 layer_across, layer_down;    /* and the scroll that shows him, also where the original puts him aside */
+static KEEP bool has_layer;             /* somebody is drawn as the second layer */
+static KEEP s16 layer_across, layer_down;    /* and the scroll that shows him, also where the original puts him aside */
 
-static enum { NOTHING_NEW, NEW_LAYER, NEW_TURNING_LAYER } layer_news;
+static KEEP enum { NOTHING_NEW, NEW_LAYER, NEW_TURNING_LAYER } layer_news;
 
 void ActorLayerChanged(bool turning) { layer_news = turning ? NEW_TURNING_LAYER : NEW_LAYER; }
 

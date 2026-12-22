@@ -15,5 +15,7 @@
 void ScreenReadPads(void);
 /* The same in a flight and on the map of the world: the player who leads the party gets the first player's place. */
 void FlightReadPads(void);
+/* The button of the pad that does what `button` does by itself, in the setup a player has chosen in the menu. */
+u16 pad_button_for(int player, u16 button);
 
 #endif

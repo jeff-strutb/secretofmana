@@ -18,9 +18,9 @@ enum {
     BLOCKS = 128                /* of g.actor_sheet */
 };
 
-static u8 block_slots[BLOCKS];          /* the slot each block was given last */
-int actor_blocks_sent;
-static u8 first_end, second_end;        /* behind the last slot in use, of those from 0 on and of those from 48 on */
+static KEEP u8 block_slots[BLOCKS];     /* the slot each block was given last */
+KEEP int actor_blocks_sent;
+static KEEP u8 first_end, second_end;   /* behind the last slot in use, of those from 0 on and of those from 48 on */
 
 /*
  * @routine C2:0E6A ActorCopyLineTable

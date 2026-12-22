@@ -12,7 +12,7 @@ typedef struct Hop {
     int speed;                          /* upwards, in eighths of a dot */
 } Hop;
 
-static Hop hops[2];
+static KEEP Hop hops[2];
 
 /*
  * @routine D0:DD8F RingSwapFrom
@@ -100,7 +100,7 @@ static bool move_both(void)
 Progress RingSwapFly(void)
 {
     enum { BEGIN, HOP, LANDED };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         if (g.menu_action != ACTION_WEAPONS || !ring.swaps)

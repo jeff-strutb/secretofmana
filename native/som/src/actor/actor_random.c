@@ -8,7 +8,7 @@
 
 enum { RING_SIZE = 55, RING_APART = 31 };
 
-static struct {
+static KEEP struct {
     u8 bytes[RING_SIZE];
     u8 first, second;           /* two places in it */
 } ring;

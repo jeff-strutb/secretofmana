@@ -45,4 +45,5 @@ cmake -S native/som -B native/som/build/macos-jp -G Ninja -DCMAKE_BUILD_TYPE=Rel
 `native/checks` holds the tools that play one script on the port and on the original and take the same pictures of both; the commands are
 in `play.h`. They are no part of the game.
 
-The game has no code of its own for any platform; hosts and renderers are the engine's.
+The game needs nativeshvc 6.28 or later, for running ahead ([RUNAHEAD.md](RUNAHEAD.md)). It has no code of its own for any platform but the
+names linkers give a section's ends (`src/system/kept.c`); hosts and renderers are the engine's.

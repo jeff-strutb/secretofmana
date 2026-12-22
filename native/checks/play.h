@@ -17,6 +17,8 @@
  *   ready                     here a side that can keeps its state, and begins with it the next time
  *   repeat N ... end
  *   may WAITING...            before one of the three waits: goes on after MAX frames instead of failing
+ * The game runs ahead for its pictures (docs/som/native/RUNAHEAD.md); to compare them with the original's, play with --ahead 0. The checks of
+ * addresses also need it, or ASAN_OPTIONS=replace_intrin=0: the engine copies the game's variables together with what lies between them.
  * Buttons: B Y SELECT START UP DOWN LEFT RIGHT A X L R. OP: = ! < > (numbers may be hexadecimal, 0x..).
  */
 #ifndef CHECK_PLAY_H

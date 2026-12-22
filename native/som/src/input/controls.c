@@ -2,25 +2,10 @@
    controller each. */
 #include "input/controls.h"
 
+#include "input/bindings.h"
 #include "nshvc/nshvc.h"
 
-enum { CONTROLLERS = 8, KEY_RIGHT_SHIFT = 0xA1 };
-
-/* The console's buttons on the keyboard, and on a controller by their places. */
-static const struct { u16 button; u8 key; u16 on_controller; } bindings[] = {
-    { BUTTON_B, 'Z', NSHVC_CTL_SOUTH },
-    { BUTTON_Y, 'A', NSHVC_CTL_WEST },
-    { BUTTON_SELECT, 0x10 /* shift */, NSHVC_CTL_BACK },
-    { BUTTON_START, 0x0D /* return */, NSHVC_CTL_MENU },
-    { BUTTON_UP, 0x26, NSHVC_CTL_UP },
-    { BUTTON_DOWN, 0x28, NSHVC_CTL_DOWN },
-    { BUTTON_LEFT, 0x25, NSHVC_CTL_LEFT },
-    { BUTTON_RIGHT, 0x27, NSHVC_CTL_RIGHT },
-    { BUTTON_A, 'X', NSHVC_CTL_EAST },
-    { BUTTON_X, 'S', NSHVC_CTL_NORTH },
-    { BUTTON_L, 'Q', NSHVC_CTL_LB },
-    { BUTTON_R, 'W', NSHVC_CTL_RB }
-};
+enum { CONTROLLERS = 8, KEY_SHIFT = 0x10, KEY_RIGHT_SHIFT = 0xA1 };
 
 /* What every_press() remembers of one device from one update to the next. */
 typedef struct Presses {
@@ -32,14 +17,18 @@ typedef struct Presses {
 typedef struct Seat {
     int controller;             /* -1: none */
     u32 connection;             /* the engine's count of what was connected there */
-    u16 stick;                  /* the directions the stick is held in */
-    u16 at_rest;                /* what it held when it was connected; counts for nothing until it is let go */
+    /* NSHVC_CTL_ bits, the directions of the stick as those of the cross */
+    u16 buttons, pressed, stick;
+    u16 buttons_at_rest, stick_at_rest;     /* what it held when it was connected; counts for nothing until it is let go */
+    bool menu_is_start;         /* the menu button it holds is Start, until it is let go */
     Presses presses;
 } Seat;
-static Seat seats[PLAYERS] = { { .controller = -1 }, { .controller = -1 }, { .controller = -1 } };
-static u16 held[PLAYERS];
-static u16 both_held[PLAYERS];      /* the directions held before one of two opposites was left out */
-static bool returns[PLAYERS];
+static KEEP Seat seats[PLAYERS] = { { .controller = -1 }, { .controller = -1 }, { .controller = -1 } };
+static KEEP u16 held[PLAYERS];
+static KEEP u16 both_held[PLAYERS]; /* the directions held before one of two opposites was left out */
+static KEEP bool returns[PLAYERS];
+static KEEP u16 let_go_first[PLAYERS];   /* what counts for nothing until it is let go */
+static KEEP bool last_by_keyboard = true;
 
 static bool still_there(const nshvc_input *in, const Seat *seat)
 {
@@ -57,18 +46,19 @@ static bool has_seat(int controller)
 /* A direction of the stick begins half way over and ends a third of the way back, so that it does not flicker there. */
 static bool stick_goes(float value, bool before) { return value > (before ? 0.35f : 0.5f); }
 
+/* As the directions of the controller's cross. */
 static u16 stick_directions(float x, float y, u16 before)
 {
     u16 now = 0;
 
-    if (stick_goes(-x, before & BUTTON_LEFT))
-        now |= BUTTON_LEFT;
-    if (stick_goes(x, before & BUTTON_RIGHT))
-        now |= BUTTON_RIGHT;
-    if (stick_goes(-y, before & BUTTON_UP))
-        now |= BUTTON_UP;
-    if (stick_goes(y, before & BUTTON_DOWN))
-        now |= BUTTON_DOWN;
+    if (stick_goes(-x, before & NSHVC_CTL_LEFT))
+        now |= NSHVC_CTL_LEFT;
+    if (stick_goes(x, before & NSHVC_CTL_RIGHT))
+        now |= NSHVC_CTL_RIGHT;
+    if (stick_goes(-y, before & NSHVC_CTL_UP))
+        now |= NSHVC_CTL_UP;
+    if (stick_goes(y, before & NSHVC_CTL_DOWN))
+        now |= NSHVC_CTL_DOWN;
     return now;
 }
 
@@ -86,22 +76,43 @@ static u16 every_press(u16 down, u16 pressed, Presses *presses)
     return presses->before;
 }
 
-static u16 on_controller(u16 buttons)
+static void read_controller(const nshvc_input *in, Seat *seat)
+{
+    seat->pressed = in->controller[seat->controller].pressed;
+    seat->buttons = in->controller[seat->controller].buttons;
+    seat->stick = stick_directions(in->controller[seat->controller].lx, in->controller[seat->controller].ly, seat->stick);
+    seat->buttons_at_rest &= seat->buttons & (u16)~seat->pressed;
+    seat->stick_at_rest &= seat->stick;
+}
+
+static u16 buttons_down(const Seat *seat) { return seat->buttons & (u16)~seat->buttons_at_rest; }
+static u16 stick_down(const Seat *seat) { return seat->stick & (u16)~seat->stick_at_rest; }
+
+/* What some of the player's buttons on his controller are in the game. */
+static u16 bound_to(int player, u16 on_controller)
 {
     u16 now = 0;
 
-    for (int i = 0; i < COUNT(bindings); i++)
-        if (buttons & bindings[i].on_controller)
-            now |= bindings[i].button;
+    for (int i = 0; i < BUTTONS; i++)
+        if (on_controller & binding_on_controller(player, all_buttons[i]))
+            now |= all_buttons[i];
     return now;
 }
 
-static u16 controller_buttons(const nshvc_input *in, Seat *seat)
+/* The stick steers, whatever the cross is bound to. */
+static u16 steered(u16 stick)
 {
-    u16 now = on_controller(in->controller[seat->controller].buttons);
+    return (stick & NSHVC_CTL_LEFT ? BUTTON_LEFT : 0) | (stick & NSHVC_CTL_RIGHT ? BUTTON_RIGHT : 0)
+        | (stick & NSHVC_CTL_UP ? BUTTON_UP : 0) | (stick & NSHVC_CTL_DOWN ? BUTTON_DOWN : 0);
+}
 
-    seat->stick = stick_directions(in->controller[seat->controller].lx, in->controller[seat->controller].ly, seat->stick);
-    return now | seat->stick;
+static u16 controller_buttons(int player, Seat *seat)
+{
+    u16 down = bound_to(player, buttons_down(seat)) | steered(stick_down(seat)) | (seat->menu_is_start ? BUTTON_START : 0);
+
+    if (!(seat->buttons & NSHVC_CTL_MENU))
+        seat->menu_is_start = false;        /* only now, so that the shortest tap is seen once */
+    return every_press(down, bound_to(player, seat->pressed), &seat->presses);
 }
 
 /* Who has let go of his controller loses it; one that is new goes to the first player without any. */
@@ -117,8 +128,11 @@ static void seat_controllers(const nshvc_input *in)
         for (int c = 0; c < CONTROLLERS && seat->controller < 0; c++) {
             if (in->controller[c].on && !has_seat(c)) {
                 *seat = (Seat){ .controller = c, .connection = in->controller[c].seq };
-                if (seat->connection != 0)      /* 0: it was there from the start of a recorded run */
-                    seat->at_rest = controller_buttons(in, seat);
+                if (seat->connection != 0) {    /* 0: it was there from the start of a recorded run */
+                    read_controller(in, seat);
+                    seat->buttons_at_rest = seat->buttons;
+                    seat->stick_at_rest = seat->stick;
+                }
             }
         }
     }
@@ -126,19 +140,17 @@ static void seat_controllers(const nshvc_input *in)
 
 static u16 keyboard_buttons(const nshvc_input *in)
 {
-    static Presses presses;
+    static KEEP Presses presses;
     u16 down = 0, pressed = 0;
 
-    for (int i = 0; i < COUNT(bindings); i++) {
-        if (NSHVC_KEY_HELD(in, bindings[i].key))
-            down |= bindings[i].button;
-        if (NSHVC_KEY_PRESSED(in, bindings[i].key))
-            pressed |= bindings[i].button;
+    for (int i = 0; i < BUTTONS; i++) {
+        u8 key = binding_key(all_buttons[i]);
+
+        if (NSHVC_KEY_HELD(in, key) || (key == KEY_SHIFT && NSHVC_KEY_HELD(in, KEY_RIGHT_SHIFT)))
+            down |= all_buttons[i];
+        if (NSHVC_KEY_PRESSED(in, key) || (key == KEY_SHIFT && NSHVC_KEY_PRESSED(in, KEY_RIGHT_SHIFT)))
+            pressed |= all_buttons[i];
     }
-    if (NSHVC_KEY_HELD(in, KEY_RIGHT_SHIFT))
-        down |= BUTTON_SELECT;
-    if (NSHVC_KEY_PRESSED(in, KEY_RIGHT_SHIFT))
-        pressed |= BUTTON_SELECT;
     return every_press(down, pressed, &presses);
 }
 
@@ -154,20 +166,34 @@ static u16 without_opposites(u16 buttons, u16 both, u16 buttons_before, u16 both
     return (u16)((buttons & ~both) | (stays != both ? stays : 0));
 }
 
+/* The device the first player uses: a controller only while he has one. */
+static void note_device(const nshvc_input *in, u16 on_controller_before)
+{
+    u32 keys = 0;
+
+    for (int i = 0; i < COUNT(in->keys_pressed); i++)
+        keys |= in->keys_pressed[i];
+    if (keys != 0 || seats[0].controller < 0)
+        last_by_keyboard = true;
+    else if (controls_on_controller(0) & (u16)~on_controller_before)
+        last_by_keyboard = false;
+}
+
 void controls_read(const nshvc_input *in)
 {
+    u16 on_controller_before = controls_on_controller(0);
+
     seat_controllers(in);
     for (int player = 0; player < PLAYERS; player++) {
         Seat *seat = &seats[player];
         u16 now = player == 0 ? keyboard_buttons(in) : 0;
 
         if (seat->controller >= 0) {
-            u16 buttons = controller_buttons(in, seat);
-            u16 pressed = on_controller(in->controller[seat->controller].pressed);
-
-            seat->at_rest &= buttons & (u16)~pressed;
-            now |= every_press(buttons & (u16)~seat->at_rest, pressed, &seat->presses);
+            read_controller(in, seat);
+            now |= controller_buttons(player, seat);
         }
+        let_go_first[player] &= now;
+        now &= (u16)~let_go_first[player];
 
         u16 before = held[player], both_before = both_held[player];
 
@@ -176,6 +202,7 @@ void controls_read(const nshvc_input *in)
         held[player] = without_opposites(now, BUTTON_UP | BUTTON_DOWN, before, both_before);
         returns[player] = (held[player] & (u16)~before & both_before) != 0;
     }
+    note_device(in, on_controller_before);
 }
 
 u16 controls_held(int player) { return held[player]; }
@@ -184,3 +211,26 @@ bool controls_direction_returns(int player) { return returns[player]; }
 
 /* The first player always has the keyboard. */
 bool controls_connected(int player) { return player == 0 || seats[player].controller >= 0; }
+
+int controls_controller(int player) { return seats[player].controller; }
+
+u16 controls_on_controller(int player)
+{
+    const Seat *seat = &seats[player];
+
+    return seat->controller < 0 ? 0 : buttons_down(seat) | seat->pressed | stick_down(seat);
+}
+
+u16 controls_pressed_on_controller(int player) { return seats[player].controller < 0 ? 0 : seats[player].pressed; }
+
+bool controls_last_by_keyboard(void) { return last_by_keyboard; }
+
+void controls_let_go_first(void)
+{
+    for (int player = 0; player < PLAYERS; player++) {
+        let_go_first[player] |= both_held[player];
+        held[player] = both_held[player] = 0;
+    }
+}
+
+void controls_start_while_held(int player) { seats[player].menu_is_start = true; }

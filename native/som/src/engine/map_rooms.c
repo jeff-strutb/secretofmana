@@ -30,7 +30,7 @@ typedef bool Marks[MAP_FIELDS][MAP_FIELDS];             /* [row][column] */
 typedef struct Start { u8 plane, column, row; } Start;
 typedef enum Side { LEFT_SIDE, RIGHT_SIDE, UPPER_SIDE, LOWER_SIDE, SIDES } Side;
 
-static struct {
+static KEEP struct {
     bool made;
     int width, height;                  /* of the map, in fields */
     bool loops_across, loops_down;
@@ -49,9 +49,9 @@ static struct {
 } map;
 
 /* Where the heroes were first seen, for each part of the map that hangs together. They stay when the map's fields change. */
-static Start starts[MOST_STARTS];
-static int start_count;
-static int home;                        /* the layer; it too stays */
+static KEEP Start starts[MOST_STARTS];
+static KEEP int start_count;
+static KEEP int home;                   /* the layer; it too stays */
 
 /* What can be told of a tile by its picture. */
 typedef struct TileLook {
@@ -65,7 +65,7 @@ typedef struct TileLook {
 enum { MIXED = -1, TILE_SIDE = 8, QUARTERS = 4 };
 enum { BEHIND = 0x100, LOOKS = 0x20000 };               /* in place of a tile of the second layer that the first hides */
 
-static TileLook tile_looks[LAYERS][MAP_TILES];
+static KEEP TileLook tile_looks[LAYERS][MAP_TILES];
 
 /* ---- the tiles ---- */
 
@@ -509,10 +509,10 @@ static void find_empty(void)
 typedef enum PieceFate { UNDECIDED, STAYS, GOES } PieceFate;
 typedef struct RoomPiece { int first, count; PieceFate fate; } RoomPiece;
 
-static MapField members[CELLS];                         /* piece after piece */
-static RoomPiece pieces[CELLS];
-static int piece_count;
-static int piece_of[MAP_FIELDS][MAP_FIELDS];            /* one more than its number; 0 for an empty field */
+static KEEP MapField members[CELLS];                    /* piece after piece */
+static KEEP RoomPiece pieces[CELLS];
+static KEEP int piece_count;
+static KEEP int piece_of[MAP_FIELDS][MAP_FIELDS];       /* one more than its number; 0 for an empty field */
 
 /* The next field, round the map where it is a loop; false if there is none or an empty one. */
 static bool step_to(MapField from, int across, int down, int nothing, MapField *to)

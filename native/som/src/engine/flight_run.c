@@ -11,7 +11,7 @@
 #include "engine/screen_fades.h"
 #include "engine/world_maps.h"
 
-FlightState flight;
+KEEP FlightState flight;
 
 enum { SPIN_FRAMES = 64, SPIN_TURN = 16, CIRCLE = 1024 };
 
@@ -262,7 +262,7 @@ static PassEnd pass(void)
 Progress FlightRun(void)
 {
     enum { BEGIN, DARK, PASSES, MAP_OF_WORLD };
-    static Step step;
+    static KEEP Step step;
 
     int at = step_at(&step);
     if (at == PASSES && pass() == PASS_OPENS_MAP) {

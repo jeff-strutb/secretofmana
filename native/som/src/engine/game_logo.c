@@ -103,7 +103,7 @@ Progress ScreenLogoStep(void)
 {
     enum { ROUND = 256, IN_FULL = LOGO_COLUMNS * COLUMN_DOTS };
     enum { STEP, SCENE, OUT };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == SCENE) {
         if (MapScrollAtOpening() == WAITING)

@@ -27,7 +27,7 @@ enum {
 };
 
 /* The middle of the sway, where the boss would be without it. */
-static s16 middle_x, middle_y;
+static KEEP s16 middle_x, middle_y;
 
 static const u8 *script_of(const u16le *links, int entry)
 {

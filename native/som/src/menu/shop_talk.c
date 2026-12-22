@@ -8,7 +8,7 @@
 #include "menu/ring_wait.h"
 #include "menu/text.h"
 
-static bool ring_moves;                 /* an entry of the ring blinks while the question stands */
+static KEEP bool ring_moves;            /* an entry of the ring blinks while the question stands */
 
 /*
  * @routine C0:7E80 ShopFrame
@@ -18,7 +18,7 @@ static bool ring_moves;                 /* an entry of the ring blinks while the
 static Progress ShopFrame(void)
 {
     enum { WAIT, FRAME, MOVE };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case WAIT:
@@ -43,7 +43,7 @@ static Progress ShopFrame(void)
 static Progress ShopRingText(void)
 {
     enum { BEGIN, RUN };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         ring.caption_wanted = true;
@@ -64,7 +64,7 @@ Progress ShopShowText(ShopText text)
 {
     enum { BEGIN, WRITE, WRITTEN, HELD, UP, RING_TEXT };
     enum { ANY_BUTTON = BUTTON_A | BUTTON_B | BUTTON_X | BUTTON_Y | BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT };
-    static Step step;
+    static KEEP Step step;
 
     for (;;) {
         switch (step_at(&step)) {
@@ -118,8 +118,8 @@ Progress ShopAsk(bool *yes)
 {
     enum { BEGIN, QUESTION, ANSWER, RING_TEXT, STOP, LAST_FRAME };
     enum { ANSWERS = 0xFF00 };
-    static Step step;
-    static bool agreed;
+    static KEEP Step step;
+    static KEEP bool agreed;
 
     for (;;) {
         switch (step_at(&step)) {

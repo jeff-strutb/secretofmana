@@ -16,7 +16,7 @@ enum { LINK_LOOK = 0x1AA0, TIP_OPEN = 0x40 };
 /* Where the links of each arm were in the last frames, in 256ths of a dot from the shoulder; the first link is next to the
    tip. */
 typedef struct LinkPlace { s16 x, y; } LinkPlace;
-static LinkPlace link_places[CHAIN_ARMS][LINKS][HISTORY];
+static KEEP LinkPlace link_places[CHAIN_ARMS][LINKS][HISTORY];
 
 void EnemyChainArmForgetLinks(Actor *a)
 {

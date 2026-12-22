@@ -250,8 +250,8 @@ void EnemyMarksmanFly(Actor *a)
 }
 
 /* The flight in waves: the angle, 1024 to a turn, and the line in the middle. One for all these bosses, as in the original. */
-static u16 wave_angle;
-static s16 wave_middle;
+static KEEP u16 wave_angle;
+static KEEP s16 wave_middle;
 
 /*
  * @routine C2:73AD EnemyMarksmanWaveStart

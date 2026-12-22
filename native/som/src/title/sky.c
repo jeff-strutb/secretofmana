@@ -5,8 +5,8 @@
 
 enum { STAR_KIND = 0x0B, STARS = 16, SKY_TOP = 56, FULL_BRIGHT = 15, IN_FRONT = 0x2000 };
 
-static TitleSprite *stars[STARS];
-static TitleSprite *hidden;     /* the star that is not seen in this frame, or NULL */
+static KEEP TitleSprite *stars[STARS];
+static KEEP TitleSprite *hidden;     /* the star that is not seen in this frame, or NULL */
 
 /*
  * @routine E0:93F4 TitleSkyLoadSprites
@@ -209,7 +209,7 @@ static void TitlePictureStart(void)
 static Progress TitlePictureThread(TitleThread *t)
 {
     enum { BEGIN, DARK, LIGHTEN };
-    static int dark;
+    static KEEP int dark;
 
     for (;;) {
         switch (step_at(&t->step)) {

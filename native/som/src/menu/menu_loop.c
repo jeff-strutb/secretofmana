@@ -122,12 +122,12 @@ static void clean_up(int character)
 Progress MenuRun(MenuDoor door, int member)
 {
     enum { BEGIN, LEAVE_PICTURE, LEAVE_SCREEN, SHOW, RUN, LEAVE_MENU };
-    static Step step;
-    static MenuDoor opened_by;
-    static int named, character;
-    static u8 screen;
-    static bool drifts;
-    static FrameEnd frame_end;
+    static KEEP Step step;
+    static KEEP MenuDoor opened_by;
+    static KEEP int named, character;
+    static KEEP u8 screen;
+    static KEEP bool drifts;
+    static KEEP FrameEnd frame_end;
 
     if (step_at(&step) == BEGIN) {
         opened_by = door;

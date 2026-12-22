@@ -3,7 +3,7 @@
 
 #include "video/video.h"
 
-static struct {
+static KEEP struct {
     TitleSprite *sprites[PANEL_SPRITES];
     int frame;                  /* 0 to 3 */
     int delay;                  /* frames until the next one */

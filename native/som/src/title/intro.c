@@ -7,13 +7,13 @@
 
 enum { FULL_BRIGHT = 15 };
 
-TitleIntro title_intro;
+KEEP TitleIntro title_intro;
 
 /* Makes the picture a step darker every so many frames. DONE at the step to black, which is left to the caller. */
 static Progress darken(TitleThread *t, int frames)
 {
     enum { DARKER, REST };
-    static Step step;
+    static KEEP Step step;
 
     for (;;) {
         if (step_at(&step) == DARKER) {
@@ -32,7 +32,7 @@ static Progress darken(TitleThread *t, int frames)
 static Progress lighten(TitleThread *t)
 {
     enum { BRIGHTER, REST };
-    static Step step;
+    static KEEP Step step;
 
     for (;;) {
         if (step_at(&step) == BRIGHTER) {
@@ -139,7 +139,7 @@ static Progress TitleIntroFadeIn(TitleThread *t)
 static Progress TitleIntroOpening(TitleThread *t)
 {
     enum { BEGIN, NAME_COMES, SOUND_LOADS, SCENERY_LOADS, NAME_STAYS, NAME_GOES, PAUSE, LOGO_COMES };
-    static Step step;
+    static KEEP Step step;
 
     for (;;) {
         switch (step_at(&step)) {
@@ -236,7 +236,7 @@ static void TitleIntroStopPicture(void)
 static Progress TitleIntroClosing(TitleThread *t)
 {
     enum { FADE, REST, DARK };
-    static Step step;
+    static KEEP Step step;
 
     for (;;) {
         switch (step_at(&step)) {
@@ -296,8 +296,8 @@ static const IntroPart parts[] = {
 static Progress play_intro(TitleThread *t)
 {
     enum { BEGIN, GOES_ON };
-    static Step step;
-    static int part;
+    static KEEP Step step;
+    static KEEP int part;
 
     if (step_at(&step) == BEGIN) {
         part = 0;

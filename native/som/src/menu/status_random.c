@@ -6,8 +6,8 @@
 
 enum { NUMBERS = 15 };
 
-static u8 numbers[NUMBERS];             /* a ring */
-static int turn;                        /* which of them is next */
+static KEEP u8 numbers[NUMBERS];        /* a ring */
+static KEEP int turn;                   /* which of them is next */
 
 /*
  * @routine C0:38A0 StatusRandom

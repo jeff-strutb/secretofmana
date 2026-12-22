@@ -3,8 +3,8 @@
 
 #include "video/video.h"
 
-static Sprite sprites[SPRITES];         /* those of the next frame */
-static int added;
+static KEEP Sprite sprites[SPRITES];    /* those of the next frame */
+static KEEP int added;
 
 void FlightFlammieSpritesBegin(void)
 {

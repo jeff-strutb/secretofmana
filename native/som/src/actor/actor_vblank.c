@@ -7,7 +7,7 @@
 enum { ROWS = 16, WIDTH = 32 };
 
 /* What has been shown since the last turn. */
-static struct {
+static KEEP struct {
     enum { NO_LAYER, MAP_LAYER, TURNING_LAYER } layer;
     bool turn_tiles, burst;
     u8 turn_tiles_at;           /* a trace of the place these went to, see ActorSendTurnTiles */

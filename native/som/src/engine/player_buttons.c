@@ -1,5 +1,6 @@
 /* What the players' buttons do on a map. */
 #include "engine/objects.h"
+#include "engine/party.h"
 #include "engine/players.h"
 #include "engine/ring_scroll.h"
 #include "engine/screen_fades.h"
@@ -41,6 +42,16 @@ static bool something_else_goes_on(void)
         || g.event_state != EVENT_NONE || g.logo_stage != LOGO_OFF;
 }
 
+bool player_may_join(int player)
+{
+    if (g.player_hero_bits[player] != 0 || g.event_flags[0] == 0 || something_else_goes_on())
+        return false;
+    for (int i = 0; i < HEROES; i++)
+        if (PartyCanLeadAlone(&g.actors[i]) || PartyCanLeadAiling(&g.actors[i]))
+            return true;
+    return false;
+}
+
 /*
  * @routine C0:B136 PlayerObeyMenuButtons
  * WHAT IT DOES: Obeys the buttons that are not for fighting: Y opens the ring of the player's own hero, X that of another one,
@@ -52,8 +63,8 @@ static bool something_else_goes_on(void)
 Progress PlayerObeyMenuButtons(void)
 {
     enum { BEGIN, RING };
-    static Step step;
-    static Actor *asker, *owner;
+    static KEEP Step step;
+    static KEEP Actor *asker, *owner;
 
     if (step_at(&step) == BEGIN) {
         if (g.event_flags[0] == 0)

@@ -22,6 +22,7 @@ Actor *PlayerHero(int player);                  /* the hero he leads; NULL: none
 
 /* ---- who leads whom: takes hold at once, and the marks beside the hit points are written ---- */
 void PartyJoinOrLeave(int player);              /* Start: he joins, or leaves unless he is the last. PartyJoinOrLeaveFar too */
+bool player_may_join(int player);                /* he leads nobody, and Start would let him in now */
 void HeroChangeForPlayer(int player);           /* the next hero whom nobody leads */
 Actor *ObjectFindOtherHero(int player);         /* the one whose ring he opens in place of his own; NULL: none is free */
 void HeroShowPlayers(void);                     /* the marks alone */

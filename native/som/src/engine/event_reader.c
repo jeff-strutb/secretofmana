@@ -9,8 +9,8 @@
 #include "system/flow.h"
 
 /* Both outlive a change of maps, as g.event_state does. */
-static const u8 *event_pointer;         /* the order whose turn it is */
-static const u8 *return_pointer;        /* where the event goes on that called this one; only one is kept */
+static KEEP const u8 *event_pointer;    /* the order whose turn it is */
+static KEEP const u8 *return_pointer;   /* where the event goes on that called this one; only one is kept */
 
 /* An event may go on: the presses noted for the three players are forgotten. */
 static void forget_presses(void)
@@ -315,8 +315,8 @@ static bool wait_is_over(void)
 EventTurn EventRun(void)
 {
     enum { NEXT, IN_ORDER };
-    static Step step;
-    static const u8 *order;
+    static KEEP Step step;
+    static KEEP const u8 *order;
 
     for (;;) {
         if (step_at(&step) == NEXT) {

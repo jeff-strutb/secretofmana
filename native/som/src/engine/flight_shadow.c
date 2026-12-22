@@ -6,7 +6,7 @@
 enum { SHAPE_LINES = 16 };
 
 /* The window for each line of the picture; left behind right: none. */
-static s32 left_sides[LINES], right_sides[LINES];
+static KEEP s32 left_sides[LINES], right_sides[LINES];
 
 /*
  * @routine C0:95A0 FlightShadowDraw

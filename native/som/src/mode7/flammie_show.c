@@ -13,7 +13,7 @@ enum {
     TURN_STEPS = 72             /* a whole turn, five degrees each */
 };
 
-static struct {
+static KEEP struct {
     u16 sky;                    /* its colour */
     int climbed;                /* lines */
     int speed, frames;          /* lines a frame, and the frames left before it falls */
@@ -147,8 +147,8 @@ Progress FlightFlammieArrives(void)
 {
     enum { BEGIN, LOADED, LIGHTS, CLIMBS, IN_SKY, SLOWS, APPEARS, COMES_CLOSER, FADES };
     enum { SONG = 0x28, ECHO = 14, FULL_VOLUME = 15 };
-    static Step step;
-    static FrameEnd end_before;
+    static KEEP Step step;
+    static KEEP FrameEnd end_before;
 
     switch (step_at(&step)) {
     case BEGIN:

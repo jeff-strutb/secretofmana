@@ -18,7 +18,7 @@ enum {
 };
 
 /* Where each hero stood when StatusPlaceMark marked the place. */
-static struct { u16 x, y; } marked_places[HEROES];
+static KEEP struct { u16 x, y; } marked_places[HEROES];
 
 /* All marked places become 0, 0. The original does it in TextQueueReset, which clears 512 bytes from the messages on. */
 void StatusPlaceForget(void)

@@ -132,7 +132,7 @@ Progress EffectScriptStep(Actor *a)
 {
     enum { KIND_OF_EFFECT = 0xE0 };
     enum { SCRIPT, SETS_OUT };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == SCRIPT) {
         a->new_frame = 0;

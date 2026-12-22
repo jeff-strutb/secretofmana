@@ -82,7 +82,7 @@ static int ShopPrice(int code)
 static Progress ShopShowMoney(void)
 {
     enum { BEGIN, ONCE, TWICE };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case BEGIN:
@@ -276,7 +276,7 @@ static TradeEnd raise_weapon(ShopText *why)
 static Progress ForgeWeapon(void)
 {
     enum { MONEY, SAY, SETTLE };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case MONEY:
@@ -303,7 +303,7 @@ static Progress ForgeWeapon(void)
 static Progress ShopThanks(void)
 {
     enum { MONEY, SAY };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == MONEY) {
         if (ShopShowMoney() == WAITING)
@@ -322,8 +322,8 @@ static Progress ShopThanks(void)
 Progress ShopPress(void)
 {
     enum { BEGIN, ASK, REFUSE, THANK, FORGED };
-    static Step step;
-    static ShopText why;
+    static KEEP Step step;
+    static KEEP ShopText why;
     bool yes;
     TradeEnd end;
 

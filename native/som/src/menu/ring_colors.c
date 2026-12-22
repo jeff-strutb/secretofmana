@@ -8,9 +8,9 @@
 
 enum { PALETTE = 16, HALF = 4 * PALETTE, ICON_COLOURS = 5, ICONS_PER_PALETTE = 3 };
 
-static u16 icon_colours[HALF];          /* the icons' palettes as they were made: the glow changes them */
-static u16 screen_kept[128];            /* the layers' colours before the menu */
-static int glow_frames, picture_frames; /* since the last step of the glow, and since the last change of the pictures */
+static KEEP u16 icon_colours[HALF];     /* the icons' palettes as they were made: the glow changes them */
+static KEEP u16 screen_kept[128];       /* the layers' colours before the menu */
+static KEEP int glow_frames, picture_frames; /* since the last step of the glow, and since the last change of the pictures */
 
 /*
  * @routine D0:CD18 RingPalettes

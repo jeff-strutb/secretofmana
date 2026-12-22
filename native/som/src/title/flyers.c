@@ -10,7 +10,7 @@ typedef struct Flyer {
     TitleSprite *sprites[FLYER_SPRITES];        /* NULL where none was free */
 } Flyer;
 
-static Flyer flyers[TITLE_THREADS];     /* by the thread's number */
+static KEEP Flyer flyers[TITLE_THREADS];     /* by the thread's number */
 
 /*
  * @routine E0:9793 TitleFlyerDraw
@@ -91,7 +91,7 @@ static Progress TitleFlyerThread(TitleThread *t)
 {
     enum { BEGIN, LATER, FLY };
     enum { STEPS_A_FRAME = 4, WIDTH = 40 };
-    static int delay[TITLE_THREADS];
+    static KEEP int delay[TITLE_THREADS];
     Flyer *f = &flyers[t->number];
 
     for (;;) {

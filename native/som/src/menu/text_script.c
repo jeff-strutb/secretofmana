@@ -6,7 +6,7 @@
 #include "menu/text_inside.h"
 #include "video/video.h"
 
-TextMachine text;
+KEEP TextMachine text;
 
 void TextFail(const char *what, int value)
 {

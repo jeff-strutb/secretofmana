@@ -13,11 +13,11 @@ enum { WIDE_COLUMNS = 104, WIDE_ROWS = 92 };            /* tiles of MAP_WIDE_1 a
 enum { SCREEN_FIELDS_ACROSS = SCREEN_ACROSS / FIELD_DOTS + 1, SCREEN_FIELDS_DOWN = SCREEN_DOWN / FIELD_DOTS + 1 };
 
 /* How each field was drawn last. */
-static TilePicture drawn[LAYERS][MAP_FIELDS][MAP_FIELDS];
-static u16 sent[LAYERS][WIDE_ROWS][WIDE_COLUMNS];       /* what stands in the two wide maps */
+static KEEP TilePicture drawn[LAYERS][MAP_FIELDS][MAP_FIELDS];
+static KEEP u16 sent[LAYERS][WIDE_ROWS][WIDE_COLUMNS];  /* what stands in the two wide maps */
 
 /* Where the layers stood when the scrolls were set, in dots; on a map that is no loop it can lie before the first field. */
-static struct { int x, y; } stands[LAYERS];
+static KEEP struct { int x, y; } stands[LAYERS];
 
 static int layer_number(const MapLayer *layer) { return layer->map == MAP_LAYER_1 ? FIRST_LAYER : SECOND_LAYER; }
 
@@ -46,9 +46,9 @@ void MapViewAllDrawn(void)
 
 /* ---- where the picture stands ---- */
 
-static bool followed;                   /* stands[] is right for this map */
-static bool begins_before[DIRECTIONS];  /* the screen's edge lies before the map's first field */
-static bool side_known;
+static KEEP bool followed;              /* stands[] is right for this map */
+static KEEP bool begins_before[DIRECTIONS];  /* the screen's edge lies before the map's first field */
+static KEEP bool side_known;
 
 void MapViewLaid(void) { MapRoomsLookAgain(); }
 

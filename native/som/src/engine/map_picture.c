@@ -108,8 +108,8 @@ void MapPictureDraw(void)
 Progress MapPictureRedraw(void)
 {
     enum { BEGIN, ROWS };
-    static Step step;
-    static int row;
+    static KEEP Step step;
+    static KEEP int row;
 
     if (step_at(&step) == BEGIN) {
         row = 0;

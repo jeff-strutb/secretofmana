@@ -4,7 +4,7 @@
 enum { ROOMS = HEROES + ENEMIES, TILE = 32, ROWS = 8 };
 
 /* The rooms, each for one of the three heroes or the three enemies of a map with fights. */
-static u8 rooms[ROOMS][ROOM_TILES][TILE];
+static KEEP u8 rooms[ROOMS][ROOM_TILES][TILE];
 
 /* One row of a packed tile, a bit for each of its eight dots in every plane. */
 typedef struct Row { u8 lower, middle, upper; } Row;

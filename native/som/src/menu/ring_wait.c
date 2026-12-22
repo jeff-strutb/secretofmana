@@ -12,7 +12,7 @@
 Progress RingMakeAndSettle(void)
 {
     enum { MAKE, SETTLE };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == MAKE) {
         RingMake();
@@ -30,7 +30,7 @@ Progress RingMakeAndSettle(void)
 Progress RingRunToRest(void)
 {
     enum { BEGIN, FRAME, MOVE };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         step_to(&step, FRAME);
@@ -87,7 +87,7 @@ void RingRecallRing(void)
 Progress RingWaitButtonsUp(u16 buttons, bool moves)
 {
     enum { BEGIN, FRAME, MOVE };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         step_to(&step, FRAME);

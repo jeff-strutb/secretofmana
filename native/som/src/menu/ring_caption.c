@@ -12,7 +12,7 @@
 enum { NAME_BIN = 0x9B, NAME_ALL = 0x9C, FIRST_ELEMENT = 0x2A };
 
 /* The caption is a little text of its own: codes for a name, each with a number behind it, and what belongs to it. */
-static u8 caption[40];
+static KEEP u8 caption[40];
 
 /* The caption while a target is picked: a hero's or an enemy's name, or that it is for all. */
 static u8 *name_target(u8 *to)
@@ -149,7 +149,7 @@ Progress RingOpenWindow(void)
 {
     enum { LOOK, FRAME, OPEN };
     static const u8 open[] = { TEXT_OPEN_WINDOW, 0 };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == FRAME) {
         RingCaptionFrame();
@@ -190,7 +190,7 @@ Progress RingCloseWindow(void)
 {
     enum { BEGIN, FRAME, CLOSE };
     static const u8 close[] = { TEXT_CLOSE_WINDOW, 0 };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case BEGIN:
@@ -214,7 +214,7 @@ Progress RingCloseWindow(void)
 Progress RingRunTextOf(const u8 *text)
 {
     enum { BEGIN, RUN };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         RingStartText(text);
@@ -231,7 +231,7 @@ Progress RingRunTextOf(const u8 *text)
 Progress RingWaitTextEnd(void)
 {
     enum { BEGIN, FRAME };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == FRAME) {
         RingCaptionFrame();

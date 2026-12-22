@@ -38,7 +38,7 @@ typedef struct Line {
     u8 text[LINE_LETTERS + 1];              /* codes of a text up to a 0 */
 } Line;
 
-static struct {
+static KEEP struct {
     Line lines[LINE_PLACES];
     int first, last;                        /* the place to be shown next, and the one the next line goes to */
     u8 count;                               /* how many wait */
@@ -46,7 +46,7 @@ static struct {
     u8 shown;                               /* lines shown since the window opened */
 } queue;
 
-static u8 text_shown[LINE_LETTERS + 1];     /* the line the text machine reads */
+static KEEP u8 text_shown[LINE_LETTERS + 1];     /* the line the text machine reads */
 
 /* ---- writing a line ---- */
 

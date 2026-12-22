@@ -276,7 +276,7 @@ enum { LAY, DRAW };
 
 Progress MapPiecesRefresh(void)
 {
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == LAY) {
         MapPiecesLay();
@@ -290,7 +290,7 @@ Progress MapPiecesRefresh(void)
 
 Progress MapPieceRefresh(int piece, bool second_layer, int column, int row)
 {
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == LAY) {
         MapPieceLay(piece, second_layer, column, row);

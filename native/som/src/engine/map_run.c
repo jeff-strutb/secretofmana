@@ -57,7 +57,7 @@ static void MapReleaseHold(void)
 static Progress MapRunShare(void)
 {
     enum { BEGIN, OBJECTS, BUTTONS };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         if (g.frame_turn == 1)
@@ -199,7 +199,7 @@ static bool leave_goes_on(void)
 static Progress MapCheckLeaving(void)
 {
     enum { BEGIN, LETTERS, SHOW };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN && g.secret_presses == SECRET_PRESSES) {
         if (!g.map_has_fights)
@@ -252,7 +252,7 @@ typedef enum FrameResult { FRAME_WAITS, FRAME_OVER, MAP_OVER } FrameResult;
 static FrameResult MapRunFrame(void)
 {
     enum { BEGIN, EVENT, LOGO, LEAVING, SHARE };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         EventTextStep();
@@ -319,7 +319,7 @@ static FrameResult MapRunFrame(void)
 Progress MapRun(void)
 {
     enum { BEGIN, SCREEN_READY, SHOWN, IN_FRAME };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case BEGIN:

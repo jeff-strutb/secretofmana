@@ -19,8 +19,8 @@ typedef struct HorizonLayer {
     int column;                 /* the picture's column at the left edge */
 } HorizonLayer;
 
-static HorizonLayer near_layer = { .map = MAP_FLIGHT_1, .picture = SET_FLIGHT_HORIZON_NEAR, .columns = 224 };
-static HorizonLayer far_layer = { .map = MAP_FLIGHT_2, .picture = SET_FLIGHT_HORIZON_FAR, .columns = 160 };
+static KEEP HorizonLayer near_layer = { .map = MAP_FLIGHT_1, .picture = SET_FLIGHT_HORIZON_NEAR, .columns = 224 };
+static KEEP HorizonLayer far_layer = { .map = MAP_FLIGHT_2, .picture = SET_FLIGHT_HORIZON_FAR, .columns = 160 };
 
 /* A column of the picture goes into the map. */
 static void put_column(const HorizonLayer *layer, int x, int column)

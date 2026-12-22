@@ -12,7 +12,7 @@ enum { FIELD_DOTS = 8, HALF_THE_GROUND = GROUND_FIELDS / 2 };
 
 /* The rows of the world the flight has fetched, row n in place n modulo 128. The original's store, which it needs: a
    column of the ground comes from these rows, also where they are still those of an older place. */
-static u8 fetched[GROUND_FIELDS][WORLD_FIELDS];
+static KEEP u8 fetched[GROUND_FIELDS][WORLD_FIELDS];
 
 /*
  * @routine C0:9985 MapWorldCopyUnpacker

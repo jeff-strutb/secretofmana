@@ -29,7 +29,7 @@ enum { PIECE_FRAMES = 2, FIRST_PIECE_FRAMES = 5 };
 
 typedef enum FlatMapState { DRAWS, DRAWN, SWAPS, MOVES } FlatMapState;
 
-static struct {
+static KEEP struct {
     FlatMapState state;
     int piece;                  /* the next one to be drawn */
     int wait;                   /* frames until it is there */

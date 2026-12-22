@@ -15,7 +15,7 @@
 /* These kinds are bosses, with programs of their own. */
 enum { BOSS_KINDS = 0x57, BOSS_KINDS_END = 0x80 };
 
-static int place_next;                  /* where in the table the search in play goes on */
+static KEEP int place_next;             /* where in the table the search in play goes on */
 
 void ObjectsForgetMap(void)
 {

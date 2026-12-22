@@ -8,10 +8,10 @@
 enum { RED, GREEN, BLUE, PARTS };
 enum { COLOURS = 232, FIRST_COLOUR = 15, BRIGHTEST = 31 };
 
-static u8 colours[COLOURS][PARTS];      /* 0 to 31 each */
+static KEEP u8 colours[COLOURS][PARTS]; /* 0 to 31 each */
 
 /* The colour cube: the number of a colour, or 0, for 16 reds, greens and blues. */
-static u8 cube[16][16][16];             /* by blue, green, red */
+static KEEP u8 cube[16][16][16];        /* by blue, green, red */
 
 /*
  * @routine E0:83AD TitleSceneryReadColors

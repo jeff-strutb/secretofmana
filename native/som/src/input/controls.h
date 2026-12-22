@@ -16,4 +16,12 @@ u16 controls_held(int player);                      /* BUTTON_ bits; never two o
 bool controls_direction_returns(int player);         /* a direction held all along counts again, as its opposite was let go: no new press */
 bool controls_connected(int player);
 
+/* ---- for the pause menu (pause/pause.c), which sees the devices themselves ---- */
+int controls_controller(int player);                /* which of the engine's controllers he has; -1: none */
+u16 controls_on_controller(int player);             /* its buttons held, NSHVC_CTL_ bits, the left stick as the directions among them */
+u16 controls_pressed_on_controller(int player);     /* its buttons that went down since the last update, without the stick */
+bool controls_last_by_keyboard(void);               /* whether the first player last used the keyboard, not his controller */
+void controls_let_go_first(void);                   /* what is held now counts for nothing in the game until it is let go */
+void controls_start_while_held(int player);         /* the menu button he holds is Start in the game until he lets it go */
+
 #endif

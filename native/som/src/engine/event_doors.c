@@ -112,7 +112,7 @@ EventGoes EventOrderSpecial(const u8 *order)
         NAME_LAST = 2, FLIGHT_FIRST, FLIGHT_SECOND, NOTHING, SAVE, START_AGAIN, WEAPONS, WEAPONS_LAST = 0x0B, CHEST, MARK_PLACE = 0x10
     };
     enum { BEGIN, IN_MENU };
-    static Step step;
+    static KEEP Step step;
     u8 what = order[1];
 
     if (step_at(&step) == BEGIN) {

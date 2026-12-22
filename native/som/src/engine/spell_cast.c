@@ -72,7 +72,7 @@ void MagicSpellGather(Actor *caster)
 Progress MagicSpellLetGo(Actor *caster)
 {
     enum { LETS_GO, SETS_OUT };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == LETS_GO) {
         caster->frame_time = 0;
@@ -219,7 +219,7 @@ static void MagicSpellWithoutFlight(Actor *caster)
 Progress MagicSpellRelease(Actor *caster)
 {
     enum { SETS_OUT, SHOW };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == SETS_OUT) {
         caster->frame_time = 0;

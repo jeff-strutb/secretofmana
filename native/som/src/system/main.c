@@ -5,29 +5,34 @@
 
 #include "audio/sound.h"
 #include "data/data.h"
+#include "engine/map_run.h"
 #include "engine/map_view.h"
 #include "engine/vertical_blank.h"
 #include "input/controls.h"
+#include "menu/text_start.h"
 #include "nshvc/nshvc.h"
+#include "pause/pause.h"
 #include "save/save.h"
 #include "sprite/transfer_queue.h"
 #include "sprite/unpacker.h"
 #include "system/flow.h"
 #include "system/frame.h"
+#include "system/settings.h"
 #include "system/state.h"
+#include "title/title.h"
 #include "video/video.h"
 
-Game g;
+KEEP Game g;
 
 /* ---- the running part (flow.h) ---- */
 
-u32 flow_round = 1;             /* a Step that was never used has 0 */
+KEEP u32 flow_round = 1;        /* a Step that was never used has 0 */
 
-static FlowPart running;
-static FlowPart following;      /* NULL: nobody has said yet what comes next */
-static bool leaving;
-static int frames_held;
-static FrameEnd frame_end;
+static KEEP FlowPart running;
+static KEEP FlowPart following; /* NULL: nobody has said yet what comes next */
+static KEEP bool leaving;
+static KEEP int frames_held;
+static KEEP FrameEnd frame_end;
 
 void flow_next(FlowPart part)
 {
@@ -76,7 +81,7 @@ static void run_parts(void)
         frames_held--;
         return;
     }
-    while (running() == DONE || leaving) {
+    while (leaving || running() == DONE || leaving) {        /* leaving before it runs: from the pause menu */
         begin_following();
         if (frames_held > 0)
             return;
@@ -108,22 +113,50 @@ static void end_frame(void)
     }
 }
 
+/* From the pause menu, wherever the running part is: nothing it left half done may reach into the title. */
+static void go_to_title(void)
+{
+    frames_held = 0;
+    while (EffectBlankTaken())
+        EffectBlankGive();
+    BootTitleFirst();
+}
+
 /* ---- what the engine calls ---- */
+
+enum { RUN_AHEAD = 1 };          /* updates by which the game shows walking, a turning ring or a turn in flight late: docs/som/native/RUNAHEAD.md */
 
 static void init(void)
 {
+    kept_open();
     data_load();
     sound_init();
-    video_init();
+    video_open();
     save_open();
+    settings_open();
 }
 
 static void update(const nshvc_input *input)
 {
     static bool begun;
 
-    view_choose();
     controls_read(input);
+    switch (pause_update(input, running == NULL || running == TitleProgramIntro || running == MenuTitleChoice, running == MapRun)) {
+    case PAUSE_GAME_RUNS:
+        break;
+    case PAUSE_GAME_HELD:
+        if (!begun)
+            break;
+        if (running == MapRun) {        /* full screen can be chosen now: a map can follow the window at once */
+            view_choose();
+            MapViewUpdate();
+        }
+        return;
+    case PAUSE_TO_TITLE:
+        go_to_title();
+        break;
+    }
+    view_choose();
     if (!begun) {                       /* not in init(): the engine takes messages for the sound only from here on */
         begun = true;
         sound_begin();
@@ -135,10 +168,25 @@ static void update(const nshvc_input *input)
     MapViewUpdate();
 }
 
+/* A step ahead of the real update, which the engine takes back again (kept.h): the game goes on with the same buttons held. The pause
+   menu, the window and the settings are the real update's alone. */
+static void ahead(const nshvc_input *input)
+{
+    if (pause_is_open()) {
+        nshvc_ahead_stop();
+        return;
+    }
+    controls_read(input);
+    run_parts();
+    end_frame();
+    MapViewUpdate();
+}
+
 static void draw(float between)
 {
     (void)between;
     video_draw();
+    pause_draw();
 }
 
 int main(int argc, char **argv)
@@ -151,7 +199,9 @@ int main(int argc, char **argv)
         .update = update,
         .draw = draw,
         .music = { .hz = SOUND_TICKS_A_SECOND, .tick = sound_tick, .queue_bytes = SOUND_QUEUE_BYTES },
-        .save_in_game_folder = 1
+        .save_in_game_folder = 1,
+        .run_ahead = RUN_AHEAD,
+        .ahead = ahead
     };
 
     return nshvc_run(&game, argc, argv);

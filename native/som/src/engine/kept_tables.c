@@ -3,7 +3,7 @@
 
 #include <string.h>
 
-static u16 kept[COUNT(g.sprite_palettes)];
+static KEEP u16 kept[COUNT(g.sprite_palettes)];
 
 /*
  * @routine C2:AB42 ScreenSpriteColoursKeep

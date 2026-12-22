@@ -3,8 +3,8 @@
 
 #include "video/video.h"
 
-static TitleSprite sprites[SPRITES];
-static Sprite shown[SPRITES];
+static KEEP TitleSprite sprites[SPRITES];
+static KEEP Sprite shown[SPRITES];
 
 /*
  * @routine E0:B42B TitleSpriteInit

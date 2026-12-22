@@ -73,7 +73,7 @@ void RingUpDown(void)
 static Progress show_new(void)
 {
     enum { MAKE, LET_GO };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == MAKE) {
         RingMake();
@@ -92,7 +92,7 @@ static Progress show_new(void)
 static Progress show_chosen(void)
 {
     enum { DECIDE, SHOW };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == DECIDE) {
         if (RingAreBagsEmpty()) {
@@ -117,7 +117,7 @@ static Progress show_chosen(void)
 static RingResult choose_entry(void)
 {
     enum { PRESS, LET_GO, SHOW };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == PRESS) {
         RingResult pressed = RingPress();
@@ -157,7 +157,7 @@ static RingResult choose_entry(void)
 static RingResult choose(void)
 {
     enum { LOOK, OPEN_SPELLS, ENTRY };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == LOOK) {
         if (ring.turn != 0 || ring.motion != RING_AT_REST || !(ring.pad & CHOOSE)) {
@@ -193,7 +193,7 @@ static RingResult choose(void)
 static Progress give_up_pick(void)
 {
     enum { FORGET, MOVE, LET_GO };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == FORGET) {
         ring.first_picked = false;
@@ -215,7 +215,7 @@ static Progress give_up_pick(void)
 static Progress leave_inner_ring(void)
 {
     enum { MAKE, SETTLE, LET_GO };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == MAKE) {
         if (ring.armour_only) {
@@ -239,7 +239,7 @@ static Progress leave_inner_ring(void)
 static Progress return_to_opener(void)
 {
     enum { MAKE, SETTLE, LET_GO };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == MAKE) {
         ring.hero = ring.opener;
@@ -261,7 +261,7 @@ static Progress return_to_opener(void)
 static Progress close_menu(void)
 {
     enum { BEGIN, FLY };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         RingSoundOpen();
@@ -300,8 +300,8 @@ static WayBack way_back(void)
 RingResult RingButtons(void)
 {
     enum { LOOK, GO_BACK, CHOOSE_ENTRY };
-    static Step step;
-    static WayBack back;
+    static KEEP Step step;
+    static KEEP WayBack back;
 
     if (step_at(&step) == LOOK) {
         if (!(ring.pad & BACK))
@@ -335,7 +335,7 @@ RingResult RingButtons(void)
 RingResult RingButtonsMember(void)
 {
     enum { LOOK, LET_GO, OTHERS };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == LOOK) {
         step_to(&step, OTHERS);

@@ -8,7 +8,7 @@
 
 enum { DOT = 256 };
 
-static u16 last_distance;       /* how many dots further off the next target's last piece starts */
+static KEEP u16 last_distance;  /* how many dots further off the next target's last piece starts */
 
 /*
  * @routine D3:FE71 EffectGustMove

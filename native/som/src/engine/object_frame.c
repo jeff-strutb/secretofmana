@@ -284,7 +284,7 @@ static void make_held(Actor *a)
 Progress ObjectMakeHeldFrame(Actor *a)
 {
     enum { BEGIN, EFFECT };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         if (!holds_something(a)) {

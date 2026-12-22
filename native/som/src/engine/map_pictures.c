@@ -22,8 +22,8 @@ typedef struct TurningPicture {
     u8 frame;                           /* the one shown, 0 to 3 */
 } TurningPicture;
 
-static bool any_picture;
-static TurningPicture turning[PICTURES];
+static KEEP bool any_picture;
+static KEEP TurningPicture turning[PICTURES];
 
 /* The step the picture is at; the next one is noted, from 0 to below `steps`. */
 static int count_step(TurningPicture *picture, int steps)

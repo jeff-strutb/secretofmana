@@ -12,9 +12,9 @@
 Progress MenuOpenRing(Actor *opener, Actor *owner)
 {
     enum { BEGIN, OPEN, RING, LEAVE };
-    static Step step;
-    static Actor *for_opener, *for_owner;
-    static ColourShift shift;           /* only its marks count: the colours reached stay in g.colour_shift */
+    static KEEP Step step;
+    static KEEP Actor *for_opener, *for_owner;
+    static KEEP ColourShift shift;      /* only its marks count: the colours reached stay in g.colour_shift */
 
     switch (step_at(&step)) {
     case BEGIN:

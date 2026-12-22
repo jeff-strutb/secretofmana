@@ -75,7 +75,7 @@ static void show_step(Actor *a, const u8 *step)
 Progress ObjectAnimateBody(Actor *a, bool nobody_on_screen)
 {
     enum { BEGIN, SPELL_GOES };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == SPELL_GOES) {
         if (MagicSpellLetGo(a) == WAITING) {
@@ -135,7 +135,7 @@ static Progress ObjectAnimate(Actor *a)
 {
     enum { HELD_BY_SPELL = 0x40, SHOWN_BY_EFFECT = 0x80 };
     enum { BEGIN, BODY };
-    static Step step;
+    static KEEP Step step;
     bool nobody_on_screen = false;
 
     if (step_at(&step) == BEGIN) {
@@ -179,7 +179,7 @@ static Progress ObjectAnimate(Actor *a)
  */
 Progress ObjectAnimateParty(void)
 {
-    static Step step;                   /* at the hero whose turn it is; behind the last one, at what the first one holds */
+    static KEEP Step step;              /* at the hero whose turn it is; behind the last one, at what the first one holds */
 
     for (int i = step_at(&step); i < HEROES; i++) {
         step_to(&step, i);
@@ -200,7 +200,7 @@ Progress ObjectAnimateParty(void)
  */
 Progress ObjectMakeHeldSecondThird(void)
 {
-    static Step step;                   /* how many of the two are done */
+    static KEEP Step step;              /* how many of the two are done */
 
     for (int i = step_at(&step); i < HEROES - 1; i++) {
         step_to(&step, i);
@@ -221,7 +221,7 @@ static Progress ObjectAnimateEnemy(Actor *a)
 {
     enum { SHOWN_BY_EFFECT = 0x80 };
     enum { BEGIN, BOSS, BODY, HELD };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         step_to(&step, !g.boss_in_play ? BODY : a->effect & SHOWN_BY_EFFECT ? HELD : BOSS);
@@ -248,7 +248,7 @@ static Progress ObjectAnimateEnemy(Actor *a)
 static Progress animate_third(int third)
 {
     enum { OBJECTS = 3 };
-    static Step step;                   /* how many of the three are done; 0 also for the enemy */
+    static KEEP Step step;              /* how many of the three are done; 0 also for the enemy */
 
     if (g.map_has_fights) {
         return ObjectAnimateEnemy(&g.actors[HEROES + third]);

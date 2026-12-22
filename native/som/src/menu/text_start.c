@@ -173,7 +173,7 @@ Progress MenuTitleChoice(void)
 {
     enum { BEGIN, CHOOSE };
     enum { NO_ROPE_NO_DRUM = 0xFF };            /* as if in a dungeon, too */
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         g.menu_pad = 0;

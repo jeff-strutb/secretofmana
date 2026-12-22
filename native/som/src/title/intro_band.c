@@ -30,8 +30,8 @@ static int TitleIntroBandSet(int height)
 Progress TitleIntroBandOpen(TitleThread *t)
 {
     enum { BEGIN, OPENS };
-    static Step step;
-    static int height;
+    static KEEP Step step;
+    static KEEP int height;
 
     if (step_at(&step) == BEGIN) {
         picture.scroll[0].y = JP ? 0x3F : 0x2F;
@@ -58,7 +58,7 @@ Progress TitleIntroScroll(TitleThread *t)
 {
     enum { MOVE, REST };
     enum { LAST_PLACE = JP ? -8 : -16 };
-    static Step step;
+    static KEEP Step step;
 
     for (;;) {
         if (step_at(&step) == MOVE) {
@@ -82,8 +82,8 @@ Progress TitleIntroBandWiden(TitleThread *t)
 {
     enum { BEGIN, WIDEN, REST };
     enum { FIRST_LINE = JP ? 8 : 16 };
-    static Step step;
-    static int height;
+    static KEEP Step step;
+    static KEEP int height;
 
     for (;;) {
         switch (step_at(&step)) {

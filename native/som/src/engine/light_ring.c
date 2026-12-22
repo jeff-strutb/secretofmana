@@ -24,7 +24,7 @@ typedef struct Spark {
     u8 tile, look;              /* the two halves of its sprite's look */
 } Spark;
 
-static struct {
+static KEEP struct {
     u8 middle_x, middle_y;      /* on the screen */
     u8 size;                    /* half the width of the round */
     bool shrinks;
@@ -321,7 +321,7 @@ static void put_screen_back(void)
 Progress EffectLightRing(void)
 {
     enum { BEGIN, FIRST, GOES_ON };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case BEGIN:

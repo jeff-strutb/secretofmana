@@ -5,9 +5,9 @@
 
 enum { ROWS = 2 * PICTURE_SQUARES_DOWN };
 
-static TitleBits reader;
-static int first_light;
-static int next_tile;
+static KEEP TitleBits reader;
+static KEEP int first_light;
+static KEEP int next_tile;
 
 /*
  * @routine E0:BE5B TitleSceneryLayTilemap
@@ -16,7 +16,7 @@ static int next_tile;
  */
 static void TitleSceneryLayTilemap(void)
 {
-    static u16 words[ROWS][TITLE_COLUMNS];
+    static KEEP u16 words[ROWS][TITLE_COLUMNS];
     u16 tile = 0;
 
     for (int row = ROWS - 2; row >= 0; row -= 2) {

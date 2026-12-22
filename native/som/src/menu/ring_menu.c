@@ -12,8 +12,8 @@
 #include "menu/text.h"
 
 /* Where the characters' rings were left before the menu now open: a shop's menu uses these places for itself. */
-static RingKind kinds_before[HEROES];
-static int items_before;
+static KEEP RingKind kinds_before[HEROES];
+static KEEP int items_before;
 
 /*
  * @routine C0:6696 RingStart
@@ -58,7 +58,7 @@ static void RingForgetPad(void)
 static Progress RingOpen(void)
 {
     enum { DARKEN, FRAME, WINDOW };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case DARKEN:
@@ -124,7 +124,7 @@ static void RingClose(void)
 static RingResult RingRunMember(void)
 {
     enum { WAIT, FRAME, MOVE, BUTTONS, LOOK, RESTORE };
-    static Step step;
+    static KEEP Step step;
     RingResult pressed;
 
     for (;;) {
@@ -195,7 +195,7 @@ static RingResult RingRunMember(void)
 Progress RingOpenMember(bool upper_palettes, Actor *owner, Actor *opener)
 {
     enum { BEGIN, PLACE, OPEN, RUN, SWAP };
-    static Step step;
+    static KEEP Step step;
 
     for (;;) {
         switch (step_at(&step)) {
@@ -259,7 +259,7 @@ static void RingShopClose(void)
 static Progress RingShopRun(void)
 {
     enum { BEGIN, OPEN, RUN };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case BEGIN:
@@ -287,7 +287,7 @@ static Progress RingShopRun(void)
 Progress RingShopBuy(bool upper_palettes, Actor *keeper, int shop)
 {
     enum { BEGIN, RUN };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         RingStart(upper_palettes);
@@ -309,7 +309,7 @@ Progress RingShopBuy(bool upper_palettes, Actor *keeper, int shop)
 Progress RingShopSell(bool upper_palettes, Actor *keeper)
 {
     enum { BEGIN, RUN };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         RingStart(upper_palettes);
@@ -331,7 +331,7 @@ Progress RingShopSell(bool upper_palettes, Actor *keeper)
 Progress RingForge(bool upper_palettes, Actor *smith)
 {
     enum { BEGIN, RUN };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         RingStart(upper_palettes);

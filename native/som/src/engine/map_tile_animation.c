@@ -7,8 +7,8 @@
 
 enum { TILE = 32, HALF_TILE = 16, PAIR = 2 * TILE };
 
-static int moving_tiles;
-static MovingTile moving[MOVING_TILES];
+static KEEP int moving_tiles;
+static KEEP MovingTile moving[MOVING_TILES];
 
 /*
  * @routine C1:B1D0 MapTileSetUp

@@ -29,6 +29,11 @@ turns and how fast a held button repeats; what changes is how soon a press is ob
 - An event that waits for a button goes on in the frame after the press, not at its next turn, which is one frame in five.
 - On the globe and the flat map the buttons that leave or change over count at any time, also while the picture is still being made.
 
+## The pause menu
+
+The console has none. Escape and a controller's menu button hold the game wherever it is, and the buttons can be bound anew. So Start is on the right trigger
+of a controller; the menu button is Start only for a player who can join, and where a name is entered. The rules are in [PAUSE.md](PAUSE.md).
+
 ## The rolling text of the title
 
 The original moves the prologue's text by a whole dot in every eighth frame, and stands a ninth at the end of each line. Here it moves by a part

@@ -20,7 +20,7 @@ typedef struct Wanderer {
     u8 wind;                    /* which of the three carries it */
 } Wanderer;
 
-static struct {
+static KEEP struct {
     Wanderer all[WANDERERS];
     Wind winds[WINDS];
     u8 count;                   /* how many there are */

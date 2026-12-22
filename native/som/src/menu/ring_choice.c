@@ -91,7 +91,7 @@ static Progress use_rope_or_drum(int item)
     enum { DRUM_WORKS = 0x80, ROPE_WORKS = 0x40 };          /* bits of g.place_now */
     enum { TEXT_NOT_HERE = 62 };                            /* in data.place_name_pointers: the rope's, then the drum's */
     enum { ASK, TELL };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == ASK) {
         if (g.place_now & (item == ITEM_FLAMMIE_DRUM ? DRUM_WORKS : ROPE_WORKS)) {
@@ -134,7 +134,7 @@ static void give_item(int item)
 static Progress use_item(void)
 {
     enum { LOOK, ROPE_OR_DRUM, CHOOSE };
-    static Step step;
+    static KEEP Step step;
     int item = g.pack[PACK_ITEMS + ring.items_left_at].thing;
 
     if (step_at(&step) == LOOK) {
@@ -223,7 +223,7 @@ static void cast_at_chosen(int spell)
 static Progress cast_spell(void)
 {
     enum { LOOK, NOBODY, CHOOSE };
-    static Step step;
+    static KEEP Step step;
     int spell = RingChosenSpell();
 
     if (step_at(&step) == LOOK) {
@@ -280,7 +280,7 @@ static void open_armour(void)
 static Progress mark_enemy(void)
 {
     enum { LIST, CHOOSE };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == LIST) {
         g.menu_action = ACTION_NONE;
@@ -315,7 +315,7 @@ static RingResult open_setting(void)
 {
     enum { ARMOUR, ENEMY, FIRST_SCREEN };                   /* the settings */
     enum { LOOK, MARK, SCREEN };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == LOOK) {
         g.menu_pad = (u8)ring.player;
@@ -380,7 +380,7 @@ static RingResult act(void)
 RingResult RingPress(void)
 {
     enum { LOOK, TRADE, ACT };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == LOOK) {
         ring.gear_changed = false;

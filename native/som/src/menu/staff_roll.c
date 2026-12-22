@@ -18,12 +18,12 @@ typedef enum RollStep {
     LOAD, CLEAR, READ_LINE, MOVE_LINE, MOVE_OUT, END
 } RollStep;
 
-static RollStep roll_step;
-static const u8 *roll_text;             /* where its text goes on */
-static u16 roll_map[MAP_CELLS];
-static int roll_line;                   /* the cell where the present line begins, in the map's second column */
-static u8 dots_moved;
-static u8 frame_wait;                   /* 1 in the frame between two moves */
+static KEEP RollStep roll_step;
+static KEEP const u8 *roll_text;        /* where its text goes on */
+static KEEP u16 roll_map[MAP_CELLS];
+static KEEP int roll_line;              /* the cell where the present line begins, in the map's second column */
+static KEEP u8 dots_moved;
+static KEEP u8 frame_wait;              /* 1 in the frame between two moves */
 
 void TextRollReset(void)
 {

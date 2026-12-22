@@ -12,8 +12,8 @@
 enum { STEP_PER_FRAME = RING_STEP_TURN, RADIUS_STEP = RING_STEP_RADIUS, SMALLEST = 16, GONE_RADIUS = 254 };
 enum { TURN_BUTTONS = BUTTON_LEFT | BUTTON_RIGHT };
 
-static int turn_step;                   /* how far the entries turn in this frame */
-static bool out_of_sight;               /* no entry has been drawn inside the screen in this frame */
+static KEEP int turn_step;              /* how far the entries turn in this frame */
+static KEEP bool out_of_sight;          /* no entry has been drawn inside the screen in this frame */
 
 int RingFurtherSteps(void)
 {
@@ -280,7 +280,7 @@ static bool RingMotionNext(void)
 Progress RingMove(void)
 {
     enum { MOVE, PAUSE, GONE };
-    static Step step;
+    static KEEP Step step;
 
     switch (step_at(&step)) {
     case MOVE:

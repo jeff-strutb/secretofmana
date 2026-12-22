@@ -1,7 +1,7 @@
 /* The scripts of actors: walking towards somebody, away from him, or just on. */
 #include "sprite/script_commands.h"
 
-u8 walk_on_marks[WALK_ON_MARKS];
+KEEP u8 walk_on_marks[WALK_ON_MARKS];
 
 /* The order to walk to some sides; the animation and the length are at `rest` in the script. */
 static ScriptEnd order_walk(Actor *a, u8 sides, const u8 *rest)

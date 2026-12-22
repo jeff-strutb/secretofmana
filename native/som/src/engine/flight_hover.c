@@ -45,7 +45,7 @@ void FlightHoverPushAway(void)
 void FlightHoverPlace(bool one_more)
 {
     enum { MIX_STEP = 0x37, RUNS_OVER = 0x10000 };
-    static u16 mix;
+    static KEEP u16 mix;
 
     int sum = mix + MIX_STEP + one_more;
     mix = (u16)sum;

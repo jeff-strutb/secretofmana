@@ -71,7 +71,7 @@ static void check_blows(Actor *a)
 
 /* ---- turns ---- */
 
-static Actor *casting;          /* whose spell has a show of its own that is not over; NULL for none */
+static KEEP Actor *casting;     /* whose spell has a show of its own that is not over; NULL for none */
 
 void ActorCastSpellNow(Actor *a)
 {
@@ -150,10 +150,10 @@ static void end_turn(Actor *a, bool gone)
 Progress ActorRunFrame(void)
 {
     enum { BEGIN, TURNS, LAST_SPELL };
-    static Step step;
-    static int number;          /* of the nine records */
-    static bool in_turn;        /* that one's routine has run, and its turn is not ended */
-    static bool gone;
+    static KEEP Step step;
+    static KEEP int number;     /* of the nine records */
+    static KEEP bool in_turn;   /* that one's routine has run, and its turn is not ended */
+    static KEEP bool gone;
 
     switch (step_at(&step)) {
     case BEGIN:

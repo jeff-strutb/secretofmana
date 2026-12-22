@@ -30,7 +30,7 @@ enum { GRID_X = 0x10, GRID_Y = 0x48, COLUMN_DOTS = 8, LINE_DOTS = 16 };
 enum { WAIT_ONE_FRAME = 3, WAIT_FIRST_REPEAT = -14 };
 
 /* the name typed so far: the tile word of each letter */
-static struct {
+static KEEP struct {
     int length;
     u16 tile[NAME_LETTERS];
 } typed;

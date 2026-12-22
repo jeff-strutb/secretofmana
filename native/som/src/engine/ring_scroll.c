@@ -8,7 +8,7 @@
 #include "engine/object_draw.h"
 
 /* Dots the map stands lower while the ring is open. */
-static u8 dots_down;
+static KEEP u8 dots_down;
 
 /* The frame is ready to be shown. */
 static Progress show_frame(void)
@@ -60,7 +60,7 @@ static Progress scroll_for_ring(bool back)
 {
     enum { ONE_STEP = 15, FIRST_STEP = 14 };
     enum { BEGIN, SECOND, OVER };
-    static Step step;
+    static KEEP Step step;
     int way = back ? 1 : -1;
 
     switch (step_at(&step)) {
@@ -95,8 +95,8 @@ static Progress scroll_for_ring(bool back)
 Progress MenuOpenRingOverMap(Actor *asker, Actor *owner)
 {
     enum { BEGIN, FRAME_ENDS, MAKES_ROOM, RING, GOES_BACK };
-    static Step step;
-    static Actor *for_whom, *whose;
+    static KEEP Step step;
+    static KEEP Actor *for_whom, *whose;
 
     switch (step_at(&step)) {
     case BEGIN:
@@ -142,8 +142,8 @@ Progress MapScrollAtOpening(void)
 {
     enum { OPENING_DOOR = 0x80FF, STEPS = 128, DOTS = 8, HIDDEN = 8 };
     enum { BEGIN, MOVES };
-    static Step step;
-    static int left;
+    static KEEP Step step;
+    static KEEP int left;
 
     if (step_at(&step) == BEGIN) {
         if (g.door_number != OPENING_DOOR)

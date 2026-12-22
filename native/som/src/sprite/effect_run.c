@@ -148,10 +148,10 @@ static bool end_showing(Effect *effect)
 Progress EffectRun(Actor *caster)
 {
     enum { BEGIN, SHOWS };
-    static Step step;
-    static Effect effect;
-    static int frames;
-    static bool more;
+    static KEEP Step step;
+    static KEEP Effect effect;
+    static KEEP int frames;
+    static KEEP bool more;
 
     switch (step_at(&step)) {
     case BEGIN:

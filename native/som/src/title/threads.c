@@ -8,13 +8,13 @@
 
 #include <assert.h>
 
-static TitleThread threads[TITLE_THREADS];
+static KEEP TitleThread threads[TITLE_THREADS];
 
 /* Those that are over and still hold their places; the last one to end is the first to be buried. */
-static TitleThread *ended[TITLE_THREADS];
-static int ended_count;
+static KEEP TitleThread *ended[TITLE_THREADS];
+static KEEP int ended_count;
 
-static u32 wakings;             /* how often a thread was put among those that are awake */
+static KEEP u32 wakings;        /* how often a thread was put among those that are awake */
 
 /*
  * @routine E0:A826 TitleThreadInit

@@ -14,7 +14,7 @@ typedef struct Way {
     bool back;                          /* to smaller numbers */
 } Way;
 
-static struct Glide {
+static KEEP struct Glide {
     int pieces, frames;
     Way across[HELD_PIECES], down[HELD_PIECES];
 } glides[EFFECT_ACTORS];

@@ -21,7 +21,7 @@ static u16 word_at(const u8 *at)
 EventGoes EventOrderMapPiecesAll(const u8 *order)
 {
     enum { BEGIN, DRAWS };
-    static Step step;
+    static KEEP Step step;
 
     (void)order;
     if (step_at(&step) == BEGIN) {
@@ -43,7 +43,7 @@ EventGoes EventOrderMapPiecesAll(const u8 *order)
 EventGoes EventOrderMapPiece(const u8 *order)
 {
     enum { BEGIN, DRAWS, NUMBER = 0x03FF, FIELD = 0x7F, SECOND = 0x80 };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         EventPass(5);

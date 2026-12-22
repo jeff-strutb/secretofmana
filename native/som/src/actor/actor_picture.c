@@ -12,7 +12,7 @@
 #include "data/data.h"
 #include "sprite/script_run.h"
 
-u16 actor_look_seen;
+KEEP u16 actor_look_seen;
 
 /* ---- the picture ---- */
 

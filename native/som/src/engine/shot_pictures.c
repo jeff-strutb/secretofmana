@@ -7,7 +7,7 @@
 enum { SHOT_PIECES_EACH = 3, FIRST_SPARK_PIECE = 9 };
 
 /* What the sparks of each caster look like: the tenth piece of the picture, before one that is turned over takes its place. */
-static Piece spark_piece[EFFECT_ACTORS];
+static KEEP Piece spark_piece[EFFECT_ACTORS];
 
 /* Moves one shot's spark to where it belongs. False: it has none, as it waits, is of another kind or is fast already. */
 static bool place_spark(const Shot *shot, int number, Piece *spark)
@@ -30,7 +30,7 @@ static bool place_spark(const Shot *shot, int number, Piece *spark)
 HeldPart MagicGatherSpot(const Actor *a)
 {
     enum { REACH = 24 };
-    static Piece sparks[SPELL_SHOTS];
+    static KEEP Piece sparks[SPELL_SHOTS];
     HeldPart part = { sparks, 0, a->screen_x, a->screen_y - a->height - a->lift };
 
     if ((a->shots[0].kind | a->shots[1].kind | a->shots[2].kind) != SPELL_SPARKING)

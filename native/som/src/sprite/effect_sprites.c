@@ -6,8 +6,8 @@
 
 enum { IN_FRONT = 3 << 12 };            /* the priority all of them have */
 
-static EffectSprite effect_sprites[EFFECT_SPRITES];
-static bool only_eight_bits;            /* of the place across */
+static KEEP EffectSprite effect_sprites[EFFECT_SPRITES];
+static KEEP bool only_eight_bits;       /* of the place across */
 
 static Sprite *shown_as(const EffectSprite *sprite)
 {

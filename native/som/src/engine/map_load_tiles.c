@@ -8,7 +8,7 @@ enum { TILE = 32, HALF_TILE = 16, ROWS = 8 };           /* bytes of a tile of 16
 enum { SET_TILES = 864, PICTURES = 8, PICTURE_TILES = 4, ALL_TILES = SET_TILES + PICTURES * PICTURE_TILES };
 
 /* The map's tiles as they were loaded: the frames of the moving ones are made from them. */
-static u8 map_tiles[ALL_TILES][TILE];
+static KEEP u8 map_tiles[ALL_TILES][TILE];
 
 const u8 *MapTileDots(int tile)
 {

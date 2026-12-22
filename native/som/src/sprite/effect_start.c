@@ -31,7 +31,7 @@ void EffectSoundPlay(u8 sound, u8 across)
 static void bring_tiles(const EffectLookRow *look, const Actor *caster)
 {
     enum { TILES_MOST = 64, TILE_BYTES = 32 };      /* the wheel has the most, 53 */
-    static u8 tiles[TILES_MOST * TILE_BYTES];
+    static KEEP u8 tiles[TILES_MOST * TILE_BYTES];
     int number = actor_number(caster);
     TileColours colours = number == 0 ? COLOURS_0_TO_5 : number == 1 ? COLOURS_6_TO_11 : COLOURS_10_TO_15;
 

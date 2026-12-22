@@ -10,7 +10,7 @@
  */
 const u8 *TextMakeMoney(void)
 {
-    static MenuText money;
+    static KEEP MenuText money;
     const u8 *word = data_at(SET_MENU_TEXTS, data.menu_words[MENU_WORD_GP]);
 
     money.length = 0;

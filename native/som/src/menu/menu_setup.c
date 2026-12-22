@@ -12,9 +12,9 @@
 #include "system/state.h"
 #include "video/video.h"
 
-static u8 drift_frames;                 /* counts frames; the background moves in every fourth */
-static u8 drift_dots;                   /* how far it has moved */
-static u16 idle_frames;                 /* frames without a button on the game select screen */
+static KEEP u8 drift_frames;            /* counts frames; the background moves in every fourth */
+static KEEP u8 drift_dots;              /* how far it has moved */
+static KEEP u16 idle_frames;            /* frames without a button on the game select screen */
 
 /*
  * @routine C0:1F88 MenuFinishOpen
@@ -147,8 +147,8 @@ void MenuIdleCount(void)
 Progress MenuFadeOut(void)
 {
     enum { BEGIN, DARKER };
-    static Step step;
-    static u8 brightness;
+    static KEEP Step step;
+    static KEEP u8 brightness;
 
     if (step_at(&step) == BEGIN) {
         if (g.menu_dark)
@@ -174,8 +174,8 @@ Progress MenuFadeOut(void)
 Progress MenuFadeIn(void)
 {
     enum { BEGIN, BRIGHTER };
-    static Step step;
-    static u8 brightness;
+    static KEEP Step step;
+    static KEEP u8 brightness;
 
     if (step_at(&step) == BEGIN) {
         if (g.menu_screen != MENU_SCREEN_GAME_SELECT)

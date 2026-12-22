@@ -156,7 +156,7 @@ static void list_again(void)
 static Progress show_ring(void)
 {
     enum { MARK, CAPTION, MOVE };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == MARK) {
         ring.caption_wanted = true;
@@ -247,7 +247,7 @@ static u8 hero_bit(int hero)
 static Progress finish(void)
 {
     enum { WORK_OUT, SHOW };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == WORK_OUT) {
         GearWorkOutAgain(RingHero());
@@ -350,7 +350,7 @@ static PackPlace *unmark_worn(int hero)
 static Progress put_on(int place)
 {
     enum { CHANGE, FINISH };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == CHANGE) {
         if (!GearMayWear(g.pack[place].thing, ring.hero))
@@ -404,7 +404,7 @@ static Progress both_loose(void)
 static Progress take_off(void)
 {
     enum { CHANGE, FINISH };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == CHANGE) {
         if (ring.kind == RING_WEAPONS)
@@ -432,7 +432,7 @@ static bool wears_fixed(void)
 static Progress throw_away(void)
 {
     enum { CHANGE, FINISH };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == CHANGE) {
         if (wears_fixed())
@@ -455,7 +455,7 @@ static Progress throw_away(void)
 static Progress throw_away_worn(void)
 {
     enum { ASK, THROW, TAKE_OFF };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == ASK) {
         if (wears_fixed())
@@ -539,7 +539,7 @@ static Actor *wearer_of(int entry)
 static Progress swap(void)
 {
     enum { CHANGE, SHOW };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == CHANGE) {
         ring.swaps = true;
@@ -566,7 +566,7 @@ static Progress swap(void)
 static Progress swap_with_other(void)
 {
     enum { FIND, SWAP };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == FIND) {
         int own = 0;
@@ -618,8 +618,8 @@ Progress ExchangeSecondPick(void)
         [ANOTHERS] = { refuse,          refuse,       swap,            swap_with_other }
     };
     enum { DECIDE, ACT };
-    static Step step;
-    static Exchange exchange;
+    static KEEP Step step;
+    static KEEP Exchange exchange;
 
     if (step_at(&step) == DECIDE) {
         Side first = side_of(ring.first_owner);
@@ -639,7 +639,7 @@ Progress ExchangeSecondPick(void)
 Progress ExchangePressWeapon(void)
 {
     enum { BEGIN, EXCHANGE };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         RingSoundAccept();

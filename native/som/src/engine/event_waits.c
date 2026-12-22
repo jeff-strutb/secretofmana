@@ -7,8 +7,8 @@
 #include "engine/screen_fades.h"
 #include "input/controls.h"
 
-static u8 wait_frames;                  /* so many are left of EVENT_WAITS_FRAMES */
-static bool text_runs;                  /* the text machine works for the event */
+static KEEP u8 wait_frames;             /* so many are left of EVENT_WAITS_FRAMES */
+static KEEP bool text_runs;             /* the text machine works for the event */
 
 void EventsForgetMap(void)
 {

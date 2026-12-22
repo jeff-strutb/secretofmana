@@ -30,7 +30,7 @@ enum { FIELD_KINDS = 192, NO_FIELD = 192 };     /* the kinds of field are the ti
  */
 enum { GLOBE_STEP_FRAMES = 34 };
 
-static struct {
+static KEEP struct {
     u16 x, y;                   /* the field in the middle, of the world's 512 each way */
     u8 fade;                    /* 1 to 63 while the picture becomes light, then 0 */
     int wait;                   /* frames until the picture of the last step is ready, 0 for none */
@@ -66,7 +66,7 @@ static void make_rows(void)
  */
 static void draw(void)
 {
-    static u8 tiles[PICTURE][PICTURE];
+    static KEEP u8 tiles[PICTURE][PICTURE];
 
     memset(tiles, NO_FIELD, sizeof tiles);
     for (int line = 0; line < PICTURE; line++) {
@@ -241,8 +241,8 @@ static Progress leave(Step *step, FrameEnd end_before)
 Progress MapGlobeShow(void)
 {
     enum { BEGIN, GLOBE, FLAT };
-    static Step step;
-    static FrameEnd end_before;
+    static KEEP Step step;
+    static KEEP FrameEnd end_before;
 
     for (;;) {
         WorldMapEnd end;

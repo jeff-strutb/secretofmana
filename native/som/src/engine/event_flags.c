@@ -22,7 +22,7 @@ static void set_flag(u8 flag, u8 value) { g.event_flags[flag] = (u8)((g.event_fl
 EventGoes EventOrderFlagUp(const u8 *order)
 {
     enum { BEGIN, LIGHT };
-    static Step step;
+    static KEEP Step step;
     u8 flag = order[1];
 
     if (step_at(&step) == BEGIN) {

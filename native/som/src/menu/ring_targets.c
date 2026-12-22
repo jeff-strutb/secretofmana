@@ -10,7 +10,7 @@
 
 enum { FIRST_ENEMY = 3, SWORD = 1 };
 
-static bool blink_off;                  /* the marks of all at once are shown in every other frame */
+static KEEP bool blink_off;             /* the marks of all at once are shown in every other frame */
 
 /* ---- the list ---- */
 
@@ -170,7 +170,7 @@ RingChoice RingChooseTarget(void)
 {
     enum { BEGIN, OPENED, LOOK, STEPPED, CALLED_OFF };
     enum { DIRECTIONS = BUTTON_LEFT | BUTTON_RIGHT | BUTTON_UP | BUTTON_DOWN };
-    static Step step;
+    static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
         RingSoundAccept();

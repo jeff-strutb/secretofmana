@@ -18,7 +18,7 @@ typedef struct Fade {
     u16 now[SET_COLOURS][PARTS];
     s16 step[SET_COLOURS][PARTS];       /* at first the parts to reach, then what each step adds */
 } Fade;
-static Fade fades[ACTORS - HEROES];     /* for each actor that can be made */
+static KEEP Fade fades[ACTORS - HEROES];     /* for each actor that can be made */
 
 static Fade *fade_of(const Actor *a)
 {

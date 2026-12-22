@@ -47,6 +47,15 @@ static u16 ScreenTurnPad(u16 held, u8 layout)
     return held;
 }
 
+u16 pad_button_for(int player, u16 button)
+{
+    u16 pressed = 1;
+
+    while (ScreenTurnPad(pressed, g.pad_setups_chosen[player]) != button)
+        pressed <<= 1;
+    return pressed;
+}
+
 /*
  * @routine C0:951C ScreenFetchPads
  * WHAT IT DOES: Takes over what the players hold. A third player whose controller has been taken away is out of the game, and if

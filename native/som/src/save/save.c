@@ -21,9 +21,9 @@ enum { COPIES = 2 };
 
 static const char FILE_NAME[] = "som.sav";
 
-static u8 file[FILE_SIZE];
-static bool bad[SAVE_SLOTS][COPIES];    /* as SaveCheckSlots found them; a save does not change it */
-static u16 loaded_sum;
+static KEEP u8 file[FILE_SIZE];
+static KEEP bool bad[SAVE_SLOTS][COPIES];    /* as SaveCheckSlots found them; a save does not change it */
+static KEEP u16 loaded_sum;
 
 void save_open(void)
 {
@@ -104,7 +104,7 @@ static const u8 *SavePickCopy(int slot)
  */
 const SavedGame *save_slot(int slot)
 {
-    static SavedGame shown[SAVE_SLOTS];
+    static KEEP SavedGame shown[SAVE_SLOTS];
 
     save_slot_look(copy_of(slot, bad[slot][0] ? 1 : 0), &shown[slot]);
     return &shown[slot];

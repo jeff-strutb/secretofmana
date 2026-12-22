@@ -3,9 +3,9 @@
 
 #include "input/controls.h"
 
-static u16 held[PLAYERS];       /* in the last frame */
-static TitleThread *listener;   /* NULL: none */
-static u16 wanted;              /* the buttons it wants to hear of */
+static KEEP u16 held[PLAYERS];  /* in the last frame */
+static KEEP TitleThread *listener;   /* NULL: none */
+static KEEP u16 wanted;         /* the buttons it wants to hear of */
 
 /*
  * @routine E0:A2EB TitlePadInit

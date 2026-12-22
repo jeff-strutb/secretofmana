@@ -10,7 +10,7 @@
 
 enum { ROW_COLOURS = 15 };      /* the colours of a palette without its first */
 
-static bool shading_on;
+static KEEP bool shading_on;
 
 /* Takes the shading of the text's window off the lines; its colours come with the next picture. */
 void ScreenShadingOff(void)

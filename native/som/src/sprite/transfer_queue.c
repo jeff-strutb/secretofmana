@@ -4,7 +4,7 @@
 #include "system/state.h"
 #include "video/video.h"
 
-static u8 taken;
+static KEEP u8 taken;
 
 /*
  * @routine C1:2EEC EffectBlankTake

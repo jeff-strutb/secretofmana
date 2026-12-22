@@ -21,7 +21,7 @@ enum { TURNED_ACROSS = 0x4000, TURNED_DOWN = 0x8000 };
 enum { SAMPLE_FIRST_TILE = 62, SAMPLE_TILES = (1 + FRAME_TILES) * 2 };
 
 /* the settings as they were when the screen opened */
-static struct {
+static KEEP struct {
     u8 skin;
     u16 main_colour[SKINS];
     u8 background[SKINS];

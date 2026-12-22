@@ -4,7 +4,7 @@
 enum { CHAIN_PIECES = 63, TILES_IN_TURN = 10 };
 
 /* All pieces of a chain, in the order in which they come out. Ten of them at most are shown at a time. */
-static Piece waiting[EFFECT_ACTORS][CHAIN_PIECES];
+static KEEP Piece waiting[EFFECT_ACTORS][CHAIN_PIECES];
 
 /* A place on the other side of what holds the picture, 112 dots away at most. */
 static s8 turn_place(s8 at)

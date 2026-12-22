@@ -9,7 +9,7 @@
 enum { PRIORITY = 0x3000 };             /* of a sprite's look: before the windows, or behind them */
 enum { BLINK_FRAMES = 10 };
 
-static u8 blink_wait;                   /* frames until the cursor changes */
+static KEEP u8 blink_wait;              /* frames until the cursor changes */
 
 typedef struct SpriteRange { int first, count; } SpriteRange;
 

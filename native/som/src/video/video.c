@@ -12,7 +12,7 @@ enum { COLOURS = 256, LAYERS = 4, TILE_DOTS = 64, TILE_LINES = 8, FULL_BRIGHT = 
 enum { SPRITE_LAYER = 4 };      /* the sprites' place behind the four layers where the engine counts both together */
 enum { NO_SET = TILE_SETS, NO_MAP = TILE_MAPS };
 
-Picture picture;
+KEEP Picture picture;
 
 /* The game asked for something that does not exist: a mistake in it or in its data. */
 static void stop(const char *what, ...)
@@ -177,7 +177,7 @@ static const MapForm map_forms[TILE_MAPS] = {
 };
 enum { WIDEST = 128 };
 static nshvc_map maps[TILE_MAPS];
-static u16 map_words[TILE_MAPS][WIDEST * WIDEST];       /* what stands in them, for whoever changes one half of a word */
+static KEEP u16 map_words[TILE_MAPS][WIDEST * WIDEST];  /* what stands in them, for whoever changes one half of a word */
 
 static void check_map(TileMap map, int x, int y, int w, int h)
 {
@@ -317,7 +317,7 @@ void video_colours(int first, int count, const u16 *colours)
     nshvc_palette_write((u32)first, (u32)count, colours);
 }
 
-static Sprite sprites[SPRITES];
+static KEEP Sprite sprites[SPRITES];
 
 void video_sprites(const Sprite shown[SPRITES])
 {
@@ -351,12 +351,12 @@ static const ScreenForm screen_forms[SCREENS] = {
     [SCREEN_TITLE] = { 1, true, 1, 2, TILES_SPRITES, TILES_TITLE_GROUND, MAP_TITLE_GROUND,
                        { TILES_TITLE_1, TILES_TITLE_2, TILES_TITLE_3, NO_SET }, { MAP_TITLE_1, MAP_TITLE_2, MAP_TITLE_3, NO_MAP } }
 };
-static Screen screen;
+static KEEP Screen screen;
 
 bool video_shows_map(void) { return screen == SCREEN_MAP; }
 
-static bool logo_shown;
-static int logo_across;
+static KEEP bool logo_shown;
+static KEEP int logo_across;
 
 void video_logo(bool shown) { logo_shown = shown; }
 
@@ -410,11 +410,11 @@ void video_plain(void)
 
 enum { ALL_LINES = VIEW_Y_MOST + LINES + VIEW_Y_MOST };         /* the first is VIEW_Y_MOST lines above the screen */
 typedef struct EffectLines { bool used; bool set[ALL_LINES]; s32 value[ALL_LINES]; } EffectLines;
-static EffectLines effects[LINE_EFFECTS];
+static KEEP EffectLines effects[LINE_EFFECTS];
 
 /* The colours that change on a line; most lines have none. */
 typedef struct LineColours { int count; bool set[COLOURS]; u16 value[COLOURS]; } LineColours;
-static LineColours line_colours[LINES];
+static KEEP LineColours line_colours[LINES];
 
 static void check_lines(LineEffect e, int first, int count)
 {
@@ -473,23 +473,46 @@ void video_line_colours_clear(void)
 
 /* ---- the engine's part ---- */
 
+static int engine_tiles(TileSet set) { return set_forms[set].tiles * quarters(set); }
+
+void video_open(void)
+{
+    for (int i = 0; i < TILE_SETS; i++) {
+        size_t bytes = (size_t)set_forms[i].tiles * (size_t)tile_bytes((TileSet)i);
+
+        sets[i] = nshvc_tiles_create(is_fine((TileSet)i) ? 4 : set_forms[i].bits, (u32)engine_tiles((TileSet)i), is_fine((TileSet)i) ? FINE : 1);
+        if (bytes == 0)
+            continue;
+        tiles_given[i] = calloc(1, bytes);
+        if (tiles_given[i] == NULL)
+            stop("no memory for tile set %d", i);
+        nshvc_ahead_keep(tiles_given[i], bytes, "a set of tiles");
+    }
+    for (int i = 0; i < TILE_MAPS; i++)
+        maps[i] = i == MAP_TEXT ? nshvc_map_create(TEXT_SIDE, TEXT_SIDE) : nshvc_map_create(map_forms[i].width, map_forms[i].height);
+    video_init();
+}
+
+static void empty_tiles(TileSet set)
+{
+    enum { AT_ONCE = 128 };
+    static const u8 empty[AT_ONCE * FINE_TEXELS];
+    int tiles = engine_tiles(set);
+
+    if (tiles_given[set] != NULL)
+        memset(tiles_given[set], 0, (size_t)set_forms[set].tiles * (size_t)tile_bytes(set));
+    for (int first = 0; first < tiles; first += AT_ONCE)
+        nshvc_tiles_write(sets[set], (u32)first, empty, (u32)(tiles - first < AT_ONCE ? tiles - first : AT_ONCE), NSHVC_TILES_PACKED);
+}
+
 void video_init(void)
 {
     static const u16 black[COLOURS];
 
-    for (int i = 0; i < TILE_SETS; i++) {
-        if (is_fine((TileSet)i))
-            sets[i] = nshvc_tiles_create(4, (u32)(set_forms[i].tiles * quarters((TileSet)i)), FINE);
-        else
-            sets[i] = nshvc_tiles_create(set_forms[i].bits, set_forms[i].tiles, 1);
-        tiles_given[i] = calloc((size_t)set_forms[i].tiles, (size_t)tile_bytes((TileSet)i) + 1);
-        if (tiles_given[i] == NULL)
-            stop("no memory for tile set %d", i);
-    }
-    for (int i = 0; i < TILE_MAPS; i++) {
-        maps[i] = i == MAP_TEXT ? nshvc_map_create(TEXT_SIDE, TEXT_SIDE) : nshvc_map_create(map_forms[i].width, map_forms[i].height);
+    for (int i = 0; i < TILE_SETS; i++)
+        empty_tiles((TileSet)i);
+    for (int i = 0; i < TILE_MAPS; i++)
         video_map_fill((TileMap)i, 0);
-    }
     for (int i = 0; i < SPRITES; i++)
         sprites[i] = (Sprite){ .y = SPRITE_OFF };
     video_colours(0, COLOURS, black);

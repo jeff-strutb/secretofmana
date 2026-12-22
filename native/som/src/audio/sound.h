@@ -36,4 +36,7 @@ void sound_send(u8 order, u8 first, u8 second, u8 third);
    effect is heard from the side of the sound before it. */
 void sound_send_short(u8 order, u8 first, u8 second);
 
+/* Everything stands still, and goes on where it was: for the pause menu, in which the game gives no orders. */
+void sound_hold(bool hold);
+
 #endif

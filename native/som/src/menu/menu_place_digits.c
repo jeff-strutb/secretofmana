@@ -33,7 +33,7 @@ static void MenuSendDigit(int tile, int digit)
 Progress MenuShowPlace(void)
 {
     enum { BEGIN, SHOWN };
-    static Step step;
+    static KEEP Step step;
 
     enum { TILE = 0x150, LOOK = 0x3350 };
 

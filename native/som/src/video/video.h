@@ -161,7 +161,8 @@ void video_lines_clear_all(void);
 void video_line_colour(int line, int colour, u16 value);
 void video_line_colours_clear(void);
 
-void video_init(void);
+void video_open(void);          /* once, when the program starts: makes the sets and maps, and video_init() */
+void video_init(void);          /* all of it empty and dark */
 void video_draw(void);          /* hands the whole of it to the engine: from the game's draw */
 
 #endif

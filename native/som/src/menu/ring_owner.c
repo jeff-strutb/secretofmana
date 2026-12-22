@@ -4,7 +4,7 @@
 #include "menu/ring_list.h"
 #include "menu/ring_owner.h"
 
-Ring ring;
+KEEP Ring ring;
 
 enum { HERO_BITS = 7, PLAYER_ACTS = 0x80 };     /* g.player_hero_bits: his hero, and that he asked */
 

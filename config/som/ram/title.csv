@@ -1,0 +1,151 @@
+us,type,count,name,meaning
+7E0000,u8,5,title_pointed_bytes,"the first bytes at an address in bank 0 that a routine is given: a block of numbers, a color as red, green and blue, or the plan of a thread"
+7E0016,u8,2,title_pad_ports,"the two controller ports at $4016, read and written while the direct page lies at $4000; not work RAM"
+7E007E,u16,1,title_block_last_light,"last of the 64 numbers of a block of light, which are read from the end back to the start"
+7E0094,u16,1,title_pad_second_lost,"word of an adapter's second or fourth pad, written in bank 0 by mistake: it is looked for in bank 7F"
+7E00C0,u8,64,title_block_tile,$C0 bytes behind the start of a block: the finished tile of 256 colors made from it
+7E00F7,u24,1,title_stack_routine,in the page of a new thread's stack: address of the thread's routine less 1
+7E00FA,u24,1,title_stack_finish,in the page of a new thread's stack: address less 1 of the routine that a finished thread returns to
+7E00FD,u24,1,title_stack_early_end,in the page of a new thread's stack: address less 1 of the routine run when the thread is ended early
+7E0100,u8,4,vertical_blank_jump,far jump to the routine for the vertical blank
+7E0110,u16,1,title_picture_light,"first number of the last block of light, from which the next one's is counted"
+7E0112,u16,1,title_picture_blue,the same for the blocks of the blue difference
+7E0114,u16,1,title_picture_red,the same for the blocks of the red difference
+7E0116,u16,1,title_picture_reader,address in bank 7F of the reader of the packed picture's bits
+7E1600,u16,64,title_light_block,"first of four blocks of light, 8 lines of 8 numbers; the others are a page further each"
+7E1A00,u16,64,title_blue_block,"block of the blue difference, one number for four dots"
+7E1B00,u16,64,title_red_block,"block of the red difference, one number for four dots"
+7E1C00,u8,256,title_tints,"for each of 64 cells what is added to red, green and blue, and a byte unused"
+7E1D00,u8,65,title_block_steps,"64 steps by which the numbers of a block are multiplied, then a 0 as their end"
+7E59E0,u8,24,title_color_distances,"eight distances between colors, the nearest first: red, green and blue of each"
+7E59F8,u8,603,title_texts,"the intro's lines of text one after the other: blanks before it, letters, a 0; one more 0 ends a run of lines"
+7E5DA0,u16,32,title_text_fade_1,32 steps from black to full for the text's first color
+7E5DE0,u16,32,title_text_fade_2,the same for the second color
+7E5E20,u16,32,title_text_fade_3,the same for the third color
+7E5E60,u16,32,title_text_fade_4,"the same for a fourth color, which is never shown"
+7E5EB4,u8,5,title_transfer_modes,"DMA mode for each kind of transfer, kinds 1 to 5"
+7E5EB9,u8,5,title_transfer_steps,step of the video memory's address for each kind of transfer
+7E5EBE,u8,5,title_transfer_registers,low byte of the register each kind of transfer writes
+7E5EEE,u8,36,title_sky_figures,"three figures of four sprites: down, right, and the tile with its flips for each"
+7E5F26,u8,164,title_flyer_shapes,"where each of the flyer's ten frames begins, a word each, then the shapes: nine pairs of down and right"
+7E6028,u8,18,title_panel_sprite_places,how far down and how far right each of the layer 3 panel's nine sprites lies
+7E603A,u8,4,title_panel_frame_tiles,first tile of the panel's nine sprites for each of their four frames
+7E603E,u8,52,title_register_kinds,"for each screen register from $2100: 0 one byte, 1 the high byte belongs to the next register, else written twice, with its 16 bits kept at this place"
+7E60C8,u8,928,title_picture_screen,"tile numbers of the picture on layer 1 that comes out of the dark, 29 lines of 32"
+7E64A6,u8,1856,title_intro_screens,"tile numbers of the intro's two text screens, the logo and the presenter's name, 29 lines of 32 each"
+7F0000,u8,16,title_record_head,"the first 16 bytes of whatever record in bank 7F is worked on: a sprite, a transfer, a thread, a message, a pad, a register's value; each file lists its own fields"
+7F0010,u16,1,title_sends_at_once,not 0 while the title program is set up: transfers are made at once instead of in the vertical blank
+7F0012,u16,1,title_panel_frame,in what the thread of the layer 3 panel keeps: which of the four frames is shown
+7F0014,u16,1,title_panel_delay,in what the thread of the layer 3 panel keeps: frames until the next one is shown
+7F0016,u16,1,title_tile_groups,"address of the eight tile groups' records, 8 bytes each"
+7F0018,u16,1,title_color_scratch,address of 52 bytes in which distances between colors are made
+7F001A,u16,1,title_scenery_colors,"address of the scenery's 232 colors, 4 bytes each: red, green, blue"
+7F001C,u16,1,title_scenery_color_words,"address of the same colors as words, until they are sent"
+7F001E,s16,1,title_area_number_1,"a signed number noted down with the screen's size, not used"
+7F0020,s16,1,title_area_number_2,"a second one, not used"
+7F0022,u16,1,title_area_height,"224, the screen's height, not used"
+7F0024,u16,1,title_area_width,"256, the screen's width, not used"
+7F0026,u8,1,title_area_byte_1,set to 0 and not used
+7F0030,u16,1,title_area_memory,address of 32 bytes that are taken and never used
+7F0032,u8,1,title_fixed_color_value,in the title program's copy of the screen registers: the value of $2132
+7F0034,u8,1,title_area_byte_2,set to 0 and not used
+7F003A,u16,1,title_text_scroll_transfer,"the transfer, line by line, of the prologue's scroll"
+7F003C,u16,1,title_text_edge_transfer,the one of the window's right edge
+7F003E,u16,1,title_text_layers_transfer,the one of the layers on the sub screen
+7F0040,u16,1,title_text_numbers_transfer,the one of the number of the color to be set
+7F0042,u16,1,title_text_colors_1,"address of the table, line by line, of the text's first color; its transfer is in the next word"
+7F0044,u16,1,title_text_colors_1_transfer,the transfer of that table
+7F0046,u16,1,title_text_colors_2,the table of the second color
+7F0048,u16,1,title_text_colors_2_transfer,the transfer of that table
+7F004A,u16,1,title_text_colors_3,the table of the third color
+7F004C,u16,1,title_text_colors_3_transfer,the transfer of that table
+7F004E,u16,1,title_text_colors_4,"the table of a fourth color, which nothing makes"
+7F0052,u16,1,title_text_edges,"address of the table, line by line, of the window's right edge"
+7F0054,u16,1,title_text_layers,"address of the table, line by line, of the layers on the sub screen"
+7F0056,u8,1,title_scroll_lines_1,"the prologue's scroll table: lines in the first group, not scrolled"
+7F0057,u16,1,title_scroll_1,scroll of the first group
+7F0059,u8,1,title_scroll_lines_2,"lines in the second group, not scrolled"
+7F005A,u16,1,title_scroll_2,scroll of the second group
+7F005C,u8,1,title_scroll_lines_3,"lines in the third group, where the text rolls"
+7F005D,u16,1,title_scroll_3,scroll of the prologue's text
+7F005F,u8,1,title_scroll_lines_4,"lines in the last group, which holds for the rest of the screen"
+7F0060,u16,1,title_scroll_4,scroll of the last group
+7F0062,u8,1,title_scroll_end,"0, the end of the scroll table"
+7F0063,u8,1,title_prologue_line,how many lines of the prologue have come up
+7F0064,u16,1,title_transfers,"address of the 32 transfer records, 16 bytes each"
+7F0066,u16,1,title_transfer_queue,address of the queue: the addresses of the records to be sent
+7F0068,u16,1,title_transfer_counters,address of the 32 counters of the records each owner holds
+7F006A,u16,1,title_transfer_spare,address of 192 bytes that are taken and never used
+7F006C,u16,1,title_transfers_queued,how many transfers are in the queue
+7F006E,u16,1,title_transfers_to_send,"how many of them the vertical blank may send; after it, how many it did"
+7F0070,u8,1,title_line_channels,"the channels with a transfer line by line, a bit each, as given to HDMAEN"
+7F0071,u8,1,title_before_channel_owners,"the byte before title_line_channel_owners, so that a channel's number plus 1 finds its owner; not used itself"
+7F0072,u8,8,title_line_channel_owners,"number of the thread that holds each channel, 0 for none"
+7F007A,u16,1,title_line_channel_0,"the record of the transfer line by line on channel 0, 0 for none"
+7F007C,u16,1,title_sky_stars,address of the list of the sky's sixteen blinking sprites
+7F007E,u16,1,title_sky_figure,address of the list of the four sprites of the sky's figure
+7F008A,u16,1,title_code_tree,address of the tree by which the packed picture's codes are read
+7F008C,u8,1,title_interrupt_wanted,how often the interrupt was asked for; it is off at 0
+7F008E,u8,1,title_interrupts_let_in,not 0 for the moment in which interrupts are let in between two things
+7F0090,u8,1,title_nmitimen,"copy of NMITIMEN: bit 0 pads read, bit 5 interrupt by line, bit 7 by the vertical blank"
+7F0092,u16,1,title_pads,"address of the five pads' records, 16 bytes each"
+7F0094,u16,1,title_pad_second,meant for the word of an adapter's second or fourth pad; nothing writes it
+7F0096,u8,1,title_pad_adapters,"bit 6: an adapter for four pads on port 1, bit 7: on port 2"
+7F0097,u8,1,title_pad_adapter_thread,"number of the thread to be told when an adapter comes or goes, 0 for none"
+7F0098,u16,1,title_main_stack,"stack pointer from before the threads, to go back to when all have ended"
+7F009A,u16,1,title_threads_alive,how many threads have been started and have not ended
+7F009C,u16,1,title_threads,"address of the 20 thread records, 16 bytes each: next, state, priority, number, parent, stack, memory, messages, timer"
+7F009E,u16,1,title_thread_running,"record of the running thread, 0 before the first one runs"
+7F00A0,u16,1,title_threads_ready,"head of the list of threads ready to run, in the order of their priority"
+7F00A2,u16,1,title_threads_waiting,head of the list of threads that wait for a message
+7F00A4,u16,1,title_threads_ended,first of the threads that have ended and still hold their things
+7F00A6,u16,1,title_threads_free,"the first free thread record, 0 for none"
+7F00AA,u8,20,title_stacks_used,"for each thread's stack the number of the thread that asked for it, 0 if free"
+7F00BE,u8,1,title_last_thread,number of the thread that waits for all others to end
+7F00C0,u8,1,title_page_highest,the highest page of memory that was ever given out
+7F00C2,u16,1,title_page_first_free,the first free page of memory
+7F00C4,u8,256,title_pages_left,"for each page of 128 bytes in bank 7F how many pages its block has from there on, 0 for a free page"
+7F01C4,u8,256,title_page_owners,for each page the number of the thread that took it
+7F02C4,u16,1,title_messages,"address of the 256 messages, 8 bytes each: next, sender, value"
+7F02C6,u16,1,title_messages_free,the first free message
+7F02C8,u16,1,title_sprites,"address of the 128 sprite records, 16 bytes each"
+7F02CA,u16,1,title_sprite_groups,"address of the 32 records for groups of four sprites, 16 bytes each"
+7F02CC,u16,1,title_sprite_buffer,address of the 544 bytes that go to the sprite memory every frame
+7F02CE,u8,1,title_sprites_single,"1 if sprites are taken one by one, 0 for groups of four"
+7F02CF,u8,1,title_sprites_no_extra,not 0 to leave out the bits for a sprite's size and the ninth bit of its column
+7F02D0,u8,1,title_sprite_kind_changed,1 after a group of sprites got another kind
+7F02D2,u16,1,title_palettes,"address of the sixteen palettes, 32 bytes each, with room for a second copy of them behind"
+7F02D4,u16,1,title_scenery_tilemap,address of the buffer of the scenery's tilemap
+7F02D6,u16,1,title_register_pool,"address of the 64 records for new values of screen registers, 4 bytes each"
+7F02D8,u16,1,title_register_free,"the first free record for a screen register, 0 for none"
+7F02DA,u16,1,title_register_kept,head of the list of registers written every frame: the first record's offset in the pool is in its high byte
+7F02DC,u16,1,title_register_kept_last,address of the last record of the list of registers written every frame
+7F02DE,u16,1,title_register_once,head of the list of registers written once: the first record's offset in the pool is in its high byte
+7F02E0,u16,1,title_register_once_last,address of the last record of the list of registers written once
+7F02E2,u16,1,title_register_values,"address of the screen registers' last values, 96 bytes: one byte a register, then those of 16 bits"
+7F02E4,u8,1,title_random_place,place in the ring of the random byte made last
+7F02E5,u8,15,title_random_ring,the ring of random bytes
+7F02F4,u16,1,title_tilemaps,"address of the four layers' tilemap records, 8 bytes each: block, size, buffer"
+7F02F6,u16,1,title_copy_pool,"address of the 32 records for small copies in the vertical blank, 8 bytes each"
+7F02F8,u16,1,title_copy_free,"the first free copy record, 0 for none"
+7F02FA,u16,1,title_copy_kept,head of the list of copies made every frame: the first one's offset in the pool
+7F02FC,u16,1,title_copy_kept_last,address of the last record of the list of copies made every frame
+7F02FE,u16,1,title_copy_once,head of the list of copies made once: the first one's offset in the pool
+7F0300,u16,1,title_copy_once_last,address of the last record of the list of copies made once
+7F0302,u16,1,title_timers,"address of the 32 timers, 4 bytes each: state, thread, frames to go"
+7F0304,u16,1,title_timers_left,how many timers were not counted down before the vertical blank
+7F0306,u16,1,title_intro_buffer,the buffer of the intro's text layer
+7F0308,u16,1,title_intro_tiles,where the intro's letters are in video memory
+7F030A,u16,1,title_intro_palette,address of the colors of the intro's text layer
+7F030C,u16,1,title_intro_band,"address of the table, line by line, that shows the picture in a band only"
+7F030E,u16,1,title_intro_band_transfer,"the transfer record that runs the band's table, 0 for none"
+7F0310,u8,1,title_intro_attributes,high byte of every tile of the intro's text screens
+7F0311,u8,1,title_intro_scenery,"number of the thread that loads and shows the scenery, 0 for none"
+7F0312,u8,1,title_intro_text,"number of the thread that writes the makers' names or the prologue, 0 for none"
+7F0314,u8,1,title_intro_skip,"number of the thread that a button starts to end the intro, 0 for none"
+7F0315,u8,1,title_intro_sound,number of the thread that loads the sound program
+7F0316,u8,1,title_intro_sound_ready,1 when the sound program is loaded
+7F0317,u8,1,title_intro_logo_shown,1 once the intro has shown the logo
+7F0318,u8,20,title_intro_sprites,"numbers of the threads with sprites, 0 where there is none"
+7F032C,u16,1,title_vram_owners,"address of the 32 bytes that say who holds each 2 KB of video memory, 0 for nobody"
+7F8000,u8,4096,title_color_cube,"number of the nearest scenery color for 16 reds, 16 greens and 16 blues, 0 where none was looked for yet"

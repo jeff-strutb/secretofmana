@@ -1,0 +1,343 @@
+us,type,count,name,meaning
+3060CB,u8,4,saved_mana_seeds,"the first file's Mana Seeds, two to a byte"
+307FFF,u8,1,saved_last_file,"number of the file last saved, where the cursor starts"
+7E0000,u8,34,at_pointer,"no place of its own in the menus: start of work RAM, to which the address of a record, a sprite, a tile or a color is added"
+7E0022,u16,1,actor_screen_y,"actor record: place on the screen from the top, on the ground"
+7E0029,u8,1,map_screen_mode,screen mode of the map or the flight; the text code reads from its low three bits which kind of text to make
+7E002B,u16,1,flight_text_actor_x,actor record: place across of the actor that holds the place of the text in the flight
+7E002C,u8,1,ordered_target,"behind address $E180 of a character's record: the actor he is to turn to, from the choice of a target in the menu"
+7E0030,u8,2,icon_upper_planes,"no place of its own: with the address of a row of dots, the third and fourth plane of the icon's tile being made"
+7E0032,u16,1,flight_text_actor_y,actor record: place down of the actor that holds the place of the text in the flight
+7E003E,u16,1,text_layer_x,"scroll of the third layer, across"
+7E0040,u16,1,text_layer_y,"scroll of the third layer, down; a routine of the fighting values reads it too, most likely by mistake for the number $40"
+7E0042,u16,3,pads_held,"buttons held on each of the three pads: first A X L R, then B Y Select Start and the directions"
+7E0060,u8,1,actor_effect,"actor record: effect the actor is under, 0 none, $20 gathers power, $40 a number over the head, $80 and up a spell"
+7E009A,u16,1,actor_animation,actor record: number of its animation
+7E009C,u16,1,actor_animation_at,actor record: offset in its animation's script
+7E009E,u16,1,actor_animation_runs,actor record: 0 when the animation is over
+7E00A0,u24,1,actor_picture,actor record: address of the picture's data; the menus set only its bank
+7E00CC,u8,3,pads_pressed,buttons newly pressed on each pad and not taken yet
+7E00D8,u8,1,player_hero_bits_from_one,"the byte before player_hero_bits, for a loop that counts the players from 1"
+7E00ED,u8,1,pad_layouts_from_one,"the byte before pad_layouts, for loops that count the players from 1"
+7E0100,u8,4,vertical_blank_jump,the jump instruction the vertical blank interrupt goes through
+7E0108,u16,1,door_kept,"number of a door kept by an event, to come back to it; saved with the game"
+7E011F,u8,1,place_forbids,"bit 6: no magic rope here, bit 7: no flammie drum"
+7E0190,u16,1,actor_condition,actor record: ailments; bit 15 dead
+7E0268,u16,1,tile_block_sent,block of the shared store that is being sent
+7E026A,u16,1,tile_slot_sent,slot of the shared store that is being sent
+7E026C,u16,1,tile_block_row,part of the block's place that comes from its row
+7E0387,u16,1,blow_defence_full,"defence of the one struck, with the magic on it"
+7E0389,u16,1,blow_strength,"strength of the blow, then the damage"
+7E038D,u8,1,blow_hit_percent,the attacker's hit percentage for this blow
+7E038E,u8,1,blow_evade_percent,evade percentage of the one struck
+7E038F,u8,1,blow_element_factor,"what the elements make of the blow, in halves: 1, 2 or 4"
+7E0390,u8,1,blow_wall,what the wall around the one struck takes off
+7E0392,u8,1,blow_attackers,bits of the attackers still to be worked out
+7E0393,u8,1,blow_attacker_count,counts the three attackers down
+7E0394,u16,1,blow_defence,defence that counts against this blow
+7E0396,u16,1,blow_strength_kept,strength of the blow before the defence was taken away
+7E039A,u16,1,blow_ailments,ailments a blow has just given
+7E039D,u8,1,blow_charge_twice,the charge of the blow times two
+7E039F,u8,1,message_count,how many messages wait in the queue
+7E03A0,u8,1,message_wait,frames until the next message may be shown
+7E03A1,u8,1,message_last,"place of the queue the next message is added at, 0 to 11"
+7E03A2,u8,1,message_first,"place of the queue that is shown next, 0 to 11"
+7E03A3,u8,1,message_shown,messages shown since the window was opened
+7E03AA,u16,1,rules_scratch_fourth,"scratch of the fighting rules, a byte or a word: a sum, a loop's count, a bound"
+7E03AC,u16,1,rules_new_conditions,conditions that have just begun
+7E03AE,u16,1,rules_share,"a part to be added or taken away: a quarter of a strength or a defence, or the money to be paid"
+7E03B0,u16,1,rules_count_or_limit,"a loop's count, or the skill level that cannot be gone beyond"
+7E03B4,u16,1,rules_seed,shift register that fills the random numbers; elsewhere a record offset in a loop
+7E03B6,u8,1,rules_table_bank,bank of the table whose address is in the two bytes before
+7E03BA,u8,1,update_number,number of the actor whose values are worked out
+7E03BD,u16,1,update_actor,record offset of the actor whose values are worked out
+7E03C0,u24,1,weapon_pointer,the weapon's number times 12 in bank $D0; the fields start at $1000
+7E03C3,u24,1,armour_pointer_3,"the third piece of armour, number times 10 in bank $D0; the fields start at $3ED0"
+7E03C6,u24,1,armour_pointer_2,the second piece of armour
+7E03C9,u24,1,armour_pointer_1,the first piece of armour
+7E03CC,u24,1,rules_product,"product of a byte and a word, 24 bits; elsewhere a record offset, or the bits a loop goes through"
+7E03D0,u24,1,rules_sum,a sum of money or experience before it is capped
+7E03D4,u16,1,rules_factor,the word a byte is multiplied with; elsewhere a record offset or the place of a weapon's skill
+7E03D8,u24,1,rules_work_number,"a number being worked on: a quotient of 24 bits, the bits a message goes through, a weapon's number or a limit of points"
+7E03D9,u8,1,bits_to_tell_high,high byte of the bits a message routine goes through
+7E03E0,u16,8,rules_unread_words,cleared at the start with the fighting rules' variables; nothing reads them
+7E03F0,u8,1,random_turn,"which of the random numbers has its turn, 0 to 14"
+7E03F1,u8,15,random_numbers,the fifteen bytes of the random number generator
+7E0602,u8,6,staff_roll_palette,in the copy of the palette: the staff roll's three colors
+7E082C,u16,2,ring_mark_sprite_boy,"sprite that marks what the boy wears: place, then tile and colours"
+7E0830,u16,2,ring_mark_sprite_girl,the same for the girl
+7E0834,u16,2,ring_mark_sprite_sprite,the same for the sprite child
+7E1800,u8,1,ring_pad,"the pad that guides the ring menu, low byte; bit 6 goes to the next character; also read with the next byte as a word"
+7E1801,u8,1,ring_pad_high,"high byte of the pad's word: 1 right, 2 left, 4 down, 8 up, $40 back, $80 choose"
+7E1802,u8,1,ring_flags,"bit 0: player one's colors and sprites, bit 2: write the ring's text again, bit 4: write zeros in front of a number too, bits 5 to 7: the player as a bit"
+7E1803,u8,1,ring_pick_flags,"bit 0: a window was open, bit 1: gear was changed, bit 3: only the armor rings, bit 4: no caption, bit 5: a target is being chosen, bit 6: a first pick is made, bit 7: an element's spells are open"
+7E1804,u8,1,ring_end_flags,"bit 3: the back button is down since the menu opened, bit 4: the choice was refused, bit 5: two things change places, bit 6: a trade in a shop, bit 7: the shop's text stays"
+7E1805,u8,1,ring_opener,number of the character whose pad opened the menu
+7E1806,u8,1,ring_turn,"direction the ring turns: $FF right, 1 left, 0 at rest"
+7E1807,u8,1,ring_turning,not 0 while the ring is between two icons
+7E1808,u8,1,ring_character,"character the ring is for: 0 boy, 1 girl, 2 sprite child"
+7E1809,u8,1,ring_kind,"the ring shown: 0 items, 1 magic, 2 settings, 3 weapons, 4 helmets, 5 body armor, 6 accessories"
+7E180A,u8,1,ring_entry,place on the ring of the entry at the top
+7E180B,u8,1,ring_count,number of entries on the ring
+7E180C,u16,1,ring_out_of_sight,not 0 while no entry was drawn inside the screen this frame
+7E180E,u16,1,ring_angle_list,address of the angles for this number of entries
+7E1810,u16,1,ring_entry_word,the word of the entry list being worked on; bit 15: blinks
+7E1812,u16,1,ring_motion,"what the ring is doing: 1 a new ring flies in, 2 up, 4 down, 5 opening, 6 closing, 0 at rest; the first target while one is chosen"
+7E1814,u16,1,ring_step,"step to the next ring, 1, or to the one before, -1; the second target while one is chosen"
+7E1816,u16,1,ring_spin,angle the ring is turned by when it opens; the third target while one is chosen
+7E1818,u16,1,ring_target_all,"fourth entry of the list of targets: $FFFF all at once, $FFFE that cannot be"
+7E181A,u16,1,ring_middle_x,column of the ring's middle
+7E181C,u16,1,ring_middle_y,line of the ring's middle
+7E181E,u16,1,ring_radius,radius of the ring
+7E1820,u16,1,ring_scratch_word,"scratch of the ring menu and the bags: a word, or two bytes put aside for a moment"
+7E1822,u16,1,ring_scratch,"blink counter, the price in a shop, or the address of the chosen target"
+7E1824,u16,1,ring_turn_step,angle the entries turn by this frame
+7E1826,u16,1,ring_stays_open,"0 when the ring menu is to close; while two things change places, not 0 once they have landed"
+7E1828,u16,1,ring_icons_place,"where the icons of the open ring are, counted from D8:FD60"
+7E182A,u16,1,ring_worn_place,where in the characters' records the worn thing of the ring's kind is
+7E182C,u16,1,ring_first_place,first place of the ring's kind in the bags; during an exchange the place being worked on
+7E182E,u16,1,ring_turned,how many entries the list was turned by when the ring opened
+7E1830,u16,1,ring_unread_word,cleared when the ring menu opens; nothing in the menus reads it
+7E1832,u16,1,ring_sprite_next,where the next sprite of the ring goes
+7E1834,u8,1,ring_target_count,how many targets a spell or item can go to
+7E1835,u8,1,ring_entry_number,"number of the chosen entry, counted from the list's start"
+7E1836,u8,1,ring_pad_number,"number of the pad and player that guides the menu, 0 to 2"
+7E1837,u8,1,ring_glow_frames,frames since the icons' colors last moved on
+7E1838,u8,1,ring_picture_frames,frames since the spells with two pictures last changed between them
+7E1839,u8,1,ring_spell,number of the chosen spell
+7E183C,u16,1,ring_goods,place of the shop's list of goods in its bank; in the armor rings the number of the kind's first thing
+7E183E,u16,1,ring_owner_record,record of the character whose menu is to open; the high byte is twice his number
+7E1840,u16,1,ring_opener_record,"record of the one whose pad was pressed, or the shop's number"
+7E1842,u8,1,target_kind,"at whom the chosen spell or item can go, bit 7 the enemies; at the smith's the weapon's code; while two things change places the second one's column"
+7E1843,u8,1,spell_cost,magic points the spell costs; at the smith's the kind of the weapon; while two things change places the second one's line
+7E1844,u16,1,ring_record,"address of the second part, from $E180 on, of the character's or shopkeeper's record"
+7E1846,u8,1,ring_element,element of the chosen spell; at the smith's the entry to open the ring at
+7E1847,u8,1,ring_menu_kind,"0 a character's menu, 1 buying, 2 selling, 3 the smith's"
+7E1848,u8,1,ring_turn_delay,frames a direction must be held before the ring goes on turning
+7E1849,u16,1,ring_member_record,offset of the character's record: 512 for each character
+7E184B,u16,1,caption_worn_place,for the defense in the caption: where in the characters' records the worn piece of the ring's kind is
+7E184D,u16,1,caption_first_place,for the defense in the caption: first place of the ring's kind in the bags
+7E184F,u16,1,swap_first_record,record of the first pick's wearer
+7E1851,u16,1,swap_second_record,record of the second pick's wearer; or where closing up the pack ends
+7E1853,u16,1,swap_place,place in a record of what is worn for this ring
+7E1855,u16,1,swap_first_slot,slot in the pack of the first pick
+7E1857,u16,1,swap_second_slot,slot in the pack of the second pick
+7E1859,u16,1,ring_caption_kind,address of the ring's two bytes in ring_kind_table
+7E185B,u8,1,shop_price_code,$99: the shop takes double prices
+7E185C,u8,1,first_pick,entry of the ring picked first
+7E185D,u8,1,first_pick_owner,"whose it is: a character, $FF nobody, $FE the bin"
+7E1860,u8,4,ring_remembered_kept,copy of ring_remembered while a shop uses that
+7E1868,u16,1,ring_place_angle,angle whose place on the ring is wanted
+7E186A,u16,1,ring_place_x,middle for the place on the ring; the first slot of this ring's gear in the pack
+7E186C,u16,1,ring_place_y,line of the middle; the place in a record of this ring's gear
+7E186E,u16,1,ring_place_radius,radius for the place on the ring
+7E1870,u8,3,ring_remembered,the ring each character had open last
+7E1873,u8,1,ring_items_entry,entry the ring of items was left at
+7E1874,u8,1,ring_girl_entry,entry the girl's ring of magic was left at
+7E1875,u8,1,ring_sprite_entry,entry the sprite child's ring of magic was left at
+7E1876,u8,1,ring_settings_entry,entry the ring of settings was left at
+7E1877,u8,1,ring_other_character,character other than the opener's that the ring was for last
+7E1878,u8,8,ring_spell_entries,"spell each element was left at: the girl's in bits 4 and 5, the sprite child's in bits 0 and 1"
+7E1880,u16,16,ring_icon_list,"icons of the ring's entries: picture in the low byte, colors in the high one; $FFFF ends; also the digits of the boy's place"
+7E18A0,u16,16,ring_entry_marks,"a word for each entry: wearer from 1 in bits 0 and 1, bit 14 cannot be chosen, bit 15 two pictures"
+7E18C0,u8,192,ring_entries,"twelve records of 16 bytes: flags, x, y, sprite, angle, mark"
+7E19CE,u16,1,ring_stack,"stack pointer at the start of a character's menu, to leave it from deep inside"
+7E19D0,u8,32,ring_caption,"the text of the chosen entry: clear, a name code and its number, then numbers"
+7E19FD,u8,1,menu_pad,which of the three pads the menu listens to
+7E19FE,u8,1,menu_character,"the character a menu is opened for: 0 hero, 1 girl, 2 sprite"
+7E1D00,u8,1,text_state,"state of the text reader: $80 the text stopped, $40 the window is full, $20 the edge of a tile is kept (Japan), $10 clearing without an order, $08 reading an inserted name, $01 the line is full"
+7E1D03,u8,1,text_bank,bank of the text
+7E1D06,u16,1,window_tiles_vram,where the tile buffer goes in video memory
+7E1D08,u16,1,window_tiles_bytes,how many bytes of the tile buffer are sent
+7E1D10,u8,1,message_text_flags,"bit 0: the last text was a message, which a talk drops first; bit 1 is only ever cleared"
+7E1D11,u8,1,window_requests,"more for the next vertical blank: $01 the other map, $04 two blocks of tiles, $08 empty the map"
+7E1D12,u8,1,text_send_wanted,every part of the window asked to be sent
+7E1D13,u8,1,text_caller,"who runs the text code in this frame: 1 the messages of the fight, 2 a talk, 0 any other and between the frames"
+7E1D14,u16,1,text_owner_flag,where the flag lies that tells the owner of a sprite text that it is ready
+7E1D16,u16,1,text_owner_sprites,where the list of the eight sprites of a sprite text lies
+7E1D18,u16,1,text_vram_row_step,words from the upper row of a sprite text's tiles to the lower one
+7E1D1A,u16,1,window_map_bytes,how many bytes of the window's map are sent
+7E1E01,u8,1,sound_request_number,number of the sound
+7E1E02,u8,1,sound_request_loudness,how loud the sound is
+7E1E03,u8,1,sound_request_side,from which side the sound comes
+7E8000,u16,128,screen_colors_kept,colors of the background while a menu darkens the screen
+7E8100,u16,64,ring_colors_kept,"colors of the ring's icons, from which their glow is made"
+7E8FE0,u8,32,tile_before_line,the tile before the line of text being drawn (Japan): dots pushed over a tile's left edge are added 32 bytes back
+7E9000,u16,1024,menu_tilemap,"the menus' text screen map, 32 tiles a row, before it is sent; also the letters of a line, their dots and colors on their way"
+7E9400,u8,1792,window_tile_buffer,tiles of the window or of a line of text on their way to video memory
+7E9BFC,u16,1,text_buffer_back_four,"four bytes before the menus' text at window_map: with the place behind a piece of text, the last four bytes of it"
+7E9BFF,u8,1,window_map_from_one,"the byte before window_map, for loops that count from 1"
+7E9C00,u8,1280,window_map,"tile map of the window layer, 32 words a row; in the menus the list of sprites, the text put together for drawing, or the orders of the buttons"
+7EA136,u8,8,number_digits,"a number of three bytes on its way in, its decimal digits on the way out; on the action grid's screen the square the cursor is on"
+7EA145,u8,1,number_decimal_from_one,"the byte before number_decimal, for a loop that counts from 1"
+7EA146,u8,4,number_decimal,"the number being built in decimal, two digits a byte, low byte first"
+7EA156,u8,1,window_put_row,row of the map where the next tile or letter is put
+7EA157,u16,1,window_put_column,column of the map where the next tile is put; on the name screen the byte offset in the row of the next letter
+7EA159,u8,1,menu_sprite_x,column where a frame or figure is drawn
+7EA15A,u8,1,menu_sprite_y,line where a frame or figure is drawn
+7EA15B,u8,1,skill_icon_sprite,number of the next icon's sprite
+7EA15C,u8,1,window_open_step,step of opening a window
+7EA15D,u8,1,text_step,which step of showing a line is next
+7EA15E,u8,1,window_close_step,step of closing a window
+7EA15F,u8,1,window_clear_step,step of clearing a window
+7EA160,u8,1,choice_step,which step of the choosing is next
+7EA161,u8,1,staff_roll_step,"what the staff roll is doing: 0 load, 1 empty the screen, 2 read a line, 3 move up, 4 move out, 5 end, 6 load the dots"
+7EA162,u8,1,window_kind,"window that has the turn: 0 talk, 1 message, 2 money; on the save screens the slot whose text is made"
+7EA163,u8,1,window_rows_left,rows still to do as a window or a choice's box is drawn
+7EA164,u8,1,window_columns_left,columns or tiles still to do as a window or a choice's box is drawn
+7EA165,u8,1,window_top,row of the frame's top edge
+7EA166,u8,1,window_left,column of the frame's left edge
+7EA167,u8,1,window_bottom,"row of the frame's bottom edge; on the status screen, as a word with the next byte, the ailments still to be named"
+7EA168,u8,1,window_right,column of the frame's right edge
+7EA169,u16,1,ailment_lines,meant to count the ailments named; stays 0
+7EA16A,u8,1,window_line_chars,how many characters a line of the window has
+7EA16B,u8,1,window_rows,"height of the window in rows, without its frame; also that of a choice's box"
+7EA16C,u8,1,window_columns,"width of the window in tiles, without its frame; also that of a choice's box"
+7EA16D,u8,1,window_work_byte,"1 once the closing of a window has begun; in the flight how the next tile is turned: 1 mirrored, 2 upside down"
+7EA16E,u8,1,status_level_shown,"the character's level as the status screen shows it, 1 to 99"
+7EA16F,u8,1,window_clears_inside,not 0 while the steps of the flight's window only clear its inside for new text
+7EA170,u8,1,text_command,"the text command that runs, $50 to $5F; 0 when the next is to be read"
+7EA171,u16,1,menu_count_inner,"a count for inner loops, a byte or a word; elsewhere a number put aside for a moment"
+7EA173,u16,1,menu_scratch,a number put aside for a moment
+7EA175,u8,1,menu_count_rows,a count for loops over rows
+7EA176,u8,1,menu_count_outer,a count for outer loops
+7EA177,u8,1,save_member_shown,number of the character whose line is made
+7EA178,u16,1,menu_work_word,"a number kept through a longer piece of work: the end of the icon loader's list, a count of rows or lines, the slot chosen, the window's pattern"
+7EA17A,u8,1,weapon_skill_cursor,the weapon skill screen's cursor while the magic screen is open; on the save screen which of the side texts is being drawn
+7EA17B,u8,1,magic_skill_cursor,the magic skill screen's cursor while the weapon screen is open
+7EA17C,u8,1,text_row,row of the window at which the text goes on
+7EA17D,u8,1,text_column,column of the window at which the text goes on
+7EA17E,u16,1,text_free_tile,number of the next free tile for text; on the status screen the first tile and the colours of a Mana Seed's sprites
+7EA180,u8,1,text_line,the line of the window the text is in
+7EA181,u8,1,text_line_shown,how many characters of the line are used up
+7EA182,u16,1,window_pattern_from,"offset of the window's background pattern; while choosing, twice the player's number"
+7EA184,u8,1,skill_icons_shown,icons put on the skill screen so far
+7EA185,u8,1,skill_icon_place,places for icons gone through so far; odd ones are on the right
+7EA186,u8,1,window_strip_turn,"flight: how the tiles of the strip are turned, 1 mirrored, 2 upside down"
+7EA187,u8,1,money_window_open,bit 0: the money window is open
+7EA188,u8,1,window_kind_kept,window that waits while the money window has the turn
+7EA189,u16,1,text_dots_from,where the next character's tiles are read in the drawn line
+7EA18B,u8,1,text_dot_mask,which dots of a column of tiles are kept or filled where a character of the Japanese text ends inside a tile
+7EA18C,u16,1,text_vram_next,"where in video memory the next character, line of text or picture goes"
+7EA18E,u16,1,text_vram_words,"words of video memory the character just made ready takes, in the low byte; the other values put there are not read"
+7EA18F,u16,1,staff_roll_line,where in the map the staff roll's line starts
+7EA191,u16,1,menu_dma_bytes,how many bytes the next transfer sends; while a Japanese line is drawn the place in window_tile_buffer that is read
+7EA193,u8,1,text_columns_left,"columns of the window left in the line, counted down for the Japanese text; nothing reads it"
+7EA194,u16,1,menu_dma_source,where in its bank the next transfer starts
+7EA196,u8,1,text_top_row,row where the text of the window begins
+7EA197,u8,1,text_left_column,column where the text of the window begins
+7EA198,u8,1,piece_attributes,"attribute bits put over a fixed picture's own; elsewhere scratch: a byte of a tile being mirrored, or the settings still to be tried"
+7EA199,u16,1,text_draw_step,words of video memory from one line of text to the next; elsewhere scratch for sums
+7EA19B,u16,1,staff_roll_put_at,where in the map the next letter goes
+7EA19F,u8,1,cursor_blink_wait,frames until the action grid's cursor changes
+7EA1A0,u16,1,menu_second_work_word,"a number kept through a longer piece of work: the place in the frame's tiles or background, the lines of help made, the upper tile of the letter picked"
+7EA1A2,u16,1,menu_third_work_word,"a number kept through a longer piece of work: where a row of the frame's tiles starts, the setting tried next, the lower tile of the letter picked"
+7EA1A4,u8,33,text_line_buffer,"the line of text that was read, a byte a character; in the Japanese version 16 words of character and font page"
+7EA1A6,u8,6,sample_background_palette,three colors of the sample window's background
+7EA1AE,u8,6,sample_frame_palette,three colors of the sample window's frame; the second is the main color
+7EA1C5,u8,1,text_font_page,font page of the characters that follow (Japan)
+7EA1C6,u8,1,text_page_run,how many characters of that page are still to come (Japan)
+7EA1C7,u16,1,menu_next_tile,"next tile, or place in video memory, for what a menu screen puts down; scratch for sums while a line is drawn"
+7EA1C9,u8,1,font_row_pairs_left,pairs of rows still to be unpacked of a character of the Japanese font
+7EA1CA,u8,1,text_places_left,places left in the line being read
+7EA1CB,u8,1,pad_setup_bits,"the setting being tried, without the shoulder buttons' bits"
+7EA1CC,u8,1,name_length,"letters typed so far, 0 to 6"
+7EA1CD,u8,1,letter_bytes_left,bytes still to be laid down of a character of the Japanese text; on the name screen the high byte of name_length while that is counted as a word
+7EA1CE,u16,1,text_line_count,"characters in the line, bit 7 when the text ended there; the high byte is not used; on the window screen the bits of a colour part still to be moved"
+7EA1D0,u8,1,text_shown_count,"characters shown since the line was read; in the menus a count for other loops: letters of a name still to be compared, the spell being listed"
+7EA1D1,u16,1,text_return_or_colour,"where the text goes on after an inserted name or the money window; on the window screen the first of three bytes with the red, green and blue of the main colour, 0 to 31 each"
+7EA1D3,u8,1,text_bank_kept,bank of that text
+7EA1D4,u8,1,choice_count,how many answers there are to choose from
+7EA1D5,u16,1,choice_pointer,the text behind the choices; also the list a name is taken from
+7EA1D7,u8,9,choice_columns,"first column of each answer, and the one behind the last; on the controller screen the first two bytes are the round button held now and the one being given a new order"
+7EA1E0,u16,16,choice_windows,"windows the cursor can stand on: place in the tile map and size, in turns"
+7EA200,u8,1,menu_choice_count,how many choices the cursor of a menu screen can stand on; in a question of the text the answer that is marked
+7EA201,u8,1,menu_pad_wait,"frames counted up to the next look at the pads, which is at 4"
+7EA202,u8,1,menu_screen,"the open screen: 0 game select, 1 save file, 2 load file, 3 name, 4 action grid, 5 window edit, 6 controller, 7 status, 8 magic skill, 9 weapon skill, 10 save confirm"
+7EA203,u16,3,menu_pads_held_before,the three pads at the menu's last look
+7EA209,u8,1,menu_button,"number of the button being looked at, 0 to 11"
+7EA20A,u8,1,menu_flags,"1 leave the screen, 2 send the tile map, 4 send the sprites, 8 leave a window's inside alone, 16 letter grid, 32 window is a choice, 64 skill grid is lit, 128 setting up or closing"
+7EA20B,u8,1,menu_scroll,how far the background has drifted
+7EA20C,u8,1,menu_blank_count,vertical blanks since the screen was set up
+7EA20D,u16,1,menu_record,offset in bank C7 of the open screen's record
+7EA20F,u8,1,help_text,number of the screen's help text; $FF for none
+7EA210,u8,1,menu_next_screen,"the screen to open next, $FF closes the menu; the start of a new game leaves 2 or 3 here"
+7EA211,u8,1,menu_choice,"number of the choice, or of the save slot chosen"
+7EA212,u8,1,menu_state,"1 text ended, 2 list the files, 4 file without a good copy, 8 skill grid started, 16 picture is dark, 32 charge is being chosen, 64 a round button is lit, 128 window colour or shoulder buttons changed"
+7EA213,u16,1,menu_idle_frames,frames without a button on the game select screen
+7EA215,u8,1,save_bad_copies,"two bits for each of the four save slots, the first one lowest: first copy bad, second copy bad"
+7EA216,u8,1,save_bad_copies_shifted,"the same, moved down to the slot being looked at"
+7EA217,u16,1,text_vram_tile,number of the tile the next line of text starts at
+7EA21B,u16,2,nmi_jump_kept,the interrupt's jump as it was before the menu opened
+7EA21F,u8,1,menu_character_kept,menu_character as it was when the menu opened
+7EA220,u16,1,menu_player,"number of the player the menu belongs to, 0 to 2: the one who leads the character it was opened for"
+7EA222,u8,1,window_skin_kept,the window pattern as it was when the screen opened
+7EA223,u8,8,skin_backgrounds_kept,the backgrounds of the window patterns as they were when the screen opened
+7EA22B,u8,1,menu_member,number of the character the screen is about
+7EA22D,u16,1,menu_blink_colour,"the colour number 30 of the menus, which blinks"
+7EA22F,u8,13,letters_or_pad_setups,"a number as letters with 0 for leading zeros, or a character's name copied for the text; on the controller screen the first three bytes are the players' setups being worked on"
+7EA237,u8,3,pad_setups_kept,the three controller setups as they were when the menu opened
+7EA23C,u16,1,save_loaded_checksum,checksum of the save slot the game was loaded from
+7EA23E,u16,8,skin_main_colour,main colour of each window skin
+7EA24E,u8,1,window_skin,"which of the eight window skins is chosen, 0 to 7"
+7EA24F,u8,8,skin_backgrounds,number of the background pattern chosen for each window skin
+7EA257,u8,3,member_grid_square,"for each character the square of the action grid the cursor was left on, 0 to 15"
+7EA25A,u16,1,saved_map,number of the map the game is saved on and goes on from; $75 in a new game
+7ECBFF,u8,1,names_and_pack_from_one,"the byte before names_and_pack, for a loop that counts from 1 and for the slot before a given one"
+7ECC00,u8,36,names_and_pack,"names of the three characters, 12 bytes each; the slots of the pack, which lies behind them, are counted from here too"
+7ECC24,u8,36,pack_armour,"armour in the pack, 12 bytes each for helmets, armour and accessories: number in bits 0 to 5, wearer and one in bits 6 and 7, $FF free, $FE closes a row"
+7ECC48,u8,12,pack_items,"items in the pack, number in bits 0 to 4, how many in bits 5 to 7, $FF free"
+7ECC54,u8,8,weapon_kinds_owned,"the weapons of each kind the party has, $FF for none"
+7ECC6A,u24,1,party_money,the party's money
+7ECC6D,u8,3,pad_setups_chosen,each player's controller setup as chosen in the menu; it goes into the saved game
+7ECC70,u8,1,unread_after_pad_setups,cleared for a new game; nothing reads it
+7ECC73,u8,3,member_fighting_ways,"for each character how he fights by himself, from the square of the action grid; the menu keeps the top bit as it is"
+7ECC76,u8,1,mana_sword_strength,added to the charge of each blow with the Mana Sword
+7ECC7A,u8,3,action_grid_chosen,for each character the square of the action grid he is set to
+7ECEFF,u8,1,event_flags_from_one,"the byte before event_flags, for a loop that counts from 1"
+7ECF0F,u8,1,pack_or_money_refusal,"0 when the last thing got or paid for went through, 1 no room for armour or not enough money, 2 no room for the item"
+7ECF90,u8,8,mana_seeds,state of the eight Mana Seeds; 1 counts as Mana power
+7ECFB0,u8,8,weapon_levels,"level each kind of weapon has been forged to, one less than shown; a skill can go one above it"
+7ECFB8,u8,8,weapon_orbs,"orbs found for each kind of weapon, one less than shown; the weapon can be forged up to this level"
+7ECFC0,u8,8,weapon_orbs_most,limit of the orbs for each kind of weapon
+7ECFF5,u8,1,show_place_flag,not 0: the boy's place on the map is shown in digits while a ring is open
+7ECFF6,u8,1,leftover_call_flag,not 0 would call leftover_call_target when a menu that takes the whole screen ends; nothing sets it
+7ECFF8,u8,1,frameless_window_flag,not 0 would open windows without a frame and with background pattern 4; nothing sets it
+7ECFFB,u8,1,enemy_extra_force,the extra force of enemies; its square is added to a blow
+7ECFFC,u8,1,hero_extra_force,the extra force of the characters; its square is added to a blow
+7EDFFF,u8,1,actor_records_from_one,"the byte before the actors' records, for a loop that counts from 1"
+7EE000,u16,1,member_in_use,in an actor's record: 1 while the actor is in play
+7EE059,u8,1,menu_actor_hit_by,in an actor's record: a bit for each actor that has hit this one
+7EE14F,u8,1,actor_script_returns,in an actor's record: how many returns its script has stacked
+7EE170,u8,1,menu_actor_spell,in an actor's record: the spell it casts
+7EE17B,u16,1,actor_number,in an actor's record: the number to show over its head
+7EE17D,u24,1,actor_next_level_at,in a character's record: experience the next level takes
+7EE180,u8,1,member_kind,in an actor's record: what it is; $F9 and up a chest
+7EE188,u8,1,actor_strength,"in an actor's record: strength, 1 to 99"
+7EE18A,u8,1,actor_constitution,in an actor's record: constitution
+7EE18D,u24,1,actor_experience,"in a character's record his experience, in an enemy's what it is worth"
+7EE193,u8,1,actor_elements,"in an enemy's record: its own elements, which it resists"
+7EE194,u8,1,actor_weapon_against,"in an actor's record: kinds of being its weapon is made against; no record has them on the other side, so it does nothing"
+7EE196,u8,1,actor_critical,"in an actor's record: chance of a critical hit, in 256"
+7EE197,u8,1,actor_hit_percent,in an actor's record: hit percentage
+7EE198,u8,1,actor_attack,"in an actor's record: attack, weapon and strength together"
+7EE19E,u16,1,actor_condition_before,in an actor's record: the ailments at the last turn
+7EE1A4,u8,1,actor_evade_percent,in an actor's record: evade percentage
+7EE1AC,u8,2,menu_actor_targets,"in an actor's record: numbers of the two actors it turns to, $FF for none"
+7EE1AF,u8,1,actor_blow_sound,in an actor's record: sound of the blow it was dealt
+7EE1C0,u8,4,actor_weapon_skills,"in a character's record: skill level with each weapon, half a byte each, even ones in the high half"
+7EE1C8,u16,1,actor_money,in an enemy's record: money it is worth; in a chest's the low byte is what happens when it is opened
+7EE1CE,u8,1,actor_chest_chance,in an enemy's record: chance in 64 of leaving a chest; bit 6 always
+7EE1CF,u8,1,actor_chest_effect,"in an enemy's record: what the chest does, plus 1; 0 leaves it to chance"
+7EE1D0,u8,8,actor_weapon_skill_points,in a character's record: points towards the next skill level with each weapon
+7EE1E0,u8,3,actor_armour,in a character's record: numbers of the three pieces of armour
+7EE1E4,u8,1,actor_weapon_type,in an actor's record: which of the eight kinds of weapon is in hand; bit 7 for an enemy that holds its second one
+7EE1ED,u8,1,actor_recharge,in an actor's record: time until the weapon has its full strength again
+7EE1F7,u8,1,actor_ailment_chance,in an actor's record: chance in 100 that its weapon's ailments take hold
+7EE1FC,u8,1,actor_effect_turns,in an actor's record: turns for which object_effect has been $20; at 64 that effect is ended
+7EE3C8,u8,8,girl_spells,"the girl's spells of each element, bits 3 to 5"
+7EE3E7,u8,1,girl_name_number,"the girl's record: number of her name, always $81"
+7EE5C8,u8,8,sprite_spells,"the sprite child's spells of each element, bits 0 to 2"
+7EE5E7,u8,1,sprite_child_name_number,"the sprite child's record: number of its name, always $82"
+7EFE00,u8,360,message_queue,"twelve places of 30 bytes: time to stay, then the text; an ailment's message has the record at 16 and the status at 18"
+7EFF86,u16,6,marked_places,for each character the place across and down that was marked

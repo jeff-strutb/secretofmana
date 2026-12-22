@@ -1,0 +1,121 @@
+name,address,size,what
+zZero,00,2,"a word that is always 0: the start-up clears it and nothing writes it"
+zWork,02,1,working byte: voices still to do in a pass; where a level report's voices end
+zWork2,03,1,working byte: a note's octave; which half a level report shows
+zParam,04,1,the last byte read from a track; the last kind a transfer named
+zTrack,05,1,the track in hand
+zSongOffset,06,2,what a jump in the song adds to its target: where the song lies less where it was written for
+zPitch,08,2,the pitch WorkOutPitch makes
+zSemitone,0A,2,the semitone's pitch it makes it from
+zTrackPos,0C,32,each track's next sequence byte (a word per track)
+zPointer,2C,2,pointer: where a transfer goes; the look-ahead's place in a track; an effect's two addresses
+zPointer2,2E,2,where a move within memory goes
+zSoundStart,30,2,the sequence of a one-voice effect that is being started
+zTemp,34,7,"working bytes, each routine's own"
+zTrackWait,3C,32,"each track's ticks to its next event (even bytes; odd bytes: zOctave)"
+zOctave,3D,31,octave of a track
+zLoopDepth,5C,32,"each track's open loop as a slot number, four slots per track (even bytes; odd bytes: zInstrument)"
+zInstrument,5D,31,instrument of a track
+zTempo,7C,2,song tempo in 1/256; the high byte is added to zMusicClock every timer tick
+zMusicClock,7E,1,music clock: a music tick each time it carries
+zEffectClock,7F,1,effect clock: an effect tick each time it carries
+zTempoFadeTime,80,1,music ticks left of a tempo fade
+zTempoStep,81,2,what a tempo fade adds each tick
+zMusicVolume,83,2,music volume the S-CPU sets in 1/256
+zMusicVolumeStep,87,2,what a music volume fade adds each step
+zMusicVolumeFadeTime,8B,1,steps left of a music volume fade
+zTempoScale,8F,2,tempo ratio the S-CPU sets in 1/256; the high byte is $80 for the tempo as written
+zTempoScaleStep,93,2,what a tempo ratio fade adds each step
+zTempoScaleFadeTime,97,1,steps left of a tempo ratio fade
+zPitchScale,9B,2,pitch ratio the S-CPU sets in 1/256; the high byte is $80 for the pitch as written
+zPitchScaleStep,9F,2,what a pitch ratio fade adds each step
+zPitchScaleFadeTime,A3,1,steps left of a pitch ratio fade
+zEchoVolume,A7,1,echo volume the S-CPU gave with the song
+zSongVolume,AC,1,the volume the song sets for itself
+zMusicVoices,AD,1,voices the song is playing
+zEffectVoices,AE,1,voices effects have taken
+zKeyOn,AF,1,voices to key on at the next tick
+zKeyOff,B0,1,voices to key off at the next tick
+zFlags,B1,1,"bit 0 mono; bit 1 fast forward; bit 2 which half the level report shows; bit 3 effects with left and right exchanged; bit 4 an effect plays noise; bit 5 a music fade is followed in port 1; bit 7 level report on"
+zVoiceBit,B2,1,the bit of the voice in hand
+zMutedVoices,B3,1,voices the S-CPU silences
+zCommand,B4,1,the command in progress; low byte of an effect's pan step
+zParam1,B5,1,"its first byte; high byte of an effect's pan step"
+zParam2,B6,1,its second byte
+zParam3,B7,1,its third byte
+zEchoOn,B8,1,what goes to the DSP's echo switches
+zNoiseOn,B9,1,what goes to the DSP's noise switches
+zPitchModOn,BA,1,what goes to the DSP's pitch modulation switches
+zDspFlags,BB,1,what goes to the DSP's flags: the noise frequency
+zMusicEcho,BC,1,music voices with echo
+zEffectEcho,BD,1,effect voices with echo
+zMusicNoise,BE,1,music voices that play noise
+zEffectNoise,BF,1,effect voices that play noise
+zMusicPitchMod,C0,1,music voices with pitch modulation
+zEffectPitchMod,C1,1,effect voices with pitch modulation
+zMusicHold,C2,1,music voices whose note is tied to the next event
+zEffectHold,C3,1,the same for effect voices
+zJumpArmed,C4,1,music voices that take the next conditional jump
+zMusicNoiseClock,C5,1,the song's noise frequency
+zEffectNoiseClock,C6,1,the effects' noise frequency
+zEchoFilter,C7,1,which of the four echo filters the song has
+zEchoFeedback,C8,1,the song's echo feedback
+zVolumeChanged,C9,1,voices whose volume is to be worked out again
+zPitchChanged,CA,1,voices whose pitch is to be worked out again
+zPausedMusic,CB,1,music voices held by a pause
+zPausedEffects,CC,1,effect voices held by a pause
+zVoiceLevels,CD,16,each voice's left and right volume at twice what the DSP gets
+zFadeDivider,DD,1,timer ticks to the next step of the S-CPU's fades
+zPeekDepth,DE,1,the loop slot of the look-ahead
+zEchoDelay,DF,1,the echo delay asked for in 16 ms
+zEchoDelayOld,E0,1,the echo delay before it
+zEchoPointer,E1,2,where the echo buffer begins; goes through it as it is cleared
+vVibratoDelayLeft,0100,32,"ticks still to go to a note's vibrato (even bytes; odd bytes: vTremoloDelayLeft)"
+vTremoloDelayLeft,0101,31,ticks still to go to its tremolo
+vSlideInterval,0120,32,"semitones the note in hand slides by (even bytes; odd bytes: vVibratoDepth)"
+vVibratoDepth,0121,31,vibrato depth with the shape in bits 6 and 7; 0 none
+vTremoloDepth,0140,32,"tremolo depth with the shape in bits 6 and 7; 0 none (even bytes; odd bytes: vPanLoopDepth)"
+vPanLoopDepth,0141,31,pan loop depth; 0 none
+vVibratoDelay,0160,32,"ticks from a note to its vibrato (even bytes; odd bytes: vTremoloDelay)"
+vTremoloDelay,0161,31,ticks from a note to its tremolo
+InstrumentTuning,1800,128,"each instrument's pitch factor: a fraction, high byte first"
+InstrumentAdsr,1880,128,each instrument's envelope: two DSP bytes
+SampleDirectory,1900,256,the DSP's sample directory
+SongHeader,1A00,2,the song: the address it was written for
+SongTracks,1A02,16,its eight track addresses
+SongEnd,1A12,2,the address that stands for no track
+SongData,1A14,4588,the song's sequences
+EffectTracks,2C00,1024,the game effects' two track addresses each
+vVolume,FC00,32,volume of a track in 1/256
+vVolumeStep,FC20,32,what a volume fade adds each tick
+vPan,FC40,32,pan of a track in 1/256: $80 the middle
+vPanStep,FC60,32,what a pan fade adds each tick
+vVolumeFadeTime,FC80,32,"ticks left of a volume fade (even bytes; odd bytes: vPanFadeTime)"
+vPanFadeTime,FC81,31,ticks left of a pan fade
+vVibratoRate,FCA0,32,"ticks from one turn of the vibrato to the next (even bytes; odd bytes: vTremoloRate)"
+vTremoloRate,FCA1,31,ticks from one turn of the tremolo to the next
+vPanLoopRate,FCC0,32,"ticks from one turn of the pan loop to the next (even bytes; odd bytes: vSlideTime)"
+vSlideTime,FCC1,31,ticks a pitch slide takes
+vVibratoTimer,FCE0,32,"ticks to the vibrato's next turn (even bytes; odd bytes: vTremoloTimer)"
+vTremoloTimer,FCE1,31,ticks to the tremolo's next turn
+vPanLoopTimer,FD00,32,"ticks to the pan loop's next turn (even bytes; odd bytes: vTremoloLevel)"
+vTremoloLevel,FD01,31,where the tremolo is: bit 7 quieter; the rest how much
+vTuning,FD20,32,the instrument's pitch factor
+vDetune,FD40,32,"added to the pitch factor's high byte (even bytes; odd bytes: vNote)"
+vNote,FD41,31,the note sounding in semitones
+vTranspose,FD61,31,semitones added to every note (even bytes unused)
+vSlideStep,FD80,32,what a pitch slide adds each tick
+vPanLoopStep,FDA0,32,what the pan loop adds each tick
+vVibratoSwing,FDC0,32,"where the vibrato is: bit 7 below the note; the rest how far (even bytes; odd bytes: vTremoloSwing)"
+vTremoloSwing,FDC1,31,where the tremolo is
+vPanLoopLevel,FDE0,32,where the pan loop is: signed in 1/256
+vVibratoGrowth,FE00,32,"which quarters of its depth a delayed vibrato has still to go through: bits 0 to 2 (even bytes; odd bytes: vTremoloGrowth)"
+vTremoloGrowth,FE01,31,the same for a delayed tremolo
+vVibratoPitch,FE40,32,what the vibrato adds to the pitch
+vPitch,FE60,32,pitch of the note
+vAdsr,FE80,32,the track's envelope: two DSP bytes
+vLoopPass,FEA0,32,passes a track has counted for its conditional jumps (even bytes; music tracks only)
+vLoopsLeft,FEC0,64,passes a loop slot has left; 0 for ever
+vLoopStart,FF00,128,where a loop slot goes back to
+vVoiceEffect,FF80,8,the effect each voice plays; $FE a system sound; $FF none
+vFullVolumeInstrument,FF88,1,the instrument zSongVolume does not scale; $FF none

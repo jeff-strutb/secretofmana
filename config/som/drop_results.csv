@@ -1,0 +1,2 @@
+routine,why
+C0F90B,"it goes past C0:F52D to that one's caller, which takes A and Y as this routine leaves them"

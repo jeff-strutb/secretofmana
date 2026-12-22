@@ -1,0 +1,4 @@
+us,type,count,name,meaning
+JP:7E9400,u8,1792,kana_tile_buffer,"the same as window_tile_buffer, for the places in it that only the Japanese version uses"
+JP:7E9E20,u8,512,name_letter_codes,"the table of letters for names, unpacked: letter, then page byte"
+JP:7EA23A,u8,1,number_last_page_byte,page byte before the last digit of a number made ready as letters

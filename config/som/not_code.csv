@@ -1,0 +1,6 @@
+us,jp,why
+C7D000-C7D1FF,C7D000-C7D1FF,data; the call at the end of the sound upload is a hook left from development that $7E:CFF6 never lets through
+C10079-C10090,C10079-C10090,the rest of an older build: its call goes into the middle of what is now another routine
+C12741-C12759,C12741-C12759,the same: the end of an older routine
+C12787-C1279E,C12787-C1279E,the same: the end of an older routine
+,C04D8F-C04D94,the Japanese copy of the three starting equipment words

@@ -1,0 +1,23 @@
+# Routines that read through the data bank they are given, where it is one of
+# several: the C takes it as a parameter, db.
+routine,banks,why
+fn_C01804,7E CA,"names in a text: the text's bank, or the one an inserted name lies in"
+fn_C01806,7E CA,the same
+fn_C01811,7E CA,the same
+fn_C01813,7E CA,the same
+fn_C0181E,7E CA,the same
+fn_C01820,7E CA,the same
+fn_C0182B,7E CA,the same
+fn_C0182D,7E CA,the same
+fn_C01883,7E CA,the same
+fn_C01893,7E CA,the same
+fn_C0189D,7E CA,the same
+fn_C0190A,7E CA,the same
+fn_C0190C,7E CA,the same
+fj_C01ACA,7E CA,the same
+fn_C09A60,C6 C7,the bank of the packed piece of map
+fn_C1C5D1,7E D0 D1 D4,the bank the packed tiles lie in
+fn_C1C731,7E D0 D1 D4,the same
+fn_C1C8A9,7E D0 D1 D4,the same
+fn_C76AC3,C7 CA,the bank of the text
+fn_E083E2,7E 7F,the bank of the colours

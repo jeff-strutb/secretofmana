@@ -1,0 +1,23 @@
+name,address,what
+DSP_VOLUME_LEFT,00,a voice's volume on the left (add its number times 16)
+DSP_VOLUME_RIGHT,01,and on the right
+DSP_PITCH,02,a voice's pitch: two registers
+DSP_SAMPLE,04,a voice's sample
+DSP_ENVELOPE,05,a voice's envelope: two registers
+DSP_GAIN,07,a voice's gain
+DSP_OUTPUT,09,the upper bits of a voice's output now
+DSP_MAIN_LEFT,0C,main volume on the left
+DSP_MAIN_RIGHT,1C,and on the right
+DSP_ECHO_LEFT,2C,echo volume on the left
+DSP_ECHO_RIGHT,3C,and on the right
+DSP_KEY_ON,4C,voices to key on
+DSP_KEY_OFF,5C,voices to key off
+DSP_FLAGS,6C,reset; mute; echo writes off; noise frequency
+DSP_ECHO_FEEDBACK,0D,echo feedback
+DSP_PITCH_MOD,2D,voices with pitch modulation
+DSP_NOISE,3D,voices that play noise
+DSP_ECHO_ON,4D,voices with echo
+DSP_DIRECTORY,5D,page of the sample directory
+DSP_ECHO_PAGE,6D,page of the echo buffer
+DSP_ECHO_DELAY,7D,length of the echo
+DSP_ECHO_FILTER,0F,the echo filter's taps (add the tap times 16)

@@ -1,0 +1,8 @@
+us,jp,to_us,to_jp,pops,why
+C14CB3,C14CB3,C14C22 C14CB4,C14C22 C14CB4,3 6,the unpacker enters its copy loop where it lies in its stack frame; the loop's end comes back to C1:4CB4
+C14CE4,C14CE4,,,,the unpacked size is reached: back to C1:4CB4 by the address pushed at C1:4C92
+E0C4A5,E0C4A5,E0C4A6,E0C4A6,6,runs MVN and RTL made in the stack frame and comes back to the next byte
+E0C411,E0C411,E0C412,E0C412,6,runs MVN and RTL made in the caller's block and comes back to the next piece
+E0C536,E0C536,E0C537,E0C537,4,the same with MVP
+C13B9F,C13B9F,C13BA0,C13BA0,4,a call through the pointer at $0004 of the entry: the return address and the target are pushed and RTS goes there
+C13AF4,C13AF4,C13AF5,C13AF5,4,a call through the pointer at $0006 of the part: the return address and the target are pushed and RTS goes there

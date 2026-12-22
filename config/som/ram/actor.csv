@@ -1,0 +1,249 @@
+us,type,count,name,meaning
+56851A,u8,1,wild_read_place,"outside all memory the game uses; read by mistake, with an index added, in a signed multiplication nothing calls"
+7E0000,u16,1,actor_in_use,in an actor's record: 1 while the actor is in play and drawn
+7E0002,u16,1,hero_x,character's record: place across
+7E0004,u16,1,hero_y,character's record: place down
+7E0006,u8,1,hero_speed_x,"character's record: his speed across, bit 7 set for left"
+7E0007,u8,1,hero_speed_y,"character's record: his speed down, bit 7 set for up"
+7E000A,u8,1,hero_stun,"character's record: frames until he can act again; in the zooming boss's record the spell last cast on it, $FF for none"
+7E000B,u8,1,actor_plane,in the two low bits the level of the ground the actor stands on
+7E000E,u8,1,actor_look_marks,"character's record: bit 7 set while he is not drawn, the other bits while he flickers or trembles"
+7E0010,u8,1,actor_facing,"way the actor faces: 0 up, 1 down, 2 right, 3 left"
+7E0011,u8,1,hero_animation_now,"character's record: number of his animation, bit 7 set for one from the common list"
+7E0014,u16,1,actor_step_time,"enemy's record: how many frames a step lasts at most, 0 for no limit"
+7E0018,u8,4,actor_palettes,in the record of an actor of bank C2: the sprite palettes it uses; 0 ends the list
+7E001E,u16,1,actor_body_size,"in the record of an actor of bank C2: number of its body's size, an index into the tables of half sizes; 0 stands in no character's way"
+7E0020,u16,1,actor_screen_x,"where the actor is on the screen, across"
+7E0021,u8,1,map_main_screens,layers of the map shown on the main screen
+7E0022,u16,1,actor_screen_y,line of the screen the actor stands on; the drawing order goes by it
+7E0029,u16,1,actor_x_part,actor record: fraction of the place across
+7E002B,u16,1,actor_map_x,enemy's record: its place on the map across
+7E002D,u16,1,actor_pause,enemy's record: frames it rests before its next attack
+7E0030,u16,1,actor_y_part,enemy's record: fraction of its place down the map
+7E0032,u16,1,actor_map_y,enemy's record: its place on the map down
+7E0034,u8,1,actor_struck_marks,actor record: bit 0 it was struck since its routine last looked
+7E0035,u8,1,actor_second_mark,"a mark a step of an enemy's script can wait for, cleared when it is found; nothing in the code sets it by itself"
+7E003A,u16,1,actor_speed_x_part,actor record: fraction of the speed across
+7E003C,u16,1,actor_speed_x,in the record of an actor of bank C2: speed across
+7E003E,u16,1,actor_speed_y_part,enemy's record: fraction of its speed down
+7E0040,u16,1,actor_speed_y,in the record of an actor of bank C2: speed down
+7E0042,u16,1,actor_variant,enemy's record: which variant of its kind it is
+7E0045,u16,1,actor_height,"how far the actor is lifted, taken off when its line on the screen is worked out"
+7E0047,u8,1,actor_colour_pace,"speed of the actor's moving colours; only cleared here, when the actor is set up"
+7E0048,u16,1,actor_step_routine,"enemy's record: address of a routine run in each frame of a step, 0 for none"
+7E004A,u16,1,actor_step_condition,"enemy's record: address of the routine that says when a step is over, 0 for none"
+7E004C,u16,1,actor_end_routines,"enemy's record: address of its own list of routines for its end, 0 for none"
+7E004E,u16,1,actor_barred_side,"in the record of an actor of bank C2: sides on which it was last barred; 1 right, 2 below, 4 left, 8 above"
+7E0050,u8,9,actor_hero_distances,"actor record: three bytes a character: distance across, down, both $80 at most, and side: bit 7 right, bit 6 below"
+7E0059,u8,1,actor_hit_by,actor record: a bit for each actor that has hit this one
+7E005A,u8,1,actor_has_hit,actor record: a bit for each actor this one has hit
+7E005B,u16,1,actor_touches,"in the record of an actor of bank C2: bits 0 to 3 the sides that touched a wall, above them the number of a character it met"
+7E0060,u8,1,actor_effect,"effect under way on the actor: 0 none, $20 gathering power, $40 a number over its head, $80 casting, $C0 a spell on it, $E0 its shots flying"
+7E0062,u16,1,actor_burst_offset,enemy's record: how far below its place its burst starts
+7E0064,u16,1,actor_altitude_part,enemy's record: fraction of its height over the ground
+7E0066,u16,1,actor_altitude,enemy's record: its height over the ground
+7E0070,u16,1,actor_flags,enemy's record: bits for how it is drawn and what may touch it
+7E0072,u16,1,actor_end_event,"in the record of an actor of bank C2: the event that follows its end, 0 for none"
+7E0074,u8,1,actor_object_height,"height and shadow bit of an object; only cleared here, when the actor is set up"
+7E0076,u16,1,actor_step_table,enemy's record: address of the table of its steps
+7E0078,u16,1,actor_vanish_routine,"actor record: address of a routine run when a beaten enemy vanishes, 0 for none"
+7E007A,u16,1,actor_step,enemy's record: number of the step being played
+7E007C,u16,1,actor_step_flags,"enemy's record: bit 0 set, the step is not broken off for an attack"
+7E007E,u16,1,actor_mode,"enemy's record: a word of its own, mostly the mode it is in, for some an angle, a side or a place"
+7E0080,u16,1,actor_spell_waits,enemy's record: 1 while a spell is ready to be let go
+7E0082,u16,1,actor_mood,"enemy's record: 0 attacking, 1 moving, 2 struck"
+7E0088,u16,1,actor_picture_shift,"in the record of an actor of bank C2: added to each sprite's place, across in the low byte and down in the high one"
+7E008C,u16,1,actor_every_other_frame,in the record of an actor of bank C2: not 0 for one that is moved and drawn every second frame; bit 1 whose turn it is
+7E008E,u16,1,actor_routine,actor record: address of the routine that runs its states
+7E0090,u16,1,actor_move_routine,in the record of an actor of bank C2: address of the routine that moves it each frame
+7E0092,u16,1,actor_first_piece_look,"enemy's record: tile word of its first sprite piece, whose priority bits numbers and shots over it take"
+7E0094,u16,1,actor_state,"in the record of an actor of bank C2: number of its state, an index into its table of routines"
+7E0096,u16,1,actor_frames,enemy's record: frames counted in its present state
+7E0098,u16,1,actor_look,"enemy's record: bits of how its picture is shown, among them turned across and turned down"
+7E009A,u16,1,actor_animation,in the record of an actor of bank C2: number of its animation
+7E009C,u16,1,actor_animation_at,in the record of an actor of bank C2: offset in its animation's script
+7E009E,u16,1,actor_animation_runs,enemy's record: in the low byte the frames left for its picture; a colour fade keeps its target here
+7E00A0,u24,1,actor_picture,in the record of an actor of bank C2: address of the picture's data
+7E00A3,u16,1,actor_tile_and_palette,"in the record of an actor of bank C2: added to each sprite's look, bytes changed over and then doubled"
+7E00A5,u16,1,actor_feet,in the record of an actor of bank C2: added to its place down when walls and characters are looked for
+7E00A7,u16,1,actor_shadow_size,"actor record: size of its shadow, 0 for none"
+7E00A9,u16,1,actor_nearest_hero,enemy's record: number of the character it is after
+7E00AB,u16,1,actor_hero_direction,enemy's record: direction in which the character it is after lies
+7E00AD,u16,1,actor_rested,"enemy's record: frames since its last attack, held against its pause"
+7E00B0,u16,1,actor_owner,"enemy's record: first of the words it keeps for itself; in shots and parts the record of the owner, in others a script address, an angle or a count"
+7E00B2,u16,1,actor_script_place,record: place in an enemy's running script
+7E00B4,u16,1,actor_start_routine,enemy's record: address of its kind's start routine
+7E00B6,u16,1,actor_move_choice,enemy's record: address of the routine that picks its moves
+7E00B8,u16,1,actor_attack_choice,enemy's record: address of the routine that picks its attacks
+7E00BA,u16,1,actor_struck_choice,"enemy's record: address of the routine that gives the script when it is struck, 0 for none"
+7E00BC,u16,1,actor_first_script,enemy's record: address of its first script
+7E00BE,u16,1,actor_struck_script,enemy's record: address of the script when it is struck
+7E00C0,s8,4,actor_strike_box,"record: box that strikes: middle across and down, half width, half height"
+7E00C4,u16,1,actor_rise_part,enemy's record: fraction of its upward speed
+7E00C6,u16,1,actor_rise,enemy's record: its upward speed
+7E00C8,s8,4,actor_body_box,"record: box that can be struck, laid out like the striking one"
+7E00CC,s8,4,actor_guard_box,"record: box that stops a blow, laid out like the striking one"
+7E00ED,u8,1,map_has_fights,"bit 7 set on a map with enemies, bit 6 while a menu is open"
+7E0100,u8,1,actor_colour_order,order for the actor's colours: which change is wanted
+7E0101,u8,1,actor_colour_order_number,number that goes with the order for the actor's colours
+7E0102,u8,1,actor_second_colour_order,a second order for the actor's colours
+7E0103,u8,1,actor_second_order_number,number that goes with the second order for the actor's colours
+7E0175,u8,1,actor_number_waits,not 0 while a number is still to be shown over the actor's head
+7E0176,u8,1,actor_target_count,actor record: how many targets the spell has
+7E0178,u8,3,actor_targets,"actor record: the spell's targets, 1 to 3 characters, 4 to 6 enemies"
+7E0182,u16,1,actor_hit_points,in an actor's record: hit points left
+7E0184,u16,1,actor_hit_points_full,the actor's hit points when unhurt
+7E0189,u8,1,actor_quickness,the actor's agility
+7E0190,u16,1,actor_conditions,actor record: conditions; the top bit means fallen
+7E0192,u16,1,actor_family_and_elements,"kind of being in the low byte, the actor's own elements in the high byte"
+7E01B0,u8,1,actor_magic_marks,"magic that works on the actor, two bits for each of four kinds"
+7E01B1,u8,1,actor_shield_marks,more magic on the actor; bit 6 is a wall against spells
+7E01E3,u16,1,actor_object_kind,kind of the object in the low byte; a script's command sets the word
+7E01E5,u8,1,actor_act_wanted,the act a character is to do next
+7E0200,u16,1,boss_scratch_1,"scratch of the bosses' routines, first word"
+7E0202,u16,1,boss_scratch_2,"scratch of the bosses' routines, second word"
+7E0204,u16,1,arm_history_part,which part of the history of places an arm of the boss has
+7E0206,u16,1,arm_history_start,where the arm's part of the history of places begins
+7E0208,u16,1,arm_history_scratch,scratch for the arm's history: the offset of an earlier frame or of the link being drawn
+7E020A,u16,1,arm_link_now,link of the arm being worked on
+7E020C,u24,1,actor_scratch_pointer,"scratch pointer to a table or list, or the address of a routine to jump to"
+7E020F,u16,1,colour_row_first_at,address in the palette copy of the first moving colour of a row
+7E021A,u8,1,setup_progress,progress counter looked at for an entry of the map's list
+7E021C,u8,1,setup_progress_low,lowest value of that counter for which the enemy is there
+7E021E,u8,1,setup_enemy_kind,kind of the big enemy being set up
+7E0224,u16,1,strike_hero,number of the character looked at for a blow
+7E0226,u16,1,target_tried,"which actor is looked at while a spell's targets are listed, 0 to 2"
+7E0230,u24,1,setup_script_at,where in a setup script the next byte is read
+7E0233,u24,1,command_pointer,"address a setup command or a step names: a word to write, a routine or a list"
+7E0236,u16,1,script_place_next,place in the script the next command is read from
+7E023A,u16,1,unread_code_operand,named only by a table's bytes when they are taken for code; nothing uses it
+7E023C,u16,1,wall_middle_x,"middle of the box held against the walls, across; also the speed wanted when aiming at a character"
+7E023E,u16,1,wall_middle_y,"middle of the box held against the walls, down"
+7E0240,u16,1,wall_half_width,half the width of the box held against the walls
+7E0242,u16,1,wall_half_height,half the height of the box held against the walls
+7E0246,u16,1,multiply_a,"first number for the multiplication, or the number to divide"
+7E0248,u16,1,multiply_a_high,high word of that number where it has 32 bits
+7E024A,u16,1,body_half_width,half the width of the box that may be struck; also scratch for barred ways and for a square root
+7E024C,u16,1,body_half_height,half the height of the box that may be struck
+7E024E,u16,1,multiply_b,"second number for the multiplication, or what is divided by; also the square root"
+7E0250,u16,1,multiply_b_high,high word of that number where it has 32 bits
+7E0252,u16,1,guard_half_width,half the width of the box that wards off blows; also the distance of two middles
+7E0254,u16,1,guard_half_height,half the height of the box that wards off blows; also the distance of two middles
+7E0256,u16,1,product_low,"product or quotient, lowest word"
+7E0258,u16,1,product_word_1,"product or quotient, second word"
+7E025A,u16,1,product_word_2,"product, third word"
+7E025C,u16,1,product_word_3,"product, highest word"
+7E025E,u16,1,remainder,what a division leaves over
+7E0260,u16,1,remainder_high,high word of what a division leaves over
+7E0262,u16,1,strike_body_height,height over the ground of the one who may be struck
+7E0264,u16,1,strike_height,height over the ground of the one who strikes
+7E0266,u16,1,actor_count_scratch,scratch count of the actors' routines
+7E0268,u16,1,picture_scratch_1,"scratch for sending pictures, first word"
+7E026A,u16,1,picture_scratch_2,"scratch for sending pictures, second word"
+7E026C,u16,1,picture_scratch_3,"scratch for sending pictures, third word"
+7E026E,u16,1,picture_scratch_4,"scratch for sending pictures and laying out sprites, fourth word"
+7E0270,u16,1,picture_scratch_5,"scratch for pictures and actors, fifth word: a barred side's bit, a sprite's size, half a video word or a pointer's bank"
+7E0272,u16,1,map_piece_width,width of the piece of map being written
+7E0274,u16,1,map_piece_left,how much of the piece of map is still to be written
+7E0276,u24,1,actor_script,pointer to the animation script or other data being read
+7E0279,u24,1,actor_source,pointer to the picture or the map's squares being read
+7E027C,u24,1,actor_target,"pointer to the sprite list or map being written, or to what the map's squares are made of"
+7E027F,u16,1,actor_next_sprite,number of the next free sprite while the actors are drawn
+7E0281,u16,1,unread_sprite_high_place,copy of where the sprites' high bits go; nothing reads it
+7E0283,u16,1,unread_sprite_constant,set to $0080 before sprites are laid out; nothing reads it
+7E0285,u16,1,sprite_pieces_left,pieces of the sprite list still to be laid out
+7E028B,u16,1,actor_now_number,number of the actor now running
+7E028D,u16,1,actor_now_look,look of the actor being drawn: how its picture is turned
+7E028F,u16,1,actor_now_screen_x,"place on the screen of the actor being drawn, across"
+7E0291,u16,1,actor_now_screen_y,"place on the screen of the actor being drawn, down"
+7E0293,u16,1,actor_now_picture_shift,"how far the picture of the actor being drawn is moved, across in the low byte, down in the high"
+7E0295,u16,1,actor_scratch_1,"scratch of the actors' routines, first word; a fade keeps a copy of 16 colours from here on"
+7E0297,u16,1,actor_scratch_2,"scratch of the actors' routines, second word"
+7E0299,u16,1,actor_scratch_3,"scratch of the actors' routines, third word"
+7E029B,u16,1,actor_scratch_4,"scratch of the actors' routines, fourth word"
+7E029D,u16,1,actor_scratch_5,"scratch of the actors' routines, fifth word"
+7E029F,u16,1,actor_scratch_6,"scratch of the actors' routines, sixth word"
+7E02A1,u16,1,actor_scratch_7,"scratch of the actors' routines, seventh word"
+7E02A3,u16,1,actor_scratch_8,"scratch of the actors' routines, eighth word"
+7E02A5,u16,1,aim_step_x_part,"step of length one towards a place, across, fraction"
+7E02A7,u16,1,aim_step_x,"step of length one towards a place, across, whole number"
+7E02A9,u16,1,aim_step_y_part,"step of length one towards a place, down, fraction"
+7E02AB,u16,1,aim_step_y,"step of length one towards a place, down, whole number"
+7E02AD,u16,1,aim_length,distance to a place in dots
+7E02AF,u16,1,aim_square_high,"high word of the square of the way across, when a distance is worked out"
+7E02C3,u16,1,actor_move_order,bit 0 set: the actor does not slide along what bars its way
+7E02C5,u16,1,word_zero,always 0
+7E02C7,u16,1,word_ones,always $FFFF
+7E02C9,u8,1,actor_place_now,the number an actor's $99 is compared with to see whether it has a turn
+7E02CA,u8,1,tile_copies,number of entries in the list of tile copies
+7E02CB,u16,1,tile_slot_start_table,address in bank C1 of the 77 bytes the shared tile slots are set to at each round; set by commands of the setup scripts
+7E02CD,u16,1,turn_matrix_a,first number of the matrix the mode 7 picture is turned by
+7E02CF,u16,1,turn_matrix_b,for M7B at the next vertical blank
+7E02D1,u16,1,turn_matrix_c,for M7C at the next vertical blank
+7E02D3,u16,1,turn_matrix_d,for M7D at the next vertical blank
+7E02D5,u16,1,turn_centre_x,for M7X at the next vertical blank
+7E02D7,u16,1,turn_centre_y,for M7Y at the next vertical blank
+7E0304,u16,1,setup_variant,variant given to the big enemy being set up; set by commands of the setup scripts
+7E0306,u8,55,random_ring,the random bytes the actors' numbers are mixed from
+7E033D,u8,2,random_places,the two places in the ring of random bytes
+7E033F,u8,16,colour_row_palettes,for each row of colours the palette it was loaded with
+7E0351,u16,1,burst_copy_wanted,1 asks for the burst's picture to be sent to video memory
+7E0352,u8,1,picture_copy_wanted,1 asks the vertical blank to copy one block of $800 bytes to video memory
+7E0353,u16,1,picture_copy_from,where in bank 7F the block starts
+7E0355,u16,1,picture_copy_to,video memory address of the block
+7E0358,u16,1,boss_own_word_1,"a word the boss of the fight keeps for itself: a middle, an angle, a fraction of a height or a row of a table"
+7E035A,u16,1,hover_middle,hovering boss: height it bobs about
+7E035C,u16,1,boss_own_word_2,another word the boss of the fight keeps for itself: a middle or an angle
+7E0360,u16,1,spell_caster,record of the enemy that lets a spell go
+7E0362,u16,1,actor_messages_off,top bit set: the actors' messages are turned off
+7E0364,u16,1,big_enemy_brought_back,"$FFFF once the big enemy's pictures were loaded again after another screen, else 0"
+7E07B8,u16,4,run_colours,"in the palette copy: the last four colours of row 13, which the flying boss moves round"
+7E07CE,u16,5,leaper_turning_colours,palette copy: the five colours of the leaping boss that go round
+7E07D8,u16,1,shine_colour_1,"colour 12 of row 14, first of four that move round"
+7E07DA,u16,1,shine_colour_2,colour 13 of row 14
+7E07DC,u16,1,shine_colour_3,colour 14 of row 14
+7E07DE,u16,1,shine_colour_4,colour 15 of row 14
+7E07E0,u16,16,sprite_palette_last_row,in the palette copy: the last row of the sprites' colours
+7E0E60,u8,9,actor_taken,"for each of the nine actors' records, 1 while it is in use"
+7E0E69,u16,1,unread_cleared_each_frame,cleared in each frame by the big enemies' round; they do not read it
+7E0E7D,u16,1,tile_copy_from,"list of tile copies, 4 bytes an entry: where the tiles are taken from"
+7E0E7F,u16,1,tile_copy_to,list of tile copies: where the tiles go in video RAM
+7E0ED5,u8,128,tile_block_slots,for each block of 16 x 16 dots the slot of the shared store that holds it
+7E0F55,u8,77,tile_slot_blocks,for each slot of the shared store the block it holds; $80 free
+7E0FA2,u16,1,setup_enemy,number of the enemy being set up from the map's list
+7E0FA4,u16,1,setup_enemies_before,how many enemies of the map's list were set up before it
+7E0FA6,u16,1,setup_enemy_entry,offset of the enemy's entry in the map's list
+7E0FA8,u8,1,tile_slots_first_end,"end of the slots in use this frame, of those from 0 on"
+7E0FAA,u8,1,tile_slots_second_end,"end of the slots in use this frame, of those from $30 on"
+7E0FAC,u16,1,unread_actors_drawn_mark,written when the actors were drawn; nothing reads it
+7E0FAE,u16,1,actor_layer_wanted,asks the vertical blank to send a big enemy's layer; bit 1 for the turning one
+7E0FB0,u16,1,actor_layer_x,"place on the map, across, of the actor drawn as a layer"
+7E0FB2,u16,1,actor_layer_y,"the same down, with half the height taken off"
+7E0FB4,u16,1,actor_layer_shift_x,"what is added to that place, across"
+7E0FB6,u16,1,actor_layer_shift_y,"what is added to that place, down"
+7E0FBA,u16,1,unread_map_piece_height,height of the piece of map being written; nothing reads it
+7E0FBC,u16,1,actor_layer_screen_y,"place of the layer on the screen, down"
+7E0FBE,u16,1,actor_layer_scroll_x,"scroll value of the layer, across"
+7E0FC0,u16,1,leap_pull_part,fraction of the pull added to a leaping boss's upward speed each frame
+7E0FC2,u16,1,leap_pull,pull of the ground: added in each frame to the upward speed of what leaps or falls
+7EC80E,u16,1,place_event,entry of the map's list of objects: its event in the low twelve bits
+7ECFFF,u8,1,actors_halted,the last of the story's flags: with bit 0 set the big enemies stand still
+7EE059,u8,1,object_hit_by,bits of the actors that struck the first actor
+7EE180,u8,1,object_body_kind,"first actor's kind, by which its body and its values are chosen"
+7EE6B6,u16,1,first_enemy_own_word,a word the first enemy keeps for itself; 0 picks the other mode 7 picture
+7EE800,u16,1,second_enemy_in_use,1 while the second enemy is in play
+7EE990,u16,1,second_enemy_conditions,second enemy's conditions
+7EEA00,u16,1,third_enemy_in_use,1 while the third enemy is in play
+7EEB90,u16,1,third_enemy_conditions,third enemy's conditions
+7EEE00,u16,1,fifth_actor_in_use,1 while the fifth of the enemies' records is in play
+7EEE8E,u16,1,fifth_actor_routine,routine that runs the fifth of the enemies' records
+7EF000,u16,1,sixth_actor_in_use,1 while the sixth of the enemies' records is in play
+7EF08E,u16,1,sixth_actor_routine,routine that runs the sixth of the enemies' records
+7EF500,u16,256,arm_link_history,"two arms on chains: place of each of 4 links in the last 16 frames, across and down; $200 bytes an arm"
+7EF800,u8,1152,actor_piece_lists,"sprite pieces of the nine enemy records, 128 bytes each: their number, then across, down and a tile word for each"
+7F0000,u16,1,burst_dot_x,"dot of a burst, 8 bytes each: its place across"
+7F0002,u16,1,burst_dot_y,dot of a burst: its place down
+7F0004,u16,1,burst_dot_speed_x,dot of a burst: its speed across
+7F0006,u16,1,burst_dot_speed_y,dot of a burst: its speed down
+7F2000,u16,1024,burst_dots,"256 dots of a beaten enemy's burst: place across and down, speed across and down"
+7F6000,u16,4096,burst_picture,the picture the burst's dots are drawn into

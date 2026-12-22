@@ -1,0 +1,4 @@
+# Calls to code the game copied to RAM first: the call, and the ROM address of
+# the code that was copied.
+us,jp,to_us,to_jp,why
+C09A53,C09A53,C09A60,C09A60,C0:998A copies C0:9A60 to $0B00 and sets the source bank in it

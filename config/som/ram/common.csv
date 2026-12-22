@@ -1,0 +1,127 @@
+us,type,count,name,meaning
+306000,u8,8192,save_memory,"four save slots of $400 bytes, then their second copies from $307000 on"
+7E0023,u8,1,map_colour_sums,copy of the register that says which layers take part in colour sums
+7E00D9,u8,3,player_hero_bits,"for each player the bit of the hero he controls, 1, 2 or 4; 0 when he does not play"
+7E00EC,u8,1,blank_wanted,"what the main loop wants of the vertical blank, which clears it: bit 0 a frame is ready, 1 only that it has been, 2 colours, 3 sprites; bit 7 set along with bit 0 by a flight"
+7E00EE,u8,3,pad_layouts,for each player which buttons change places
+7E0104,u8,4,line_interrupt_jump,far jump to the routine for the line interrupt
+7E0170,u8,1,actor_spell,actor record: number of the spell it casts
+7E0177,u8,1,cast_spell_spirit,spirit of the spell the actor casts; cleared when an enemy prepares one
+7E0180,u8,1,actor_kind,"actor record: what it is, below $80 a monster, $80 to $82 the heroes, others above"
+7E0186,u8,1,actor_magic_points,magic points the actor has
+7E019B,u8,1,actor_strike_charge,how far the actor's weapon is charged for a stronger blow
+7E01B4,u8,1,actor_held_time,"in an actor's record, with $E000 in its offset: time left of the ailment of one who is held; 1 lets him go"
+7E0287,u16,1,actor_now,address of the record of the actor now running
+7E0289,u16,1,actor_pieces_now,sprite pieces of the actor being drawn
+7E0380,u8,1,rules_flags,"fighting rules: bit 6 the party's points have changed, bit 7 the fight is over"
+7E0381,u8,1,rules_second_number,number of the second of the two actors the rules work on
+7E0382,u8,1,rules_first_number,number of the first of the two actors
+7E0383,u16,1,rules_first,record offset of the first of the two actors
+7E0385,u16,1,rules_second,record offset of the second of the two actors
+7E0398,u16,1,rules_ailments_begun,ailments that have just taken hold of the actor being settled
+7E03A4,u16,1,rules_scratch,a number put aside for a moment
+7E03A6,u16,1,rules_scratch_second,a second number put aside for a moment; the percentage when one is to be taken of rules_scratch_third
+7E03A8,u16,1,rules_scratch_third,a third number put aside for a moment; the whole when a percentage of it is to be taken
+7E03B2,u8,1,rules_count,a count for loops
+7E0600,u16,128,screen_palettes,"the colors of the eight background palettes, on their way to the screen"
+7E0700,u16,128,sprite_palettes,"the colours of the eight sprite palettes, on their way to the screen"
+7E0800,u8,512,sprite_table,"128 sprites of 4 bytes: x, y, tile, attributes"
+7E0A00,u8,32,sprite_high_table,"ninth x bit and size of each sprite, four to a byte"
+7E19F0,u8,1,menu_action,"what the ring menu ended with: 0 an item, 1 magic, 2 other weapons, $80 nothing, $C0 a window menu"
+7E19F1,u8,1,menu_action_what,"item, spell's character or setting of the action"
+7E19F2,u8,1,menu_action_who,character or characters the action is for
+7E19F3,u8,1,menu_action_target,target of the action
+7E1D01,u24,1,text_pointer,where the text goes on
+7E1D04,u8,1,text_status,$01 the text is running; the other bits ask the vertical blank to send parts of the window
+7E1D05,u8,1,text_mode,"the kind of text: up to 3 in the game as the map's header says, 5 in the menus, 7 made of sprites"
+7E1E00,u8,4,sound_order,the four bytes handed to the sound program
+7EC808,u8,1,place_flag,in an entry of the table of the map's objects: number of the event flag that decides whether the object is there
+7EC809,u8,1,place_flag_range,"in the same entry: values of that flag for which the object is there, the lowest in the high four bits, the highest in the low four"
+7EC80A,u8,1,place_tile_x,"place in tiles, across, in the low seven bits"
+7EC80B,u8,1,place_tile_y,"place in tiles, down, in the low seven bits"
+7EC80D,u8,1,place_kind,kind of the object; $57 to $7F are bosses
+7ECC77,u8,1,hero_weapon_kept,the first character's weapon while he has the Mana Sword
+7ECC78,u8,2,mana_magic_timers,time left of the two Mana Magic spells
+7ECC7D,u8,3,hero_charge_wanted,the charge set for each of the three heroes
+7ECF00,u8,256,event_flags,values 0 to 15 that tell how far the story has gone
+7EE002,u16,1,object_x,"place on the map in dots, across"
+7EE004,u16,1,object_y,"place on the map in dots, down"
+7EE00B,u8,1,object_plane,bit 0 which drawing list the object is in
+7EE01C,u8,1,object_deed,"in an actor's record: 0 free, $20 strikes, $80 strikes the charged blow"
+7EE020,u16,1,object_screen_x,"place on the screen, across"
+7EE022,u16,1,object_screen_y,"place on the screen, down"
+7EE02C,u8,1,object_player,"number of the player who leads this hero, from 1; 0 for none"
+7EE033,u8,1,object_body_bank,bank of the body's frame data
+7EE03E,u16,1,object_event,"the object's event in the low twelve bits; bits 12 to 14 how it starts: 1 near, 2 touch, 3 face to face; bit 15 the object can be pushed"
+7EE045,u16,1,object_lift,height over the ground that comes on top of object_height
+7EE060,u8,1,object_effect,"effect the object is under: 0 none, $20 gathers power, $40 a number over the head, $80 casts, $C0 a spell on it, $E0 its shots are flying"
+7EE061,u8,1,object_missiles_fly,not 0 while the object's missiles are in the air; for an enemy that other code draws also that a number or effect has new tiles to send
+7EE175,u8,1,actor_show_number,"in an actor's record: how the waiting number is shown: $D0 damage, $D8 healing, $E0 magic points lost, $E8 magic points given, 0 for none"
+7EE177,u8,1,actor_spell_spirit,in a character's record: number of the spirit whose magic it uses
+7EE181,u8,1,actor_level,in an actor's record: level less one; one that waits for a spell gets the spell's number here
+7EE182,u16,1,object_hit_points,hit points now
+7EE184,u16,1,object_hit_points_most,hit points when unhurt
+7EE186,u8,1,object_magic_points,magic points now
+7EE187,u8,1,object_magic_points_most,magic points when none are spent
+7EE189,u8,1,actor_agility,in an actor's record: agility
+7EE18B,u8,1,actor_intelligence,in an actor's record: intelligence
+7EE18C,u8,1,actor_wisdom,in an actor's record: wisdom
+7EE190,u16,1,actor_condition_now,in an actor's record: ailments; bit 15 dead
+7EE192,u8,1,actor_family,"in an enemy's record: what kind of being it is; bit 5 the undead, bit 6 one that turns the draining of magic points round"
+7EE195,u8,1,actor_weapon_elements,"in an actor's record: elements of its blows in bits 0 to 5; bit 6 drains hit points, bit 7 the Mana Sword"
+7EE199,u16,1,actor_weapon_ailments,in an actor's record: ailments its weapon can give
+7EE19B,u8,1,actor_charge,in an actor's record: charge level of its blow
+7EE19C,u8,1,actor_weapon_skill,in a character's record: skill level with the weapon in hand
+7EE19D,u8,1,actor_weapon_magic_left,in an actor's record: blows for which the magic on its weapon lasts
+7EE1A0,u16,1,actor_weak_elements,"in an actor's record: elements that hurt it twice as much, in the high byte"
+7EE1A2,u16,1,actor_resisted_elements,"in an actor's record: elements that hurt it half as much, in the high byte"
+7EE1A5,u16,1,actor_defence,in an actor's record: defence against blows
+7EE1A7,u8,1,actor_magic_evade_percent,in an actor's record: evade percentage against magic
+7EE1A8,u16,1,actor_magic_defence,in an actor's record: defence against magic
+7EE1AA,u16,1,actor_guarded_ailments,in an actor's record: ailments that cannot take hold
+7EE1AE,u8,1,actor_weapon_magic,"in an actor's record: magic on its weapon; the high half counts sure critical hits, the low half adds strength"
+7EE1B0,u8,1,actor_magic,"in an actor's record: magic on it, two bits for each of four kinds"
+7EE1B1,u8,1,actor_shields,"in an actor's record: 4 a cure was tried, 8 fell dead, 16 a barrier that takes damage, 32 has a marked place, 64 a wall against spells"
+7EE1B2,u8,5,actor_ailment_timers,"in an actor's record: time left of the ailments, one for each group"
+7EE1B7,u8,1,actor_attack_magic_time,in an actor's record: time left of the magic on its attack
+7EE1B8,u8,1,actor_wall_count,in an actor's record: how many spells the wall around it still throws back
+7EE1B9,u8,1,actor_look_timer,in an actor's record: counted down each turn; at its end a dead character's look becomes $F1
+7EE1BA,u8,1,actor_hit_magic_time,in an actor's record: time left of the magic on its hit percentage
+7EE1BB,u8,1,actor_evade_magic_time,in an actor's record: time left of the magic on its evade percentage
+7EE1BC,u8,1,actor_defence_magic_time,in an actor's record: time left of the magic on its defence
+7EE1BD,u16,1,actor_wall_points,in an actor's record: damage the wall around it can still take
+7EE1BF,u8,1,actor_wall_strength,in an actor's record: what the wall around it takes off a blow
+7EE1C4,u8,4,actor_magic_skills,"in a character's record: skill level with each spirit, half a byte each, even ones in the high half; an enemy's one level in the first byte"
+7EE1C9,u8,1,actor_drop_weapon,in a chest's record: the weapon whose orb it holds
+7EE1CA,u8,1,actor_drop_number,in a chest's record: number of its drop record
+7EE1D8,u8,8,actor_magic_skill_points,in a character's record: points towards the next skill level with each spirit
+7EE1E3,u16,1,actor_weapon_in_hand,kind of the object in the low byte
+7EE1E5,u8,1,actor_act,"in an actor's record: act that waits to be done, $FF for none"
+7EE1E6,u8,1,actor_extra_force,in an actor's record: its square is added to a blow at full strength
+7EE1E7,u8,1,actor_name,number of the actor's name; $80 to $82 are the party
+7EE1E8,u8,1,actor_first_weapon,"in an actor's record: number of its weapon, or of the first of the two an enemy can hold"
+7EE1E9,u8,1,actor_second_weapon,in an actor's record: number of what it holds when the top bit of $E1E4 is set
+7EE1EC,u8,1,actor_killer,"in an actor's record: number of the one who gets the reward for it, $0F for none"
+7EE1EE,u16,1,actor_condition_in_force,in an actor's record: the ailments that were last put into force
+7EE1F0,u8,1,actor_attacker,"in an actor's record: number of the one who hit it last, $FF for none; for one who opens a chest the chest's number"
+7EE1F1,u16,1,actor_damage,in an actor's record: damage still to be worked in
+7EE1F3,u16,1,actor_healing,in an actor's record: hit points still to be given
+7EE1F5,u8,1,actor_magic_loss,in an actor's record: magic points still to be taken
+7EE1F6,u8,1,actor_magic_gain,in an actor's record: magic points still to be given
+7EE1F8,u8,1,actor_rest,in an actor's record: turns for which nothing is worked in
+7EE1FA,u8,1,actor_changes,"in an actor's record: 1 values or shape, 2 ailments, 4 look have changed"
+7EE1FB,u8,1,actor_marks,"in an actor's record: 1 a special enemy, 2 acted on, 4 at a chest, 8 the sprite code is to be told, 16 waits for a spell, 64 its death ends the fight, 128 a character"
+7EE1FD,u8,2,actor_magic_forces,"in an enemy's record: strength of its spells, first those by intelligence, then those by wisdom"
+7EE200,u8,1,girl_state,"the girl's record: 0 not in use, bit 7 out of play"
+7EE259,u8,1,girl_hit_by,bits of the actors that struck the second character
+7EE380,u8,1,girl_body_kind,"the girl's record: kind of the hero, $80 to $82 for the three themselves; it chooses the icon in the status line"
+7EE382,u16,1,girl_hit_points,the girl's record: hit points left
+7EE386,u8,1,girl_magic_points,the girl's record: magic points left
+7EE387,u8,1,girl_magic_points_most,the girl's record: the most magic points
+7EE390,u16,1,girl_condition,the girl's record: ailments; bit 15 dead
+7EE459,u8,1,sprite_child_hit_by,bits of the actors that struck the third character
+7EE580,u8,1,sprite_child_body_kind,"the sprite child's record: kind of the hero, $80 to $82 for the three themselves; it chooses the icon in the status line"
+7EE582,u16,1,sprite_child_hit_points,the sprite child's record: hit points left
+7EE586,u8,1,sprite_magic_points,the sprite child's record: magic points left
+7EE587,u8,1,sprite_magic_points_most,the sprite child's record: the most magic points
+7EE590,u16,1,sprite_child_condition,the sprite child's record: ailments; bit 15 dead

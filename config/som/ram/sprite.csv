@@ -1,0 +1,121 @@
+us,type,count,name,meaning
+7E0000,u8,16,record_head,"the first 16 bytes of whatever record or stretch of bank 7E is worked on: a target's part of an effect, a piece, a sprite, a transfer, a register change, a palette, an actor; the header of each file lists its own fields"
+7E0010,u8,1,actor_facing,"in an actor's record (add its offset, $E000 and up): 0 up, 1 down, 2 right, 3 left"
+7E0011,u8,1,hero_animation_now,in a hero's record: number of his animation; while a player's hero has number 2 the others only follow
+7E0012,u16,1,effect_colours_wait,in the record of an effect's colours: frames to the next step of its own colours; in the effect's record: record of the third target's part
+7E0014,u16,1,effect_colours_pause,in the record of an effect's colours: frames between two such steps; in the effect's record: the third part's routine for each frame; in a star's record: its line
+7E0016,u16,1,effect_colours_set,in the record of an effect's colours: which set of colours is shown; in the effect's record: the routine that ends the third part; in a star's record: its place across
+7E0018,u8,1,effect_colours_place,"in the record of an effect's colours: number that says where the changing colours lie and, in bits 4 to 6, the sprites' palette; in a star's record its frame, in a wheel's pair the frames to its next picture, in an actor's record the first of the palettes it uses"
+7E001A,u16,1,effect_pictures,in an effect's record: the record of its pictures and colours; in that record: address of the colours in bank D1; in a wheel's pair: number of its picture
+7E001C,u16,1,effect_pictures_step,"in an effect's record: the routine that moves its colours on each frame; in a hero's record the low byte tells what he is doing, 0 for nothing"
+7E001E,u16,1,effect_pictures_end,in an effect's record: the routine that ends its pictures and colours; in the record of the colours: frames to the next step of the blending
+7E0020,u16,1,actor_x,"in an actor's record: place on the screen from the left, in dots"
+7E0022,u16,1,actor_y,"in an actor's record: place on the screen from the top, in dots, on the ground"
+7E0024,u8,1,effect_heading,"in an effect's record: the direction it starts in, $00 right, $40 down, $80 left, $C0 up; in the record of its colours: how the screen is blended, 0 not at all; in the record of the large picture: which of its two frames is shown"
+7E0025,u8,1,effect_number,"in an effect's record: which of the seven effects it is, 0 to 6"
+7E0026,u8,1,effect_palette_flag,in an effect's record: bit 3 as the map has it for the objects' palettes; in the record of the colours a word: frames until the targets' colours turn again
+7E0027,u8,1,effect_target_count,"in an effect's record: how many targets it has, 1 to 3"
+7E0028,u16,1,effect_caster,in an effect's record: record of the actor who casts the spell; the effects' vertical blank reads the map's screen mode from the second byte of this place in the direct page
+7E002A,u16,1,effect_frames_most,"in an effect's record: how many frames it may last, 0 for 65536"
+7E002C,u16,1,effect_once_more,in an effect's record: not 0 if it is to be shown a second time
+7E0030,u8,1,shadow_blend_select,in the effects' copy of the picture registers: the value of $2130
+7E0032,u8,1,shadow_blend_colour,"in the effects' copy of the picture registers: the value of $2132, the colour blended in; in the record of the stars: the second star's frame"
+7E0038,u8,1,stars_turn,"in the record of the two stars at a target: 0 or $FF, which of them is moved in this frame"
+7E0039,u8,1,stars_flashes_left,"in the record of the two stars at a target: counts down how often they still flash up, 0 when it is over"
+7E0045,u8,1,actor_height,in an actor's record: taken from the vertical place to give the line where it is seen
+7E0050,u16,1,lights_target_line,in the record of the lights that close in: the target's line; in a chaser's record: line of the first place of its trail
+7E0052,u16,1,lights_target_across,in the record of the lights that close in: the target's place across; in a chaser's record: place across of the first place of its trail
+7E0054,u16,1,lights_flights_left,in the record of the lights that close in: how many flights are still to begin
+7E0056,u8,1,lights_targets_left,"in the record of the lights that close in: how many targets were left when this one got its lights, itself counted"
+7E005A,u8,1,sprite_high_byte,which byte of the table of ninth x bits the next sprite uses
+7E0060,u8,1,actor_effect,"actor record: effect the actor is under, 0 none, $20 gathers power, $40 a number over the head, $80 and up a spell; at $E0 scripts do not let it cast"
+7E007C,u16,1,sprite_next,offset of the next free sprite in the sprite table
+7E0098,u16,1,object_tiles_flip,turned over in the objects' first tiles; not 0 takes the other half of their palettes
+7E00E0,u16,1,wheel_target_line,in the record of the wheel of bubbles: the target's line
+7E00E2,u16,1,wheel_target_across,in the record of the wheel of bubbles: the target's place across
+7E00E4,u16,1,wheel_angle,in the record of the wheel of bubbles: angle at which the next pair is set
+7E00E6,u16,1,wheel_angle_step,"in the record of the wheel of bubbles: what the angle grows by from pair to pair, below 0 when it turns back"
+7E00E8,u16,1,wheel_pair_wait,in the record of the wheel of bubbles: frames until the next pair is set
+7E00EA,u16,1,wheel_pair_next,in the record of the wheel of bubbles: which of the eight pairs is set next
+7E0100,u8,4,vertical_blank_jump,far jump to the routine for the vertical blank; in the record of the wandering sprites the third byte is the last gust's push down
+7E0105,u8,1,wanderer_gust_across,"in the record of the wandering sprites: the last gust's push across, with its sign"
+7E0108,u16,1,wanderer_count,in the record of the wandering sprites: how many of the 24 have been sent out so far
+7E010A,u16,1,wanderer_next,in the record of the wandering sprites: which one is sent out next
+7E010C,u16,1,wanderer_wait,in the record of the wandering sprites: frames until the next one is sent out
+7E010E,u16,1,wanderer_interval,in the record of the wandering sprites: frames from sending out one to the next
+7E0110,u8,1,wanderer_gust_wait,in the record of the wandering sprites: frames until the next gust
+7E0140,u8,1,actor_order,"in an actor's record: what it is to do next, set by its script: 1 stand, 2 strike, 4 vanish, $40 pose, $44 cast, $C1 walk; in the records of a spark and of pieces flying past a word: the target's line"
+7E0141,u8,1,actor_order_way,"in a walk the direction, a bit for each side: 1 right, 2 left, 4 below, 8 above; in other orders the pose"
+7E0142,u8,1,actor_order_pose,the pose during a walk
+7E0143,u8,1,actor_order_length,how long the walk is; 0 for no walk at all
+7E0144,u16,1,actor_script_pos,"in an actor's record: where its script goes on, an offset into the scripts; in a spark's record: its line; in the record of pieces flying past: the piece sent last"
+7E0146,u8,2,actor_script_counters,"in an actor's record: the script's four counters, half a byte each"
+7E0148,u16,1,actor_kept_x,"in an actor's record: place across that the script kept, to see whether the actor moved"
+7E014A,u16,1,actor_kept_line,in an actor's record: line on the screen that the script kept
+7E014C,u8,1,actor_script_flags,bit 0: order 6 was given and not ended yet
+7E014D,u8,1,actor_order_last,in an actor's record: copy of the order the script gave last
+7E014E,u8,1,spark_steps_left,in a spark's record a word: steps until its next turn; in an actor's record only set to 0 when a script starts
+7E014F,u8,1,actor_script_depth,in an actor's record: how many return offsets are on the script's stack
+7E0150,u16,16,actor_script_stack,in an actor's record: the script's return offsets
+7E0176,u8,1,actor_spell_target_count,how many targets the spell has
+7E0178,u8,1,actor_spell_target_1,"the spell's first target, an actor's number plus 1; 0 for none"
+7E0179,u8,1,actor_spell_target_2,the spell's second target
+7E017A,u8,1,actor_spell_target_3,the spell's third target
+7E0190,u16,1,actor_condition,in an actor's record: condition bits; any of $8460 and nobody turns to the actor
+7E01AC,u8,1,actor_first_target,"in an actor's record: number of the first actor its script remembers, $FF for nobody"
+7E01AD,u8,1,actor_second_target,"in an actor's record: number of the second actor its script remembers, $FF for nobody"
+7E01C0,u8,1,actor_strike_skill,"in an actor's record: first byte of its skill levels with weapons, taken whole as the charge of a strike"
+7E01E3,u8,1,actor_weapon,number of the weapon in hand
+7E01E4,u8,1,actor_weapon_look,bit 7: the second weapon is in hand; the rest comes from the weapon's record
+7E01E8,u8,1,actor_weapon_first,number of the first of the actor's two weapons
+7E01E9,u8,1,actor_weapon_second,number of the second of the actor's two weapons
+7E01ED,u8,1,actor_strike_recharge,in an actor's record: time until its weapon has its full strength again; scripts let it strike only at 0
+7E0200,u8,32,sprite_table_upper_part,"behind the 512 bytes of the copy of the sprite table the effects write: ninth x bit and size of each sprite, four to a byte"
+7E0230,u16,1,chaser_target_line,in a chaser's record: the target's line
+7E0232,u16,1,chaser_target_across,in a chaser's record: the target's place across
+7E0234,u8,1,chaser_line_fraction,in a chaser's record: fraction of its line
+7E0235,u16,1,chaser_line,in a chaser's record: its line on the screen
+7E0237,u8,1,chaser_across_fraction,in a chaser's record: fraction of its place across
+7E0238,u16,1,chaser_across,in a chaser's record: its place across the screen
+7E023A,u8,1,chaser_heading,"in a chaser's record: the way it flies, 256 to the full turn"
+7E023B,u8,1,chaser_trail_number,in a chaser's record: which of the 120 places of its trail was written last
+7E023C,s8,1,chaser_swing_left,"in a chaser's record: what is left of a swing, to either side"
+7E023D,u8,1,chaser_pause_count,in a chaser's record: counts six calls down; it stands still at 2 and at 0
+7E023E,u16,1,chaser_target_distance,in a chaser's record: how far off the target was along its heading when last looked at
+7E8210,u8,1,transfer_at_once,"not 0: transfers are sent at once, not at the next vertical blank"
+7E8212,u16,1,transfer_records,address of the 32 transfer records of 16 bytes
+7E8214,u16,1,transfer_list,address of the list of the records waiting to be sent
+7E8216,u16,1,transfer_counters,address of the 32 counters of transfers not sent yet
+7E8218,u16,1,transfer_spare_memory,address of $C0 bytes taken together with the list
+7E821A,u16,1,transfer_count,how many transfers are on the list
+7E821C,u16,1,transfer_ready,"how many of them may be sent; after sending, how many were"
+7E821E,u8,1,line_channels,a bit for each channel with a transfer on every line
+7E8220,u8,8,line_channel_state,"a byte for each such channel, 0 once it is free"
+7E8228,u16,1,line_main_record,record of the every line transfer on the channel of bit 7
+7E822A,u8,1,effect_blank_taken,how often the effects put in their own vertical blank handler
+7E822C,u16,2,game_blank_jump,"the game's four bytes at $0100, kept while the effects have their own"
+7E8230,u16,1,effect_blanks,vertical blanks that nobody has waited for yet
+7E8232,u16,1,effect_blank_waiting,not 0 while somebody waits for a vertical blank
+7E8234,u16,1,effect_kept_tiles,address of the video memory that is saved while a spell effect runs
+7E8236,u8,1,effect_blocks_most,"highest block of the effects' memory looked at so far, counted from 1"
+7E8238,u16,1,effect_block_first,first free block of the effects' memory; blocks are 64 bytes from $7E:8200 on
+7E823A,u8,240,effect_blocks,"for each block how many of its piece follow, itself counted; 0 is free"
+7E832A,u8,240,effect_blocks_taken,1 for each block that is taken
+7E841A,u16,1,effect_sprites,"address of the effects' 64 records of single sprites, 16 bytes each"
+7E841C,u16,1,effect_sprite_groups,address of the 16 records of groups of four sprites
+7E841E,u16,1,effect_sprite_table,address of the copy of the sprite table that the effects write
+7E8420,u8,1,effect_sprites_single,"not 0: the effects take single sprites, 0: groups of four"
+7E8421,u8,1,effect_sprites_low_only,not 0: sizes and ninth bits across are not written to the sprite table
+7E8422,u8,1,effect_sprites_unread,set to 0 when the effects' sprites are made; nothing reads it
+7E8424,u16,1,effect_palettes,"address of the effects' 16 palettes, with the kept ones $200 behind"
+7E8426,u16,1,register_nodes,address of the 64 nodes of 4 bytes for changes to picture registers
+7E8428,u16,1,register_node_free,"address of the first free node, 0 for none"
+7E842A,u16,1,register_list_steady,head of the list of changes sent in every vertical blank
+7E842C,u16,1,register_list_steady_last,address of that list's last node
+7E842E,u16,1,register_list_once,head of the list of changes sent in the next vertical blank
+7E8430,u16,1,register_list_once_last,address of that list's last node
+7E8432,u16,1,register_shadow,address of the $60 bytes with the values the picture registers have
+7E8434,u16,1,gust_last_distance,how many dots further off the last piece of the pieces flying past starts; 16 times as much for each target
+7E8436,u16,1,effect_wanderers,address of the record of the small wandering sprites
+7ECFF7,u8,1,wanderer_rate,"the low four bits say how often a wandering sprite is sent out: 0 none at all, 1 to 15 choose the time between two"
+7EE180,u8,1,object_body_kind,"kind of the object, by which its body, its script and its values are chosen: $80 to $82 the heroes, below them monsters"

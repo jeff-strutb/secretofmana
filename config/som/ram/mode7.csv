@@ -1,0 +1,31 @@
+us,type,count,name,meaning
+7E0000,u8,10,flammie_pointed_bytes,"Flammie's coming: the first bytes at the address a pointer holds, in a line table, in the list of sprites or in the sprite table"
+7E0020,u8,1,flammie_sprite_column,Flammie's coming: column of the sprite that goes on the list next; before that the number of the picture's next tile
+7E0021,u8,1,flammie_sprite_size,"Flammie's coming: size and ninth column bit of that sprite, 2 for a large one; before that the 0 the map is filled with"
+7E0022,u8,1,flammie_sprite_line,Flammie's coming: line of that sprite
+7E0024,u8,1,flammie_sprite_tile,Flammie's coming: tile of that sprite
+7E0025,u8,1,flammie_sprite_attributes,Flammie's coming: attributes of that sprite
+7E0026,u16,1,flammie_view_top,Flammie's coming: line of the sky at the upper edge of the view
+7E0028,u16,1,flammie_clouds_left,Flammie's coming: how many clouds of a list are still to be drawn
+7E002C,u8,1,flammie_climb_frames,Flammie's coming: frames until the climb gets slower by a line
+7E002E,u16,1,flammie_climb_speed,Flammie's coming: lines the view climbs in a frame
+7E0030,u16,1,flammie_scratch_number,"Flammie's coming: scratch: the number that is multiplied or divided, or a count of sprites"
+7E0032,u16,1,flammie_scratch_factor,Flammie's coming: scratch: what is divided by; for a product its third byte and the factor; for sprites the address of the byte of upper bits
+7E0034,u16,1,flammie_scratch_quotient,Flammie's coming: scratch: the quotient of a division; for sprites the place in the byte of upper bits
+7E0036,u16,1,flammie_scratch_dividend,Flammie's coming: scratch: what is left of the number being divided
+7E0038,u16,1,flammie_scratch_rest,Flammie's coming: scratch: the rest of a division
+7E0040,u16,1,flammie_size_across,Flammie's coming: size of the picture across in this frame
+7E0042,u16,1,flammie_size_down,Flammie's coming: size of the picture down in this frame
+7E0044,u8,1,flammie_angle,"Flammie's coming: angle of the picture, 72 steps of 5 degrees"
+7E0045,u8,1,flammie_size_step,Flammie's coming: quarters between one doubling of the size and the next
+7E0046,u16,1,flammie_size_doubled,Flammie's coming: size at the last doubling
+7E0048,u16,1,flammie_sky_color,Flammie's coming: color of the sky
+7E004A,u16,1,flammie_sky_climbed,Flammie's coming: lines the view has climbed
+7E004D,u8,1,flammie_scroll_down,Flammie's coming: low byte of the picture's scroll down
+7E004E,u16,1,flammie_sprite_count,Flammie's coming: sprites in the list
+7E1000,u8,16,flammie_sky_color_number_lines,Flammie's coming: line table that names color 0
+7E1020,u8,16,flammie_sky_color_lines,"Flammie's coming: line table with the sky's color, then black"
+7E1040,u8,48,flammie_kept_page,"the map's variables from $20 on, kept while Flammie comes"
+7E1100,u8,220,flammie_sprite_list,"Flammie's coming: sprites of a frame, five bytes each: upper bits, column, line, tile, attributes"
+7E15E0,u8,512,flammie_sprite_table,Flammie's coming: sprites as the hardware wants them
+7E17E0,u8,32,flammie_sprite_upper_bits,"Flammie's coming: size and ninth column bit of the sprites, four a byte"

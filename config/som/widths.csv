@@ -1,0 +1,6 @@
+us,jp,m,x,why
+C1D017,C1D017,1,0,the branch at C1:CFD6 comes here with 16-bit A and would run into COP; the values there never let it
+C09A63,C09A63,1,0,the unpacker's copy loop runs with 8-bit A; the 16-bit path is one the calls never take
+C09A71,C09A71,1,0,the same loop
+E0A2CB,E0A2CB,1,0,the title loop runs with 8-bit A
+E0B8C8,E0B8C8,0,0,the branch at E0:B856 comes here with 8-bit A and would add the next opcode; the lists there are never empty

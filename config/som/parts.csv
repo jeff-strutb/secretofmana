@@ -1,0 +1,7 @@
+# Code that only runs as a piece of another routine, copied into its stack frame
+# and changed there: it has no C of its own, the routine's C does its work.
+us,jp,of_us,name,why
+C14C06,C14C06,C14C30,UnpackPieceRepeat,"the unpacker's copy loop, a repeat of earlier bytes: C1:4C55 copies $29 bytes from here"
+C14C21,C14C21,C14C30,UnpackPieceBank,"the same loop: the data bank back"
+C14C22,C14C22,C14C30,UnpackPieceNext,"the same loop: the next control byte and plain bytes"
+C14CC0,C14CC0,C14C30,UnpackPieceControl,"called from the copied loop: reads a control byte and what goes with it"

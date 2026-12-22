@@ -1,0 +1,4 @@
+# Routines that count in the stack bytes they were given; no caller looks at those again.
+us,why
+C14CC0,a piece of the unpacker
+E0C44E,the number of bytes to copy is counted down where it lies

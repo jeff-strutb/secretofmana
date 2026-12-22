@@ -1,0 +1,6 @@
+routine,registers,why
+C20DC7,Y,"the state routine of the actor leaves in Y whatever it last had there; it travels up to a word that nothing reads, so the C hands on the Y from before the call"
+C00165,y,"where the text window is closed Y goes through whole, with a high byte only if the caller has 16-bit index registers; every reader takes the low byte (lower case: only the high byte is left out)"
+C00113,y,the same
+C00092,y,the same
+D0D5B5,y,the same

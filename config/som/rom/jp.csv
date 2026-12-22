@@ -1,0 +1,2 @@
+us,type,count,name,meaning
+JP:D80000,u8,1,ring_tables_bank,"the start of bank D8, where the Japanese version too has the icons of the spells and the angles of the ring, to which a 16-bit address in it is added"

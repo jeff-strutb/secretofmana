@@ -1,0 +1,49 @@
+us,jp,m,x,why
+C08004,C08004,1,1,the reset vector
+C14C06,C14C06,1,0,the unpacker's copy loop: C1:4C52 copies it into its stack frame and jumps there
+C020A7,C02404,1,0,NMI: C0:288F writes JML here to $0100
+C12F5E,C12F5E,1,0,NMI: C1:2F10 writes JML here to $0100
+E0A266,E0A266,1,0,IRQ: the title program writes JML here to $0104
+C088CF,C088CF,1,1,NMI: C0:8350 copies JML here to $0100
+C08A4B,C08A4B,1,1,IRQ: C0:8350 copies JML here to $0104
+C0A64A,C0A64A,1,1,NMI: C0:A63F copies JML here to $0100
+C0AC26,C0AC26,1,1,NMI: C0:AC1B copies JML here to $0100
+C0C0A8,C0C0A8,1,1,NMI: C0:BC88 copies JML here to $0100
+C0C1CF,C0C1CF,1,1,IRQ: C0:BC88 copies JML here to $0104
+C10040,C10040,1,0,the bank's old entry block, named by nothing
+C12729,C12729,1,0,follows a return, named by nothing
+C136D4,C136D4,1,0,follows a return, named by nothing
+C30000,C30000,1,0,first entry of the sound bank, named by nothing
+C3005D,C3005D,1,0,the sound bank's upload path of its first entry
+C305E0,C305E0,1,0,follows the end of the voice code, named by nothing
+C20E21,C20DF6,0,0,follows a return, named by nothing
+C22C0A,C22BE7,1,0,follows a return, named by nothing
+C22D2E,C22D0B,1,0,follows a return, named by nothing
+C2995D,C29952,0,0,follows a jump through a table, named by nothing
+C234D8,C234B5,0,0,follows a return, named by nothing
+C23622,C235FF,0,0,follows a return, named by nothing
+E09364,E09364,1,0,follows the end of the title loop, named by nothing
+E09793,E09793,1,0,follows a return, named by nothing
+E0B96B,E0B96B,1,0,follows a return, named by nothing
+E0CA56,E0CA56,1,0,follows an endless loop, named by nothing
+E0D54C,E0D54C,1,0,follows a return, named by nothing
+E0BDA7,,0,0,only the Japanese title program calls it
+C10091,C10091,1,0,follows a return, named by nothing
+C100A1,C100A1,1,0,follows a return, named by nothing
+C100AB,C100AB,1,0,follows a return, named by nothing
+C100BB,C100BB,1,0,follows a return, named by nothing
+C100CB,C100CB,1,0,follows a return, named by nothing
+C100DB,C100DB,1,0,follows a return, named by nothing
+C100E9,C100E9,1,0,follows a return, named by nothing
+C1275A,C1275A,1,0,follows a return, named by nothing
+C1276F,C1276F,1,0,follows a return, named by nothing
+C1279F,C1279F,1,0,follows a return, named by nothing
+C127B4,C127B4,1,0,follows a return, named by nothing
+C13711,C13711,1,0,follows a return, named by nothing
+E097EF,E097EF,1,0,follows a return, named by nothing
+E09808,E09808,1,0,follows a return, named by nothing
+E09875,E09875,1,0,follows a return, named by nothing
+E098AF,E098AF,1,0,follows a return, named by nothing
+E0990D,E0990D,1,0,follows a return, named by nothing
+E0BD09,E0BD09,1,0,follows a return, named by nothing
+E0BD4F,E0BD4F,1,0,follows a return, named by nothing

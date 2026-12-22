@@ -1,0 +1,13 @@
+name,address,what
+CONTROL,F1,timers on (bits 0 to 2); input ports cleared (bits 4 and 5); the console's boot program mapped (bit 7)
+DSP_ADDRESS,F2,the DSP register to read or write
+DSP_DATA,F3,that register
+PORT0,F4,the S-CPU's port 0: the command or the transfer's count
+PORT1,F5,the S-CPU's port 1
+PORT2,F6,the S-CPU's port 2
+PORT3,F7,the S-CPU's port 3
+TIMER0,FA,timer 0's period in 125 us
+TIMER1,FB,timer 1's period in 125 us
+TIMER2,FC,timer 2's period in 15.6 us
+COUNTER0,FD,timer 0's ticks since the last read
+COUNTER1,FE,timer 1's ticks since the last read

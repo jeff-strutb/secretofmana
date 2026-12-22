@@ -1,0 +1,494 @@
+us,type,count,name,meaning
+C00000,u8,4,rules_data_bank,"start of the bank with the fixed texts of messages, the things a character brings along and the order of the ring's motions, to which a 16-bit address in it is added"
+C01102,u16,8,flight_strip_vram,flight: where each strip of the window goes in video memory
+C01112,u16,4,flight_clear_vram,flight: the same when only the inside is cleared
+C01A36,u16,4,text_sprite_vram,where the four blocks of a sprite text's line go in the video RAM
+C01A3E,u16,4,text_sprite_bytes,"size of the four blocks of a sprite text's line, for one row of tiles"
+C01BC9,u8,17,kana_column_tiles,"for each column of characters in a Japanese line the column of tiles it starts in, as four characters take seven"
+C02A34,u8,36,menu_sound_orders,"orders for the menu's nine sounds, four bytes each"
+C02A58,u8,8,cursor_sprites,offset in the sprite list and number of sprites of the action grid's four cursors
+C02A60,u8,8,menu_first_screens,the screen each way into the menus opens first
+C033B5,u24,9,help_text_pointers,the menu's help texts; the Japanese version has 16-bit pointers into bank C7
+C033D0,u16,16,ailment_name_pointers,"names of the ailments in bank C7, highest bit first"
+C034F9,u8,219,name_letters_packed,"the Japanese table of letters for names, packed: runs of letters with a page byte and single letters, up to $F3"
+C0430D,u8,8,chest_trap_table,"what a chest does when opened, worse and worse"
+C043AC,u8,11,skill_points_needed,"points a weapon skill takes at each level, all 99"
+C0473F,u8,16,action_grid_abilities,"for each square of the action grid, two bits each for strength, agility and constitution: 1 or 2 more, 3 one less"
+C04B79,s8,4,weapon_bonus_values,"what a weapon can add to an ability: 0, 1, 5, -5"
+C04E2B,u16,3,hero_brings_table,for each character the address of the four things he joins with: three pieces of armour and a weapon
+C0547F,u16,3,riot_gas_ailments,"the three ailments the riot gas of a chest can give, one of them by chance"
+C057B3,u16,1,new_game_money,"the party's money in a new game, low word"
+C057B5,u8,2,new_game_extra_force,"hero_extra_force in a new game, and the byte behind it"
+C057B7,u8,3,new_game_fighting_ways,member_fighting_ways in a new game
+C057BA,u8,3,new_game_grid_squares,for each character the square of the action grid he is set to in a new game
+C05DEB,u16,8,trap_texts,addresses of the names of the chests' traps
+C05DFB,u16,8,weapon_kind_texts,addresses of the names of the kinds of weapon
+C05E0B,u16,31,enemy_attack_texts,addresses of the names of the enemies' special attacks
+C05E49,u16,8,strength_texts,"addresses of the texts for attack, hit, evade and defense going up or down"
+C05E59,u16,9,random_effect_texts,addresses of the texts for the outcomes of the spell with a random effect
+C0640C,u16,1,icon_list_address,address of the list of icons that are to be loaded
+C06B46,u8,6,ring_other_bits,which character is tried next when the ring is for another one
+C0835E,u8,8,flight_interrupt_jumps,far jumps to the flight's two interrupt routines
+C08400,u8,1,unpacker_blank_source,"address in the two loads of world_unpacker_source; the copy in work RAM gets others, so nothing is read here"
+C08AF8,u8,8,flight_window_channel,registers of the channel that shapes the shadow's window
+C0907A,u8,17,angle_of_ratio,"angle for a ratio of 0 to 16 sixteenths, $80 an eighth of the circle"
+C09594,u8,8,shadow_channel,transfer channel 7 for the shadow's window
+C096E2,u8,64,shadow_half_widths,"half widths of the shadow, 16 lines for each of 4 shapes"
+C09722,u8,24,shadow_lines,"line of the screen the shadow lies on, by the height"
+C09A60,u8,64,world_unpacker_source,"the loop that unpacks a row of the world, 49 bytes, and what follows it, copied to world_unpacker"
+C09C1B,u8,16,creature_last_part_frames,"which of its three pictures the creature's last part shows, by its swing"
+C09CD9,s8,16,creature_part_heights,how far a part moves up and down with its swing
+C09CE9,u8,6,creature_first_swings,swings of the parts at the start of a flight
+C09DC5,u8,36,creature_part_goals,"places of the 6 parts: straight on and two turns, along the flight and from above"
+C0A062,u8,16,creature_last_frames_above,"the same as creature_last_part_frames, seen from above"
+C0A072,s8,16,creature_part_shifts,"how far a part moves across with its swing, seen from above"
+C0A082,u16,4,creature_first_part_views,"for straight on, the two turns and from the front the address in bank 0 of the picture of the creature's first part"
+C0A08A,u16,4,creature_second_part_views,"for straight on, the two turns and from the front the address in bank 0 of the list of the two pictures of the creature's second part"
+C0A092,u16,4,creature_third_part_views,"for straight on, the two turns and from the front the address in bank 0 of the list of the two pictures of the creature's third part"
+C0A09A,u16,4,creature_fourth_part_views,"for straight on, the two turns and from the front the address in bank 0 of the picture of the creature's fourth part"
+C0A0A2,u16,4,creature_fifth_part_views,"for straight on, the two turns and from the front the address in bank 0 of the picture of the creature's fifth part"
+C0A0AA,u16,4,creature_last_part_views,"for straight on, the two turns and from the front the address in bank 0 of the list of the three pictures of the creature's last part"
+C0A2BE,u16,4,creature_first_part_above,"seen from above: for straight on, the two turns and from the front the address in bank 0 of the picture of the creature's first part"
+C0A2C6,u16,4,creature_second_part_above,"seen from above: for straight on, the two turns and from the front the address in bank 0 of the list of the two pictures of the creature's second part"
+C0A2CE,u16,4,creature_third_part_above,"seen from above: for straight on, the two turns and from the front the address in bank 0 of the list of the two pictures of the creature's third part"
+C0A2D6,u16,4,creature_fourth_part_above,"seen from above: for straight on, the two turns and from the front the address in bank 0 of the picture of the creature's fourth part"
+C0A2DE,u16,4,creature_fifth_part_above,"seen from above: for straight on, the two turns and from the front the address in bank 0 of the picture of the creature's fifth part"
+C0A2E6,u16,4,creature_last_part_above,"seen from above: for straight on, the two turns and from the front the address in bank 0 of the list of the three pictures of the creature's last part"
+C0A646,u8,4,globe_blank_jump,jump to the globe's vertical blank handler
+C0A798,u8,64,globe_curve,"how far round the world, in fields, a dot lies that is so many 64ths of the radius from the middle"
+C0A92A,u8,8,globe_line_channel,set up of the channel for the fixed colour by the line
+C0A932,u8,13,globe_line_lights,list of lines for the fixed colour
+C0A93F,u8,34,globe_line_shades,values of the fixed colour
+C0A961,u16,64,globe_line_sizes,"a size for each line, eighths"
+C0AB73,u8,64,globe_row_angles,angle north or south of each row from the middle outwards
+C0AC22,u8,4,flat_map_blank_jump,jump to the flat map's vertical blank handler
+C0BC93,u8,8,map_interrupt_jumps,the two far jumps to the map's interrupt routines
+C0FD22,u16,257,quarter_sine,"sine of a quarter turn in 256 steps, 256 for 1"
+C0FFFC,u16,1,reset_vector,where the game starts when it is switched on
+C14C00,u8,6,unpack_masks,"for each way of packing, the bits of a code that belong to the distance"
+C19006,u8,17,slope_angles,"angle of a slope given in sixteenths, 256 steps a circle"
+C1F8DE,u8,7,flight_creature_dma,values for the registers of the DMA channel that loads the creature
+C1F9F2,u8,30,flight_horizon_strips,"six strips of the horizon's maps, five bytes each: high byte of the map words, place, count"
+C1FEE2,u16,8,compass_marks,"for the eight marks of the compass, the address of its list: place on the circle, then tiles"
+C1FEF2,u16,36,compass_mark_lists,the lists of compass_marks
+C20000,u8,4,hover_pictures_bank,"start of bank C2, which the addresses in flight_hover_pictures count from; a piece there has a shift down, a shift across and a tile word"
+C200EE,u16,44,big_enemy_setup_scripts,"address in bank C1 of the setup script of each big enemy, from number $54"
+C20146,u16,44,big_enemy_reload_scripts,"address in bank C1 of the script that brings back each big enemy, from number $54"
+C205F0,u8,8,bit_of_number,"1, 2, 4 and so on up to $80"
+C21EE9,u8,2,sprite_sizes,"dots a sprite is wide, by its size bit"
+C221B3,u8,4,sprite_high_keep,masks that clear one sprite's two bits in a byte of the high table
+C2308B,u8,55,random_first_bytes,the 55 bytes the random numbers start from
+C23172,u16,8,shadow_animations,animation for each size of shadow
+C23C70,u8,8,dot_bits,the bit of each of the 8 dots of a tile's row
+C24643,u16,8,rooted_arm_places,"places of the rooted boss's two arms for each variant: across, down"
+C2485F,u16,3,rooted_spells,the three spells of the rooted boss
+C249F3,u16,56,rooted_places,"places where the rooted boss comes up, 16 for each variant: across, down"
+C24DAB,u16,7,arm_puff_pictures,"picture of a beaten arm's pieces in each of seven frames, with attributes"
+C256A3,u16,16,faller_chase_speeds,"speed for each of 8 directions, across and down"
+C2580D,u16,8,arms_body_looks,"for each of 8 directions: low digit added to the animation, high byte the turning bits"
+C259E9,u16,7,arm_order_routines,routine of a chain arm for each order from 1 to 6; the first entry belongs to the jump table before it and is not used for an order
+C25A39,u16,4,arm_rest_places,"where the tip of each arm rests, across and down from its shoulder, in 256ths of a dot"
+C25DDF,u16,8,arm_tip_tiles,tile word of the arm's tip for each of 8 directions
+C26A8A,u8,4,leaper_side_pictures,the boss's pictures the parts at its sides have an animation for
+C26A8E,u16,5,leaper_side_animations,"animation for each of those pictures, and 0 for any other"
+C26B13,s16,4,leaper_side_offsets,"place of the two parts beside the leaping boss, across and down"
+C270A3,u8,4,phantom_colours_line_6,colour set of palette line 6 in each step of the colour run
+C270A7,u8,4,phantom_colours_line_7,colour set of palette line 7 in each step
+C270AB,u8,4,phantom_colours_line_13,colour set of palette line 13 in each step
+C270AF,u8,4,phantom_colours_boss,colour set of palette line 13 in the run that changes only this line
+C276DB,u16,4,enemy_holder_turn_scripts,script for each direction the character may be in
+C28136,u8,2,enemy_wall_eye_values,for each form of the wall the number of the values its eyes fight with
+C28575,u16,4,enemy_zoom_boss_natures,"word for $192 of the record, for each of the four natures"
+C285CB,s16,16,enemy_zoom_boss_steps,step across and step down for each of eight directions
+C286A5,u8,10,enemy_zoom_boss_known_spells,spells the second form casts back
+C286AF,u8,4,enemy_zoom_boss_other_spells,spells the second form casts by itself
+C286DD,u8,7,enemy_zoom_boss_spells,"spells of the first form, one by chance"
+C28746,u8,4,enemy_zoom_boss_attacks,number of the attack for each nature
+C28AF6,u8,6,glow_palettes,palette numbers the glow goes through
+C28EB0,u16,28,hover_body_animations,animation of the body's part for each frame number of the boss
+C28EE8,u16,28,hover_shadow_animations,animation of the part on the ground for each frame number of the boss
+C29B60,u16,16,bolt_animations,animation of a flying spell for each of 16 directions
+C29B80,u16,16,bolt_mirrors,mirror bits of a flying spell for each of 16 directions
+C29BA0,u16,64,bolt_speeds,"speed of a flying spell for each of 16 directions: across part and whole, down part and whole"
+C2AD52,u8,40,ground_line_table_heads,copied to work RAM: where the ground's four numbers for each line lie
+C2AD7A,u8,48,flight_channels,eight bytes for each of the six channels that change the screen line by line in a flight
+C2AECC,u8,40,world_mark_tiles,"five tiles of the marks on the map of the world, a byte a row"
+C2AF75,u8,8,haze_table_start,head of the haze table
+C2B7A4,u16,8,flight_hover_pictures,"addresses in bank C2 of the pictures of the hovering thing, far to near: a count, then its pieces"
+C2B7B4,u16,4,flight_hover_blinks,"addresses in bank C2 of the two pieces drawn over it while it is entered, taken in turn"
+C2B7BC,u16,16,flight_hover_colours,colours of the hovering thing
+C2B8D6,u8,512,flight_hover_tiles,16 tiles of the hovering thing
+C2CE21,u8,160,spark_starts,first records of the twenty sparks
+C2DAD2,u16,4,pouncer_moves,move script for each direction of the character
+C2DADA,u16,2,pouncer_attacks,two attack scripts of the first mode
+C2DADE,u16,4,pouncer_first_attacks,four attack scripts for the second mode's first attack
+C2DAE6,u16,2,pouncer_hit_scripts,script after a hit for each mode
+C2EFF4,u16,3,enemy_wall_left_pictures,pictures of the left eye that have an animation beside them
+C2EFFA,u16,3,enemy_wall_left_animations,animation for each of those pictures
+C2F000,u16,3,enemy_wall_right_pictures,pictures of the right eye that have an animation beside them
+C2F006,u16,3,enemy_wall_right_animations,animation for each of those pictures
+C30008,u16,6,sound_block_sources,"offsets in bank C3 of the six blocks loaded at the start, each with its length before it"
+C30014,u16,6,sound_block_targets,where the six blocks go in the sound processor's memory
+C306C8,u8,64,sound_ready_orders,"the orders behind $70 to $7F, four bytes each"
+C30708,u8,64,echo_settings,"sixteen echoes: delay, volume, feedback, filter"
+C31AE2,u16,1,fixed_samples_length,"length of the samples that are always loaded, which follow it"
+C32137,u16,1,effects_length,length of the effects' data
+C32139,u8,7168,effects_data,"the effects, for $2C00 in the sound processor's memory"
+C33D39,u24,64,song_sources,"address of each song, which begins with its length"
+C33DF9,u24,33,sample_sources,"address of each sample, which begins with its length"
+C33E5C,u16,33,sample_loops,"where each sample loops, from its start"
+C33E9E,u16,33,sample_tunings,tuning of each sample
+C33EE0,u16,33,sample_envelopes,"envelope of each sample, attack and decay, then sustain"
+C33F22,u16,1024,song_sample_lists,"sixteen samples for each song, by number from 1, 0 for none"
+C60000,u8,8192,flight_ground_tiles,"256 tiles of the ground of a flight, 32 bytes each, two dots a byte; as the start of bank C6 also the base for reading the colours of a flight"
+C646EA,s16,72,flammie_sines,"sine for every 5 degrees, $0100 is 1"
+C64780,u8,192,field_colours,"one colour byte for each kind of field of the world: three bits red, three green, two blue"
+C66700,u8,768,flammie_sky_tiles,"tiles of the sun and the clouds, 16 colors"
+C66A00,u8,512,flammie_picture,"Flammie from the front, 16 Mode 7 tiles, two dots a byte, the low half first"
+C67400,u8,288,logo_tiles,"tiles of the logo, 24 across and 12 down, $FF is empty"
+C67520,u8,144,logo_looks,half a byte for each tile of the logo: colours and turning over
+C675B0,u16,16,logo_colours,colours of the logo; the first is not used
+C675D0,u16,16,flammie_colors,colors of Flammie's picture; the first is the sky
+C675F0,u16,8,flammie_sky_sprite_colors,colors of the sun and the clouds
+C67600,u8,384,landing_forbidden,"for each sixteenth of the world 24 bytes: a bit for each tile, set where no landing is possible"
+C67780,u8,768,world_maps,"for each square of 256 dots of the world 3 bytes: map (9 bits), column (7 bits), row"
+C67A80,u16,256,flight_places,"places across and down, in steps of 16 dots, for the numbers from $C00 of the start routine"
+C67C80,u16,256,map_change_places,"two words for each number from $D00: a place in steps of 16 dots, and a word for $0110"
+C67D80,u8,128,flight_tile_rows,"row of colours of each ground tile, half a byte each"
+C67E00,u16,225,flight_colours,15 rows of 15 colours for a flight
+C67FC0,u8,64,world_row_banks,a bit for each row of the world: 1 if it is in bank C7
+C68000,u16,512,world_row_starts,where each packed row of the world starts
+C70000,u8,4,window_data_bank,"start of the bank with the menus' lists, windows, fixed pictures and texts and the clouds of Flammie's coming, to which a 16-bit address in it is added"
+C75F87,u16,4,save_list_vram,where in video memory each slot's text goes
+C75F97,u16,4,save_side_text_vram,"where each side text goes: place, money, save number, Mana power"
+C75F9F,u16,4,save_side_text_bytes,bytes sent for each side text
+C75FE7,u8,22,menu_figure_place,"column and line of each figure on the menu screens, two bytes each"
+C76D8B,u8,16,action_grid_ways,"for each square of the action grid, what goes into the low bits of the way to fight"
+C76D9B,u8,16,action_grid_numbers,"for each square of the action grid, the number stored with the character"
+C76FD5,u8,12,button_exchanges,"six pairs of buttons, one for each bit of a setup"
+C76FE1,u16,4,button_order_tiles,first tile of each of the four orders' names
+C76FE9,u8,24,button_settings,the setup bits for the 24 ways to give four buttons four orders
+C77135,u8,6,window_open_place,row and column where each window's frame opens
+C7713B,u8,6,window_close_place,row and column of each window's frame as it closes
+C77141,u8,6,window_text_place,row and column where each window's text begins
+C77147,u8,6,window_size,rows and columns inside each window
+C7714D,u8,6,window_text_size,"lines of text, and characters in a line, for each of the three windows"
+C77153,u16,3,window_map_sizes,"how many bytes of the window's map are sent, for each of the three windows"
+C77159,u8,8,skin_background_palette,palette of each skin's background
+C77161,u8,8,skin_frame_palette,palette of each skin's frame
+C77169,u16,120,skin_frame_row,"tiles of the left half of the frame's top row, 15 words a skin"
+C77259,u16,32,skin_frame_side,"tiles of the frame's side, 4 words a skin"
+C77299,u16,61,letter_pairs,the two characters each pair code of the US text stands for
+C774B2,u8,54,name_letter_table,"letter codes of the name screen, two bytes a letter: the code and a blank"
+C777E5,u8,32,background_block,tile map entries of the menu background's block of four by four
+C77805,u8,5,save_empty_word,the word shown for an empty save slot
+C77B6A,u8,3,money_word,"the word behind an amount of money, with its end byte"
+C77BB7,u16,8,weapon_kind_names,names of the eight kinds of weapon in bank C7
+C7D000,u8,1,leftover_call_target,"where a call that never happens would go; there is data here, no code"
+C7FBA0,u8,24,flammie_wide_clouds,"eight wide clouds, three bytes each: column, line of the sky in 16 bits"
+C7FBB8,u8,24,flammie_round_clouds,"eight round clouds, three bytes each: column, line of the sky in 16 bits"
+C7FBE0,u16,16,background_colors,colors of the menu's background
+C80000,u8,256,layer_movements,"four bytes each: how the layers of a map follow each other, the drift of the first and of the second, the waves; as the start of bank C8 also the base for lists of events, moving tiles and colours"
+C80100,u8,576,map_screen_settings,"nine bytes each: mosaic, main screen, sub screen, colour adding, three more, the backdrop colour"
+C80340,u8,64,band_rows,"row of the band across the screen, then the window's edges for its lines"
+C80400,u8,65,map_picture_sets,for each set of turning pictures its first pair in map_picture_list; the next entry is its end
+C80441,u8,118,map_picture_list,"turning pictures of the sets: bits 6 and 7 the order of the frames, bits 0 to 5 the number of the picture"
+C80600,u16,65,moving_tile_sets,for each set of moving tiles the offset of its first word in the bank; the next entry is its end
+C80800,u16,1,colour_motion_first_set,address in bank C8 of the first set of colours
+C80802,u8,121,colour_motion_lists,where each map's list of motions starts in colour_motion_orders; the next one's start is its end
+C8087B,u8,1,colour_motion_orders,"motions of the maps: kind, speed and row in a byte, for kinds from 4 on a second byte with the number of the set"
+C81000,u16,3840,object_colour_sets,"256 sets of 15 colours: one for each kind of object, from 231 on others for the heroes"
+C81E6A,u16,15,ring_sprite_colors,colors of the ring menu's own sprites
+C82E00,u8,512,object_palette_sets,four palette numbers for each set of objects
+C83000,u8,4096,doors,"four bytes for each door between maps: map (9 bits), place across and down, way of arriving"
+C84000,u16,512,map_event_lists,for each map where its list of events starts in bank C8
+C85000,u16,512,map_piece_lists,"address in C8 of each map's list of pieces, up to the next one's"
+C87000,u16,513,map_headers,for each map the address of its header in bank C8; the next entry is where its list of objects ends
+C8E296,u16,3,trap_gas_ailments,ailments of which the gas trap of a chest gives one
+C8E5F3,u8,8,changed_enemy_shapes,shapes of which an enemy changed by ailment bit 11 gets one
+C90000,u16,1024,event_starts_low,where the events 0 to $3FF start in bank C9
+CA0000,u16,1024,event_starts_high,where the events $400 to $7FF start in bank CA
+CA0A9E,u16,72,weapon_description_pointers,descriptions of the weapons in bank CA
+CA0B2E,u16,42,spell_description_pointers,descriptions of the spells in bank CA
+CA0B82,u16,64,place_name_pointers,where each place name starts in the bank; the last two are for the texts that the rope or the drum cannot be used here
+CAA1D0,u8,1,text_shown_count_misread,never used: the clearing of text_shown_count looks like this in a listing that takes bank CA for the data bank
+CABE00,u16,44,enemy_color_lists,address in bank C1 of the color sets each enemy from number $54 on needs
+CB0000,u8,1024,tile_kinds,"four bytes for each kind of map tile, how it can be walked on"
+CB0400,u8,15360,tile_kind_lists,for each set of map tiles two halves of 192: the kind of each tile
+CB4000,u24,64,tile_word_sets,"for each set of map tiles where the packed tile words lie, bank less $C0"
+CC0B5B,u8,6,staff_roll_colors,"the staff roll's three colors, two white and a grey"
+CC8000,u16,105,map_colour_sets,"colours of the maps, 7 rows of 15 for each set"
+CCE270,u8,12,tile_kind_starts,"where the four kinds of tiles start in ROM, three bytes each"
+CCE27E,u16,65,tile_sets,where the list of runs of each set of tiles starts in bank CC
+CCFD80,u16,64,status_sprite_colours,"colours of the sprites that only the status screen has, eight palettes of eight"
+CD0000,u16,2,map_piece_bank_starts,first number of the pieces in banks CE and CF; the word behind them the same for CC
+CD0004,u16,1024,map_piece_places,address of each packed piece in its bank
+D00000,u8,4096,object_kinds,"16 bytes for each kind of object, copied into its record from $070 on"
+D00009,u16,1,kind_script,"offset of the actor's script, in the 16-byte records of the kinds"
+D01000,u8,12,kind_look_table,"12 bytes a kind of object: shape, two others, second shape, colours; the first row"
+D01004,u8,1,weapon_colours,"set of colours, in a weapon's 12-byte record"
+D01C00,u8,1,enemy_level,first field of an enemy's record of 29 bytes: its level
+D01C01,u16,1,enemy_hit_points,enemy's record: hit points
+D01C03,u8,1,enemy_magic_points,enemy's record: magic points
+D01C04,u8,1,enemy_strength,enemy's record: strength; its agility is in the byte behind it
+D01C06,u8,1,enemy_intelligence,enemy's record: intelligence; its wisdom is in the byte behind it
+D01C08,u8,1,enemy_evade_percent,enemy's record: evade percentage
+D01C09,u16,1,enemy_defence,enemy's record: defence against blows
+D01C0B,u8,1,enemy_magic_evade_percent,enemy's record: evade percentage against magic
+D01C0C,u16,1,enemy_magic_defence,enemy's record: defence against magic
+D01C0E,u8,1,enemy_family,enemy's record: what kind of being it is; its own elements are in the byte behind it
+D01C10,u16,1,enemy_experience,enemy's record: experience it gives
+D01C12,u8,2,enemy_magic_forces,"enemy's record: strength of its spells, first those by intelligence, then those by wisdom"
+D01C14,u16,1,enemy_guarded_ailments,enemy's record: ailments that cannot take hold
+D01C17,u8,2,enemy_weapons,enemy's record: numbers of its first and its second weapon
+D01C19,u8,1,enemy_flags,"enemy's record: bits 1 to 4 which kind of chest it leaves; bits 0, 6 and 7 are copied into actor_shields"
+D01C1A,u8,1,enemy_skill_levels,"enemy's record: skill level with its weapon in the high half, with magic in the low half"
+D01C1B,u16,1,enemy_money,enemy's record: money it gives
+D02A80,u16,16,casting_looks,"for each of the eight spirits two words: rows of colours and number of the casting picture, then the address of its list of frames"
+D02AA0,u16,1,spell_cast_script,spell record of 64 bytes: address in bank D1 of the script of the casting picture
+D02AA1,u8,1,spell_look_flight_kind,"look of 8 bytes in a spell's record: how the spell flies to its target, 0 not at all"
+D02AA2,u16,1,spell_look_frames,look of 8 bytes in a spell's record: address of its list of pictures
+D02AA4,u16,1,spell_look_flight_script,look of 8 bytes in a spell's record: address in bank D1 of the script of its shots
+D02AA6,u16,1,spell_look_target_script,look of 8 bytes in a spell's record: address in bank D1 of the script on the target
+D02AD8,u8,1,spell_targets,spell record of 64 bytes: at whom it can go
+D02ADA,u8,1,spell_power,spell record: its strength in a character's hands
+D02ADB,u8,1,spell_hit_percent,spell record: hit percentage
+D02ADC,u8,1,spell_element,"spell record: its element, one bit"
+D02ADD,u16,1,spell_ailments,spell record: ailments it gives
+D02ADF,u8,1,spell_record_cost,"magic points a spell takes, in the spells' 64-byte records"
+D03A50,u8,1,drop_chest_chance,first field of a drop record of 5 bytes: chance in 64 that the enemy leaves a chest; bit 6 always
+D03A51,u8,1,drop_lock_and_trap,"drop record of 5 bytes: difficulty of the lock in the high half, level at which a spell notices the trap in the low half"
+D03A52,u8,1,drop_rule,"drop record of 5 bytes: chance of the first thing in bits 3 to 5, kind in bits 6 and 7"
+D03A53,u8,1,drop_first,drop record: the first thing
+D03A54,u8,1,drop_second,drop record: the second thing
+D03ED0,u8,630,armour_data,10 bytes for each piece of armour
+D04152,u8,1,item_points,"points an item gives back, in records of 16 bytes"
+D04157,u8,1,item_effect_colours,record of 16 bytes for each item: row of colours of its effect
+D04158,u16,1,item_effect_picture,record of 16 bytes for each item: number of its effect's picture
+D0415A,u16,1,item_effect_frames,record of 16 bytes for each item: address of its effect's list of pictures
+D0415C,u16,1,item_effect_script,record of 16 bytes for each item: address in bank D1 of its effect's script
+D04210,u8,2376,hero_level_table,"8 bytes a level, 99 levels a character: hit points (2), magic points, strength, agility, constitution, intelligence, wisdom"
+D04B58,u24,99,level_experience,experience each level takes
+D04D7E,u16,16,wall_target_orders,"four orders to look at the three records of a side, 8 bytes each: offsets of the records"
+D04ED3,u16,33,common_scripts,offsets of the scripts that break in on any other; $FFFF for none
+D04F15,u8,1,actor_scripts,the orders of all actor scripts; script offsets count from here
+D04F16,u8,1,actor_script_byte_1,"the scripts of the actors, seen from one byte after the command"
+D04F17,u8,1,actor_script_byte_2,the same from two bytes after the command
+D04F18,u8,1,actor_script_byte_3,the same from three bytes after the command
+D0BAC0,u8,31,effect_piece_lists,which list of picture pieces each effect uses
+D0BADF,u8,45,picture_piece_lists,"lists of up to four piece numbers, $FF for none"
+D0BB0C,u16,12,picture_pieces,address in bank DB of each packed piece of picture
+D0BB24,u16,136,color_lists,address in bank C2 of each list of 16 colors
+D0BC34,u16,1,enemy_descriptions,address in bank C2 of the description of each kind of great enemy
+D0BC52,u8,1,packed_picture_bank,entry of 8 bytes for each packed picture: bank of the packed data
+D0BC53,u8,1,packed_picture_to_bank,"packed picture's entry: bank of work RAM it is unpacked to, 0 when it goes to video RAM"
+D0BC54,u16,1,packed_picture_from,packed picture's entry: address of the packed data
+D0BC56,u16,1,packed_picture_to,packed picture's entry: address in work RAM or video RAM it is unpacked to
+D0BC58,u16,1,packed_picture_size,packed picture's entry: its length when unpacked
+D0BDC1,u16,1,boss_weapon_elements,"first field of a boss's weapon, 7 bytes each: what it is made against, then its elements"
+D0BDC3,u8,1,boss_weapon_hit,boss's weapon: hit percentage
+D0BDC4,u8,1,boss_weapon_attack,"boss's weapon: attack, to which the strength is added"
+D0BDC5,u16,1,boss_weapon_ailments,boss's weapon: ailments it can give
+D0BDC7,u8,1,boss_weapon_ailment_chance,boss's weapon: chance in 100 of those ailments
+D0CBCC,u16,5,ring_grey_colors,the five greys of an entry that cannot be chosen
+D0CE53,u8,10,ring_frame_tiles,"sprite tiles the pictures of frame and marks go to, less 256"
+D0FFD0,u16,24,shape_frame_lists,address in bank D1 of the frame list of each shape; people begin with the one of shape 16
+D10000,u8,576,hero_attack_columns,"column in hero_attacks for a row made of distance, charge, ailment and chance"
+D10240,u8,576,enemy_attack_columns,"the same for enemies, a column in enemy_attacks"
+D10480,u8,320,hero_attacks,"animations of attacks, 40 for each shape"
+D105C0,u8,32,enemy_attacks,"animations of attacks, 32 for each kind of enemy"
+D1F5B0,u8,80,shadow_tiles,"upper halves of the shadows, ten tiles of eight bytes"
+D1F600,u16,5,effect_colours,"rows of five colours for held things, numbers and spells; the first row"
+D20000,u8,1,font_data_bank,"start of the bank with the font, to which the address of a Japanese character's dots is added"
+D27E00,u16,24,recharge_colours,"twelve pairs of colours of the recharge figures: while it recharges, then for each level of the charge; the eleventh pair for when the charge is at its end"
+D27E30,u16,30,status_frame_tiles,"tiles of a hero's frame in the status line, three lines of ten"
+D27E70,u8,128,status_shapes,eight tiles with a shape that gets wider
+D28400,u8,96,ring_icon_pictures,"the icons: four tiles of three planes each, 24 bytes a tile"
+D2C600,u16,24,status_icon_tiles,four tile words for each icon of the status line
+D2C900,u16,5,ring_icon_colors,"colors of the icons, five each"
+D2D080,u8,1024,skin_frame_tiles,eight frame tiles of 16 bytes for each skin
+D2D480,u8,1024,window_background_tiles,"tiles of the eight window backgrounds, 128 bytes each"
+D2D880,u8,448,window_frame_tiles,"28 tiles of the window frame, 16 bytes each"
+D2DA30,u16,16,small_cursor_tiles,"two tiles for sprites, two bit planes"
+D2DB80,u8,48,window_palettes,palettes of three colours for frames and backgrounds
+D2DBC0,u16,30,menu_colors,ten palettes of three colors for the menu
+D2DC00,u8,996,font_letters,"the font, 12 bytes for each character from $80 to $D2; in the Japanese version more of them, 18 bytes each in pages of 128"
+D40000,u8,1,held_picture_tiles,"start of the tiles of held pictures and effects, three planes and 24 bytes each, which lie up to shape_held_table; the start of bank D4 is also the base for the shapes of shots at its end"
+D4C000,u16,2,shape_held_table,"4 bytes a shape: place of its colours or tiles, and its list of held pictures; the first row"
+D80000,u8,6,ring_data_bank,"start of the bank with the rings' icons and angles and the shops' lists and prices, to which a 16-bit address in it is added"
+D8FB80,u16,1,shop_lists_pointer,address in this bank of the shops' lists
+D8FB82,u16,1,forge_prices_pointer,address in this bank of the smith's prices
+D8FB84,u16,1,shop_kind_code,"record of 6 bytes for each kind of thing, items first: the first of the shops' codes for it"
+D8FB86,u16,1,shop_kind_number,record of a kind of thing: the number its first thing has in the pack
+D8FB88,u16,1,shop_kind_prices,record of a kind of thing: address of its prices in this bank
+D8FD60,u16,7,ring_icon_tables,"for each ring where its icons are, counted from here"
+D8FD70,u16,7,spell_icon_tables,for each element where the icons of its six spells are
+D8FD7E,u16,1,thing_icons,"icons of the things shops sell, by number less one"
+D8FF16,u16,1,ring_bin_picture,picture of the bin on the armour rings
+D8FF18,u16,12,ring_angle_lists,"for each number of entries, the address of their angles"
+D97DE0,u8,246,sine_table,"sine of the first quarter turn in 1/256, 256 steps to the quarter; the last ten are one"
+D97EE0,u8,5,barred_side_keep,"which bits of the last barred side stay when a new one is noted, by half the new side's bit"
+D97EE5,u8,36,wall_half_sizes,"half width and half height with which an actor meets walls, for each size number"
+D97F09,u8,24,actor_half_sizes,"half width and half height of an actor's body, for each size number"
+D97F2D,u8,4,sprite_x_bits,the ninth x bit of each of the four sprites in a byte of the high table
+D97F31,u8,4,sprite_size_bits,the size bit of each of the four sprites in a byte of the high table
+D97F35,u16,77,tile_slot_tiles,number of the first tile of each slot of the shared store
+D9FD12,u16,13,ring_refusal_ailments,every other word: for each ring the ailments that forbid it; between them the routines' addresses
+D9FE12,u16,7,setting_refusal_ailments,for each entry of the settings ring the ailments that forbid it
+D9FEF4,u16,10,element_glow_colors,the ten colors of the glow: dark to white and back
+D9FF08,u8,128,place_digit_pictures,"the hexadecimal digits for the place on the map, eight rows each"
+DBF9A8,u16,380,animation_scripts,address in bank C1 of the script of each animation
+DCE000,u16,8,thrower_moves,script of the throwing enemy's move for each of 8 directions
+DCE010,u16,8,thrower_near_attacks,script of the throwing enemy's attack near by for each of 8 directions
+DCE020,u16,2,thrower_far_attacks,attack scripts of the second form far away
+DCE024,u16,2,thrower_middle_attacks,attack scripts of the second form at middle distance
+DCE028,u16,16,thrown_first_speeds,"first speed of the missile for each of 8 directions, across and down"
+DCE068,u16,8,two_part_moves,"move scripts by 4 directions, calm and then angry"
+DCE078,u16,4,two_part_attacks_first,"calm attack scripts by direction, first list"
+DCE080,u16,4,two_part_attacks_second,"calm attack scripts by direction, second list"
+DCE088,u16,4,two_part_attacks_third,"calm attack scripts by direction, third list"
+DCE090,u16,4,two_part_angry_first,"angry attack scripts by direction, first list"
+DCE098,u16,4,two_part_angry_second,"angry attack scripts by direction, second list"
+DCE0A0,u16,4,two_part_angry_third,"angry attack scripts by direction, third list"
+DCE0A8,u8,40,second_part_animations,"animation of the second part for each step, first form; $FF hides it"
+DCE0D0,u8,51,second_part_animations_other,the same for the other form
+DCE103,u8,1,second_part_mirrors,bits $C0: how the second part is mirrored in each step
+DCE136,u16,8,rider_moves,move script by mode and direction
+DCE146,u16,4,rider_attacks_a,attack scripts of the first mode by direction
+DCE14E,u16,4,rider_attacks_b,more attack scripts of the first mode by direction
+DCE156,u16,4,rider_attacks_c,attack scripts of the second mode by direction
+DCE15E,u16,4,rider_attacks_d,more attack scripts of the second mode by direction
+DCE166,u16,4,recolour_moves_near,move script for a near character by direction
+DCE16E,u16,4,recolour_moves_near_rare,"the same, one time in three"
+DCE176,u16,4,recolour_moves_far,move script for a far character by direction
+DCE17E,u16,2,recolour_mode_scripts,script of the change to the second mode for each variant
+DCE182,u16,4,recolour_attacks_close,two attack scripts for each variant right at a character
+DCE18A,u16,16,recolour_attacks_near_a,"attack scripts by variant, mode and direction"
+DCE1AA,u16,16,recolour_attacks_near_b,"more attack scripts by variant, mode and direction"
+DCE1CA,u16,16,recolour_attacks_in_line,"attack scripts for a character in line, 0 for none"
+DCE1EA,u16,25,side_part_animations_first,animation of the first side part for each picture of its boss
+DCE21C,u16,25,side_part_animations_second,animation of the second side part for each picture of its boss
+DCE24E,u16,4,faller_near_moves,script of the move for each direction of a near character
+DCE256,u16,4,faller_far_moves,script of the move for each direction of a character farther off
+DCE25E,u16,2,faller_usual_attacks,attack scripts of the first form
+DCE262,u16,2,faller_seldom_attacks,"attack scripts of the first form, one time in four"
+DCE266,u16,3,faller_second_attacks,attack scripts of the first form while field $7E is set
+DCE26C,u16,2,faller_form2_usual_attacks,attack scripts of the second form
+DCE270,u16,2,faller_form2_seldom_attacks,"attack scripts of the second form, one time in four"
+DCE274,u16,3,faller_form2_second_attacks,attack scripts of the second form while field $7E is set
+DCE27A,u16,4,catcher_near_moves,script for each direction of a character close by
+DCE282,u16,4,catcher_middle_moves,script for each direction of a character at middle distance
+DCE28A,u16,4,catcher_far_moves,script for each direction of a character far off
+DCE292,u16,4,catcher_unused_moves,"four times the same script, for a routine nothing calls"
+DCE29A,u16,4,catcher_catch_scripts,script of the catch for each direction of the character
+DCE2A2,u16,3,catcher_hurt_scripts,"script after a hit: at rest, hunting, holding"
+DCE2A9,u16,2,orbit_attacks_first,attack scripts of the first form
+DCE2AD,u16,2,orbit_attacks_second,attack scripts of the second form
+DCE2B1,u16,3,orbit_attacks_third,attack scripts of the third form
+DCE2B7,u16,3,orbit_special_attacks,attack script of each form that comes one time in three
+DCE2BD,u16,3,orbit_near_attacks,attack script of each form for a near character in direction 1
+DCE2C3,u16,12,orbit_part_middles,"middle of each part's circle seen from the boss, across and down"
+DCE2DB,u16,6,orbit_part_angles_x,"angle each part starts with, for its place across"
+DCE2E7,u16,6,orbit_part_angles_y,"angle each part starts with, for its place down"
+DCE2F3,u16,16,orbit_speed_gains,"what is added to the speed for each of 8 directions, across and down"
+DCE314,u16,4,skimmer_moves_near,"low floating boss: move script for each direction, character near"
+DCE31C,u16,4,skimmer_moves_far,"low floating boss: move script for each direction, character far"
+DCE324,u16,5,skimmer_mode_scripts,low floating boss: script that goes to each mode
+DCE32E,u16,2,skimmer_attacks_0,low floating boss: attack scripts in mode 0
+DCE332,u16,3,skimmer_attacks_1,low floating boss: attack scripts in mode 1
+DCE338,u16,3,skimmer_attacks_2,low floating boss: attack scripts in mode 2
+DCE33E,u16,3,skimmer_attacks_3,low floating boss: attack scripts in mode 3
+DCE344,u16,3,skimmer_attacks_4,low floating boss: attack scripts in mode 4
+DCE34A,u8,4,skimmer_ground_pictures,low floating boss: the pictures that have one on the ground
+DCE34E,u16,4,skimmer_ground_animations,low floating boss: animation on the ground for each of those pictures
+DCE356,u16,8,leaper_moves,leaping boss: move script for each direction of the character
+DCE366,u16,6,leaper_home_moves,leaping boss: scripts by chance from the home place
+DCE372,u16,6,leaper_outer_moves,leaping boss: script for each outer place
+DCE37E,u16,4,leaper_attacks,"leaping boss, first variant: attack scripts by chance"
+DCE386,u16,2,leaper_attacks_well,"leaping boss, first variant: scripts against a character without any condition"
+DCE38A,u16,7,leaper_attacks_second,"leaping boss, second variant: attack scripts by chance"
+DCE398,u16,2,leaper_home_first,"leaping boss, first variant: home place, across and down"
+DCE39C,u16,2,leaper_home_second,"leaping boss, second variant: home place"
+DCE3A0,u16,12,leaper_outer_first,"leaping boss, first variant: six outer places, across and down"
+DCE3B8,u16,12,leaper_outer_second,"leaping boss, second variant: six outer places"
+DCE3D0,u16,4,leaper_front_first,"leaping boss, first variant: two places in front"
+DCE3D8,u16,4,leaper_front_second,"leaping boss, second variant: two places in front"
+DCE3E0,u16,4,grabber_moves,lifting boss: move script for each direction of the character
+DCE3E8,u16,3,grabber_attacks_near,"lifting boss: attack script for directions 0 to 2, character near"
+DCE3EE,u16,3,grabber_attacks_first,"lifting boss, first variant: scripts by chance"
+DCE3F4,u16,6,grabber_attacks_other,"lifting boss, other variants: scripts by chance"
+DCE400,u16,16,grabber_pulls,"lifting boss: speed added for each of four directions, across then down, fraction and whole"
+DCE420,s16,16,grabber_speeds,lifting boss: speed across and down for each of eight directions
+DCE440,s16,16,grabber_shot_steering,lifting boss's shot: speed across and down for each of eight directions
+DCE461,u16,4,phantom_moves_near,"see-through boss: move script for each direction, character near"
+DCE469,u16,4,phantom_moves_far,"see-through boss: move script for each direction, character far"
+DCE471,u16,2,phantom_spare_moves,"see-through boss, other shape: scripts by chance where the table has none"
+DCE475,u16,2,phantom_spare_moves_turned,the same with the top bit of the boss's mode set
+DCE479,u16,4,phantom_other_moves,"see-through boss, other shape: move script for each direction, 0 for none"
+DCE481,u16,4,phantom_other_moves_turned,the same with the top bit of the boss's mode set
+DCE489,u16,7,phantom_attacks,see-through boss: attack scripts by chance
+DCE497,u16,9,phantom_attacks_turned,the same with the top bit of the boss's mode set
+DCE4A9,u16,40,phantom_part_animations,animation of the see-through boss's part for each pose
+DCE4F9,u16,4,marksman_attacks_first,"shooting boss, first variant: on the row right and left, off the row right and left"
+DCE501,u16,3,marksman_right_second,"shooting boss, second variant: scripts on the row, character right"
+DCE507,u16,3,marksman_left_second,"shooting boss, second variant: scripts on the row, character left"
+DCE50D,u16,2,marksman_off_right_second,"shooting boss, second variant: scripts off the row, character right"
+DCE511,u16,2,marksman_off_left_second,"shooting boss, second variant: scripts off the row, character left"
+DCE515,u16,2,marksman_right_third,"shooting boss, third variant: scripts on the row, character right"
+DCE519,u16,2,marksman_left_third,"shooting boss, third variant: scripts on the row, character left"
+DCE51D,u16,2,marksman_off_right_third,"shooting boss, third variant: off the row, right: healthy, worn down"
+DCE521,u16,2,marksman_off_left_third,"shooting boss, third variant: off the row, left: healthy, worn down"
+DCE525,u16,8,marksman_shot_animations,shooting boss's shot: animation for each direction of flight
+DCE535,u16,8,marksman_shot_mirrors,shooting boss's shot: mirror bits for each direction of flight
+DCE567,u16,4,holder_steps_turned,"catching boss: step script for each direction, after a turn"
+DCE56F,u16,4,holder_steps_same,"catching boss: step script for each direction, going on as before"
+DCE577,u16,4,enemy_holder_far_scripts,"first form, character far: script for each direction"
+DCE57F,u16,3,enemy_holder_far_scripts_2,"second form, character far: three scripts, one by chance"
+DCE585,u16,4,enemy_holder_near_scripts,"first form, character near: script for each direction"
+DCE58D,u16,4,enemy_holder_near_scripts_2,"second form, character near: script for each direction"
+DCE595,u16,4,enemy_trail_turned,turned bit of a trailing part for each direction to its owner
+DCE59D,u16,4,enemy_trail_turned_2,the same for the second kind of part
+DCE5A5,u16,4,enemy_trail_animations,"second kind, form 0: animation for each direction to its owner"
+DCE5AD,u16,4,enemy_trail_animations_2,"second kind, other form: animation for each direction to its owner"
+DCE5B5,u16,8,hover_near_moves,script of the hovering boss's move for each direction of its character
+DCE5C5,u16,3,hover_attacks_first,attack scripts of the first variant beside its front
+DCE5CB,u16,3,hover_attacks_second,attack scripts of the second variant beside its front
+DCE5D1,u16,3,hover_attacks_third,attack scripts of the third variant beside its front
+DCE5D7,u16,2,hover_front_attacks,attack scripts for a character in directions 1 to 3
+DCE5FB,u16,8,rooted_mirrors,mirror bit of the rooted boss for each direction of its character
+DCE62B,u8,8,arm_tip_tile_numbers,tile of an arm's tip for each direction
+DCE633,u8,4,arm_joint_tiles,tile of a joint for each picture of a tip
+DCE637,u8,4,arm_shrunk_tiles,tile of a tip for each picture of a joint
+DCE63B,u8,8,arm_tip_mirrors,mirror bits of an arm's tip for each direction
+DCE643,u16,8,arm_steps,"step from a piece's middle to the next for each picture: across, down"
+DCE653,u16,8,arm_corners,"corner of a piece from its middle for each picture: across, down"
+DCE683,u16,31,spell_actor_routines,routine of the actor that shows each of the enemies' spells
+DCE6C1,u16,31,spell_actor_animations,"word kept in the record of that actor for each spell, also the number of its colours"
+DCE6FF,u16,31,magic_sign_animations,animation at the caster for each of the enemies' spells
+DCE73D,u16,31,magic_hit_animations,animation on the target for each of the enemies' spells
+DCE77B,u16,31,magic_cast_sounds,"sound at the caster for each of the enemies' spells, 0 for none"
+DCE7B9,u16,31,magic_hit_sounds,"sound on the target for each of the enemies' spells, 0 for none"
+DCF800,u8,1,effect_look_tiles,in the table of an effect's pictures: how many tiles to make room for; offsets of shapes and of lists of tile blocks are counted from here too
+DCF801,u16,1,effect_look_packed,in the table of an effect's pictures: which packed pictures it uses; in a list of tile blocks: the tile a block comes from and how many tiles it has
+DCF803,u8,1,effect_look_blocks,in the table of an effect's pictures: how many blocks of tiles are sent
+DCF804,u16,1,effect_look_block_list,in the same table: address of the list of the blocks
+DCF806,u8,1,effect_look_motion,"in the same table: how the colours move, low half the effect's own, high half the blending"
+DCF807,u8,1,effect_look_colour_pause,in the same table: frames between two steps of the effect's own colours
+DCF808,u16,1,effect_look_colours,in the same table: address in bank D1 of the effect's own colours
+DCF80A,u8,1,effect_look_blend_pause,in the same table: frames between two steps of the blending
+DCF80B,u8,1,effect_look_blend,"in the same table: how the screen is blended, 0 not at all"
+DCF80C,u16,1,effect_look_target_colours,"in the same table: address in bank C8 of the colours for the targets, 0 for none"
+DCF80E,u16,1,effect_look_sound,"in the same table: the sound, and in the high byte where it is heard from"
+DCF838,u8,5,transfer_modes,DMA mode for each kind of transfer
+DCF83D,u8,5,transfer_steps,step of video memory for each kind of transfer
+DCF842,u8,5,transfer_registers,"register, counted from $2100, for each kind of transfer"
+DCF88F,u8,10,chaser_piece_sizes,"size, 0 to 2, of a chaser's ten pieces, the last piece first"
+DCF899,u8,10,chaser_piece_waits,"how far each piece follows behind on the trail, below 0; the last piece first"
+DCFC8E,u8,52,register_high_places,"for each picture register: 0 one byte, 1 a pair, else its 16-bit value's place in the shadow"
+DCFD5A,u8,192,spark_run_shapes,"16 rows of six pictures of the spark's trail, two bytes each, by the last direction times 4 and the new one"
+DCFE1A,u8,32,spark_past_shapes,the spark's last piece when it has passed the target: four pictures for each direction
+DCFE3A,u8,32,spark_ahead_shapes,the spark's last piece when the target is still ahead: four pictures for each direction
+DCFE82,u8,8,gust_shapes,"the four pictures of a piece that flies past, two bytes each"
+DCFE8A,u16,15,wanderer_intervals,"time between two new wandering sprites, for 1 to 15 at $CFF7"
+DCFEA8,u16,65,sine_quarter,"sine of a quarter turn in 64 steps, 256 for 1"
+DCFF80,u8,128,dot_tiles,"eight small tiles of two planes, sent when the text engine has started"

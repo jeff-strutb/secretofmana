@@ -1,0 +1,11 @@
+routine,why
+C05D46,entered with 8-bit and 16-bit index registers alike: the first instruction saves the flags and the last gives them back; so Y goes through whole
+C1E77B,the same: REP #$30 comes first and the high byte of Y is handed back
+C1E326,the same: Y goes through whole where nothing is shown
+C1E339,the same
+C1E335,the same
+C00095,a jump to a routine that sets the widths itself; X comes back with 16 bits
+C00EBF,the same
+C0000F,a jump to a routine that sets the widths itself; X is handed on with 16 bits
+C0008F,the same
+C01D97,the first instructions save the flags and set 16-bit index registers; all of X is kept as the text pointer

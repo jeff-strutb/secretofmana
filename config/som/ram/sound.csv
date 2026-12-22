@@ -1,0 +1,31 @@
+us,type,count,name,meaning
+7E0015,u16,1,unused_sum,word changed by a leftover routine that nothing calls
+7E00FA,u16,1,unused_sum_part,word taken away in that leftover routine
+7E1DFF,u8,1,before_sound_ram,"the byte before the sound code's work RAM, which is cleared by a count from its length down to 1; not used itself"
+7E1E04,u8,1,before_song_now,read together with song_now as a word and dropped; nothing else uses it
+7E1E05,u8,1,song_now,"number of the song that plays, $FF for none"
+7E1E06,u8,1,song_now_echo,"echo setting the song plays with, 0 to 15"
+7E1E07,u8,1,song_now_start,fourth byte of the order that started the song
+7E1E09,u8,1,song_before,number of the song before this one
+7E1E0A,u16,1,song_before_how,echo setting and fourth byte of the song before
+7E1E10,u16,1,sound_send_count,"count of the next step to the sound program; when a block with a length is sent, its end"
+7E1E12,u16,1,song_list_end,where the song's list of samples ends in the table
+7E1E14,u24,1,sound_data_from,"the data being sent; while lists are made, pointers of two bytes into them"
+7E1E17,u16,1,samples_new_bytes,length of all the samples to load
+7E1E1A,u16,1,sound_envelopes_to,address the envelope of the next instrument is written to
+7E1E24,u16,1,sample_slot_end,offset of the slot after the last one in use or needed
+7E1E28,u16,16,sample_slots,"the samples in the sound processor's memory, by number from 1, 0 for an empty slot"
+7E1E48,u16,17,sample_starts,where each slot's sample begins in the sound processor's memory; the next one's start is its end
+7E1E6A,u16,16,sample_lengths,length of each slot's sample
+7E1E8A,u16,16,sample_needed,"for each slot its sample's number if the new song needs it, else 0"
+7E1EAA,u16,16,song_samples,"the samples the song uses, in the order of its instruments"
+7E1ECA,u16,16,samples_to_load,the song's samples that are not loaded yet
+7E1EEA,u16,1,sound_number_twice,work word for a number times three
+7E1EF0,u8,1,echo_delay_now,"the echo's delay, in steps of 16 ms"
+7E1EF1,u16,1,echo_buffer_start,where the echo buffer begins in the sound processor's memory; samples must end before it
+7E1EF3,u8,1,effects_overwritten,1 if the song is so long that it lies over the effects
+7E1EF8,u16,1,fixed_samples_end,where the samples that are always loaded end; also the sign that the sound program was loaded
+7E1EFA,u8,2,sound_bytes_unread,"0 and the number of the sound bank, written when the sound program is loaded; nothing reads them"
+7E1F00,u16,32,song_tunings,tuning of each of the song's instruments
+7E1F40,u16,64,song_directory,start and loop address of each of the song's samples
+7E1FC0,u16,32,song_envelopes,envelope of each of the song's instruments

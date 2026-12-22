@@ -1,0 +1,649 @@
+us,type,count,name,meaning
+480000,u8,256,layer_movements_mirror,"the table layer_movements once more, as bank $48 shows the same ROM; only the words of its waves are read through here"
+7E0000,u8,1,scratch_a,"scratch of whatever routine runs: a byte, the low half of a word, or the start of a pointer; also the base to which the address of a list is added"
+7E0001,u8,1,scratch_b,"scratch of whatever routine runs: a byte of its own, or the high half of what lies in scratch_a"
+7E0002,u8,1,scratch_c,"scratch of whatever routine runs: a byte or a word, or the bank of a pointer in scratch_a"
+7E0003,u8,1,scratch_d,"scratch of whatever routine runs: a byte of its own, the start of a word or a pointer, or the high half of scratch_c"
+7E0004,u8,1,scratch_e,scratch of whatever routine runs: a byte or a word; in an event's order the order itself
+7E0005,u8,1,scratch_f,"scratch of whatever routine runs, a byte or the start of a word; in an event's order the byte behind the order"
+7E0006,u8,1,scratch_g,"scratch of whatever routine runs: a byte, a word or the start of a pointer"
+7E0007,u8,1,scratch_h,"scratch of whatever routine runs: a byte, the start of a word or a pointer, or the high half of scratch_g"
+7E0008,u16,1,scratch_i,"globe and flat map: field of the world across, in the middle or under the marker"
+7E000A,u16,1,scratch_k,"globe and flat map: field of the world down, in the middle or under the marker"
+7E000C,u8,1,scratch_m,globe: count of the fade; flat map: brightness
+7E000D,u8,1,scratch_n,globe: 1 once a picture is shown; flat map: brightness that is wanted
+7E000E,u8,1,scratch_o,"globe: which third of the picture is to be sent, 1 to 3; flat map: set to ask the vertical blank, which empties it"
+7E000F,u8,1,scratch_p,flat map: $FF once the screen may be lit
+7E0010,u8,1,work_a,"scratch of a longer piece of work: a word or the start of a pointer, often the frame data being read or the record of the object that walks"
+7E0011,u8,1,work_b,"scratch of a longer piece of work: a byte of its own, or the high half of what lies in work_a"
+7E0012,u8,1,work_c,"scratch of a longer piece of work: a byte or a word, or the bank of a pointer in work_a; for one who walks his place across"
+7E0013,u8,1,work_d,"scratch of a longer piece of work: a byte of its own, or the high half of what lies in work_c"
+7E0014,u16,1,object_now,offset of the record of the object being worked on
+7E0015,u8,1,work_f,"flat map: 1 while the lower piece shows, 0 for the upper"
+7E0016,u8,1,work_g,"scratch of a longer piece of work: a byte or a word; for one who walks the scroll of his layer, across"
+7E0017,u8,1,work_h,"scratch of a longer piece of work: a byte of its own, or the high half of what lies in work_g"
+7E0018,u8,1,work_i,"size of the round of light now, 0 to 255"
+7E0019,u8,1,work_j,"0 while the round of light grows, $FF while it shrinks"
+7E001A,u8,1,work_k,scratch of a longer piece of work: a byte or a word; for one who walks the width of his body
+7E001B,u8,1,work_l,"scratch of a longer piece of work: for one who walks the plane he is in, while a map is loaded the number of its colours"
+7E001C,u8,1,work_m,scratch of a longer piece of work: a byte or a word; while a map is loaded the byte of its header that is being dealt with
+7E001D,u24,1,work_n,address of the header of the map being set up
+7E001E,u8,1,work_o,"scratch of a longer piece of work: a byte or a word; for one who walks the step across, bit 7 to the left"
+7E001F,u8,1,work_p,"scratch of a longer piece of work: a byte or the bank of a pointer; for one who walks the step down, bit 7 upwards"
+7E0020,u8,1,map_mosaic,copy of the mosaic register for the map
+7E0021,u8,1,map_main_screens,"layers switched on, used with a screen mode that has bit 2 set"
+7E0022,u8,1,map_sub_screens,copy of the register that names the layers of the sub screen
+7E0024,u16,1,map_pieces_end,"where the list of the map's pieces ends; later two bytes of the map's screen setting, which nothing reads"
+7E0026,u8,1,map_piece_note,"which note of a piece's parts is being worked on, as an offset; later a byte of the map's screen setting, which nothing reads"
+7E0027,u16,1,map_back_colour,colour behind all layers of the map
+7E0029,u8,1,map_screen_mode,screen mode the vertical blank sets when bit 2 is set; then no rows and columns are sent
+7E002A,u8,1,colour_shift_mode,"0 no movement of all colours, else the moved ones are shown; bit 6 the sprites' colours move too, bit 7 it goes back to nothing"
+7E002B,u8,1,secret_presses,counts R pressed while A and L are held; $27 of them open something hidden
+7E002C,u8,1,line_effect_channels,"line effect channels to be switched on after the vertical blank; bits 0 and 1 shade the text window, bit 7 is the window of the flight's shadow"
+7E002D,u8,1,flight_window_state,"flight: 1 a new table for the shadow's window is ready, 2 it is being shown, 0 none"
+7E002E,u8,1,map_rows_wanted,"new rows of the map or of the world below a flight: 1 lower edge, 2 upper, the map's second layer two bits higher; from bit 7 down the marks that they are ready to send"
+7E002F,u8,1,map_columns_wanted,"new columns of the map or of the world below a flight: 1 right edge, 2 left, the map's second layer two bits higher; from bit 7 down the marks that they are ready to send"
+7E0030,u16,1,flight_sine,"sine of the heading without its sign, $0100 is 1"
+7E0032,u16,1,flight_cosine,"cosine of the heading without its sign, $0100 is 1"
+7E0034,u8,1,flight_flat_sine,"five eighths of the sine, for the ground laid flat"
+7E0035,u8,1,flight_flat_cosine,"five eighths of the cosine, for the ground laid flat"
+7E0036,s16,1,flight_matrix_cosine,matrix for the ground seen from above: numbers A and D
+7E0038,s16,1,flight_matrix_sine,"matrix for the ground seen from above: number B, and C with the other sign"
+7E003A,u16,1,event_object,"record of the object whose event was started last, which is not pushed; in a flight the ground's scroll across one frame ago"
+7E003C,u8,1,flight_turn_last,"last turn, right 1 or left 2, and above it the count of its running out"
+7E003D,u8,1,flight_turn_wait,bit of the count that must be set for the turn to go on; 0: it is over
+7E003E,u16,1,text_or_ground_scroll_x,scroll across of the layer with the text and the logo; in a flight that of the ground
+7E0040,u16,1,text_or_ground_scroll_y,scroll down of the layer with the text and the logo; in a flight that of the ground
+7E0042,u16,3,pads_held,"buttons held on each of the three pads: first A X L R, then B Y Select Start and the directions"
+7E0048,u8,1,event_text_runs,not zero while the text reader works for an event
+7E0049,u8,1,screen_shake,"shaking of the screen: bit 7 down instead of across, $40 by two dots, $20 by four, the low five bits the frames left"
+7E004B,u8,1,unread_before_flight_signs,"the byte in front of flight_signs, read along with it as a word and not looked at"
+7E004C,u8,1,flight_signs,"bit 7 the cosine is negative, bit 6 the sine is positive"
+7E004D,u8,1,event_field_first,a field of the map with this number or a higher one has an event; a flight writes a pair of signs here that nothing reads
+7E004E,u8,1,party_gathering,not zero while the two followers walk onto the leader's spot
+7E004F,u8,1,event_wait_frames,frames an event still waits
+7E0050,u8,1,enemy_strike_bit,"while a hero is compared with the enemies: the enemy's bit, 1, 2 or 4, in both halves"
+7E0051,u8,1,strike_bit_or_brightness,"while the heroes are compared with the enemies the hero's bit, 1, 2 or 4, in both halves; in a flight the brightness while one view fades to the other"
+7E0052,u8,1,logo_stage,"what the game's logo does, 0 when there is none"
+7E0056,u16,1,frame_turn,"counts the frames 0 to 4 on a map, each doing a part of the work that is not done in every frame; the high byte stays 0"
+7E0059,u8,1,sprite_high_bit,the bit of the next sprite in its byte of the table of ninth x bits
+7E005A,u8,1,sprite_high_byte,which byte of the table of ninth x bits the next sprite uses
+7E005C,u8,1,boss_flags,bit 7: a boss is in play and bank C2 draws the records behind the heroes; in a flight the smallest divisor of the speed forwards
+7E005D,u8,1,flight_best_backwards,smallest divisor of the speed backwards
+7E005E,u8,1,flight_slowness_or_shake_x,"in a flight the divisor of the speed, $FF when it stands; on a map the shaking across in this frame, bit 1 the first layer, bit 2 the second"
+7E005F,u8,1,flight_facing_or_shake_y,"in a flight 8 seen from behind, 4 seen from the front; on a map the shaking down in this frame, bit 1 the first layer, bit 2 the second"
+7E0060,u8,1,flight_ground_ready,"bit 7 new tables of the ground are ready, bit 2 they are the second set"
+7E0062,u16,1,flight_step_rest_x,"what the division left over, across"
+7E0064,u16,1,flight_step_rest_y,"what the division left over, down"
+7E0066,u16,1,flight_step_x,"dots the flight goes in this frame, across"
+7E0068,u16,1,flight_step_y,"dots the flight goes in this frame, down"
+7E006A,u8,1,flight_climb_last,"last change of height, up 1 or down 2, and above it the count of its running out"
+7E006B,u8,1,flight_climb_wait,bit of the count that must be set for the change of height to go on
+7E006C,u8,1,map_row_first_part,bytes of the first layer's new row up to the right edge of its tile maps
+7E006D,u8,1,map_row_rest,bytes of the first layer's new row beyond that edge
+7E006E,u8,1,map_second_row_first_part,bytes of the second layer's new row up to the right edge of its tile maps
+7E006F,u8,1,map_second_row_rest,bytes of the second layer's new row beyond that edge
+7E0070,u16,1,flight_tile_x,"place across the last time, in whole tiles of 8 dots"
+7E0072,u16,1,flight_tile_y,"place down the last time, in whole tiles of 8 dots"
+7E0074,u16,1,row_from_or_logo_column_to,in a flight the address in bank $7F of the row of the world to send; on a map the place in video memory of the logo's next column
+7E0076,u16,1,map_row_to,place in video memory of the new row of the map's first layer or of the world below a flight
+7E0078,u16,1,map_column_to,place in video memory of the new column of the map's first layer or of the world below a flight
+7E007A,u8,1,flight_turn,"turn in this frame: $80 left, 1 right, 0 none"
+7E007B,u8,1,flight_turn_before,the turn the creature's parts were last aimed for
+7E007C,u16,1,sprite_next,offset of the next free sprite in the sprite table
+7E0080,u8,1,layer_movement,"how the layers of the map move: the number of the movement, then the first byte of its entry in layer_movements"
+7E0082,u8,1,changed_field_layer,"not zero after a door or a weapon changed fields of the map that are to be drawn again: bit 7 the second layer, bit 6 the row above too"
+7E0083,u8,1,changed_field_line,"line on the screen of the row that is drawn again after such a change, in dots"
+7E0084,u8,1,scroll_step_x,"dots the picture scrolls across, bit 7 to the left"
+7E0086,u8,1,scroll_step_y,"dots the picture scrolls down, bit 7 upwards"
+7E0087,u16,1,pulse_actor_now,"record of the running actor as pulse_actor looks for it, with the direct page at 0; actor_now is where it is kept"
+7E0088,u16,1,map_x_tile_or_show_way_y,"the first layer's scroll across, rounded down to 16 dots; in a flight that goes by itself its way down for a frame, or the middle of its circle, down"
+7E008A,u16,1,map_y_tile_or_show_part_y,"the first layer's scroll down, rounded down to 16 dots; in a flight that goes by itself the part of a dot gathered down, or the place of the byte that comes out of the mist"
+7E008C,u16,1,second_x_tile_or_flight_show,"the second layer's scroll across, rounded down to 16 dots; in a flight the low byte is not 0 while it goes by itself"
+7E008D,u8,1,flight_goal_back,"bit 7: the goal is towards smaller numbers across, bit 6: down"
+7E008E,u16,1,second_y_tile_or_show_frames,"the second layer's scroll down, rounded down to 16 dots; in a flight that goes by itself the frames left of it"
+7E0090,u8,1,map_pictures_state_or_scale,"bit 6 the map has turning pictures, bit 7 the frame at picture_part_from is to be sent; in a flight without the creature the scale of the ground"
+7E0091,u8,1,map_sprite_setup,copy of the register for the sizes of the sprites and the place of their tiles
+7E0092,u16,1,picture_part_from,"address of a small part of the picture that is to be sent: on a map a turning picture's frame in bank $DC, 0 for none; in a flight a part of the ground in the mist, in bank $7E"
+7E0094,u16,1,flight_mist_to,its place in video memory
+7E0095,u8,1,object_sound,number of the sound an object asked for; bit 7 it still waits to be played and is not replaced
+7E0096,u16,1,picture_part_to_or_heading,"place in video memory of the turning picture's frame; in a flight to a goal the heading it swings round; for pulse_actor, added to its record, the frames in its state"
+7E0098,u16,1,object_tiles_flip,turned over in the objects' first tiles; not 0 takes the other half of their palettes
+7E009A,u8,1,moving_tiles,how many tiles of the map move (low four bits); bit 7 asks the vertical blank to send the new frames
+7E009B,u8,1,colour_motion_count,number of rows of the palette that move by themselves
+7E009C,u8,1,layer_1_tiles_x,width of the map's first layer in fields of 16 dots; in a flight without the creature the word here is the address of the heroes' set of pictures
+7E009D,u8,1,layer_1_tiles_y,height of the map's first layer in fields of 16 dots; in a flight without the creature the high byte of the address of the heroes' set of pictures
+7E009E,u8,1,layer_1_corner_x,column in the store of fields where the map's first layer begins
+7E009F,u8,1,layer_1_corner_y,row in the store of fields where the map's first layer begins
+7E00A0,u8,1,layer_2_tiles_x,width of the map's second layer in tiles
+7E00A1,u8,1,layer_2_tiles_y,height of the map's second layer in tiles
+7E00A2,u16,1,film_from_or_corner_x,in a flight the address in bank $7E of the next part of the ground's moving pictures; on a map the low byte is the column in the store of fields where the second layer begins
+7E00A3,u8,1,layer_2_corner_y,row in the store of fields where the map's second layer begins
+7E00A4,u16,1,second_row_or_film_to,place in video memory of the second layer's new row; in a flight that of the next part of the ground's moving pictures
+7E00A6,u16,1,map_second_column_to,place in video memory of the second layer's new column
+7E00A8,u16,1,map_scroll_x,"scroll of the map's first layer, across; in a flight that of the near horizon layer, in 256ths of a dot"
+7E00AA,u16,1,map_scroll_y,"scroll of the map's first layer, down; in a flight the high word of the scroll of the near horizon layer"
+7E00AC,u16,1,map_second_scroll_x,"scroll of the map's second layer, across; in a flight that of the far horizon layer, in 256ths of a dot"
+7E00AE,u16,1,map_second_scroll_y,"scroll of the map's second layer, down; in a flight the high word of the scroll of the far horizon layer"
+7E00B0,u16,1,layer_1_shown_x,"scroll of the first layer in its tile map of 512 dots, across; in a flight that of the near horizon layer when a column was last sent"
+7E00B2,u16,1,layer_1_shown_y,"scroll of the first layer in its tile map of 512 dots, down; in a flight that of the far horizon layer, across, when a column was last sent"
+7E00B4,u16,1,layer_2_shown_x,"scroll of the second layer in its tile map of 512 dots, across; in a flight the address in bank $C6 of the near horizon layer's new column, 0 for none"
+7E00B6,u16,1,layer_2_shown_y,"scroll of the second layer in its tile map of 512 dots, down; in a flight the place in video memory of the near horizon layer's new column"
+7E00B8,u8,1,map_header_marks,"first byte of the map's header: bits 0 and 1 how many fields have an event, bit 2 an event on arrival, bits 6 and 7 the kind of text window; in a flight the word here is the address of the far horizon layer's new column"
+7E00B9,u8,1,layer_2_scrolls,not 0 when the map has a second layer that scrolls
+7E00BA,u16,1,leader_record,record of the hero the others go by; in a flight the place in video memory of the far horizon layer's new column
+7E00BC,u8,1,place_count,"number of objects in the map's table, at most 48; in a flight the column of the near horizon layer's picture at the left edge"
+7E00BD,u8,1,place_next,entry of the table of the map's objects the search goes on from; in a flight the column of the far horizon layer's picture at the left edge
+7E00BE,u8,1,hero_change_turn,"bit 0 which of two free heroes a player takes when he changes, turned over each time"
+7E00BF,u8,1,arrival_plane_or_entering,"bit 7 the plane the heroes arrive in; in a flight a count while it enters the hovering thing, which hides the creature when not 0"
+7E00C0,u16,1,map_wrap_width,width in dots of a map that joins up with itself
+7E00C2,u16,1,map_wrap_height,height in dots of a map that joins up with itself
+7E00C4,u16,1,map_second_wrap_width,width in dots at which the second layer joins up with itself
+7E00C6,u16,1,second_wrap_or_hover_drift,height in dots at which the second layer joins up with itself; in a flight the low byte is the frames for which the hovering thing still drifts
+7E00C7,u8,1,flight_hover_drift_way,"bit 6: it drifts to larger numbers across, bit 7: to smaller ones down"
+7E00C8,u16,1,layer_1_fields,"address in 7F of the first layer's fields, a byte each, 128 to a row"
+7E00CA,u16,1,layer_2_fields,"address in 7F of the second layer's fields, a byte each, 128 to a row"
+7E00CC,u8,3,pads_pressed,"buttons newly pressed on each pad and not taken yet: A X L R from bit 7 down, then B Y Select Start"
+7E00CF,u8,1,flight_creature_lift,how many dots higher the creature is drawn
+7E00D0,u8,1,event_state,"0 no event, 1 orders are read, from $80 on the event waits for something, $FF one event calls another"
+7E00D1,u24,1,event_pointer,where the running event is read
+7E00D4,u16,1,led_hero,"record of the hero the party is led by, as an offset"
+7E00D6,u24,1,event_return_pointer,where the event goes on that called the running one
+7E00DC,u16,1,map_number,"number of the map, set before it is entered"
+7E00DE,u8,1,map_next_x,column where it is entered
+7E00DF,u8,1,map_next_y,"row where it is entered, times 2"
+7E00E0,u8,1,leave_way_and_facing,"low five bits how the map is left: 1 to 4 straight on, 5 to 10 through a door, 11 to 16 further directions, $1F dealt with; bit 7 the heroes arrive facing the way in bits 5 and 6"
+7E00E1,u8,1,map_walk_way,"how the heroes walk off a map and then onto the next: 0 not, 1 to 4 straight over an edge, from 5 on some steps"
+7E00E2,u8,1,screen_effects,"under way: bit 0 fade, 1 mosaic, 2 flash, 3 scrolling to the led hero, 4 the end of a colour"
+7E00E3,u8,1,flight_kind,"what kind of flight it is: bits 7 and 6 the state of the world it shows and its music, bit 6 also puts the hovering thing in the sky; the low four bits the flight that goes by itself: 1 to a goal, 2 to 6 in circles, 0 without the creature"
+7E00E4,u8,1,fade_count,frames until the next step of the fade
+7E00E5,u8,1,fade_pace,frames between two steps of the fade
+7E00E6,u8,1,screen_brightness,"brightness of the screen, $8F for off"
+7E00E7,u8,1,fade_goal,brightness the fade goes to
+7E00E8,u8,1,map_arrival_kind,"how a map is entered: 0 by a door, 1 after a landing, 3 behind a scene; bit 0 the logo is up, bit 7 all stand at the places noted; bit 2 the map is being left for a scene"
+7E00E9,u8,3,pads_held_before,packed buttons held on each pad the frame before
+7E00ED,u8,1,map_has_fights,"bit 7: a map with enemies, where weapons can be used"
+7E00F1,u8,1,hold_marks,"who is held: bit 7 the party, by an event; bit 6 everybody, by a great spell; while not 0 nobody follows and no button is obeyed"
+7E00F2,u8,1,flight_view,"bit 7: the ground is seen from above, bit 0 it darkens, bit 1 it brightens"
+7E00F4,u16,1,frame_counter,counts frames; flicker and slow effects go by its low bits
+7E00F6,u16,1,flight_heading,"heading of the flight, 0 to $03FF for the full circle"
+7E00F8,u8,1,flight_height,height of the flight over the ground
+7E00FA,u16,1,world_x,"place in the world across, in dots, 4096 round"
+7E00FC,u16,1,world_y,"place in the world down, in dots, 4096 round"
+7E00FE,u8,1,flight_spin,"bit 7: spinning down to land, bit 6: spinning up, below them the count of 64 frames"
+7E00FF,u8,1,leave_state,"bit 7 the flight is to begin, 6 the map is being left, 5 the party walks a stretch by itself, 0 the flight starts with a landing"
+7E0100,u8,4,vertical_blank_jump,far jump to the routine for the vertical blank
+7E0108,u16,1,door_kept,"number of a door kept by an event, to come back to it"
+7E010A,u16,1,colour_shift_now,"colour that is added to the palettes now, on its way to colour_shift_end"
+7E010C,u16,1,colour_shift_end,colour the shift ends with; bit 15 takes it away instead of adding
+7E010E,u16,1,door_number,number of the door between maps used last
+7E0110,u8,1,flight_goal_x,"goal of a flight by itself, across, in steps of 16 dots"
+7E0111,u8,1,flight_goal_y,"the same, down"
+7E0118,u8,1,object_sound_digit,high digit of object_sound_side while it is worked out
+7E0119,u8,1,object_sound_side,"where across the screen object_sound comes from, the same digit twice"
+7E011E,u8,1,place_before,"what kind of place the map before was, as place_now"
+7E011F,u8,1,place_now,"what kind of place the map is: bit 5 a dungeon one can be brought out of, the low five bits how its layers move"
+7E0120,u16,1,sprites_before,offset behind the last sprite of the frame before
+7E0126,u16,1,flight_hover_mix,"goes on by $37 each time the hovering thing gets a new place, to vary it"
+7E0128,u16,1,flight_hover_x,"place in the world of the thing that hovers in the sky, across"
+7E012A,u16,1,flight_hover_y,"place in the world of the thing that hovers in the sky, down"
+7E0300,u16,1,boss_start_x,"place where a boss appears, across, in dots"
+7E0302,u16,1,boss_start_y,"place where a boss appears, down, in dots"
+7E0389,u16,1,magic_strength,"strength the spell comes down on a target with, then the damage, healing or points it makes"
+7E038D,u8,1,magic_hit_percent,the spell's hit percentage; before that a quarter of magic_ability
+7E038F,u8,1,magic_element_factor,"what the spell's element makes of it, in halves: 1, 2 or 4"
+7E0391,u8,1,magic_ability,"the caster's intelligence or wisdom, whichever the spell goes by"
+7E0394,u16,1,magic_defence,defence that counts against this spell
+7E0396,u16,1,rules_strength,"strength of the spell, the blow or the trap before a defence is taken away; the ailments that come with it get their time from it"
+7E039A,u16,1,rules_ailments_given,"ailments a blow, a spell or a trap has just given, not yet put into force"
+7E039C,u8,1,rules_effect_time,"how long what a spell gives, or ailments that have just begun, will last"
+7E039D,u8,1,magic_level,"level of the spell or of the magic it belongs to, 0 to 8; the look of one ailment goes by it too"
+7E039E,u8,1,rules_skill_points,points towards the next level of the magic or weapon in use
+7E03AA,u16,1,spell_way_down,how far down it is to one who might take a spell that was thrown back; nothing here reads it
+7E03AC,u16,1,rules_scratch_fifth,"another number put aside for a moment: a hero's bit, a chest's rule, a place across or the points to add"
+7E03AE,u16,1,ended_ailments_or_spell_y,ailments that have just ended; when a spell is thrown back the place down of the one it comes from
+7E03B0,u16,1,rules_life_unchanged,"$FFFF while an actor's ailments are put into force, 0 once he has died or risen by it"
+7E03B4,u16,1,chest_member,"record offset of the character looked at, in the search for the one who opened a chest"
+7E03CC,u16,1,rules_place,"record offset of the actor looked at in a loop, or a place in a record made by writing over its low byte; after a multiplication the product"
+7E03D0,u16,1,rules_first_factor,"first of two numbers to multiply; elsewhere the record offset of the other side's first actor, or a byte with two skill levels"
+7E03D4,u16,1,rules_second_factor,second of two numbers to multiply; elsewhere the place in a table of orders
+7E03DC,u24,1,spell_pointer,the spell's number times 64 in bank $D0; its fields end at $2ADF
+7E0500,u16,15,draw_list_0,"record offsets in drawing order, objects with bit 0 of object_plane clear"
+7E053E,u16,1,draw_list_0_bytes,bytes in use in that list
+7E0540,u16,15,draw_list_1,"record offsets in drawing order, objects with bit 0 of object_plane set"
+7E057E,u16,1,draw_list_1_bytes,bytes in use in that list
+7E05F0,u8,16,map_kept_places,what was in the 16 places from $20 on while a map is changed
+7E0A40,u8,6,creature_swings,"swing of each part of the flying creature, 0 to 15"
+7E0A46,u8,6,creature_places,place across of each part of the flying creature
+7E0A4C,u8,6,creature_goals,place across each part of the flying creature moves to
+7E0A50,u8,48,recharge_tiles,"tile numbers of the heroes' recharge figures, 16 bytes a hero"
+7E0A55,u8,1,status_line_place,"where a hero's hit points stand in the status line, low byte of the address in video memory; 0 for none"
+7E0A80,u8,1,layer_follow_way,"four records of 16 bytes: how this layer follows the other: 0 not, 1 at half speed, 2 the same, else double"
+7E0A81,u8,1,layer_follow_count,counts the steps of one dot at half speed
+7E0A82,u8,1,layer_own_motion,"in the record of a layer's direction: its own movement, 0 none, 1 or 3 swaying, 2 steady"
+7E0A84,u8,1,layer_drift_part,part of a dot added up in the steady movement
+7E0A85,u8,1,layer_drift_back,the same record: bit 7 the steady movement goes backwards
+7E0A86,u16,1,layer_drift_speed,"the same record: dots a frame of the steady movement, parts in the low byte; the parts gathered when swaying"
+7E0A8A,u16,1,layer_wave_place,"the same record: where in the wave the layer is, 1024 round"
+7E0A8C,u8,1,layer_wave_size,the same record: how far the wave goes
+7E0A8E,u16,1,layer_wave_speed,the same record: how fast the wave runs
+7E0A90,u8,1,layer_1_follow_way_y,"layer_follow_way of the second record, the first layer's way down"
+7E0A92,u8,1,next_layer_own_motion,layer_own_motion of the record behind the one whose offset is added
+7E0AA0,u8,1,layer_2_follow_way_x,"layer_follow_way of the third record, the second layer's way across"
+7E0AB0,u8,1,layer_2_follow_way_y,"layer_follow_way of the fourth record, the second layer's way down"
+7E0B00,u8,64,world_unpacker,copy of the loop that unpacks a row of the world
+7E0B80,u8,128,flight_column_fields,the column of the ground to send
+7E0C00,u16,48,hero_body_tile_lists,"for each of the three heroes the addresses of his body's 16 tiles, in the bank his record names; in a flight the last lines of the ground's cosines and sines, first set"
+7E0C40,u16,32,ground_sines_low,"first set, last lines: sines"
+7E0C60,u16,120,hero_held_tile_lists,for each of the three heroes the addresses in work RAM of the 40 tiles of what he holds
+7E0C80,u16,32,ground_sines_negated_low,"first set, last lines: sines with the other sign"
+7E0CC0,u16,32,ground_rows_low,"first set, last lines: rows of the map"
+7E0D00,u16,32,ground_cosines_low_second,"second set, last lines: cosines"
+7E0D40,u16,32,ground_sines_low_second,"second set, last lines: sines"
+7E0D60,u16,40,enemy_held_tile_list,the first enemy: addresses in work RAM of the 40 tiles of what it holds or of its effect
+7E0D80,u16,32,ground_sines_negated_low_second,"second set, last lines: sines with the other sign"
+7E0DB0,u16,40,enemy_held_tiles_2,"addresses of the tiles of what the second enemy holds, four a piece"
+7E0DC0,u16,32,ground_rows_low_second,"second set, last lines: rows of the map"
+7E0E00,u16,40,enemy_held_tiles_3,"addresses of the tiles of what the third enemy holds, four a piece"
+7E0E60,u16,16,enemy_tiles_1,"addresses of the tiles of the first enemy's picture, four a piece; with big enemies 48 words"
+7E0E80,u16,16,enemy_tiles_2,the same for the second enemy when the enemies are small
+7E0EA0,u16,16,enemy_tiles_3,the same for the third enemy when the enemies are small
+7E0EC0,u16,16,enemy_tiles_4,the same for the fourth enemy; with big enemies 48 words for the second one
+7E0EE0,u16,16,enemy_tiles_5,the same for the fifth enemy
+7E0F00,u16,16,enemy_tiles_6_or_haze_head,"addresses of the tiles of the sixth enemy's picture, when the enemies are small; in a flight the first eight bytes head the table that gives each line its haze"
+7E0F08,u8,152,haze_lines,"the colour added to each line of a flight, brightest at the horizon"
+7E0F20,u16,16,enemy_tiles_7,the same for the seventh enemy; with big enemies 48 words for the third one
+7E0F40,u16,16,enemy_tiles_8,the same for the eighth enemy
+7E0F60,u16,16,enemy_tiles_9,the same for the ninth enemy
+7E0FD8,u8,40,ground_line_tables,four tables that say where the ground's four numbers for each line lie
+7E1000,u16,128,ground_cosines,first set: cosine by the scale of each line
+7E1057,u8,1,flicker_step,step of the screen's white flicker or of the mosaic
+7E105A,u8,1,colour_end_count,steps of four frames until the colour over the picture ends
+7E1100,u16,128,ground_sines,first set: sine by the scale of each line
+7E1200,u16,128,ground_sines_negated,first set: the sines with the other sign
+7E1300,u16,128,ground_rows,first set: row of the map each line shows
+7E1400,u16,128,ground_cosines_second,second set: cosine by the scale of each line
+7E1500,u16,128,ground_sines_second,second set: sine by the scale of each line
+7E1600,u16,128,ground_sines_negated_second,second set: the sines with the other sign
+7E1700,u16,128,ground_rows_second,second set: row of the map each line shows
+7E1820,u8,10,shadow_transfer,table for the shadow's window: lines and pointers
+7E1830,u8,36,shadow_line_sides,"left and right side of the shadow's window for each of its 16 lines, with an empty line before and one behind them"
+7E2000,u8,24576,object_tile_rooms,"tiles unpacked for the pictures of six objects: 4096 bytes for each record in turn, 32 bytes a tile"
+7EBE00,u16,256,moved_palettes,all palettes as they are shown while the colours move
+7EC000,u8,96,object_held_sprites,"the finished sprites of what an object holds: x, y, tile, attributes; an object's own lie at half its record's offset; for a glide the first two bytes of each are whole dots a frame across and down"
+7EC002,u8,1,held_glide_sums,"for a piece of a held picture: parts of a dot gathered across, then down"
+7EC030,u8,1,held_glide_ways,"for a piece of a held picture: the whole way across, then down"
+7EC032,u8,1,held_glide_parts,"for a piece of a held picture: parts of a dot a frame across, then down"
+7EC060,u8,96,object_shot_lists,"behind an object's finished sprites, by kind of effect: the tile lists of a trail's three shots, or three sprites of sparks while a spell's shots leave, or in the first byte how many held pieces glide"
+7EC061,u8,1,held_glide_frames,how many frames the glide lasts
+7EC06C,u16,1,gather_spark_place,"the place those sprites start from, x and y"
+7EC600,u16,128,sprite_palettes_kept,"the colours of the eight sprite palettes, kept to be brought back"
+7EC700,u8,112,ready_speeds,"four bytes for each of 28 orders of an animation: speed across, down, third speed; $80 leaves one as it is"
+7EC800,u8,768,place_table,"table of the map's objects, 48 entries of 16 bytes; an entry's first byte is 0 for none, 1 while the object waits to appear, bit 7 set while a record belongs to it"
+7EC802,u16,1,place_record,offset of the record of an object in play
+7EC807,u8,1,place_flags,bit 6: the object appears wherever the picture is
+7EC80C,u8,1,place_looks,"bits 0 to 2 priority, 3 the second plane, 4 and 5 palette, 6 and 7 facing"
+7ECB00,u8,64,empty_tiles,"two tiles of zeros, sent to video memory where an object has no picture"
+7ECD00,u16,1,return_scroll_x,"noted for the way back to a map: scroll of the first layer, across"
+7ECD02,u16,1,return_scroll_y,"the same, down"
+7ECD04,u16,1,return_second_scroll_x,"noted scroll of the second layer, across"
+7ECD06,u16,1,return_second_scroll_y,"noted scroll of the second layer, down"
+7ECD08,u16,1,return_map_number,noted number of the map
+7ECD0A,u8,1,return_plane,noted plane of the led hero
+7ECD70,u8,144,return_places,"noted for the way back to a map, three bytes for each of its objects: tile across, tile down and looks"
+7ECE00,u8,256,kept_return,"second copy of what is noted from return_scroll_x on, for a way back later"
+7ED000,u8,1,missile_kind,"missile record, 16 bytes each, 64 for an object: 0 free, 1 straight, 2 of two pieces, from 3 on it comes back; the high five bits are frames until it starts"
+7ED001,u8,1,missile_way,"missile record: 0 up, 1 down, 2 right, 3 left; bit 7 the plane of the map it flies in"
+7ED002,u16,1,missile_x,"missile record: place on the map, across"
+7ED004,u16,1,missile_y,"missile record: place on the map, down, its height already taken away"
+7ED006,u8,1,missile_height,missile record: height over the ground
+7ED007,u8,1,missile_lies_time,"missile record: frames for which it still lies where it struck, 0 while it flies"
+7ED008,u8,1,missile_time,"missile record: time in the air, $FF at the end of its way; it slows down with it"
+7ED009,u8,1,missile_arc,"missile record: place on its arc, from $80 on it sinks"
+7ED00A,u8,1,missile_time_step,missile record: what is added to its time and its arc each frame; on the way back its speed
+7ED00B,u8,1,missile_first_height,in a shot's record: height it started with
+7ED00C,u16,1,missile_sprite_shift,"missile record: signed shift of its picture, across in the low byte and down in the high one; it is also the place in its sprite"
+7ED00E,u16,1,missile_tile,missile record: tile and attributes of its sprite
+7ED010,u8,16,second_missile,"the record of an object's second missile, laid out as the first one from missile_kind on"
+7ED020,u8,16,third_missile,"the record of an object's third missile, laid out as the first one from missile_kind on"
+7ED030,u8,1,object_second_shape,"second shape number of each object, 64 bytes apart"
+7ED200,u8,1,colour_motion_kind,in the record of a moving row of colours: kind of motion
+7ED201,u8,1,colour_motion_back,in the same record: 1 while the motion goes backward
+7ED202,u8,1,colour_motion_wait,in the same record: frames until the next step
+7ED203,u8,1,colour_motion_pace,in the same record: frames from one step to the next
+7ED204,u16,1,colour_motion_row,"in the same record: first colour of the row, as an offset in the palette"
+7ED206,u16,1,colour_motion_step,in the same record: step the motion is at
+7ED208,u16,1,colour_motion_sets,in the same record: address of the sets of 15 colours
+7ED20A,u8,2,colour_motion_ends,"in the same record: first and last colour of a part that goes round, as offsets"
+7ED20C,u8,1,colour_motion_length,in the same record: length of that part
+7ED300,u16,1200,colour_motion_mixed,"sets of colours mixed for the motions that swing, 480 bytes each"
+7EDE00,u16,256,map_colours,the palette of the map without its motions
+7EDF00,u16,128,sprite_palettes_plain,the colours of the sprite palettes as they were loaded
+7EE000,u8,1,object_state,"0 record not in use, bit 7 out of play; the first field of a record of 512 bytes"
+7EE001,u8,1,object_effect_done,"for an enemy whose effect other code looks after: 1 a number is over, 2 a spell is over"
+7EE006,u8,1,object_speed_x,"speed across, bit 7 to the left"
+7EE007,u8,1,object_speed_y,"speed down, bit 7 upwards"
+7EE008,u8,1,object_rise,"speed upwards, added to object_lift; negative while it sinks"
+7EE00A,u8,1,object_stun,frames until the object can act again
+7EE00C,u8,1,object_new_frame,not zero when the body has a new frame and what is held must be made anew
+7EE00D,u8,1,object_shake,counts the picture's shaking down in sixteens; bits 0 and 1 the directions
+7EE00E,u8,1,object_look_flags,"bit 7 not drawn, 6 the body flickers, 5 what is held flickers, 1 and 0 it trembles"
+7EE00F,u8,1,object_hidden,not zero for an object that is not to act or cast a shadow
+7EE010,u8,1,object_facing,"direction the object faces, bit 7 turned over"
+7EE011,u8,1,object_animation,"number of the animation, bit 7 from the common list"
+7EE012,u8,1,object_frame_time,frames until the next step of the animation
+7EE013,u8,1,object_slant,"walking at a slant: 1 down with right or up with left, $80 the other two"
+7EE014,u16,1,object_unread_word,in an object's record: cleared with the rest of its movement; nothing reads it
+7EE016,u16,1,object_script_next,address in bank D1 of the animation's next step
+7EE018,u16,1,object_script_start,address in bank D1 of the animation's first step
+7EE01A,u8,1,hero_charge_step,"in a hero's record: step of the weapon's charge, 0 to $2C; while it goes on he creeps"
+7EE01B,u8,1,hero_charge_level,in a hero's record: level the weapon's charge has reached so far
+7EE01D,u8,1,hero_buttons,"A, X, L and R as the hero's player holds them; bit 7 the hero runs"
+7EE01E,u8,1,hero_unread_number,"in a hero's record: set to 8, 4 and 0 for the three heroes; nothing reads it"
+7EE01F,u8,1,hero_charge_wait,in a hero's record: frames until the charge's next step
+7EE024,u8,1,object_held_form,first byte of the held picture's frame data
+7EE025,u8,1,object_held_shift,"shift of the held picture for this frame, two signed digits: y, x"
+7EE026,u16,1,object_frame_offset,number of the body's frame times two
+7EE028,u8,1,object_flags,"flags of the animation step, one place up: bits 6 and 7 turn the picture over"
+7EE029,u8,1,object_met_flags,"bits 0 and 1 stopped across and down by another object, 2 and 3 pushed across and down, 7 it can be pushed"
+7EE02A,u16,1,object_frame_list,address in bank D1 of the frame list of the object's shape
+7EE02D,u8,1,object_blocked,how often a follower could not get on; at 6 a way round is looked for
+7EE02E,u8,1,object_detour_and_hits,"for a follower who is stuck, bit 0 the side on which he looks for a way round; for one whose missiles fly, a bit for each opponent they have met"
+7EE02F,u8,1,object_set_animation,"animation that goes before all others, 0 for none"
+7EE030,u16,1,object_animated,"facing and animation that are now running, to notice a change"
+7EE032,u8,1,object_leaves_for_good,1 for an object that a script called or changed into another: far off the screen it goes and does not come back
+7EE034,u16,1,object_place,offset of the object's entry in the table of the map's objects
+7EE036,u8,1,object_pace,"0, or how many frames pass between two steps"
+7EE037,u8,1,object_pace_count,counts those frames
+7EE038,u8,1,object_unread_byte,in an object's record: cleared with the rest of its movement; nothing reads it
+7EE039,u8,1,object_tremble_time,frames for which the object still trembles
+7EE03A,u8,1,object_pushed_x,"speed across at which it is pushed: 1, bit 7 to the left"
+7EE03B,u8,1,object_pushed_y,"speed down at which it is pushed: 1, bit 7 upwards"
+7EE03C,u8,1,object_place_looks,copy of place_looks
+7EE03D,u8,1,object_place_kind,copy of place_kind
+7EE040,u8,1,object_forced_frame,frame to show while object_forced_time runs
+7EE041,u8,1,object_forced_time,frames for which object_forced_frame is shown
+7EE042,u8,1,object_event_waits,1 while an event that waits for the actors has to wait for this one
+7EE043,u8,1,object_asleep,"1 for an object far off the screen, whose record may be filled with another"
+7EE044,u8,1,object_place_flags,"copy of place_flags: bit 7 its script does not run, bit 6 it does not go to sleep off the screen"
+7EE047,u8,1,object_colour_pace,"speed of the moving colours: high digit the pause, low digit its count"
+7EE048,u16,1,object_ground,"last two bytes of the ground of the tile it stands on: what it does in bits 4 to 7, 2 stairs, 3 carries along, 4 sounds, 13 an event"
+7EE04A,u8,1,object_tile_calls,$80 when a led hero has stepped on a tile that does something
+7EE04B,u8,1,object_tile_new,tile a led hero has just stepped on
+7EE04C,u8,1,object_tile,number of the map's tile the object stands on
+7EE04D,u8,1,object_ground_seen,"first byte of the ground under the object when it was last looked at, to notice a change"
+7EE04E,u8,1,object_near_marks,"a bit for each hero who is near, and in bits 3 to 5 for each who touches it"
+7EE04F,u8,1,object_effect_colours,row of colours in effect_colours for the effect the object is under
+7EE050,u16,1,object_gaps_first,"gap to the first hero: across, then down, 128 at most"
+7EE052,u8,1,object_sides_first,"side of the first hero: bit 6 he is on the left, bit 7 above"
+7EE053,u16,1,object_gaps_second,gap to the second hero
+7EE055,u8,1,object_sides_second,side of the second hero
+7EE056,u16,1,object_gaps_third,gap to the third hero
+7EE058,u8,1,object_sides_third,side of the third hero
+7EE059,u8,1,object_hit_by,a bit for each opponent who has hit this one
+7EE05A,u8,1,object_strike_marks,"whom this blow has already hit, a bit each; in the high half whose weapon or second box it has met"
+7EE05B,u16,1,object_pusher,record of the hero who pushes this object
+7EE05D,u8,1,object_steps_away,not zero while the animation goes through steps somewhere else and will come back
+7EE05E,u16,1,object_target,record of the actor this one attacks
+7EE062,u8,1,object_walk_length,length of the walk the script ordered
+7EE063,u8,1,hero_run_and_figure,in a hero's record: bit 0 he may run while the button is held; the high digit counts how long his recharge figure still stays
+7EE064,u8,1,object_order_done,$80 once the script's order is carried out
+7EE065,u16,1,object_action_list,address in bank D1 of the hero's own animations for his shape
+7EE067,u8,1,object_walking,$80 while the object walks by its script
+7EE068,u8,1,object_shape,number of the object's shape
+7EE069,u8,1,object_colours,"number of the object's colours, 0 for those of its kind"
+7EE06A,u16,1,object_held_list,address in bank D4 of the list of held pictures
+7EE06C,u16,1,object_held_tiles,where in work RAM the list of tiles to send for the held picture goes
+7EE06E,u16,1,object_body_tiles,where in work RAM the list of tiles to send for the body goes
+7EE070,u16,1,object_body_picture,"first of 16 bytes copied from the values of the object's kind: place of the body's tiles in units of 64 bytes in the low ten bits, bank less $D5 in the next three; the rest are object_body_traits"
+7EE071,u8,1,object_body_traits,"bit 7 events of the ground work for the object, 6 it always faces up, 5 it has no walking animation; bits 0 to 4 belong to object_body_picture"
+7EE072,u16,1,object_body_list,address of the body's frame list in object_body_bank
+7EE074,u8,1,object_height,"height over the ground in the low seven bits, bit 7 has a shadow"
+7EE075,u16,1,object_animation_list,"address in bank D1 of the object's animations, 6 directions each"
+7EE077,u16,1,object_kind_action_list,address in bank D1 of the animations of the object's kind; a hero has 240 bytes there for each shape
+7EE07B,u16,1,object_frame_list_first,address in bank D1 of the frame list of an enemy's body while it holds the first of its two weapons
+7EE07D,u16,1,object_frame_list_second,the same while it holds the second one; in a hero's record the high byte is part of object_shift_list
+7EE07E,u16,1,object_shift_list,address in bank D1 of the held picture's shift for each frame
+7EE080,u16,1,object_body_source,base added to the tile numbers of the body's frames
+7EE082,u8,1,object_body_tile_bank,bank of the tiles of the body
+7EE083,u8,1,object_body_pieces,number of pieces of the body
+7EE084,u8,1,object_held_pieces,number of pieces of the held picture
+7EE085,u8,1,object_charges_alone,$80 while a hero whom no player leads charges his weapon by himself
+7EE086,u16,1,object_held_tile,first tile and attributes of the held picture
+7EE088,u8,1,object_flips,bits 6 and 7: how the body's frame is turned over
+7EE089,u8,1,object_shadow_size,"size of the shadow, 0 to 3"
+7EE08A,u16,1,object_body_tile,first tile and attributes of the body
+7EE08C,u8,1,object_player_waits,number of the player who gets this hero back once he can act again
+7EE08D,u8,1,object_held_last_block,not 0 asks the vertical blank to send the last two pieces of the held picture by themselves
+7EE08E,u8,1,object_priority,"0 as in the tile word, else changes the priority bits"
+7EE090,u8,48,object_body_list_made,"the body's pieces: x, y, tile, attributes"
+7EE0C0,u8,4,object_held_box,"hit box of the held picture: middle across and down from the object's place, with sign, then width and height, 0 for none"
+7EE0C2,u8,2,object_weapon_size,"size of the weapon's box, across and down; 0 for none"
+7EE0C8,u8,4,object_box_1,"first box of the body: x, y, width, height"
+7EE0CC,u8,4,object_box_2,"second box of the body: x, y, width, height"
+7EE0D0,u8,40,object_held_list_made,"the held picture's pieces: x, y, tile, attributes"
+7EE0F8,u16,1,object_colours_at,where in sprite_palettes the 15 colours of the object lie
+7EE0FA,u16,1,object_few_colours_at,where in sprite_palettes the five colours of its weapon or effect lie
+7EE0FC,u16,1,object_effect_script,address in bank D1 of the next step of the script of the effect the object is under
+7EE0FE,u16,1,object_effect_script_start,address the script of flying shots starts over from
+7EE100,u8,1,palette_cycle_flags,"bit 7 runs, 6 on the way back, 5 turns colours round, 0 back and forth"
+7EE101,u8,1,palette_cycle_first,first row of the moving colours
+7EE102,u8,1,palette_cycle_last,last row of the moving colours
+7EE103,u8,1,palette_cycle_now,"row of the moving colours shown now; when colours are turned round, the last of them"
+7EE104,u8,1,part_cycle_flags,"as palette_cycle_flags, for a few colours only"
+7EE105,u8,1,part_cycle_first,first set of the few moving colours
+7EE106,u8,1,part_cycle_last,last row of the few moving colours
+7EE107,u8,1,part_cycle_now,"row of the few moving colours shown now; when colours are turned round, the last of them"
+7EE108,u8,1,object_spell_waits,bit 7: a spell has landed on the object and its picture is still to be shown
+7EE109,u8,1,object_spell_kind,kind of the spell that has landed
+7EE10A,u8,1,object_spell_number,number of the spell that has landed
+7EE10B,u8,1,object_spell_power,power of the spell that has landed; bit 7 it goes to several
+7EE10C,u16,1,object_spell_caster,record of the caster of the spell that has landed
+7EE110,u8,1,shot_kind,"first of a spell's three shots, 16 bytes each: 0 none, 1 the whole held picture, 2 and 3 turned the way it flies, 4 the sprites named at $0C"
+7EE111,u8,1,object_cast_power,power of the spell the object casts; bit 7 it goes to several
+7EE112,u8,1,shot_heading,"the way the shot flies, 256 steps a circle"
+7EE113,u8,1,shot_speed,speed of the shot; for kind 4 the number of its sprites times four
+7EE114,u8,1,object_held_motion,"for a picture held or landed: bit 7 its pieces glide, bit 6 it is a chain of pieces that comes out; for a spell's first shot the frames until it leaves"
+7EE115,u8,1,object_chain_next,"in an object's record: how far in the waiting pieces the chain has come, in bytes"
+7EE116,u8,1,object_chain_shown,in an object's record: how many pieces of the chain are shown
+7EE117,u8,1,object_chain_left,in an object's record: how many pieces of the chain are still to come
+7EE118,u16,1,object_free_x,"place of a picture that is apart from its object, across"
+7EE11A,u16,1,object_free_y,"place of a picture that is apart from its object, down"
+7EE11C,u8,1,object_free_speed_x,"speed across of a picture apart from its object, bit 7 to the left; for a number the pace of its swing, for a first shot parts of a dot left over or, in a trail, where its sprites are"
+7EE11D,u8,1,object_free_speed_y,"speed down of a picture apart from its object, bit 7 upwards; for a number the height of its swing, for a first shot parts of a dot left over"
+7EE11E,u8,1,object_free_pause,"frames between two moves of a picture apart from its object; for a number the phase of its swing, for a trail the offset of the shot that is set next"
+7EE11F,u8,1,object_free_pause_left,counts those frames down; for a number the time left once it has come to rest
+7EE120,u8,1,second_shot_kind,"kind of a spell's second shot as in shot_kind, 0 for none"
+7EE121,u8,1,object_used_item,"number of the item used on the object, looked at when its effect is over; 0 for a spell"
+7EE122,u8,1,second_shot_heading,way the second shot flies; in a trail a step of its turning; under a spell or an item the object's own object_rise is kept here
+7EE123,u8,1,second_shot_speed,speed of the second shot; in a trail its turning step or the number of its sprites times four
+7EE124,u8,1,second_shot_wait,"frames until the second shot leaves, in a trail frames of its script; under a spell or an item the object's own part_cycle_last is kept here"
+7EE125,u8,1,second_shot_top_speed,speed up to which the second shot gains; under a spell or an item the object's own part_cycle_now is kept here
+7EE126,u16,1,second_shot_target,"record of the second shot's target, bit 15 for none; for a chain of pieces the low byte is which of the ten pieces shown is replaced next"
+7EE128,u16,1,second_shot_x,"place of the second shot from the caster, across; under a spell or an item the object's own object_deed and object_steps_away are kept here"
+7EE12A,u16,1,second_shot_y,"place of the second shot from the caster, down; under a spell or an item the object's own object_target is kept here"
+7EE12C,u16,1,second_shot_sprites,"in a trail where the second shot's sprites are in the list; else parts of a dot left over, across and down"
+7EE12E,u16,1,object_part_cycle_kept,the object's own part_cycle_flags and part_cycle_first while it is under a spell or an item
+7EE130,u8,1,third_shot_kind,"kind of a spell's third shot as in shot_kind, 0 for none"
+7EE132,u8,1,third_shot_heading,way the third shot flies; in a trail a step of its turning
+7EE133,u8,1,third_shot_speed,speed of the third shot; in a trail its turning step or the number of its sprites times four
+7EE134,u8,1,third_shot_wait,frames until the third shot leaves; under a spell or an item the object's own object_speed_x is kept here
+7EE135,u8,1,third_shot_top_speed,speed up to which the third shot gains; under a spell or an item the object's own object_speed_y is kept here
+7EE136,u16,1,third_shot_target,"record of the third shot's target, bit 15 for none"
+7EE138,u16,1,third_shot_x,"place of the third shot from the caster, across"
+7EE13A,u16,1,third_shot_y,"place of the third shot from the caster, down"
+7EE13C,u16,1,third_shot_sprites,"in a trail where the third shot's sprites are in the list; else parts of a dot left over, across and down"
+7EE140,u8,1,object_order,"order the object's script gave last: 1 stand, 2 strike, 4 vanish, $40 pose, $44 pose and cast, $C0 sound, $C1 walk"
+7EE141,u8,3,object_order_values,"what belongs to that order: a pose, a kind or a sound; for a walk the sides, the animation and the length"
+7EE170,u8,1,object_cast_spell,number of the spell the object casts
+7EE171,u8,1,actor_spell_level,"in an actor's record: level its spell is cast with, 0 to 8"
+7EE172,u8,3,actor_spell_reached,"in an actor's record: numbers of those its spell has already worked on, $FF for a free place"
+7EE176,u8,1,object_spell_target_count,in an actor's record: how many its spell is shared among
+7EE178,u8,3,actor_spell_targets,"in an actor's record: whom its spell goes to, in the low three bits 1 for the first record, 0 for nobody"
+7EE180,u8,1,object_body_kind,"kind of the object, by which its body, its script and its values are chosen: $80 to $82 the heroes, below them monsters"
+7EE1AC,u8,1,object_target_number,"number of the actor to turn on, in the low four bits"
+7EE1C8,u8,1,actor_chest_outcome,in a chest's record: what happens when it is opened
+7EE1ED,u8,1,object_recharge,counts down while a hero's weapon recharges
+7EE202,u16,1,girl_x,"the girl's record: place on the map in dots, across"
+7EE204,u16,1,girl_y,"the girl's record: place on the map in dots, down"
+7EE206,u8,1,girl_speed_x,"the girl's record: speed across, bit 7 to the left"
+7EE207,u8,1,girl_speed_y,"the girl's record: speed down, bit 7 upwards"
+7EE208,u8,1,girl_rise,the girl's record: speed upwards
+7EE20A,u8,1,girl_stun,the girl's record: frames until the hero can act again
+7EE20B,u8,1,girl_plane,the girl's record: bits that say in which drawing list the hero is and on which layer of the map
+7EE20E,u8,1,girl_look_flags,"the girl's record: bit 7 not drawn, the others flicker and tremble"
+7EE20F,u8,1,girl_hidden,the girl's record: not zero while the hero is not to act or cast a shadow
+7EE210,u8,1,girl_facing,"the girl's record: direction the hero faces, bit 7 turned over"
+7EE21D,u8,1,girl_buttons,"the girl's record: A, X, L and R as the hero's player holds them; bit 7 the hero runs"
+7EE21E,u8,1,girl_unread_number,the girl's record: set to 4 when a map is entered; nothing reads it
+7EE222,u16,1,girl_screen_y,"the girl's record: place on the screen, down"
+7EE22C,u8,1,girl_player,"the girl's record: bit of the player who leads this hero: 1, 2 or 4; 0 for none"
+7EE240,u8,1,girl_forced_frame,the girl's record: frame that is shown while a forced one is asked for; for the flight without the creature the next frame to be made
+7EE24A,u8,1,girl_tile_calls,"the girl's record: $80 when this hero, led by a player, has stepped on a tile that does something"
+7EE253,u16,1,girl_gaps_second,the girl's record: the hero record's field for the gap to the second hero; by a fault an enemy looking for a target reads it one record behind his own
+7EE267,u8,1,girl_walking,the girl's record: $80 while the hero walks by a script
+7EE26C,u16,1,girl_held_tiles,the girl's record: where in work RAM the list of tiles to send for the held picture goes
+7EE26E,u16,1,girl_body_tiles,the girl's record: where in work RAM the list of tiles to send for the body goes
+7EE282,u8,1,girl_body_tile_bank,the girl's record: bank of the tiles of the body
+7EE283,u8,1,girl_body_pieces,the girl's record: number of pieces of the body
+7EE284,u8,1,girl_held_pieces,the girl's record: number of pieces of the held picture
+7EE285,u8,1,girl_charges_alone,"the girl's record: not zero while the hero, led by nobody, is to charge the weapon"
+7EE286,u16,1,girl_held_tile,the girl's record: first tile and attributes of the held picture
+7EE28A,u16,1,girl_body_tile,the girl's record: first tile and attributes of the body
+7EE28D,u8,1,girl_held_last_block,the girl's record: not 0 asks the vertical blank to send pieces 9 and 10 of the held picture by themselves
+7EE28E,u8,1,girl_priority,"the girl's record: 0 as in the tile word, else changes the priority bits"
+7EE290,u8,48,girl_body_list_made,"the girl's record: the body's pieces: x, y, tile, attributes"
+7EE2F8,u16,1,girl_colours_at,the girl's record: where in sprite_palettes the 15 colours of the hero lie
+7EE2FA,u16,1,girl_few_colours_at,the girl's record: where in sprite_palettes the five colours of the weapon or effect lie
+7EE384,u16,1,girl_hit_points_most,the girl's record: the most hit points
+7EE400,u8,1,sprite_child_state,"the sprite child's record: 0 not in use, bit 7 out of play"
+7EE402,u16,1,sprite_child_x,"the sprite child's record: place on the map in dots, across"
+7EE404,u16,1,sprite_child_y,"the sprite child's record: place on the map in dots, down"
+7EE406,u8,1,sprite_child_speed_x,"the sprite child's record: speed across, bit 7 to the left"
+7EE407,u8,1,sprite_child_speed_y,"the sprite child's record: speed down, bit 7 upwards"
+7EE408,u8,1,sprite_child_rise,the sprite child's record: speed upwards
+7EE40A,u8,1,sprite_child_stun,the sprite child's record: frames until the hero can act again
+7EE40B,u8,1,sprite_child_plane,the sprite child's record: bits that say in which drawing list the hero is and on which layer of the map
+7EE40E,u8,1,sprite_child_look_flags,"the sprite child's record: bit 7 not drawn, the others flicker and tremble"
+7EE40F,u8,1,sprite_child_hidden,the sprite child's record: not zero while the hero is not to act or cast a shadow
+7EE410,u8,1,sprite_child_facing,"the sprite child's record: direction the hero faces, bit 7 turned over"
+7EE41D,u8,1,sprite_child_buttons,"the sprite child's record: A, X, L and R as the hero's player holds them; bit 7 the hero runs"
+7EE41E,u8,1,sprite_child_unread_number,the sprite child's record: set to 0 when a map is entered; nothing reads it
+7EE422,u16,1,sprite_child_screen_y,"the sprite child's record: place on the screen, down"
+7EE42C,u8,1,sprite_child_player,"the sprite child's record: bit of the player who leads this hero: 1, 2 or 4; 0 for none"
+7EE440,u8,1,sprite_child_forced_frame,the sprite child's record: frame that is shown while a forced one is asked for; for the flight without the creature the next frame to be made
+7EE44A,u8,1,sprite_child_tile_calls,"the sprite child's record: $80 when this hero, led by a player, has stepped on a tile that does something"
+7EE456,u16,1,sprite_child_gaps_third,the sprite child's record: the hero record's field for the gap to the third hero; by a fault an enemy looking for a target reads it two records behind his own
+7EE467,u8,1,sprite_child_walking,the sprite child's record: $80 while the hero walks by a script
+7EE46C,u16,1,sprite_child_held_tiles,the sprite child's record: where in work RAM the list of tiles to send for the held picture goes
+7EE46E,u16,1,sprite_child_body_tiles,the sprite child's record: where in work RAM the list of tiles to send for the body goes
+7EE482,u8,1,sprite_child_body_tile_bank,the sprite child's record: bank of the tiles of the body
+7EE483,u8,1,sprite_child_body_pieces,the sprite child's record: number of pieces of the body
+7EE484,u8,1,sprite_child_held_pieces,the sprite child's record: number of pieces of the held picture
+7EE485,u8,1,sprite_child_charges_alone,"the sprite child's record: not zero while the hero, led by nobody, is to charge the weapon"
+7EE486,u16,1,sprite_child_held_tile,the sprite child's record: first tile and attributes of the held picture
+7EE48A,u16,1,sprite_child_body_tile,the sprite child's record: first tile and attributes of the body
+7EE48D,u8,1,sprite_child_held_last_block,the sprite child's record: not 0 asks the vertical blank to send pieces 9 and 10 of the held picture by themselves
+7EE48E,u8,1,sprite_child_priority,"the sprite child's record: 0 as in the tile word, else changes the priority bits"
+7EE490,u8,48,sprite_child_body_list_made,"the sprite child's record: the body's pieces: x, y, tile, attributes"
+7EE4F8,u16,1,sprite_child_colours_at,the sprite child's record: where in sprite_palettes the 15 colours of the hero lie
+7EE4FA,u16,1,sprite_child_few_colours_at,the sprite child's record: where in sprite_palettes the five colours of the weapon or effect lie
+7EE584,u16,1,sprite_child_hit_points_most,the sprite child's record: the most hit points
+7EE600,u8,1,first_enemy_state,"first record behind the heroes, an enemy or a person: 0 not in use, bit 7 out of play"
+7EE601,u8,1,first_enemy_effect_done,"first record behind the heroes, an enemy or a person: 1 a number is over, 2 a spell is over; also the start for reading the second byte of a pair of gaps"
+7EE66C,u16,1,first_enemy_held_tiles,"first record behind the heroes, an enemy or a person: where in work RAM the list of tiles to send for the held picture goes"
+7EE66E,u16,1,first_enemy_body_tiles,"first record behind the heroes, an enemy or a person: where in work RAM the list of tiles to send for the body goes"
+7EE682,u8,1,first_enemy_body_tile_bank,"first record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EE683,u8,1,first_enemy_body_pieces,"first record behind the heroes, an enemy or a person: number of pieces of the body"
+7EE684,u8,1,first_enemy_held_pieces,"first record behind the heroes, an enemy or a person: number of pieces of the held picture"
+7EE686,u16,1,first_enemy_held_tile,"first record behind the heroes, an enemy or a person: first tile and attributes of the held picture"
+7EE68A,u16,1,first_enemy_body_tile,"first record behind the heroes, an enemy or a person: first tile and attributes of the body"
+7EE68D,u8,1,first_enemy_held_last_block,"first record behind the heroes, an enemy or a person: not 0 asks the vertical blank to send pieces 9 and 10 of the held picture by themselves"
+7EE6F8,u16,1,first_enemy_colours_at,"first record behind the heroes, an enemy or a person: where in sprite_palettes the 15 colours of the object lie"
+7EE6FA,u16,1,first_enemy_few_colours_at,"first record behind the heroes, an enemy or a person: where in sprite_palettes the five colours of its weapon or effect lie"
+7EE700,u8,192,flight_hero_pieces,"for the flight without the creature: four rounds of the three heroes' frames, 16 bytes each"
+7EE800,u8,1024,object_count_or_ground,"while a map is set up the first byte is the number of objects in its list; in a flight dots of 16 tiles of the ground that can take the place of flight_ground_shown; else the second record behind the heroes, whose first byte is its state"
+7EE802,u24,1,map_object_list,"address of the map's list of objects, 8 bytes each"
+7EE882,u8,1,second_enemy_body_tile_bank,"second record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EE883,u8,1,second_enemy_body_pieces,"second record behind the heroes, an enemy or a person: number of pieces of the body"
+7EE884,u8,1,second_enemy_held_pieces,"second record behind the heroes, an enemy or a person: number of pieces of the held picture"
+7EE88D,u8,1,second_enemy_held_last_block,"second record behind the heroes, an enemy or a person: not 0 asks the vertical blank to send pieces 9 and 10 of the held picture by themselves"
+7EEA00,u8,1,third_enemy_state,"third record behind the heroes, an enemy or a person: 0 not in use, bit 7 out of play"
+7EEA82,u8,1,third_enemy_body_tile_bank,"third record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EEA83,u8,1,third_enemy_body_pieces,"third record behind the heroes, an enemy or a person: number of pieces of the body"
+7EEA84,u8,1,third_enemy_held_pieces,"third record behind the heroes, an enemy or a person: number of pieces of the held picture"
+7EEA8D,u8,1,third_enemy_held_last_block,"third record behind the heroes, an enemy or a person: not 0 asks the vertical blank to send pieces 9 and 10 of the held picture by themselves"
+7EEC00,u8,1024,flight_ground_shown,dots of the 16 tiles of the ground that are shown
+7EEC82,u8,1,fourth_enemy_body_tile_bank,"fourth record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EEC83,u8,1,fourth_enemy_body_pieces,"fourth record behind the heroes, an enemy or a person: number of pieces of the body"
+7EEE82,u8,1,fifth_enemy_body_tile_bank,"fifth record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EEE83,u8,1,fifth_enemy_body_pieces,"fifth record behind the heroes, an enemy or a person: number of pieces of the body"
+7EEF00,u8,1,band_window_table,line table of the window's edges for the band across the screen
+7EEF20,u16,3,band_mode_table,line table of the background mode for the band across the screen
+7EEF80,u8,128,band_window_edges,left and right edge of the window for each line of the band
+7EF000,u8,4096,flight_moving_pictures,dots of the 64 tiles of the ground that move
+7EF018,u8,1,light_ring_table,"line table of the round of light, with pointers to light_ring_edges"
+7EF020,u8,448,light_ring_edges,"left and right edge of the round of light for each line, as shown"
+7EF082,u8,1,sixth_enemy_body_tile_bank,"sixth record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EF083,u8,1,sixth_enemy_body_pieces,"sixth record behind the heroes, an enemy or a person: number of pieces of the body"
+7EF220,u8,512,light_ring_next_edges,the same as they are worked out for the next frame
+7EF282,u8,1,seventh_enemy_body_tile_bank,"seventh record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EF283,u8,1,seventh_enemy_body_pieces,"seventh record behind the heroes, an enemy or a person: number of pieces of the body"
+7EF482,u8,1,eighth_enemy_body_tile_bank,"eighth record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EF483,u8,1,eighth_enemy_body_pieces,"eighth record behind the heroes, an enemy or a person: number of pieces of the body"
+7EF500,u8,224,light_ring_widths,half the width of the round of light for each line from its middle
+7EF640,u8,1,spark_distance,"spark record, 8 bytes each: how far it flies"
+7EF641,u8,1,spark_time,spark record: how far it is on its way
+7EF642,u8,1,spark_speed,spark record: added to its time each frame
+7EF643,u8,1,spark_direction,spark record: its direction in 256 parts of a circle
+7EF645,u8,1,spark_picture_time,spark record: time of its picture
+7EF646,u16,1,spark_tile,spark record: tile and look of its sprite
+7EF682,u8,1,ninth_enemy_body_tile_bank,"ninth record behind the heroes, an enemy or a person: bank of the tiles of the body"
+7EF683,u8,1,ninth_enemy_body_pieces,"ninth record behind the heroes, an enemy or a person: number of pieces of the body"
+7EF700,u8,256,circle_table,"half the width of a circle at each height, 255 for the whole"
+7F0000,u8,16384,map_fields,"128 rows of 128 tile numbers: the first layer of a map, or the piece of the world under a flight; the globe's picture; the flat map makes four tiles at a time here"
+7F4000,u8,16384,map_second_fields,"the fields of the map's second layer: number of the tile, 128 to a row"
+7F5000,u16,64,globe_row_lists,globe: where each row's list of longitudes starts in bank 7F
+7F5080,u16,64,globe_row_sizes,globe: half the width of each row in dots
+7F8000,u8,1,map_picture_order,"record of a turning picture, 8 bytes each: bits 6 and 7 how its frames follow each other, bits 0 to 5 its number"
+7F8001,u8,1,map_picture_step,"in the record: step in the order of the frames, or turns left to rest"
+7F8002,u16,1,map_picture_frames,in the record: address of its four frames in bank $DC; the top bit says that the record is in use
+7F8004,u16,1,map_picture_vram,in the record: its place in video memory
+7F8006,u16,1,map_picture_at,in the record: offset of the frame shown
+7F8008,u8,56,map_pictures_after_first,"the records of the second to the eighth turning picture, 8 bytes each, as the first one's at map_picture_order"
+7F8200,u8,1,moving_tile_send,"record of a moving tile, 16 bytes each: 1 when a new frame is to be sent"
+7F8201,u8,1,moving_tile_kind,"in the record: how the tile moves, 0 to 15"
+7F8202,u16,1,moving_tile_frames,in the record: where its frames lie in bank $7F
+7F8204,u16,1,moving_tile_at,"in the record: offset of the frame, or of the row, that is shown"
+7F8206,u16,1,moving_tile_vram,in the record: the tile's place in video memory
+7F8208,u8,1,moving_tile_timer,in the record: frames until the next step
+7F8209,u8,1,moving_tile_pace,in the record: what the timer starts from
+7F820A,u16,1,moving_tile_source,in the record: the whole frame to send
+7F820C,u16,1,moving_tile_target,in the record: where in video memory it goes
+7F8300,u16,1,moving_row_target_1,"second record, 16 bytes each: where in video memory the row's first word goes"
+7F8302,u16,1,moving_row_word_1,"second record: the row's first word, bit planes 1 and 2"
+7F8304,u16,1,moving_row_target_2,second record: where the second word goes
+7F8306,u16,1,moving_row_word_2,"second record: the second word, bit planes 3 and 4"
+7F8308,u16,1,moving_row_target_3,"second record: where the third word goes, in the second tile of a pair"
+7F830A,u16,1,moving_row_word_3,second record: the third word
+7F830C,u16,1,moving_row_target_4,second record: where the fourth word goes
+7F830E,u16,1,moving_row_word_4,second record: the fourth word
+7FB800,u8,1024,map_tile_grounds,"four bytes of ground for each tile of the first layer; the first has the height in bits 4 and 5, bit 15 of the first word says that the tile can change by itself"
+7FBC00,u8,1024,map_second_tile_grounds,"four bytes of ground for each tile of the second layer, as in map_tile_grounds"
+7FC000,u16,1024,map_tile_pictures,"four tile words for each tile of the first layer: upper left, upper right, lower left, lower right"
+7FC800,u16,1024,map_second_tile_pictures,"four tile words for each tile of the second layer, in the same order"
+7FD000,u16,34,map_row_upper,upper line of tiles of the first layer's new row
+7FD044,u16,34,map_row_lower,its lower line
+7FD100,u16,34,map_second_row_upper,upper line of tiles of the second layer's new row
+7FD144,u16,34,map_second_row_lower,its lower line
+7FD200,u16,32,map_column_left,left column of tiles of the first layer's new column
+7FD240,u16,32,map_column_right,its right column
+7FD280,u16,32,map_second_column_left,left column of tiles of the second layer's new column
+7FD2C0,u16,32,map_second_column_right,its right column
+7FD800,u8,256,field_red,flat map: red of each kind of field
+7FD900,u8,256,field_green,flat map: green of each kind of field
+7FDA00,u8,256,field_blue,"flat map: blue of each kind of field, two bits lower than in the colour"
+7FE000,u8,7680,world_rows,"flat map: 16 rows of the world, 512 fields each; the last one is also world_row"
+7FFE00,u8,512,world_row,globe: one row of the world
+7FFF00,u8,256,map_work_area,"room for work in between: the list of a map piece's small parts, 4 bytes each, with their places from byte 32 on; nine tiles made of one shape, each a dot further right; the next column of the logo"
+7FFF20,u32,56,map_piece_part_places,"where in the piece they go: number and $80, a byte not used, address in 7F"

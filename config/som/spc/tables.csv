@@ -1,0 +1,14 @@
+name,address,size,kind,what
+TransferModes,1418,16,words,the routine that takes each kind of transfer block
+TrackCommands,1428,92,words,the routine of each sequence command $D2 to $FF
+TrackCommandLengths,1484,46,bytes,how many bytes follow each sequence command
+ControlCommands,14B2,64,words,the routine of each command $80 to $8F and $F0 to $FF
+NoteFrequencies,14F2,26,bytes,DSP pitch of the twelve semitones and of the next octave's first
+EchoFilters,150C,32,bytes,four echo filters of eight taps
+NoteLengths,152C,15,bytes,the fifteen note lengths in ticks
+SystemSounds,153B,32,words,sequence of each system sound; 0 none
+SystemSound0,155B,15,bytes,sequence of system sound 0
+SystemSound1,156A,16,bytes,sequence of system sound 1
+SystemSound2,157A,18,bytes,sequence of system sound 2
+DspShadowRegisters,158C,6,registers,the DSP registers written every timer tick; the last first
+DspShadowSources,1592,6,direct,the direct page byte each is written from

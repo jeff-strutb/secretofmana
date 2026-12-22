@@ -1,0 +1,14 @@
+us,jp,targets,takes,gives,why
+C20BCB,C20BCD,handlers 78,AXY,X,"an actor starts another routine: JMP ($020C)"
+C20F8E,C20F63,handlers 8E,AXY,c,"the state routine of an actor, $8E: JMP ($0276)"
+C21222,C211F7,handlers 90,AXY,,"the second routine of an actor, $90: JMP ($0276)"
+C22461,C2243E,handlers script,AXY,,"script commands: JMP ($0233)"
+C234F9,C234D6,handlers 4C,AXYc,c,"the attack routine of an actor: JMP ($020C)"
+C235C8,C235A5,handlers B4,AXY,,"the routine at $B4 of an actor: JMP ($020C)"
+C23613,C235F0,handlers B6,AXY,A,"the routine at $B6 of an actor: JMP ($020C)"
+C2361E,C235FB,handlers B8,AXY,Ac,"the routine at $B8 of an actor: JMP ($020C)"
+C23629,C23606,handlers BA,AXY,A,"the routine at $BA of an actor: JMP ($020C)"
+C236B5,C23692,handlers 48 4A BA,AXY,c:4A A:BA,"movement commands: JMP ($0230)"
+C2391F,C238FC,handlers spell,AXY,,"spell commands: JMP ($0233)"
+C13B9F,C13B9F,at C12805 C12C10 C12BED C12EE7 C1480B C1481A C12C01 C13711,,,the update routine of an object part at $0004: pushed and gone to with RTS
+C13AF4,C13AF4,at C1280A C12BF2 C12BFC C12C0B C12EE2 C1345A C14806 C14815,,,the routine of an object part at $0006: pushed and gone to with RTS

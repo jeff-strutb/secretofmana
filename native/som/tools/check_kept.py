@@ -23,6 +23,7 @@ NOT_KEPT = [
     ('audio/driver/', None, 'the sound driver: on the audio thread, and the game sends it nothing in a step ahead'),
     ('pause/', None, "the pause menu: the real update's alone, or drawing"),
     ('input/bindings.c', None, "the real update's alone"),
+    ('input/touch_draw.c', None, 'drawing'),
     ('system/settings.c', None, "the real update's alone"),
     ('data/data.c', None, 'read once'),
     ('system/main.c', {'update.begun'}, "the real update's alone"),

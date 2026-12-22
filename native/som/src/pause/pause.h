@@ -5,6 +5,7 @@
 #ifndef SOM_PAUSE_H
 #define SOM_PAUSE_H
 
+#include "input/touch.h"
 #include "system/types.h"
 
 struct nshvc_input;
@@ -22,6 +23,6 @@ bool pause_is_open(void);
 void pause_draw(void);
 
 /* What lies over the picture: the engine's numbers, the higher ones on top. */
-enum { OVERLAY_NOTICE, OVERLAY_MENU };
+enum { OVERLAY_TOUCH, OVERLAY_NOTICE = OVERLAY_TOUCH + TOUCH_PIECES, OVERLAY_MENU };
 
 #endif

@@ -9,6 +9,7 @@
 #include "engine/map_view.h"
 #include "engine/vertical_blank.h"
 #include "input/controls.h"
+#include "input/touch.h"
 #include "menu/text_start.h"
 #include "nshvc/nshvc.h"
 #include "pause/pause.h"
@@ -186,6 +187,7 @@ static void draw(float between)
 {
     (void)between;
     video_draw();
+    touch_draw(pause_is_open());
     pause_draw();
 }
 

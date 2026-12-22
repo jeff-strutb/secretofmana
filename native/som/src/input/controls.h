@@ -1,4 +1,4 @@
-/* controls.h: the three players' controls, from keyboard and controllers, as the game's twelve buttons. */
+/* controls.h: the three players' controls, from keyboard, controllers and the touch screen, as the game's twelve buttons. */
 #ifndef SOM_CONTROLS_H
 #define SOM_CONTROLS_H
 

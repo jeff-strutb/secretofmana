@@ -1,8 +1,9 @@
-/* controls.c: keyboard and controllers as the pads of three players. The first has the keyboard and a controller, the other two a
-   controller each. */
+/* controls.c: keyboard, controllers and the touch screen as the pads of three players. The first has the keyboard, the touch screen and a
+   controller, the other two a controller each. */
 #include "input/controls.h"
 
 #include "input/bindings.h"
+#include "input/touch.h"
 #include "nshvc/nshvc.h"
 
 enum { CONTROLLERS = 8, KEY_SHIFT = 0x10, KEY_RIGHT_SHIFT = 0xA1 };
@@ -173,6 +174,8 @@ static void note_device(const nshvc_input *in, u16 on_controller_before)
 
     for (int i = 0; i < COUNT(in->keys_pressed); i++)
         keys |= in->keys_pressed[i];
+    if (keys != 0 || controls_on_controller(0) & (u16)~on_controller_before)
+        touch_put_away();
     if (keys != 0 || seats[0].controller < 0)
         last_by_keyboard = true;
     else if (controls_on_controller(0) & (u16)~on_controller_before)
@@ -184,9 +187,10 @@ void controls_read(const nshvc_input *in)
     u16 on_controller_before = controls_on_controller(0);
 
     seat_controllers(in);
+    touch_read(in);
     for (int player = 0; player < PLAYERS; player++) {
         Seat *seat = &seats[player];
-        u16 now = player == 0 ? keyboard_buttons(in) : 0;
+        u16 now = player == 0 ? keyboard_buttons(in) | touch_held() : 0;
 
         if (seat->controller >= 0) {
             read_controller(in, seat);
@@ -209,7 +213,7 @@ u16 controls_held(int player) { return held[player]; }
 
 bool controls_direction_returns(int player) { return returns[player]; }
 
-/* The first player always has the keyboard. */
+/* The first player always has the keyboard or the touch screen. */
 bool controls_connected(int player) { return player == 0 || seats[player].controller >= 0; }
 
 int controls_controller(int player) { return seats[player].controller; }

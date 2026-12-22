@@ -3,7 +3,7 @@
  *
  * Its own controls are fixed and never go through the bindings, so nothing bound can lock a player out: the arrows, the cross or the
  * stick move, Return or the lower button chooses, Escape, Backspace, the right button or the menu button go back, on any controller;
- * a click chooses what it is on.
+ * a click or a finger chooses what it is on.
  */
 #include "pause/pause.h"
 
@@ -51,7 +51,8 @@ typedef struct Presses {
     bool choose, back, escape;
     int menu_by;                /* the player whose menu button it was, or NOTHING */
     u16 on_controller[PLAYERS];         /* the buttons themselves, without the stick */
-    bool click;
+    bool click;                 /* the mouse's button, or a finger that landed */
+    float click_x, click_y;
 } Presses;
 
 static bool key_pressed(const nshvc_input *in, int key) { return NSHVC_KEY_PRESSED(in, key); }
@@ -107,10 +108,17 @@ static Presses read_presses(const nshvc_input *in)
     Presses now = {
         .direction = direction_wanted(directions_down(in)), .choose = key_pressed(in, KEY_RETURN),
         .back = key_pressed(in, KEY_BACKSPACE), .escape = key_pressed(in, KEY_ESCAPE), .menu_by = NOTHING,
-        .click = pointer && !pointer_before && in->pointer.inside
+        .click = pointer && !pointer_before && in->pointer.inside, .click_x = in->pointer.x, .click_y = in->pointer.y
     };
+    float x, y;
 
     pointer_before = pointer;
+    if (touch_landed(&x, &y)) {
+        now.click = true;
+        now.click_x = x;
+        now.click_y = y;
+        now.escape |= touch_on_pause() && !menu.open;           /* open, the menu stands over the button */
+    }
     for (int player = 0; player < PLAYERS; player++) {
         u16 pressed = controls_pressed_on_controller(player);
 
@@ -175,6 +183,12 @@ static bool chosen_twice(int item)
     return false;
 }
 
+/* The player whose controls are shown has nothing to press: the buttons on the glass stay as they are. */
+static bool plays_by_touch_alone(void)
+{
+    return menu.player == 0 && touch_shown() && controls_controller(0) < 0 && !nshvc_display_info().keyboard;
+}
+
 static PauseSays choose(int item)
 {
     if (item != menu.asked_again)
@@ -204,7 +218,8 @@ static PauseSays choose(int item)
         menu.player = item - ITEM_PLAYER_1;
         break;
     default:
-        menu.awaiting = item;
+        if (!plays_by_touch_alone())
+            menu.awaiting = item;
         break;
     }
     return PAUSE_GAME_HELD;
@@ -231,11 +246,11 @@ static void await_binding(const nshvc_input *in, const Presses *now)
         settings_save();
 }
 
-static int item_under_pointer(const nshvc_input *in)
+static int item_clicked(const Presses *now)
 {
     int x, y;
 
-    place_on_screen(in->pointer.x, in->pointer.y, &x, &y);
+    place_on_screen(now->click_x, now->click_y, &x, &y);
     return item_at(x, y, items_there());
 }
 
@@ -246,7 +261,7 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
     if (menu.opening < PANEL_OPEN)
         menu.opening++;
     if (now->click) {
-        int item = item_under_pointer(in);
+        int item = item_clicked(now);
 
         menu.awaiting = NOTHING;
         return item == NOTHING ? PAUSE_GAME_HELD : choose(item);
@@ -322,6 +337,20 @@ static void say_prompt(char lines[PROMPT_LINES][sizeof ((PanelLook *)0)->prompt[
     }
 }
 
+/* As it is printed on the console's pad, and on the glass. */
+static const char *button_on_pad(u16 button)
+{
+    static const struct { u16 button; const char *name; } names[BUTTONS] = {
+        { BUTTON_UP, "↑" }, { BUTTON_DOWN, "↓" }, { BUTTON_LEFT, "←" }, { BUTTON_RIGHT, "→" }, { BUTTON_A, "A" }, { BUTTON_B, "B" },
+        { BUTTON_X, "X" }, { BUTTON_Y, "Y" }, { BUTTON_L, "L" }, { BUTTON_R, "R" }, { BUTTON_SELECT, "SELECT" }, { BUTTON_START, "START" }
+    };
+    int i = 0;
+
+    while (names[i].button != button)
+        i++;
+    return names[i].name;
+}
+
 static void look_now(PanelLook *look)
 {
     memset(look, 0, sizeof *look);              /* all of it, as it is compared byte for byte */
@@ -333,7 +362,9 @@ static void look_now(PanelLook *look)
     look->full_screen = full_screen_on();
     look->opening = menu.opening;
     for (int item = 0; item < BUTTONS; item++) {
-        if (menu.player == 0 && controls_last_by_keyboard())
+        if (menu.player == 0 && touch_shown())
+            strcpy(look->bound_to[item], button_on_pad(bound_button(item)));
+        else if (menu.player == 0 && controls_last_by_keyboard())
             binding_name_key(bound_button(item), look->bound_to[item], sizeof look->bound_to[item]);
         else
             binding_name_on_controller(menu.player, bound_button(item), look->bound_to[item], sizeof look->bound_to[item]);

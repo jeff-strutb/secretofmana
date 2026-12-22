@@ -1,5 +1,5 @@
 /*
- * title_data.h: the opening's own tables, as the converter makes them (tools/formats/title_2.py) from the packed data of
+ * title_data.h: the opening's own tables, as the converter makes them (tools/convert/title.c) from the packed data of
  * the title program. Texts, tiles and the packed picture are sets of their own (data/sets.inc, TITLE_).
  */
 #ifndef SOM_TITLE_DATA_H

@@ -79,7 +79,7 @@ routine of your files: `id,name,outcome,where,note` with `id` as `C0:C0A8` and o
 - `Actor *` for a hero, enemy, person or thing; `NULL` for "none". `actor_number(a)`.
 - A place in a script or text is `const u8 *` into a data set. The data keeps no original address: links are offsets
   into a named set (`data_at(SET_ENEMY_SCRIPTS, link)`), read `data.h`. Whoever owns a format (its reader is in
-  your files) adds the set to `src/data/sets.inc` and writes its walker: `tools/formats/<part>.py`, which knows where the set
+  your files) adds the set to `src/data/sets.inc` and writes its walker: `tools/convert/<part>.c`, which knows where the set
   lies in each version's ROM and rewrites every link, routine number and screen place in it to the native form. Table
   fields that hold links get a typed form in `tables.h` the same way. The addresses live in `tools/` alone.
 - A routine kept in a record or named by the data is a function pointer. The data holds a routine's number;
@@ -128,7 +128,7 @@ What holds across all parts of the code.
 - The save file's four words that seed the title's random numbers come from a function of `src/save/save.h`. L+R+Start+Select restarts the game in
   `src/system/main.c`; a part of the title starts after `flow_restart()`.
 - The title program's tables lie in a block the cartridge holds packed; `tools/tables.csv` names such a table by `block+offset`, and the
-  converter unpacks the block (form: `tools/formats/README.md`).
+  converter unpacks the block (form: `tools/convert/README.md`).
 - Reading the ROM's bytes with a small read-only script, to learn a format or which commands the data uses, is
   enough for that; nothing of the game has to run.
 

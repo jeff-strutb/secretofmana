@@ -1,5 +1,5 @@
 /* The values of a boss that the data can set by a number (boss_fields.h): BOSS_FIELD(NAME). Where each lies in the original's
-   record only tools/formats/ knows. A 16.16 number gets its dots; the part of a dot stays. */
+   record only tools/convert/ knows. A 16.16 number gets its dots; the part of a dot stays. */
 BOSS_FIELD(IN_PLAY)                /* state */
 BOSS_FIELD(PLACE_X)                /* the dots of boss.place_x */
 BOSS_FIELD(PLACE_Y)                /* the dots of boss.place_y */

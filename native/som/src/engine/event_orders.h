@@ -54,7 +54,7 @@ EventGoes EventOrderIfPlayers(const u8 *order);
 EventGoes EventOrderIfValue(const u8 *order);
 EventGoes EventOrderNothing(const u8 *order);
 
-/* The values of an actor that orders $39 and $49 to $4E speak of. tools/formats/object_life.py writes these numbers where the
+/* The values of an actor that orders $39 and $49 to $4E speak of. tools/convert/object_life.c writes these numbers where the
    original had places in the record, and lets no other pass. */
 typedef enum EventValue {
     VALUE_KIND, VALUE_LEVEL, VALUE_HIT_POINTS_LOW, VALUE_HIT_POINTS_HIGH, VALUE_CONDITION_LOW, VALUE_CONDITION_HIGH, VALUE_CHARGE,

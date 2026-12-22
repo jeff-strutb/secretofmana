@@ -116,7 +116,7 @@ C1:275A,SpriteSpareRandom1,dead,,"nothing calls it, in the C nor in the asm"
 C1:276F,SpriteSpareHighestBit2,dead,,"nothing calls it, in the C nor in the asm"
 C1:279F,SpriteSpareRandom2,dead,,"nothing calls it, in the C nor in the asm"
 C1:27B4,SpriteSpareHighestBit3,dead,,"nothing calls it, in the C nor in the asm"
-C1:4C30,BootUnpack,engine,tools/convert.py,unpack(): the converter unpacks; the game never sees packed data
+C1:4C30,BootUnpack,engine,tools/convert/convert.c,unpack(): the converter unpacks; the game never sees packed data
 C1:4CE5,BootTitleFirst,converted,src/sprite/unpacker.c,
 C1:4CFA,BootTitleSecond,converted,src/sprite/unpacker.c,
-C1:4D0F,BootTitleUnpack,engine,tools/convert.py,the title is code of its own; its data are unpacked by the converter
+C1:4D0F,BootTitleUnpack,engine,tools/convert/convert.c,the title is code of its own; its data are unpacked by the converter

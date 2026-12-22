@@ -26,11 +26,11 @@ C0:984D,FlightMapSendColumn,engine,src/engine/flight_map.c,video_map_tiles in fe
 C0:9881,FlightMapSendRow,engine,src/engine/flight_map.c,video_map_tiles in fetch_row
 C0:98E4,FlightMapFetchRow,converted,src/engine/flight_map.c,fetch_row
 C0:993C,FlightMapFetchColumn,converted,src/engine/flight_map.c,fetch_column
-C0:9985,MapWorldCopyUnpacker,engine,src/engine/flight_map.c,the converter unpacks the rows (tools/formats/world.py)
+C0:9985,MapWorldCopyUnpacker,engine,src/engine/flight_map.c,the converter unpacks the rows (tools/convert/world.c)
 C0:9996,FlightMapFillPicture,converted,src/engine/flight_map.c,
 C0:99F3,MapWorldUnpackRow,engine,src/engine/flight_map.c,WorldRow: the converter unpacks the rows
 C0:9A06,MapWorldUnpackRowTo,engine,src/engine/flight_map.c,WorldRow: the converter unpacks the rows
-C0:9A60,MapWorldUnpackFields,engine,src/engine/flight_map.c,the converter: unpack_row in tools/formats/world.py
+C0:9A60,MapWorldUnpackFields,engine,src/engine/flight_map.c,the converter: unpack_row in tools/convert/world.c
 C0:8266,FlightBeginShow,converted,src/engine/flight_shows.c,
 C0:8C78,FlightShowStep,converted,src/engine/flight_shows.c,
 C0:8DEE,FlightShowDrift,converted,src/engine/flight_shows.c,drift

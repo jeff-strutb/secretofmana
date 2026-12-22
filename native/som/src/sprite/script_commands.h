@@ -99,7 +99,7 @@ void ActorScriptWalkAhead(Actor *a);        /* a little the way it looks, for a 
 enum { WHOSE_SELF = 0x80, WHOSE_FIRST_TARGET = 0x81, WHOSE_SECOND_TARGET = 0x82, WHOSE_PARTY = 0xFF /* no actor's: the
                                    hero's fighting way */ };
 
-/* What the second byte means: all the values that the scripts of the two versions speak of. tools/formats/scripts_1.py
+/* What the second byte means: all the values that the scripts of the two versions speak of. tools/convert/scripts.c
    has the same list and lets no other pass. */
 typedef enum ScriptField {
     FIELD_KIND = 0x00,

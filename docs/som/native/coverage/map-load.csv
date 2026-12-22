@@ -10,7 +10,7 @@ C0:C59F,MapScrollFindEdges,converted,src/engine/map_edges.c,
 C0:C692,MapSendEdges,engine,video_map() in MapDrawRow and MapDrawColumn,rows and columns are drawn at once; nothing waits to be sent
 C1:F403,MapLoadTilesAndColours,converted,src/engine/map_load_tiles.c,
 C1:F413,MapLoadTileSet,converted,src/engine/map_load_tiles.c,
-C1:F456,MapLoadTileRun,converted,src/engine/map_load_tiles.c,the forms of the runs are read in tools/formats/map_load.py
+C1:F456,MapLoadTileRun,converted,src/engine/map_load_tiles.c,the forms of the runs are read in tools/convert/map_load.c
 C1:F5CE,MapLoadMovingTiles,converted,src/engine/map_load_tiles.c,
 C1:F62D,MapLoadTileColours,converted,src/engine/map_load_tiles.c,
 C1:F69B,MapLoadLineTiles,converted,src/engine/map_load_tiles.c,
@@ -34,7 +34,7 @@ C0:CAFF,MapPiecesRefreshFar,converted,src/engine/map_pieces.c,
 C0:CB27,MapPiecesRefresh,converted,src/engine/map_pieces.c,
 C0:CB90,MapPiecesLay,converted,src/engine/map_pieces.c,
 C0:CBC2,MapPartsClear,converted,src/engine/map_pieces.c,the lists are empty at the start of each MapPieceLay
-C0:CBD1,MapPieceTake,converted,src/engine/map_pieces.c,reading the entries is in tools/formats/map_load.py
+C0:CBD1,MapPieceTake,converted,src/engine/map_pieces.c,reading the entries is in tools/convert/map_load.c
 C0:CC72,MapPieceLay,converted,src/engine/map_pieces.c,
 C0:CD93,MapPieceUnpack,converted,src/engine/map_pieces.c,
 C0:D037,MapTilesOwn,converted,src/engine/map_pieces.c,

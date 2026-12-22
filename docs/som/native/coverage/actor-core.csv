@@ -116,7 +116,7 @@ C2:17E7,AnimationGoTo,merged,src/actor/animation_commands.c,into ActorAnimationC
 C2:17F0,AnimationSetNumber,merged,src/actor/animation_commands.c,into ActorAnimationCommand
 C2:1802,AnimationChange,converted,src/actor/animation_commands.c,
 C2:181A,AnimationSound,merged,src/actor/animation_commands.c,into ActorAnimationCommand
-C2:1827,AnimationSetBank,merged,tools/formats/actor_core.py,the link to each picture has its bank
+C2:1827,AnimationSetBank,merged,tools/convert/actor_core.c,the link to each picture has its bank
 C2:1834,AnimationRepeat,merged,src/actor/animation_commands.c,into ActorAnimationCommand
 C2:183A,AnimationHeroPose,converted,src/actor/animation_commands.c,
 C2:186C,AnimationPlaceHero,converted,src/actor/animation_commands.c,
@@ -158,13 +158,13 @@ C2:2C2F,ActorMatrixMultiplyWords,dead,,no caller in src/som
 C2:2476,EffectUnpackPieces,converted,src/actor/picture_unpack.c,
 C2:2482,EffectUnpackNextPiece,merged,src/actor/picture_unpack.c,into EffectUnpackPieces
 C2:249D,EffectUnpackPiece,merged,src/actor/picture_unpack.c,into EffectUnpackPieces
-C2:24C2,EffectUnpackEnd,merged,tools/formats/actor_core.py,only returns
+C2:24C2,EffectUnpackEnd,merged,tools/convert/actor_core.c,only returns
 C2:24C3,ActorUnpackToRam,merged,src/actor/picture_unpack.c,into ActorTilesLoad
-C2:24F1,ActorUnpackBytes,merged,tools/formats/actor_core.py,the converter unpacks the tiles
+C2:24F1,ActorUnpackBytes,merged,tools/convert/actor_core.c,the converter unpacks the tiles
 C2:2534,ActorUnpackToVram,merged,src/actor/picture_unpack.c,into ActorTilesLoad
-C2:255E,ActorUnpackVramBytes,merged,tools/formats/actor_core.py,the converter unpacks the tiles
+C2:255E,ActorUnpackVramBytes,merged,tools/convert/actor_core.c,the converter unpacks the tiles
 C2:25AD,ActorUnpackTurnPicture,merged,src/actor/picture_unpack.c,into ActorTilesLoad
-C2:25D7,ActorUnpackTurnBytes,merged,tools/formats/actor_core.py,the converter unpacks the tiles
+C2:25D7,ActorUnpackTurnBytes,merged,tools/convert/actor_core.c,the converter unpacks the tiles
 C2:2614,ActorUnpackTwiceToVram,merged,src/actor/picture_unpack.c,into ActorTilesLoad
 C2:2660,ActorUnpackTwiceTurnPicture,merged,src/actor/picture_unpack.c,into ActorTilesLoad
 C2:2A59,ActorCosine,converted,src/actor/sine.c,

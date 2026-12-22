@@ -57,7 +57,7 @@ typedef struct ArmourRecord {
     u8 unread;
 } ArmourRecord;
 
-/* The fighting rules' records, made from the original's packed ones by tools/formats/rules.py. */
+/* The fighting rules' records, made from the original's packed ones by tools/convert/rules.c. */
 /* A weapon, or whatever an enemy strikes with. */
 typedef struct WeaponRecord {
     u8 type;                           /* a hero's: which of the eight kinds; an enemy's: the shape of the thing it holds */

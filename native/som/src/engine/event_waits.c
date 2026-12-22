@@ -39,21 +39,26 @@ void EventTextOver(void)
     text_runs = false;
 }
 
+/* The presses of the player who leads the party; when nobody leads the hero, those of the first. */
+static u16 *awaited_presses(void)
+{
+    return &g.pads_pressed[g.led_hero->player != 0 ? g.led_hero->player - 1 : 0];
+}
+
 /*
  * @routine C1:F31C EventWaitButton
- * WHAT IT DOES: Whether the player who leads the party has pressed a button, any but Start and Select. The presses are taken.
- * When nobody leads the hero, the first player counts.
+ * WHAT IT DOES: Whether that player has pressed a button, any but Start and Select. EventWaitOver takes the presses.
  */
 static bool button_pressed(void)
 {
     enum { ANY = BUTTON_A | BUTTON_B | BUTTON_X | BUTTON_Y | BUTTON_L | BUTTON_R };
-    int player = g.led_hero->player != 0 ? g.led_hero->player - 1 : 0;
 
-    if (!(g.pads_pressed[player] & ANY)) {
-        return false;
-    }
-    g.pads_pressed[player] = 0;
-    return true;
+    return (*awaited_presses() & ANY) != 0;
+}
+
+bool EventButtonCame(void)
+{
+    return g.event_state == EVENT_WAITS_BUTTON && button_pressed();
 }
 
 /*
@@ -93,7 +98,11 @@ bool EventWaitOver(void)
     case EVENT_WAITS_FRAMES:
         return --wait_frames == 0;
     case EVENT_WAITS_BUTTON:
-        return button_pressed();
+        if (!button_pressed()) {
+            return false;
+        }
+        *awaited_presses() = 0;
+        return true;
     case EVENT_WAITS_ACTORS:
         return actors_are_done();
     case EVENT_WAITS_SCROLL:

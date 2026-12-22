@@ -30,6 +30,8 @@ static void RingStart(bool upper_palettes)
     ring.first_picked = false;
     ring.spells_open = false;
     ring.back_held = false;
+    ring.pad_before = 0xFFFF;           /* what is down already is no new press */
+    ring.pressed_early = 0;
     ring.refused = false;
     ring.swaps = false;
     ring.trading = false;
@@ -144,6 +146,7 @@ static RingResult RingRunMember(void)
                 return RING_WAITING;
             step_to(&step, LOOK);
             if (ring.motion == RING_AT_REST) {
+                RingTakeEarlyPress();
                 if (ring.menu == RING_MENU_CHARACTER || ring.menu == RING_MENU_SELL)
                     RingUpDown();
                 RingTurn();

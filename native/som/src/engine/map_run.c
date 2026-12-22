@@ -51,6 +51,8 @@ static void MapReleaseHold(void)
  * @routine C0:B0D3 MapRunShare
  * WHAT IT DOES: Does the part of the work that falls to this frame. WAITING while a great spell has its show or a ring menu is
  * open.
+ * HOW: The buttons for the menus are obeyed in every frame; the original does it in one of five, so that a menu came up to four
+ * frames late.
  */
 static Progress MapRunShare(void)
 {
@@ -75,7 +77,7 @@ static Progress MapRunShare(void)
             ObjectSortDrawOrder();
         step_to(&step, BUTTONS);
     }
-    if (g.frame_turn == 2 && PlayerObeyMenuButtons() == WAITING)
+    if (PlayerObeyMenuButtons() == WAITING)
         return WAITING;
     return step_end(&step);
 }
@@ -244,7 +246,8 @@ typedef enum FrameResult { FRAME_WAITS, FRAME_OVER, MAP_OVER } FrameResult;
 /*
  * @routine C0:B08C MapRunFrame
  * WHAT IT DOES: One pass of the main loop: events, fades, scrolling, the pads, everybody's moves, the way out of the map, the
- * tiles that move and the drawing. A running event has its turn in one pass of five.
+ * tiles that move and the drawing. A running event has its turn in one pass of five, and at once when the button it waits for
+ * is pressed; the original lets that wait for the turn too.
  */
 static FrameResult MapRunFrame(void)
 {
@@ -253,7 +256,7 @@ static FrameResult MapRunFrame(void)
 
     if (step_at(&step) == BEGIN) {
         EventTextStep();
-        step_to(&step, g.event_state != EVENT_NONE && g.frame_turn == EVENT_TURN ? EVENT : LOGO);
+        step_to(&step, g.event_state != EVENT_NONE && (g.frame_turn == EVENT_TURN || EventButtonCame()) ? EVENT : LOGO);
         if (step_at(&step) == LOGO)
             SpriteBeginFrame();
     }

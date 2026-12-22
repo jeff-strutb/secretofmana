@@ -6,7 +6,11 @@
 
 #include "system/types.h"
 
-void MenuButtons(void);                 /* does what each held button of g.menu_pad is for, then keeps the pads */
+typedef enum MenuLook {
+    MENU_ALL_BUTTONS,           /* the look at which what is held repeats */
+    MENU_NEW_DIRECTIONS         /* a look between two of those, for a new press: a direction held since before does not repeat */
+} MenuLook;
+void MenuButtons(MenuLook look);        /* does what each held button of g.menu_pad is for, then keeps the pads */
 bool MenuPadSameAsBefore(void);         /* B, Y, Select, Start and the directions are as at the last look */
 void MenuPlainLeave(void);              /* on a fresh press: leaves the screen */
 

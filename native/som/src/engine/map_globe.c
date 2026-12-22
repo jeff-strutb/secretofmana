@@ -160,11 +160,10 @@ void GlobeSetUp(void)
  * @routine C0:A7D8 MapGlobeSteer
  * WHAT IT DOES: Reads the pad for the globe: R asks for the flat map, B leaves, left and right turn, up and down travel
  * along the heading.
+ * HOW: The two buttons count in every frame; the original reads the pad only when the picture of the last step is ready.
  */
-static WorldMapEnd steer(void)
+static WorldMapEnd look_at_buttons(void)
 {
-    enum { SLOWNESS = 11 };
-
     FlightReadPads();
     if (flow_leaving())
         return WORLD_MAP_GOES_ON;
@@ -176,6 +175,12 @@ static WorldMapEnd steer(void)
         g.pads_pressed[0] &= (u16)~BUTTON_B;
         return WORLD_MAP_LEFT;
     }
+    return WORLD_MAP_GOES_ON;
+}
+
+static void steer(void)
+{
+    enum { SLOWNESS = 11 };
 
     if (g.pads_held[0] & (BUTTON_LEFT | BUTTON_RIGHT)) {
         FlightTurnByPad();
@@ -188,7 +193,6 @@ static WorldMapEnd steer(void)
         globe.y = (u16)(globe.y + way * step.y);
         globe.wait = GLOBE_STEP_FRAMES;
     }
-    return WORLD_MAP_GOES_ON;
 }
 
 /*
@@ -202,11 +206,12 @@ WorldMapEnd GlobeFrame(void)
 {
     enum { FADE_FRAMES = 63, FRAMES_A_STEP = 4 };
 
-    if (globe.fade == 0 && globe.wait == 0) {
-        WorldMapEnd end = steer();
-        if (end != WORLD_MAP_GOES_ON || flow_leaving())
-            return end;
-    }
+    WorldMapEnd end = look_at_buttons();
+
+    if (end != WORLD_MAP_GOES_ON || flow_leaving())
+        return end;
+    if (globe.fade == 0 && globe.wait == 0)
+        steer();
 
     /* this frame is counted when it ends (system/frame.h) */
     MapWorldFrameMiddle((u16)(g.frame_counter + 1));

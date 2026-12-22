@@ -21,6 +21,7 @@ typedef enum EventTurn {
     EVENT_LEFT_MAP              /* flow_leave_for() was called: the map is over */
 } EventTurn;
 EventTurn EventRun(void);
+bool EventButtonCame(void);             /* the running event waits for a button, and it has been pressed */
 
 /* The text of the running event, or without an event the messages of the fight; in every frame. */
 void EventTextStep(void);

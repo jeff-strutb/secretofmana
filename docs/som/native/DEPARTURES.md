@@ -11,6 +11,29 @@ been compared with the original is in [PLAN.md](PLAN.md), "State of the testing"
   and the drawing of the flat map (about 570 frames). The globe's picture comes whole, where the original shows it in thirds.
 - The title's scene changes are not interrupted in the middle of a frame.
 
+## Buttons in the menus
+
+The original looks at the pads seldom in its menus, which on a keyboard and a display of today is felt as lag. The paces are kept, how long a ring
+turns and how fast a held button repeats; what changes is how soon a press is obeyed:
+
+- The full screen menus obey a new press in the frame it comes in and show it in the same one. The original looks at the pads in every fourth
+  frame, shows the change a frame later, and misses a press that comes and goes in between.
+- On a map the buttons for the rings, for changing heroes and for joining are obeyed in every frame, not in one of five.
+- A press while a ring turns, opens or changes is obeyed when it stands still. The original loses it unless it is still held then. One is kept,
+  the last.
+- A key or a controller's button that is down for less than an update counts as pressed, and so does one that is let go and pressed
+  again within an update.
+- Of two opposite directions the one pressed last counts, also while the first is still down. The console's pad could not give both.
+- In a full screen menu a direction can be tapped again while another button is still down. A new press of another button does not
+  make a held direction repeat early.
+- An event that waits for a button goes on in the frame after the press, not at its next turn, which is one frame in five.
+- On the globe and the flat map the buttons that leave or change over count at any time, also while the picture is still being made.
+
+## The bridge of the opening
+
+On map 256 the original moves the second layer two dots to the left and one up against the first. Both hold the same rock and are mixed half and
+half, so on a sharp display every stone is seen twice. Here the two are in step. It is the only map with such a shift.
+
 ## Limits of the console
 
 - The menus are 512 dots wide. The console got there by weaving two half-wide pictures; here their letters, frames and background are tiles

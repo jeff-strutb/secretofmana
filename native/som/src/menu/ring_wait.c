@@ -2,6 +2,7 @@
 #include "menu/ring_wait.h"
 
 #include "engine/pads.h"
+#include "input/controls.h"
 #include "menu/ring_open.h"
 
 /*
@@ -133,9 +134,27 @@ void RingFrame(void)
 /*
  * @routine C0:6961 RingReadPad
  * WHAT IT DOES: Reads the pads and keeps the one that guides the menu.
+ * HOW: A press while the ring moves is noted for when it stands still; the original loses it unless it is held until then.
  */
 void RingReadPad(void)
 {
+    u16 pressed;
+
     ScreenReadPads();
     ring.pad = g.pads_held[ring.player];
+    pressed = ring.pad & (u16)~ring.pad_before;
+    ring.pad_before = ring.pad;
+    if (pressed != 0 && (ring.motion != RING_AT_REST || ring.turn != 0))
+        ring.pressed_early = pressed;
+}
+
+/* The ring stands still: a press that came too early counts now, as one of this frame. */
+void RingTakeEarlyPress(void)
+{
+    if (ring.turn != 0 || ring.pressed_early == 0)
+        return;
+    if (ring.pressed_early & BUTTON_Y)
+        ring.back_held = false;         /* it was let go since the menu opened, or this were no new press */
+    ring.pad |= ring.pressed_early;
+    ring.pressed_early = 0;
 }

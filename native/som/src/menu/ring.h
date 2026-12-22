@@ -76,6 +76,8 @@ typedef struct Ring {
     /* whose it is */
     int player;                         /* who guides the menu */
     u16 pad;                            /* his buttons in this frame, BUTTON_ bits */
+    u16 pad_before;                     /* and in the frame before */
+    u16 pressed_early;                  /* the last press while the ring moved, obeyed when it stands still */
     int hero;                           /* whose ring is shown, BOY to SPRITE_CHILD */
     int opener;                         /* the hero of the player who opened the menu */
     int other_hero;                     /* the last one shown who was not the opener */

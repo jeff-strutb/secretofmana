@@ -9,6 +9,7 @@
    either of these ask flow_leaving(), and return WAITING if it says so. */
 void RingFrame(void);
 void RingReadPad(void);
+void RingTakeEarlyPress(void);          /* before the buttons are looked at, with the ring at rest */
 
 /* How a routine of a ring menu waits for the next frame: the sprites of this one are to be shown. A WAITING that comes
    from a routine below is only handed up. */

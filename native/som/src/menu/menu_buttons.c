@@ -484,12 +484,18 @@ static void MenuNoButton(void)
  * WHAT IT DOES: Goes through the twelve buttons of the pad and does what each held one is for on this screen, then keeps
  * the pads to compare with next time.
  */
-void MenuButtons(void)
+void MenuButtons(MenuLook look)
 {
+    enum { DIRECTIONS = BUTTON_LEFT | BUTTON_RIGHT | BUTTON_UP | BUTTON_DOWN };
+    u16 before = g.menu_pads_held_before[g.menu_pad];
+    u16 at_work = look == MENU_ALL_BUTTONS ? held() : held() & (u16)~(before & DIRECTIONS);
+
+    if (at_work & (u16)~before & DIRECTIONS)
+        g.menu_pad_wait = 0;            /* a new direction repeats from here on */
     for (int i = 0; i < COUNT(button_rows); i++) {
         ButtonWork work = button_rows[i].work[g.menu_screen];
 
-        if (held() & button_rows[i].button && work != NULL)
+        if (at_work & button_rows[i].button && work != NULL)
             work();
     }
     if (held() == 0)

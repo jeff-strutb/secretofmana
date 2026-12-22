@@ -181,12 +181,11 @@ static void draw_on(void)
  * @routine C0:AC95 MapFlatSteer
  * WHAT IT DOES: Reads the pad for the flat map: L asks for the globe, B leaves, the directions move the marker.
  * HOW: The marker goes 4 fields a frame and round the world's edge. Going up past row $80, or down over the edge to row 0,
- * the upper piece is brought back; going down to row $180, or up over the edge, the lower one.
+ * the upper piece is brought back; going down to row $180, or up over the edge, the lower one. The two buttons count in every
+ * frame; the original reads the pad only once the whole map is drawn.
  */
-static WorldMapEnd steer(void)
+static WorldMapEnd look_at_buttons(void)
 {
-    enum { STEP = 4, PLACES = 0x1FC, TO_UPPER = 0x80, TO_LOWER = 0x180 };
-
     FlightReadPads();
     if (flow_leaving())
         return WORLD_MAP_GOES_ON;
@@ -198,8 +197,14 @@ static WorldMapEnd steer(void)
         g.pads_pressed[0] &= (u16)~BUTTON_B;
         return WORLD_MAP_LEFT;
     }
+    return WORLD_MAP_GOES_ON;
+}
 
+static void steer(void)
+{
+    enum { STEP = 4, PLACES = 0x1FC, TO_UPPER = 0x80, TO_LOWER = 0x180 };
     u16 held = g.pads_held[0];
+
     if (held & BUTTON_RIGHT)
         flat.x = (flat.x + STEP) & PLACES;
     else if (held & BUTTON_LEFT)
@@ -218,7 +223,6 @@ static WorldMapEnd steer(void)
         else if (flat.y == TO_UPPER && flat.lower)
             ask_piece(false);
     }
-    return WORLD_MAP_GOES_ON;
 }
 
 /*
@@ -230,7 +234,10 @@ static WorldMapEnd steer(void)
 WorldMapEnd FlatMapFrame(void)
 {
     enum { LOWEST_QUARTER = 0x180 };
+    WorldMapEnd end = look_at_buttons();
 
+    if (end != WORLD_MAP_GOES_ON || flow_leaving())
+        return end;
     switch (flat.state) {
     case DRAWS:
         draw_on();
@@ -247,7 +254,8 @@ WorldMapEnd FlatMapFrame(void)
     case MOVES:
         /* this frame is counted when it ends (system/frame.h) */
         MapWorldMarksShow((u16)(g.frame_counter + 1), flat.x, flat.y, flat.lower ? LOWER_SCROLL : 0);
-        return steer();
+        steer();
+        break;
     }
     return WORLD_MAP_GOES_ON;
 }

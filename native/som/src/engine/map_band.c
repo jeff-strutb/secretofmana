@@ -45,7 +45,8 @@ static void lay_out_rows(int row)
  * @routine C2:CEC1 MapBandSetUp
  * @routine C2:C7B2 MapBandSetChannels
  * WHAT IT DOES: Puts a band of three rows of tiles across the text's layer and cuts the first layer away there.
- * HOW: The second layer moves by two dots and one. The window begins one line before eight times the row. The text's layer
+ * HOW: The original also moves the second layer by two dots and one. Both layers hold the same rock and are mixed half and half, so
+ * that every stone was seen twice; here they stay in step. The window begins one line before eight times the row. The text's layer
  * is in front of everything on the first 96 lines only.
  */
 void MapBandSetUp(void)
@@ -53,8 +54,6 @@ void MapBandSetUp(void)
     enum { FIRST_TILE = 0x20, TILES = 6, LINES_IN_FRONT = 96, TILE_LINES = 8 };
     int row = data.band_rows[0];
 
-    g.layer_2_shown_x -= 2;
-    g.layer_2_shown_y -= 1;
     video_tiles(TILES_TEXT, FIRST_TILE, data.band_tiles, TILES);
     lay_out_rows(row);
 

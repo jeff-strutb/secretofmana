@@ -12,7 +12,8 @@ enum {
     BUTTON_DOWN = 0x0400, BUTTON_UP = 0x0800, BUTTON_START = 0x1000, BUTTON_SELECT = 0x2000, BUTTON_Y = 0x4000, BUTTON_B = 0x8000
 };
 void controls_read(const struct nshvc_input *in);   /* once an update */
-u16 controls_held(int player);                      /* BUTTON_ bits; of two opposite directions held at once neither, as no pad of the console gave both */
+u16 controls_held(int player);                      /* BUTTON_ bits; never two opposite directions, as no pad of the console gave both: the one pressed last */
+bool controls_direction_returns(int player);         /* a direction held all along counts again, as its opposite was let go: no new press */
 bool controls_connected(int player);
 
 #endif

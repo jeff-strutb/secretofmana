@@ -3,6 +3,7 @@
 
 #include "data/data.h"
 #include "engine/pads.h"
+#include "input/controls.h"
 #include "menu/action_grid.h"
 #include "menu/controller_edit.h"
 #include "menu/menu_buttons.h"
@@ -53,22 +54,48 @@ static void MenuSendChanges(void)
     g.menu_sprites_changed = false;
 }
 
-/* One frame of an open screen; the pads are looked at in every fourth. False when the game goes elsewhere. */
+/*
+ * Whether the player who guides the menu has pressed a button since the last look, or let go of all of them. A button let go
+ * while another stays down is noted at once, so that its next press is a new one. A direction that only counts again because its
+ * opposite was let go is none.
+ */
+static bool pad_has_news(void)
+{
+    u16 held = g.pads_held[g.menu_pad], *before = &g.menu_pads_held_before[g.menu_pad];
+
+    if (held == 0)
+        return *before != 0;
+    *before &= held;
+    if (controls_direction_returns(g.menu_pad))
+        *before |= held & (BUTTON_LEFT | BUTTON_RIGHT | BUTTON_UP | BUTTON_DOWN);
+    return (held & (u16)~*before) != 0;
+}
+
+/*
+ * One frame of an open screen. False when the game goes elsewhere.
+ * A new press is obeyed at once and shown in the same frame; what is held is looked at again in every fourth, which is the
+ * pace at which it repeats. The original looks at the pads in every fourth frame only, and so misses a short press.
+ */
 static bool run_screen(void)
 {
     enum { FRAMES_A_LOOK = 4 };
 
-    MenuSendChanges();
     MenuIdleCount();
     MenuCursorBlink();
-    g.menu_pad_wait++;
-    if (g.menu_pad_wait == FRAMES_A_LOOK) {
+    ScreenReadPads();
+    if (flow_leaving())
+        return false;
+
+    bool news = pad_has_news();
+
+    if (++g.menu_pad_wait == FRAMES_A_LOOK) {
         g.menu_pad_wait = 0;
-        ScreenReadPads();
-        if (flow_leaving())
-            return false;
-        MenuButtons();
+        MenuButtons(MENU_ALL_BUTTONS);
+    } else if (news) {
+        MenuButtons(MENU_NEW_DIRECTIONS);
     }
+    if (!g.menu_leave)
+        MenuSendChanges();
     return !flow_leaving();
 }
 

@@ -148,23 +148,24 @@ static void take_numbers(const Actor *hero, u16 numbers[NUMBERS])
     numbers[MAGIC_DEFENCE] = hero->magic_defence;
 }
 
-/* The ends of labels that are too long for their place: ON of CONSTITUTION and CE of INTELLIGENCE over the blanks before
-   the number, in the Japanese version one letter, four codes back. That is the first blank of a number of one digit; with
-   two it is the page of the tens, as in the original. */
+/* The ends of labels that are too long for their place: ON of CONSTITUTION and CE of INTELLIGENCE over the two blanks before
+   a number of two digits; in the Japanese version one letter over its one blank, which is five codes back, since each digit has
+   its page before it. As in the original, the Japanese letter takes the place of other codes when the constitution has not two
+   digits: with one the last digit of the number before, with three the first digit. */
 static void put_label_end(MenuText *text, int which)
 {
     enum { LETTER_O = 0xA9, LETTER_N = 0xA8, LETTER_C = 0x9D, LETTER_E = 0x9F, LETTER_JP = 0x91 };
-    u8 *four_back = &text->codes[text->length - 4];
+    u8 *end = &text->codes[text->length];
 
     if (JP) {
         if (which == CONSTITUTION)
-            four_back[0] = LETTER_JP;
+            end[-5] = LETTER_JP;
     } else if (which == CONSTITUTION) {
-        four_back[0] = LETTER_O;
-        four_back[1] = LETTER_N;
+        end[-4] = LETTER_O;
+        end[-3] = LETTER_N;
     } else if (which == INTELLIGENCE) {
-        four_back[0] = LETTER_C;
-        four_back[1] = LETTER_E;
+        end[-4] = LETTER_C;
+        end[-3] = LETTER_E;
     }
 }
 

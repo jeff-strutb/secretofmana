@@ -36,14 +36,13 @@ Secret of Mana Builder makes a native build of the game from your own copy of it
 
 The game fills a window or a screen of any shape, is played with keys, controllers or by touch, by up to three, and has a pause menu with a quick save, where every player's keys and buttons can be changed.
 
-### New since 0.9
-- **Touch controls made for touch.** The console's buttons are gone from the screen. On a map there are a stick, your weapon, a dash and your companions' faces; you tap the people you talk to. Rings, files, letters, gauges and answers are tapped or dragged themselves.
-- **Quick save**, in the pause menu: one save you can make anywhere but on the title, even in a fight or in the middle of a talk. Only the version of the game that made it can load it, so save in the game itself before you change to a newer version.
+### What the game has
+- **Native, with no emulation**: menus at their full width, no loading, no sprite limit, and the picture fills a window or screen of any shape.
+- **Touch controls made for touch**, on a phone or tablet. On a map there are a stick, your weapon, a dash and your companions' faces; you tap the people you talk to. Rings, files, letters, gauges and answers are tapped or dragged themselves.
+- **A quick save**, in the pause menu: one save you can make anywhere but on the title, even in a fight or in the middle of a talk. Only the version of the game that made it can load it, so save in the game itself before you change to a newer version.
 - **Names can be typed**, on the computer's keyboard or the phone's.
-- **Flights are smooth on a phone.** The opening flight could fall to 2 pictures a second on an iPhone.
-- The numbers on the Japanese status screen are where they belong.
 
-To change over from 0.9, build again into the same place. Your saved games stay; on Android, for as long as the Builder still has the key it made.
+If you have a build from an earlier Builder, build again into the same place. Your saved games stay; on Android, for as long as the Builder still has the key it made.
 
 | The Builder on | builds for |
 |---|---|

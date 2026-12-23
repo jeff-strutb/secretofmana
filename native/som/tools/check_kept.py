@@ -43,7 +43,11 @@ NOT_KEPT = [
     ('engine/views.c', {'offset', 'in_place'}, "this machine's picture, made anew for each"),
     # large, and filled anew in each call before it is read
     ('engine/map_rooms.c', {'walk_from.waiting', 'find_entered.marks', 'find_screens.been', 'find_screens.waiting', 'find_screens.noted',
-                            'find_empty.counts', 'find_cover.counts', 'decide_the_rest.waiting'}, 'working memory'),
+                            'find_empty.counts', 'find_cover.counts', 'decide_the_rest.waiting', 'find_cover.walked', 'find_loops.inside',
+                            'walk_inside.been', 'walk_inside.waiting', 'hang_loose.been', 'seen_times', 'seen_twice', 'kind_numbers',
+                            'find_beyond.kinds'}, 'working memory'),
+    ('engine/map_rooms.c', {'find_beyond.asked', 'find_beyond.made'}, 'the last answer, used only for the very same question'),
+    ('engine/map_beyond.c', None, 'working memory, filled anew for each map that is made'),
 ]
 
 

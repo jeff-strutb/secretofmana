@@ -2,13 +2,13 @@
 #ifndef SOM_ENGINE_MAP_ROOMS_H
 #define SOM_ENGINE_MAP_ROOMS_H
 
-#include "system/types.h"
+#include "system/state.h"
 
 typedef struct MapField { u8 column, row; } MapField;
 
 /* What is shown at a place of the map, which can lie outside it. */
 typedef struct FieldSeen {
-    MapField shown;                     /* the field whose picture is there */
+    MapField shown[LAYERS];             /* the field whose picture is there, for each layer */
     bool is_itself;                     /* that is the field of this place */
     bool is_covered;                    /* another room is there, which is not to be seen from this one */
 } FieldSeen;
@@ -23,6 +23,10 @@ bool MapRoomsLoopDown(void);
 /* The layer the heroes walk on, by whose fields all here is counted; and whether a layer is that one or goes with it. */
 int MapRoomsHome(void);
 bool MapRoomsHold(int layer);
+/* How much of a layer is drawn, in fields: some are far larger than their picture, and empty beside and below it. */
+MapField MapRoomsDrawn(int layer);
+/* A layer's picture has no end: its first row goes on where its last one ends. A sky over a wood does not. */
+bool MapRoomsJoinsDown(int layer);
 
 void MapRoomsReach(bool second_plane, int column, int row);     /* a hero stands there */
 void MapRoomsSee(int column, int row);                          /* the screen's corner is in this field */

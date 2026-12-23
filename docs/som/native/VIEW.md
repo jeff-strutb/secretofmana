@@ -35,24 +35,30 @@ All maps of the game join up with themselves at their edges, though most were ne
 entered, what the original could show of it. It goes by the layer the heroes walk on, most often the first. On some maps that is the second one,
 with clouds or nothing at all before it, and the two can have different sizes.
 
-1. The fields the heroes can reach: a flood from where they come in, over ground that is no wall, on both planes. Where it goes out at one edge
-   and in at the other the map really is a loop, and is shown as one.
+1. The fields the heroes can reach: a flood from where they come in, over ground that is no wall, on both planes. Where one can go over all of
+   an edge and comes in at the other, and the picture fits together there, the map really is a loop, and is shown as one. A way out at one edge
+   and another at the opposite one are no loop.
 2. The screens the original could show from there: every place of the camera, found by walking the fields together with the camera's rule.
 3. The map's background: the one field, of a single colour, that its rim is made of, if it has one. If the heroes walk on it, it is ground, and
-   the map has none; the dark of a doorway does not count.
+   the map has none; the dark of a doorway does not count. It has none either if hardly any of the map's edge that could be seen shows it.
 4. The rooms between the background. Two whose outlines touch are still two: fields hang together only if something is drawn across the edge
-   between them. A tile of the second layer that the first one hides is not looked at.
+   between them. A tile of the second layer that the first one hides is not looked at. A room can go on over the map's edge.
 5. A room the heroes do not reach is covered, for the original never showed it with theirs. It stays if the original could show some of its floor
    from where they are, more than a strip at its screen's edge. What is covered has the background that is seen most round the heroes. Bits of
-   outline go with the room they touch; a small piece that touches none is scenery and stays.
-6. Beyond an edge that is no loop the map's own border goes on: its last two to eight fields, whichever number repeats best. Where the map maker
-   filled the unseen edge with one single field, the pattern before it goes on instead. Past background there is only background.
+   outline go with the room they touch; a small piece that touches none is scenery, and stays if it could be seen.
+6. Beyond an edge that is no loop the map goes on with its own fields, a line after the other
+   ([map_beyond.c](../../../native/som/src/engine/map_beyond.c)). Which may stand side by side is learnt from the map: of all lines the one is
+   taken whose fields are most often neighbours there, along the line and with the line before it. So a wood goes on as a wood and a river as a
+   river. A closed room ends with its outline. Where the map maker filled an edge that was never seen with one single field, that is made anew
+   in the same way.
 
 When a hero comes to a field that was not reached, or an event moves the camera to another part, that part is added. A first form
-of these rules was tried on the data of all 392 maps; as they are now ([map_rooms.c](../../../native/som/src/engine/map_rooms.c)) they were
-looked at in the places above only.
+of these rules was tried on the data of all 392 maps. As they are now ([map_rooms.c](../../../native/som/src/engine/map_rooms.c)) they were
+looked at on 391 maps at the shape of a phone, with the hero at each of the four edges, and at 4:3 the pictures behind 984 doors are the same
+to the dot as before.
 
-A layer that moves by itself, water or clouds, repeats as it always did.
+A layer that moves by itself, water or clouds, repeats as it always did. If its lower edge does not fit its upper one, as with a sky over a
+wood, its first and last rows go on above and below the original's screen instead.
 
 The night scene of the prologue has rules of its own ([map_night.c](../../../native/som/src/engine/map_night.c)), for its picture ends in the
 middle of the map: the mountains go on every seven fields, the clouds every 21, with the one moon, and the grass and the river go on below.
@@ -88,6 +94,8 @@ the edge that is seen.
 
 - Hills and sky of the flight are 16 rows of tiles high. In a very tall window the sky above them is its highest row again.
 - A boss's own arena is as wide as its map; past it stands the map's border. Where the ground itself turns, it goes on as it does in the original.
+- Some cuts are the original's own, drawn so in its maps, and are seen at 4:3 too.
+- At the right tower of the castle on map 21 the ground beyond the edge ends in a straight cut.
 - On a map hardly larger than the view, an enemy can only wake at its far end, and that may be in sight.
 - The flight's ground is a map of 1024 dots that comes round. In the widest views its farthest lines, in the haze, show some of it twice.
 - The round of light is at most 510 dots wide, as in the original.

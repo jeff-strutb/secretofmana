@@ -12,6 +12,7 @@
 
 #include <string.h>
 
+#include "engine/map_beyond.h"
 #include "engine/map_night.h"
 #include "engine/map_parts.h"
 #include "engine/map_return.h"
@@ -19,8 +20,7 @@
 #include "video/video.h"
 
 enum { NEW_TILES = 192 };               /* the numbers from here on are copies of others, see map_tile_copies.c */
-enum { AROUND = 40 };                   /* fields looked at on each side of the map */
-enum { WIDEST = MAP_FIELDS + 2 * AROUND };
+enum { AROUND = BEYOND, WIDEST = BEYOND_WIDEST };
 enum { SCREEN_COLUMNS = 17, SCREEN_ROWS = 15 };
 enum { PLACES_ACROSS = 10, PLACES_DOWN = 7 };
 enum { CELLS = MAP_FIELDS * MAP_FIELDS };
@@ -28,7 +28,6 @@ enum { MOST_STARTS = 8 };
 
 typedef bool Marks[MAP_FIELDS][MAP_FIELDS];             /* [row][column] */
 typedef struct Start { u8 plane, column, row; } Start;
-typedef enum Side { LEFT_SIDE, RIGHT_SIDE, UPPER_SIDE, LOWER_SIDE, SIDES } Side;
 
 static KEEP struct {
     bool made;
@@ -36,6 +35,8 @@ static KEEP struct {
     bool loops_across, loops_down;
     bool holds[LAYERS];                 /* the layers that make up the rooms: the home, and the other if it goes with it */
     int layer_width[LAYERS], layer_height[LAYERS];
+    MapField drawn[LAYERS];             /* the size of a layer up to its last column and row that are not empty */
+    bool joins_down[LAYERS];            /* a layer's first row goes on where its last one ends */
     Marks reached[LAYERS];              /* by plane: the heroes can get there */
     Marks entered;                      /* some door of the map leads to it */
     bool seen[WIDEST][WIDEST];          /* the original could show this place; AROUND is the map's first field */
@@ -44,7 +45,6 @@ static KEEP struct {
     MapField empty;
     MapField cover;                     /* what is laid over the rest: the like of it that is seen round the heroes */
     Marks kept;
-    int period[SIDES];
     FieldSeen fields[WIDEST][WIDEST];
 } map;
 
@@ -226,6 +226,12 @@ static bool has_event(int plane, int column, int row)
 
 static const struct { s8 across, down; } four_ways[4] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 
+/* Goes over the edge only where the map is a loop. */
+static bool step_over(int *column, int *row)
+{
+    return step_onto(column, map.width, map.loops_across) && step_onto(row, map.height, map.loops_down);
+}
+
 /* Marks everything that can be walked to from a field. A field with an event is reached, but may lead elsewhere. */
 static void walk_from(Marks marks[LAYERS], int plane, int column, int row)
 {
@@ -258,8 +264,10 @@ static void walk_from(Marks marks[LAYERS], int plane, int column, int row)
             } else {
                 if (event)
                     continue;
-                x = (x + four_ways[i].across + map.width) % map.width;
-                y = (y + four_ways[i].down + map.height) % map.height;
+                x += four_ways[i].across;
+                y += four_ways[i].down;
+                if (!step_over(&x, &y))
+                    continue;
             }
             if (marks[to_plane][y][x] || !can_be_walked(to_plane, x, y))
                 continue;
@@ -279,14 +287,113 @@ static bool is_marked(Marks marks[LAYERS], int column, int row)
 
 static bool is_reached(int column, int row) { return is_marked(map.reached, column, row); }
 
-static void find_loops(void)
+/* A wall for one at this level of his plane: that of the ground he came from, as in object_step_check.c. */
+static bool is_wall_at(int plane, int level, int column, int row)
 {
-    map.loops_across = false;
-    map.loops_down = false;
-    for (int row = 0; row < map.height; row++)
-        map.loops_across |= is_reached(0, row) && is_reached(map.width - 1, row);
-    for (int column = 0; column < map.width; column++)
-        map.loops_down |= is_reached(column, 0) && is_reached(column, map.height - 1);
+    enum { WALL = 3 };
+
+    if (map.layer_width[plane] == 0 || map.layer_height[plane] == 0)
+        return true;
+    int ground = MapLayerOf(plane).grounds[tile_of(plane, column, row)].flags & GROUND_PLANE;
+    return ground == WALL || (ground != 0 && (ground ^ level) == WALL);
+}
+
+/* Where somebody can go from a field without ever stepping over the map's edge. Stricter than walk_from(): it tells the levels apart. */
+static void walk_inside(Marks marks[LAYERS], int plane, int column, int row)
+{
+    enum { LEVELS = 4 };
+    static struct { u8 plane, level, column, row; } waiting[CELLS * LAYERS * LEVELS];
+    static bool been[LAYERS][LEVELS][MAP_FIELDS][MAP_FIELDS];
+    int count = 1;
+
+    memset(been, 0, sizeof been);
+    waiting[0].plane = (u8)plane;
+    waiting[0].level = 0;
+    waiting[0].column = (u8)column;
+    waiting[0].row = (u8)row;
+    been[plane][0][row][column] = true;
+    while (count > 0) {
+        count--;
+        plane = waiting[count].plane;
+        column = waiting[count].column;
+        row = waiting[count].row;
+
+        int level = waiting[count].level, tile = tile_of(plane, column, row);
+        int flags = MapLayerOf(plane).grounds[tile].flags;
+        bool event = tile < NEW_TILES && has_event(plane, column, row);
+
+        marks[plane][row][column] = true;
+        for (int i = 0; i <= COUNT(four_ways); i++) {
+            int to_plane = plane, x = column, y = row;
+
+            if (i == COUNT(four_ways)) {
+                if (!(flags & GROUND_BETWEEN_PLANES))
+                    continue;
+                to_plane = plane ^ 1;
+            } else {
+                x += four_ways[i].across;
+                y += four_ways[i].down;
+                if (event || x < 0 || x >= map.width || y < 0 || y >= map.height)
+                    continue;
+            }
+            if (is_wall_at(to_plane, to_plane == plane ? level : 0, x, y))
+                continue;
+
+            int ground = MapLayerOf(to_plane).grounds[tile_of(to_plane, x, y)].flags & GROUND_PLANE;
+            int to_level = ground != 0 ? ground : level;
+            if (been[to_plane][to_level][y][x])
+                continue;
+            been[to_plane][to_level][y][x] = true;
+            waiting[count].plane = (u8)to_plane;
+            waiting[count].level = (u8)to_level;
+            waiting[count].column = (u8)x;
+            waiting[count++].row = (u8)y;
+        }
+    }
+}
+
+/* Whether two fields stand side by side somewhere on the map, the second behind or below the first. */
+static bool are_neighbours(int one, int other, int across, int down)
+{
+    for (int row = 0; row + down < map.height; row++) {
+        for (int column = 0; column + across < map.width; column++) {
+            if (look_at(column, row) == one && look_at(column + across, row + down) == other)
+                return true;
+        }
+    }
+    return false;
+}
+
+/* The picture goes on over the edge: most of what would meet there does so elsewhere on the map too. */
+static bool edges_fit(bool across)
+{
+    enum { PARTS = 5, MOST_PARTS = 3 };
+    int length = across ? map.height : map.width, fit = 0;
+
+    for (int i = 0; i < length; i++)
+        fit += across ? are_neighbours(look_at(map.width - 1, i), look_at(0, i), 1, 0)
+                      : are_neighbours(look_at(i, map.height - 1), look_at(i, 0), 0, 1);
+    return fit * PARTS >= length * MOST_PARTS;
+}
+
+/* The map is a loop where somebody who begins here can go over all of an edge and comes in at the other, and the edges fit. A way out at one
+   edge and another at the other are no loop, though the original's map joins up there too. True if it is one that was not known yet. */
+static bool find_loops(int plane, int column, int row)
+{
+    static Marks inside[LAYERS];
+    bool across = map.loops_across, down = map.loops_down;
+    int both = 0;
+
+    memset(inside, 0, sizeof inside);
+    walk_inside(inside, plane, column, row);
+    for (int y = 0; y < map.height; y++)
+        both += is_marked(inside, 0, y) && is_marked(inside, map.width - 1, y);
+    map.loops_across = across || (both == map.height && edges_fit(true));
+    both = 0;
+    for (int x = 0; x < map.width; x++)
+        both += is_marked(inside, x, 0) && is_marked(inside, x, map.height - 1);
+    map.loops_down = down || (both == map.width && edges_fit(false));
+    return map.loops_across != across || map.loops_down != down;
 }
 
 /* Any place some door of the game leads to on this map. */
@@ -316,6 +423,8 @@ static bool is_around(int column, int row)
 {
     return column >= -AROUND && column < map.width + AROUND && row >= -AROUND && row < map.height + AROUND;
 }
+
+static bool is_on_map(int column, int row) { return column >= 0 && column < map.width && row >= 0 && row < map.height; }
 
 /* A place that the original could show. Where the map is a loop it is noted on the map itself. */
 static bool was_seen(int column, int row)
@@ -502,24 +611,59 @@ static void find_empty(void)
         map.empty = first_that_looks(found);
 }
 
+/* How often each look was seen, and how often beside itself. */
+static u16 seen_times[LOOKS];
+static u16 seen_twice[LOOKS];
+
+static void find_seen_looks(void)
+{
+    memset(seen_times, 0, sizeof seen_times);
+    memset(seen_twice, 0, sizeof seen_twice);
+    for (int row = 0; row < map.height; row++) {
+        for (int column = 0; column < map.width; column++) {
+            int look = look_at(column, row);
+
+            if (!was_seen(column, row))
+                continue;
+            seen_times[look]++;
+            if (column + 1 < map.width && look_at(column + 1, row) == look)
+                seen_twice[look]++;
+        }
+    }
+}
+
 /* ---- the pieces of the map between the empty fields ---- */
 
 /* A room is drawn with an outline of one colour, and the outlines of two rooms can touch. So fields side by side hang together only if
    something is drawn across the edge between them. What is left over then, bits of outline, goes with the nearest room. */
 typedef enum PieceFate { UNDECIDED, STAYS, GOES } PieceFate;
-typedef struct RoomPiece { int first, count; PieceFate fate; } RoomPiece;
+typedef struct RoomPiece {
+    int first, count;
+    PieceFate fate;
+    s8 across, down;                    /* it belongs over this edge, on the other side of the map; 0 for where it stands */
+} RoomPiece;
 
 static KEEP MapField members[CELLS];                    /* piece after piece */
 static KEEP RoomPiece pieces[CELLS];
 static KEEP int piece_count;
 static KEEP int piece_of[MAP_FIELDS][MAP_FIELDS];       /* one more than its number; 0 for an empty field */
 
-/* The next field, round the map where it is a loop; false if there is none or an empty one. */
-static bool step_to(MapField from, int across, int down, int nothing, MapField *to)
+/* The field stands for nothing: it is the empty one, or the one that stands round the rooms in its place. */
+static bool is_nothing(int column, int row)
+{
+    int look = look_at(column, row);
+
+    return look == look_at(map.empty.column, map.empty.row) || look == look_at(map.cover.column, map.cover.row);
+}
+
+/* The next field, round the map where it is a loop or if asked for; false if there is none or an empty one. */
+static bool step_to(MapField from, int across, int down, bool over_edges, MapField *to)
 {
     int x = from.column + across, y = from.row + down;
 
-    if (!step_onto(&x, map.width, map.loops_across) || !step_onto(&y, map.height, map.loops_down) || look_at(x, y) == nothing)
+    if (!step_onto(&x, map.width, map.loops_across || over_edges) || !step_onto(&y, map.height, map.loops_down || over_edges))
+        return false;
+    if (is_nothing(x, y))
         return false;
     *to = (MapField){ (u8)x, (u8)y };
     return true;
@@ -535,10 +679,11 @@ static bool hang_together(MapField one, MapField other, Side side)
     return edge == MIXED || edge != edge_at(other.column, other.row, facing[side]);
 }
 
+static const struct { s8 across, down; } to_side[SIDES] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
+
 /* Gathers the piece that a field belongs to, behind the members of those before. */
-static void gather_piece(MapField field, int nothing)
+static void gather_piece(MapField field)
 {
-    static const struct { s8 across, down; } to_side[SIDES] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
     RoomPiece *piece = &pieces[piece_count];
     int first = piece_count == 0 ? 0 : pieces[piece_count - 1].first + pieces[piece_count - 1].count;
 
@@ -550,7 +695,7 @@ static void gather_piece(MapField field, int nothing)
         MapField from = members[first + i], to;
 
         for (int side = 0; side < SIDES; side++) {
-            if (!step_to(from, to_side[side].across, to_side[side].down, nothing, &to) || piece_of[to.row][to.column] != 0)
+            if (!step_to(from, to_side[side].across, to_side[side].down, false, &to) || piece_of[to.row][to.column] != 0)
                 continue;
             if (!hang_together(from, to, (Side)side))
                 continue;
@@ -596,9 +741,21 @@ static PieceFate fate_of(const RoomPiece *piece)
     return seen ? STAYS : GOES;
 }
 
-/* What nobody can walk in goes with the piece it touches, over corners too, and first with one that stays; what touches none is scenery and
-   stays. */
-static void decide_the_rest(int nothing)
+/* The original could show some of it where it stands; or if asked for, more than a strip at the screen's edge. */
+static bool stands_in_sight(const RoomPiece *piece, bool well)
+{
+    for (int i = piece->first; i < piece->first + piece->count; i++) {
+        int x = members[i].column, y = members[i].row;
+
+        if (well ? map.well_seen[AROUND + y][AROUND + x] : was_seen(x, y))
+            return true;
+    }
+    return false;
+}
+
+/* What nobody can walk in goes with the piece it touches, over corners too, and first with one that stays. A room was sometimes drawn a little over the map's edge, so that its wall stands at the other one: what touches a piece only over
+   the edge belongs there. */
+static void decide_the_rest(bool over_edges)
 {
     static MapField waiting[CELLS];
     int count = 0;
@@ -611,33 +768,63 @@ static void decide_the_rest(int nothing)
     }
     for (int next = 0; next < count; next++) {
         MapField from = waiting[next], to;
-        PieceFate fate = pieces[piece_of[from.row][from.column] - 1].fate;
+        const RoomPiece *with = &pieces[piece_of[from.row][from.column] - 1];
 
         for (int i = 0; i < 9; i++) {
-            if (!step_to(from, i % 3 - 1, i / 3 - 1, nothing, &to))
+            int across = i % 3 - 1, down = i / 3 - 1;
+
+            if (!step_to(from, across, down, over_edges, &to))
                 continue;
             RoomPiece *piece = &pieces[piece_of[to.row][to.column] - 1];
-            if (piece->fate != UNDECIDED)
+            if (piece->fate != UNDECIDED || (over_edges && with->fate == STAYS && stands_in_sight(piece, true)))
                 continue;
-            piece->fate = fate;
+            piece->fate = with->fate;
+            piece->across = with->across;
+            piece->down = with->down;
+            if (from.column + across != to.column)
+                piece->across = (s8)(piece->across + across);
+            if (from.row + down != to.row)
+                piece->down = (s8)(piece->down + down);
             for (int k = 0; k < piece->count; k++)
                 waiting[count++] = members[piece->first + k];
         }
     }
 }
 
-/* The empty field that is seen most often from where the heroes can go: around them no other should stand. */
+/* What touches no room is scenery and stays, if the original could show it. */
+static void decide_scenery(void)
+{
+    for (int i = 0; i < piece_count; i++) {
+        if (pieces[i].fate == UNDECIDED && stands_in_sight(&pieces[i], false))
+            pieces[i].fate = STAYS;
+    }
+    decide_the_rest(false);
+    for (int i = 0; i < piece_count; i++) {
+        if (pieces[i].fate == UNDECIDED)
+            pieces[i].fate = GOES;
+    }
+}
+
+/* The empty field that is seen most often from where the heroes can go: around them no other should stand. They do not walk on it. */
 static void find_cover(void)
 {
     static int counts[LOOKS];
+    static bool walked[LOOKS];
     int most = -1;
 
     memset(counts, 0, sizeof counts);
+    memset(walked, 0, sizeof walked);
+    for (int row = 0; row < map.height; row++) {
+        for (int column = 0; column < map.width; column++) {
+            if (is_reached(column, row) && !has_event(home, column, row))
+                walked[look_at(column, row)] = true;
+        }
+    }
     for (int row = 0; row < map.height; row++) {
         for (int column = 0; column < map.width; column++) {
             int look = look_at(column, row);
 
-            if (!field_was_seen(map.seen, column, row) || !can_be_empty(look))
+            if (walked[look] || !field_was_seen(map.seen, column, row) || !can_be_empty(look))
                 continue;
             counts[look]++;
             if (most < 0 || counts[look] > counts[most])
@@ -645,6 +832,25 @@ static void find_cover(void)
         }
     }
     map.cover = most >= 0 ? first_that_looks(most) : map.empty;
+}
+
+/* Rooms in the dark have it round them: where the original could show the map's edge, much of it is nothing. */
+static bool is_dark_round(void)
+{
+    enum { SHARE = 6 };
+    int all = 0, dark = 0;
+
+    for (int row = 0; row < map.height; row++) {
+        for (int column = 0; column < map.width; column++) {
+            bool at_edge = column == 0 || column == map.width - 1 || row == 0 || row == map.height - 1;
+
+            if (!at_edge || !field_was_seen(map.seen, column, row))
+                continue;
+            all++;
+            dark += is_nothing(column, row);
+        }
+    }
+    return dark * SHARE >= all && seen_times[look_at(map.cover.column, map.cover.row)] > 0;
 }
 
 static void find_kept(void)
@@ -668,159 +874,327 @@ static void find_kept(void)
     }
     if (!any)
         return;
-    map.covers = true;
     find_cover();
+    if (!is_dark_round())
+        return;
+    map.covers = true;
     piece_count = 0;
     memset(piece_of, 0, sizeof piece_of);
     for (int row = 0; row < map.height; row++) {
         for (int column = 0; column < map.width; column++) {
-            if (piece_of[row][column] == 0 && look_at(column, row) != nothing)
-                gather_piece((MapField){ (u8)column, (u8)row }, nothing);
+            if (piece_of[row][column] == 0 && !is_nothing(column, row))
+                gather_piece((MapField){ (u8)column, (u8)row });
         }
     }
     for (int i = 0; i < piece_count; i++)
         pieces[i].fate = fate_of(&pieces[i]);
-    decide_the_rest(nothing);
+    decide_the_rest(false);
+    if (!map.loops_across && !map.loops_down)
+        decide_the_rest(true);
+    decide_scenery();
     for (int row = 0; row < map.height; row++) {
-        for (int column = 0; column < map.width; column++)
-            map.kept[row][column] = piece_of[row][column] != 0 && pieces[piece_of[row][column] - 1].fate != GOES;
-    }
-}
-
-/* ---- beyond the edges ---- */
-
-/* The field so many from a side of the map, `along` that side. */
-static int look_from(Side side, int away, int along)
-{
-    switch (side) {
-    case LEFT_SIDE: return look_at(away, along);
-    case RIGHT_SIDE: return look_at(map.width - 1 - away, along);
-    case UPPER_SIDE: return look_at(along, away);
-    default: return look_at(along, map.height - 1 - away);
-    }
-}
-
-/* The number of rows or columns at a side that repeats best: the least of the first ones differ from as many behind them, and of two that are
-   nearly as good the smaller. */
-static int period_at(Side side)
-{
-    static const u8 periods[] = { 2, 3, 4, 5, 6, 8 };
-    bool across = side == LEFT_SIDE || side == RIGHT_SIDE;
-    int deep = across ? map.width : map.height, along = across ? map.height : map.width;
-    double least = 0;
-    int best = 0;
-
-    for (int i = 0; i < COUNT(periods); i++) {
-        int period = periods[i], differ = 0;
-
-        if (2 * period > deep)
-            break;
-        for (int away = 0; away < period; away++) {
-            for (int at = 0; at < along; at++)
-                differ += look_from(side, away, at) != look_from(side, away + period, at);
-        }
-        double share = (double)differ / (period * along);
-        if (best == 0 || share < least - 0.02) {
-            least = share;
-            best = period;
+        for (int column = 0; column < map.width; column++) {
+            if (piece_of[row][column] == 0)
+                continue;
+            const RoomPiece *piece = &pieces[piece_of[row][column] - 1];
+            map.kept[row][column] = piece->fate == STAYS && piece->across == 0 && piece->down == 0;
         }
     }
-    return best != 0 ? best : deep;
 }
 
-/* Where the unseen edge of a row was filled with one field and a pattern of two begins behind it, the pattern goes on up to the edge and past
-   it. Gives the column to show, or the one asked for. */
-static int go_on_with_pattern(int column, int row)
+/* ---- what the map maker filled ---- */
+
+/* A corner of the map that nobody could see was often filled with a single field, though it is a part of a pattern: half a tree beside half a
+   tree. It can be told by standing beside itself, as it hardly ever does where it was seen. What stands at the very edge and is seen nowhere
+   was left over there. */
+static bool is_filling(int column, int row)
 {
-    enum { LEAST = 3, MOST = 32, LOOKED_AT = 3 };
+    enum { WELL_KNOWN = 4, SELDOM = 5 };
+    int look = look_at(column, row);
 
-    if (map.loops_across)
-        return column;
-    for (int i = 0; i < 2; i++) {
-        Side side = i == 0 ? LEFT_SIDE : RIGHT_SIDE;
-        int away = side == LEFT_SIDE ? column : map.width - 1 - column;
-        int filled = look_from(side, 0, row), k = 0;
-
-        while (k < MOST && k + LOOKED_AT < map.width && look_from(side, k, row) == filled)
-            k++;
-        if (k < LEAST || k >= MOST || away >= k || k + LOOKED_AT >= map.width)
-            continue;
-        if (look_from(side, k + 1, row) != filled || look_from(side, k + 2, row) != look_from(side, k, row))
-            continue;
-        int from = k + ((away - k) & 1);
-        return side == LEFT_SIDE ? from : map.width - 1 - from;
-    }
-    return column;
+    if (was_seen(column, row))
+        return false;
+    if (seen_times[look] == 0 && is_rim(column, row))
+        return true;
+    if (seen_times[look] < WELL_KNOWN || seen_twice[look] * SELDOM > seen_times[look])
+        return false;
+    return (column > 0 && look_at(column - 1, row) == look) || (column + 1 < map.width && look_at(column + 1, row) == look);
 }
 
 static FieldSeen another(int column, int row)
 {
-    return (FieldSeen){ .shown = { (u8)column, (u8)row } };
-}
+    MapField field = { (u8)column, (u8)row };
 
-/* Past an end of the map that is empty there nothing begins again. */
-static bool is_past_empty_edge(int column, int row)
-{
-    int x = map.loops_across ? (column % map.width + map.width) % map.width : clamped(column, map.width - 1);
-    int y = map.loops_down ? (row % map.height + map.height) % map.height : clamped(row, map.height - 1);
-    bool is_outside = (!map.loops_across && x != column) || (!map.loops_down && y != row);
-
-    return map.covers && is_outside && look_at(x, y) == look_at(map.empty.column, map.empty.row);
+    return (FieldSeen){ .shown = { field, field } };
 }
 
 static FieldSeen find_field(int column, int row)
 {
-    int x = column, y = row;
-    MapField night;
-
-    if (MapNightField(column, row, &night)) {
-        FieldSeen field = another(night.column, night.row);
-
-        field.is_itself = night.column == column && night.row == row;
-        return field;
-    }
-    if (!was_seen(x, y)) {
-        if (is_past_empty_edge(x, y))
-            return another(map.empty.column, map.empty.row);
-        while (!map.loops_down && (y < 0 || y >= map.height) && !was_seen(x, y))
-            y += y < 0 ? map.period[UPPER_SIDE] : -map.period[LOWER_SIDE];
-        while (!map.loops_across && (x < 0 || x >= map.width) && !was_seen(x, y))
-            x += x < 0 ? map.period[LEFT_SIDE] : -map.period[RIGHT_SIDE];
-    }
-
-    bool itself = x == column && y == row;
-
-    x = (x % map.width + map.width) % map.width;
-    y = (y % map.height + map.height) % map.height;
-    if (map.covers && !map.kept[y][x]) {
-        if (look_at(x, y) == look_at(map.empty.column, map.empty.row)) {
-            FieldSeen nothing = another(map.empty.column, map.empty.row);
-
-            nothing.is_itself = itself;
-            return nothing;
-        }
+    if (map.covers && !map.kept[row][column]) {
         FieldSeen covered = another(map.cover.column, map.cover.row);
+        FieldSeen nothing = another(map.empty.column, map.empty.row);
 
         covered.is_covered = true;
-        return covered;
+        nothing.is_itself = true;
+        if (seen_times[look_at(map.empty.column, map.empty.row)] == 0)
+            return covered;             /* the map maker's paper, which the original never shows */
+        return look_at(column, row) == look_at(map.empty.column, map.empty.row) ? nothing : covered;
     }
-    if (!was_seen(column, row)) {
-        int pattern = go_on_with_pattern(map.loops_across ? x : column, y);
+    FieldSeen field = another(column, row);
 
-        if (pattern != (map.loops_across ? x : column))
-            return another(pattern, y);
-    }
-    FieldSeen field = another(x, y);
-    field.is_itself = itself;
+    field.is_itself = map.covers || !is_filling(column, row);
     return field;
+}
+
+/* ---- beyond the edges ---- */
+
+/* The two layers together, or one alone. */
+enum { FIRST_ALONE = 1 << FIRST_LAYER, SECOND_ALONE = 1 << SECOND_LAYER, TOGETHER = FIRST_ALONE | SECOND_ALONE };
+
+/* The kinds of field that this map shows, by their looks. */
+typedef struct Kinds {
+    int layers;
+    int looks[MOST_KINDS];
+    MapField fields[MOST_KINDS];        /* one that looks like it */
+    KindSides sides[MOST_KINDS];
+    BeyondMap shown;
+} Kinds;
+
+static int look_in(int layers, MapField field)
+{
+    enum { ONE_TILE = 0xFF };
+    int look = look_at(field.column, field.row);
+
+    if (layers == TOGETHER)
+        return look;
+    if (layers == FIRST_ALONE)
+        return look & ONE_TILE;
+    return tile_looks[SECOND_LAYER][tile_of(SECOND_LAYER, field.column, field.row)].same << 8;
+}
+
+/* The dots along the sides of a field, both layers together, the first in front. Of a tile that moves nothing is known. */
+static void find_sides(int look, int layers, KindSides *sides)
+{
+    enum { LAST = FIELD_DOTS - 1, IN_FRONT = 0x2000 };
+    u8 dots[LAYERS][FIELD_DOTS][FIELD_DOTS];
+    u16 words[LAYERS][QUARTERS] = { { 0 } };
+
+    memset(dots, 0, sizeof dots);
+    for (int layer = 0; layer < LAYERS; layer++) {
+        int tile = layer == FIRST_LAYER ? look & 0xFF : look >> 8;
+        const TilePicture *shown = &MapLayerOf(layer).pictures[tile];
+
+        if (!map.holds[layer] || !(layers >> layer & 1) || tile >= MAP_TILES || !((g.map_main_screens | g.map_sub_screens) & SHOW_1 << layer))
+            continue;
+        words[layer][0] = shown->upper_left;
+        words[layer][1] = shown->upper_right;
+        words[layer][2] = shown->lower_left;
+        words[layer][3] = shown->lower_right;
+        read_dots(shown, dots[layer]);
+    }
+    for (int side = 0; side < SIDES; side++) {
+        for (int i = 0; i < FIELD_DOTS; i++) {
+            int x = side == LEFT_SIDE ? 0 : side == RIGHT_SIDE ? LAST : i;
+            int y = side == UPPER_SIDE ? 0 : side == LOWER_SIDE ? LAST : i;
+            int quarter = y / TILE_SIDE * 2 + x / TILE_SIDE;
+            int first = dots[FIRST_LAYER][y][x], second = dots[SECOND_LAYER][y][x];
+            bool second_shown = second != 0 && (first == 0 || (words[SECOND_LAYER][quarter] & ~words[FIRST_LAYER][quarter] & IN_FRONT));
+
+            sides->dots[side][i] = g.map_colours[second_shown ? second : first];
+        }
+    }
+}
+
+/* One more than the number of each look's kind, 0 for none. */
+static u16 kind_numbers[LOOKS];
+
+static u16 kind_of(Kinds *k, MapField shown)
+{
+    int look = look_in(k->layers, shown);
+    u16 *number = &kind_numbers[look];
+
+    if (*number == 0) {
+        if (k->shown.kinds == MOST_KINDS)
+            return MOST_KINDS - 1;
+        k->looks[k->shown.kinds] = look;
+        k->fields[k->shown.kinds] = shown;
+        find_sides(look, k->layers, &k->sides[k->shown.kinds]);
+        *number = ++k->shown.kinds;
+    }
+    return (u16)(*number - 1);
+}
+
+/* The pieces of rooms that belong over the edge. */
+static void put_beyond(Kinds *k)
+{
+    for (int i = 0; i < piece_count; i++) {
+        const RoomPiece *piece = &pieces[i];
+
+        for (int m = piece->first; m < piece->first + piece->count && piece->fate == STAYS && (piece->across != 0 || piece->down != 0); m++) {
+            int column = members[m].column + piece->across * map.width, row = members[m].row + piece->down * map.height;
+
+            if (is_around(column, row) && !is_on_map(column, row))
+                k->shown.at[AROUND + row][AROUND + column] = kind_of(k, members[m]);
+        }
+    }
+}
+
+/* The place just over this edge, beside a field that stands at it. */
+static u16 *behind(Kinds *k, Side side, MapField field)
+{
+    return &k->shown.at[AROUND + field.row + to_side[side].down][AROUND + field.column + to_side[side].across];
+}
+
+/* Something of a room that stands at the map's edge, and what goes on behind it is not known yet: the field at this place along the edge. */
+static bool is_at_edge(Kinds *k, Side side, int at, MapField *field)
+{
+    field->column = (u8)(side == LEFT_SIDE ? 0 : side == RIGHT_SIDE ? map.width - 1 : at);
+    field->row = (u8)(side == UPPER_SIDE ? 0 : side == LOWER_SIDE ? map.height - 1 : at);
+    return map.kept[field->row][field->column] && !is_nothing(field->column, field->row) && *behind(k, side, *field) == NO_KIND;
+}
+
+/* A room that stands at the map's edge ends there if the original showed so: it could show the places behind the edge, nothing was there, and
+   nobody walks out. A way out is two fields wide at least. */
+static void end_rooms(Kinds *k, Side side)
+{
+    int length = side == LEFT_SIDE || side == RIGHT_SIDE ? map.height : map.width;
+    int first = 0, ends = 0;
+    bool walked = false, way_out = false;
+
+    for (int i = 0; i <= length; i++) {
+        MapField field;
+
+        if (i < length && is_at_edge(k, side, i, &field)) {
+            int column = field.column + to_side[side].across, row = field.row + to_side[side].down;
+
+            way_out = way_out || (walked && is_reached(field.column, field.row));
+            walked = is_reached(field.column, field.row);
+            ends += was_seen(column, row) && is_nothing((column + map.width) % map.width, (row + map.height) % map.height);
+            continue;
+        }
+        for (int at = first; at < i && !way_out && ends * 2 > i - first; at++) {
+            is_at_edge(k, side, at, &field);
+            *behind(k, side, field) = k->shown.nothing;
+        }
+        first = i + 1;
+        ends = 0;
+        walked = way_out = false;
+    }
+}
+
+/* Puts down which kinds the map shows and where. */
+static void find_kinds(Kinds *k, int layers)
+{
+    memset(k, 0, sizeof *k);
+    k->layers = layers;
+    memset(kind_numbers, 0, sizeof kind_numbers);
+    memset(k->shown.at, 0xFF, sizeof k->shown.at);              /* NO_KIND: to be found */
+    k->shown.width = (u16)map.width;
+    k->shown.height = (u16)map.height;
+    k->shown.nothing = NO_KIND;
+    for (int row = 0; row < map.height; row++) {
+        for (int column = 0; column < map.width; column++) {
+            const FieldSeen *field = &map.fields[AROUND + row][AROUND + column];
+
+            if (map.covers || field->is_itself)
+                k->shown.at[AROUND + row][AROUND + column] = kind_of(k, field->shown[home]);
+        }
+    }
+    if (map.covers) {
+        put_beyond(k);
+        if (!(layers >> home & 1))
+            return;
+        k->shown.nothing = kind_of(k, map.empty);
+        for (int side = 0; side < SIDES; side++)
+            end_rooms(k, (Side)side);
+    }
+}
+
+/* The two layers have nothing to do with each other: shade that lies over the ground. They show far more pairs of tiles than tiles. */
+static bool hang_loose(void)
+{
+    enum { FAR_MORE = 5, PARTS = 2 };   /* twice and a half as many */
+    static bool been[LOOKS];
+    int pairs = 0, tiles = 0;
+
+    if (!map.holds[FIRST_LAYER] || !map.holds[SECOND_LAYER])
+        return false;
+    for (int layers = FIRST_ALONE; layers <= TOGETHER; layers++) {
+        memset(been, 0, sizeof been);
+        for (int row = 0; row < map.height; row++) {
+            for (int column = 0; column < map.width; column++) {
+                bool *known = &been[look_in(layers, (MapField){ (u8)column, (u8)row })];
+
+                *(layers == TOGETHER ? &pairs : &tiles) += !*known;
+                *known = true;
+            }
+        }
+    }
+    return pairs * PARTS > tiles * FAR_MORE;
+}
+
+/* Lets the map go on past its edges, and where it was only filled. That takes some milliseconds, so what was found is kept for as long as the
+   map shows the same; it is no part of the game's state, for it always comes out the same. */
+static void find_beyond(int layers)
+{
+    static Kinds kinds, asked[LAYERS];
+    static BeyondMap made[LAYERS];
+    int at = layers == SECOND_ALONE;
+
+    find_kinds(&kinds, layers);
+    if (memcmp(&kinds, &asked[at], sizeof kinds) != 0) {
+        asked[at] = kinds;
+        made[at] = kinds.shown;
+        MapBeyondMake(&made[at], kinds.sides);
+    }
+    for (int row = 0; row < map.height + 2 * AROUND; row++) {
+        for (int column = 0; column < map.width + 2 * AROUND; column++) {
+            FieldSeen *field = &map.fields[row][column];
+
+            if (kinds.shown.at[row][column] != NO_KIND && is_on_map(column - AROUND, row - AROUND))
+                continue;
+            for (int layer = 0; layer < LAYERS; layer++) {
+                if (layers >> layer & 1)
+                    field->shown[layer] = kinds.fields[made[at].at[row][column]];
+            }
+            field->is_itself = false;
+            field->is_covered = true;
+        }
+    }
+}
+
+/* The night of the prologue has a picture of its own round it. */
+static bool find_night(void)
+{
+    MapField night;
+
+    if (!MapNightField(0, 0, &night))
+        return false;
+    for (int row = 0; row < map.height + 2 * AROUND; row++) {
+        for (int column = 0; column < map.width + 2 * AROUND; column++) {
+            MapNightField(column - AROUND, row - AROUND, &night);
+            map.fields[row][column] = another(night.column, night.row);
+            map.fields[row][column].is_itself = night.column == column - AROUND && night.row == row - AROUND;
+        }
+    }
+    return true;
 }
 
 static void find_fields(void)
 {
+    if (find_night())
+        return;
+    find_seen_looks();
     find_kept();
-    for (int row = 0; row < map.height + 2 * AROUND; row++) {
-        for (int column = 0; column < map.width + 2 * AROUND; column++)
-            map.fields[row][column] = find_field(column - AROUND, row - AROUND);
+    for (int row = 0; row < map.height; row++) {
+        for (int column = 0; column < map.width; column++)
+            map.fields[AROUND + row][AROUND + column] = find_field(column, row);
+    }
+    if (hang_loose()) {
+        find_beyond(FIRST_ALONE);
+        find_beyond(SECOND_ALONE);
+    } else {
+        find_beyond(TOGETHER);
     }
 }
 
@@ -846,6 +1220,47 @@ static bool scrolled_alike(void)
     return (x == 0 || x == g.map_wrap_width - g.map_second_wrap_width) && (y == 0 || y == g.map_wrap_height - g.map_second_wrap_height);
 }
 
+/* The size of a layer up to the last column and row that show more than the field in its last corner. If the columns go all the way, or it is
+   empty altogether, that is all of it. */
+static MapField find_drawn(int layer)
+{
+    int width = map.layer_width[layer], height = map.layer_height[layer];
+    MapField all = { (u8)width, (u8)height }, drawn = { 0, 0 };
+
+    if (width == 0 || height == 0)
+        return all;
+    int empty = tile_of(layer, width - 1, height - 1);
+    for (int row = 0; row < height; row++) {
+        for (int column = 0; column < width; column++) {
+            if (tile_of(layer, column, row) == empty)
+                continue;
+            drawn.row = (u8)(row + 1);
+            if (column >= drawn.column)
+                drawn.column = (u8)(column + 1);
+        }
+    }
+    return drawn.column == 0 || drawn.column == width ? all : drawn;
+}
+
+/* The layer's picture has no end below: most of what would meet there stands together elsewhere in it too. */
+static bool joins_down(int layer)
+{
+    enum { PARTS = 5, MOST_PARTS = 3 };
+    int width = map.layer_width[layer], height = map.layer_height[layer], joined = 0;
+
+    for (int i = 0; i < width; i++) {
+        int upper = tile_of(layer, i, height - 1), lower = tile_of(layer, i, 0);
+        bool found = false;
+
+        for (int row = 0; row + 1 < height && !found; row++) {
+            for (int column = 0; column < width && !found; column++)
+                found = tile_of(layer, column, row) == upper && tile_of(layer, column, row + 1) == lower;
+        }
+        joined += found;
+    }
+    return joined * PARTS >= width * MOST_PARTS;
+}
+
 /* Which layer is the home, and whether the other one goes with it. Two of one size that lie on each other field for field are as one. */
 static void find_layers(void)
 {
@@ -867,6 +1282,24 @@ static void find_layers(void)
     map.holds[SECOND_LAYER] = home == SECOND_LAYER || (both && same_size);
     map.width = map.layer_width[home];
     map.height = map.layer_height[home];
+    for (int layer = 0; layer < LAYERS; layer++) {
+        map.drawn[layer] = find_drawn(layer);
+        map.joins_down[layer] = joins_down(layer);
+    }
+}
+
+/* Marks what can be reached from the starts, the one with this number and those behind it; from all when the map turns out to be a loop. */
+static void walk_from_starts(int first)
+{
+    for (int i = first; i < start_count; i++) {
+        if (find_loops(starts[i].plane, starts[i].column, starts[i].row))
+            first = 0;
+    }
+    if (first == 0)
+        memset(map.reached, 0, sizeof map.reached);
+    for (int i = first; i < start_count; i++)
+        walk_from(map.reached, starts[i].plane, starts[i].column, starts[i].row);
+    find_entered();
 }
 
 /* Somebody can stand here: what is reached from here is part of the map that is shown. True if any of it is new. */
@@ -876,10 +1309,10 @@ static bool begin_at(int plane, int column, int row)
         return false;
     if (map.reached[plane][row][column] || !can_be_walked(plane, column, row))
         return false;
-    walk_from(map.reached, plane, column, row);
     if (start_count == MOST_STARTS)
         start_count--;
     starts[start_count++] = (Start){ (u8)plane, (u8)column, (u8)row };
+    walk_from_starts(start_count - 1);
     return true;
 }
 
@@ -891,8 +1324,7 @@ static void begin(void)
     int plane = hero->plane & PLANE_SECOND ? SECOND_LAYER : FIRST_LAYER;
 
     if (start_count > 0) {
-        for (int i = 0; i < start_count; i++)
-            walk_from(map.reached, starts[i].plane, starts[i].column, starts[i].row);
+        walk_from_starts(0);
         return;
     }
     if (!(g.map_arrival_kind & ARRIVAL_AS_NOTED)
@@ -903,7 +1335,6 @@ static void begin(void)
 
 static void find_from_starts(void)
 {
-    find_loops();
     find_screens();
     find_fields();
 }
@@ -924,10 +1355,7 @@ void MapRoomsFind(void)
     map.made = true;
     find_layers();
     look_at_tiles();
-    find_entered();
     find_empty();
-    for (int side = 0; side < SIDES; side++)
-        map.period[side] = period_at((Side)side);
     begin();
     find_from_starts();
 }
@@ -939,6 +1367,10 @@ bool MapRoomsLoopDown(void) { return map.made && map.loops_down; }
 int MapRoomsHome(void) { return map.made ? home : FIRST_LAYER; }
 
 bool MapRoomsHold(int layer) { return map.made && map.holds[layer] && (layer == home || scrolled_alike()); }
+
+MapField MapRoomsDrawn(int layer) { return map.drawn[layer]; }
+
+bool MapRoomsJoinsDown(int layer) { return map.joins_down[layer]; }
 
 void MapRoomsReach(bool second_plane, int column, int row)
 {

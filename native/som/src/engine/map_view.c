@@ -156,19 +156,48 @@ static const TilePicture *field_shown(const MapLayer *layer, int column, int row
     FieldSeen seen = MapRoomsField(column, row);
 
     if (!on_screen || seen.is_covered) {
-        column = seen.shown.column;
-        row = seen.shown.row;
+        column = seen.shown[layer_number(layer)].column;
+        row = seen.shown[layer_number(layer)].row;
     }
     return &drawn[layer_number(layer)][round_in(row, *layer->tiles_y)][round_in(column, *layer->tiles_x)];
 }
 
-/* The same for a layer that moves by itself: it comes round. */
-static const TilePicture *field_that_comes_round(const MapLayer *layer, int column, int row)
+/* The row of a layer that goes on above or below the original's screen without coming round, from the one at the screen's edge. */
+static int row_that_goes_on(int row, int screen_row, int height)
 {
+    int last_row = screen_row + SCREEN_FIELDS_DOWN - 1;
+
+    if (row < screen_row) {
+        row = round_in(screen_row, height) - (screen_row - row);
+        return row < 0 ? 0 : row;
+    }
+    if (row > last_row) {
+        row = round_in(last_row, height) + row - last_row;
+        return row >= height ? height - 1 : row;
+    }
+    return round_in(row, height);
+}
+
+/* The same for a layer that moves by itself: it comes round. Beside the original's screen it does so where its picture ends. Above and below
+   the picture's first and last row go on, unless they fit together. */
+static const TilePicture *field_that_comes_round(const MapLayer *layer, int column, int row, int screen_row, bool on_screen)
+{
+    int number = layer_number(layer);
+    MapField drawn_there = MapRoomsDrawn(number);
+
+    if (!on_screen) {
+        if (!MapRoomsJoinsDown(number))
+            row = row_that_goes_on(row, screen_row, *layer->tiles_y);
+        if (drawn_there.column < *layer->tiles_x) {
+            column = round_in(column, drawn_there.column);
+            if (row >= drawn_there.row)
+                row = drawn_there.row - 1;
+        }
+    }
     MapField field = { (u8)round_in(column, *layer->tiles_x), (u8)round_in(row, *layer->tiles_y) };
 
     MapNightField(field.column, field.row, &field);
-    return &drawn[layer_number(layer)][field.row][field.column];
+    return &drawn[number][field.row][field.column];
 }
 
 /* Sends the two rows of tiles of a row of fields, where they are new. */
@@ -215,7 +244,7 @@ static void make_layer(int number)
             bool on_screen = column >= screen_column && column < screen_column + SCREEN_FIELDS_ACROSS && row >= screen_row
                              && row < screen_row + SCREEN_FIELDS_DOWN;
 
-            fields[across] = by_rooms ? field_shown(&layer, column, row, on_screen) : field_that_comes_round(&layer, column, row);
+            fields[across] = by_rooms ? field_shown(&layer, column, row, on_screen) : field_that_comes_round(&layer, column, row, screen_row, on_screen);
         }
         send_rows(number, down, fields, columns);
     }

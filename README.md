@@ -103,7 +103,7 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
 | Phase | State |
 |---|---|
 | Converted | The whole game, title to staff roll, both versions from one source: 348 C files, about 71,000 lines with headers. [docs/som/native/coverage](docs/som/native/coverage) says what became of each routine of the original |
-| Built | macOS, iOS, Windows, Linux and Android, both versions, December 22, 2026. Started on Windows, Linux and an Android emulator, and by touch in the iOS Simulator; not yet on a real phone |
+| Built | macOS, iOS, Windows, Linux and Android, both versions, December 22, 2026. Started on Windows, Linux and an Android emulator, and on an iPhone; not yet on a real Android phone |
 | Compared with the original | US, in part: see [Checks](#checks). Japan: played by the same scripts, not compared |
 | Enhanced | The picture takes the window's shape, wide or tall ([VIEW.md](docs/som/native/VIEW.md)); compiled for both versions, the US version looked at in about two dozen places, not played through yet |
 
@@ -130,8 +130,9 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
 - **Playing it through** from the title to the end by hand.
 - **Where the original reads memory that holds something else,** a few results
   are chosen, not known ([PLAN.md](docs/som/native/PLAN.md), "Still open").
-- **Real phones and tablets:** the iPhone, iPad and Android builds have run in the
-  Simulator and an emulator only.
+- **Real phones and tablets:** the US version has been started on one iPhone and
+  has not been played through there. Nothing has run on an iPad or a real
+  Android device.
 - **Playing in a larger view:** the US version was looked at in about two dozen
   places at 4:3, 16:9, 21:9 and 3:4, and has not been played through.
 - **More than 60 pictures a second:** the game steps 60 times a second, as the

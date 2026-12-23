@@ -2,8 +2,9 @@
 
 `native/som` is the game as C on [nativeshvc](https://github.com/jeff-strutb/nativeshvc), whose checkout is expected beside this one.
 Run everything from the root of the repository. To play, use the [Builder](../../../builder/README.md) instead: it needs none of this.
-**State: both versions convert, and build and start on macOS, Windows, Linux, iOS (Simulator) and Android (emulator). The US version has been
-compared with the original in part; the Japanese one plays the same scripts and has not been compared.** What was compared and what is open is in [PLAN.md](PLAN.md),
+**State: one build has both languages. The Builder makes it for macOS, Windows, Linux, iOS and Android; the first three play the same recorded keys with the same sound
+and picture, the two for phones were built and not started since.
+The game in English has been compared with the original in part; in Japanese its title, prologue and menus have.** What was compared and what is open is in [PLAN.md](PLAN.md),
 "State of the testing".
 
 ## 1. The game's data, from your own cartridge
@@ -12,22 +13,26 @@ The data is copyrighted and never committed. `convert.py` compiles the converter
 beside the program. It holds data only, turned into the form the game uses: no program code, no addresses of the console.
 
 ```bash
-python3 native/som/tools/convert.py us
+python3 native/som/tools/convert.py
 ```
 
-or, for the Japanese version:
-
-```bash
-python3 native/som/tools/convert.py jp
-```
+The American cartridge is needed; the Japanese one adds the game's Japanese texts, letters and screens and the title's whole picture. Without it
+the game is the same in English alone, and the pause menu offers no language.
 
 | Version | File in `references/` | SHA-1 |
 |---|---|---|
 | Secret of Mana (USA) | `Secret of Mana (USA).sfc` | `8133041a363e3cc68cedef40b49b6d20d03c505d` |
 | Seiken Densetsu 2 (Japan) | `Seiken Densetsu 2 (Japan).sfc` | `b78a9a844d165345631cea1b5246c8fcbcdbc162` |
+| the patch of "Secret of Mana, Turbo", build 231108 | `SoM Turbo.231108.zps` | `1399e1250c0011c974fe546fc03fa3ce6d870326` |
 
-A ROM elsewhere is given as a second argument. The two versions write the same file, so convert again when you change over. The game
-refuses data of the other version.
+The patch adds the hack's pictures for a "New Game +" ([PLUS.md](PLUS.md)) and its tidied maps, which are in both games. Without it those are
+the cartridge's; everything else of a "New Game +" is there.
+
+Files elsewhere are given as arguments, in this order. `game.dat` is the American cartridge's data with what the others add behind it.
+
+What the Japanese data is used for says `src/data/languages.inc`; the rules, maps, events and enemies are the American version's in both languages. What is said in
+an event is in `src/data/event_texts.inc`: which passage of the Japanese event stands for which of the American one. It is made by
+`tools/event_texts.py US.dat JP.dat` from the two converted files, and needs that only when the converter gives the events another form.
 
 ## 2. The game
 
@@ -37,11 +42,7 @@ The engine's own tool configures and builds each platform (`headless`, `macos`, 
 ../nativeshvc/tools/nshvc-build macos native/som
 ```
 
-The result is in `native/som/build/<platform>`. The Japanese version needs its own folder and one option more:
-
-```bash
-cmake -S native/som -B native/som/build/macos-jp -G Ninja -DCMAKE_BUILD_TYPE=Release -DNSHVC_ROOT="$PWD/../nativeshvc" -DNSHVC_HOST=macos -DNSHVC_RENDER=metal -DSOM_JP=ON && cmake --build native/som/build/macos-jp
-```
+The result is in `native/som/build/<platform>`.
 
 `native/checks` holds the tools that play one script on the port and on the original and take the same pictures of both; the commands are
 in `play.h`. They are no part of the game. `native/checks/music.c` is a program of its own, which checks that no effect changes the music; how to build it

@@ -17,7 +17,8 @@ enum { ANIMATE_ANEW = 0x00FF };
 
 /* a->deed */
 enum {
-    DEED_NONE = 0x00, DEED_STRIKES = 0x20, DEED_EVENT_POSE = 0x30 /* over and over while the event runs */, DEED_POSE = 0x40,
+    DEED_NONE = 0x00, DEED_TURNS_AWAY = 0x10 /* a blow, in a "New Game +" */, DEED_STRIKES = 0x20,
+    DEED_EVENT_POSE = 0x30 /* over and over while the event runs */, DEED_POSE = 0x40,
     DEED_STRIKES_CHARGED = 0x80
 };
 

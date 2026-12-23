@@ -2,7 +2,9 @@
 #include "menu/item_effect.h"
 
 #include "data/data.h"
+#include "menu/actor_values.h"
 #include "menu/ring.h"
+#include "plus/plus.h"
 
 /*
  * @routine C0:5536 StatusItemHeal
@@ -33,6 +35,22 @@ static void cure(Actor *on)
     for (int i = 0; i < AILMENT_TIMERS; i++)
         on->ailment_timers[i] = 1;
     on->condition &= AILMENT_DEAD;
+}
+
+/* "New Game +": what magic has done to him ends, the good and the bad. */
+static void take_magic_off(Actor *on)
+{
+    on->attack_magic_time = 1;
+    on->hit_magic_time = 1;
+    on->evade_magic_time = 1;
+    on->defence_magic_time = 1;
+    on->weapon_magic_left = 0;
+    on->wall_count = 0;
+    on->shields &= plus(PLUS_COMPREHENSIVE_DISPEL) ? ~(SHIELD_SPELL_WALL | SHIELD_BARRIER) : ~SHIELD_SPELL_WALL;
+    if (plus(PLUS_COMPREHENSIVE_DISPEL))
+        on->sure_criticals = 0;
+    on->changes |= CHANGED_LOOK;
+    StatusActorUpdate(on);
 }
 
 /*
@@ -75,8 +93,10 @@ void StatusItemUse(int item, Actor *on)
 {
     on->rest = 16;
     g.party_changed = true;
-    on->damage = 0;
-    on->hit_by = 0;
+    if (!plus(PLUS_NO_ITEM_DAMAGE_CANCELING)) {
+        on->damage = 0;
+        on->hit_by = 0;
+    }
     switch (item) {
     case ITEM_CANDY:
     case ITEM_CHOCOLATE:
@@ -89,6 +109,8 @@ void StatusItemUse(int item, Actor *on)
         give_magic(on, data.item_points[item]);
         break;
     case ITEM_MEDICAL_HERB:
+        if (plus(PLUS_MAGICAL_HERB))
+            take_magic_off(on);
         cure(on);
         break;
     case ITEM_CUP_OF_WISHES:
@@ -102,6 +124,12 @@ void StatusItemUse(int item, Actor *on)
         break;
     case ITEM_BARREL:
         on->condition |= AILMENT_BARREL;
+        break;
+    case ITEM_UNUSED_NUT:
+        if (plus(PLUS_FAERIE_COCONUT))
+            give_magic(on, data.item_points[item]);
+        else if (plus(PLUS_STARDUST_HERB))
+            take_magic_off(on);
         break;
     default:                                                /* the rope, the drum and the last two do nothing here */
         break;

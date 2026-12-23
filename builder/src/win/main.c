@@ -1,17 +1,16 @@
 /* main.c: the builder's Windows front end (Win32, common controls 6).
  *
- *   1 which game: Secret of Mana (USA) or Seiken Densetsu 2 (Japan)
- *   2 what to build for: Windows or Android
- *   3 the player's ROM of that game, checked by MD5, and the folder to build into; only a ROM that
- *     matches is built from
- *   4 the build (core/build.c), with progress
- *   5 the result: the game's folder or the .apk and what to do with it, or the error that
+ *   1 what to build for: Windows or Android
+ *   2 the player's ROM of the game, the two files that add to it, each checked by MD5, and the folder
+ *     to build into; only files that match are built from
+ *   3 the build (core/build.c), with progress
+ *   4 the result: the game's folder or the .apk and what to do with it, or the error that
  *     stopped it
  *
- * The games are plain files in the games folder beside it.
+ * The game is plain files in the game folder beside it.
  *
- * Arguments fill in the choices, and --build starts the build:
- *   --game us|jp  --target windows|android  --rom FILE  --dest DIR  --build
+ * Arguments fill in the choices, --rom once for each file, and --build starts the build:
+ *   --target windows|android  --rom FILE  --dest DIR  --build
  * With --cli first it builds without a window (core/cli.c), saying how it goes where its output is
  * sent (a file or a pipe) or in the console it was started from. RB_SNAPSHOT=DIR goes through the
  * pages by itself and writes each to DIR as a bitmap. */
@@ -35,21 +34,21 @@
 #define WM_RB_CHECKED  (WM_APP + 2)
 #define WM_RB_DONE     (WM_APP + 3)
 
-enum { ID_NEXT = 100, ID_BACK, ID_BUILD, ID_CANCEL, ID_SHOW, ID_PLAY, ID_DONE, ID_ROM, ID_DEST,
-       ID_GAME = 200,                       /* + each game */
+enum { ID_NEXT = 100, ID_BACK, ID_BUILD, ID_CANCEL, ID_SHOW, ID_PLAY, ID_DONE, ID_DEST,
+       ID_FILE = 200,                       /* + each file */
        ID_TARGET = 220 };                   /* + each target */
-enum { P_GAME = 1, P_TARGET, P_ROM, P_BUILD, P_RESULT };
-enum { W = 588, X = 24, WIDE = 540, BOTTOM = 440, PATHS = MAX_PATH * 4 };     /* BOTTOM: the buttons' row */
+enum { P_TARGET = 1, P_FILES, P_BUILD, P_RESULT };
+enum { W = 588, X = 24, WIDE = 540, BOTTOM = 540, PATHS = MAX_PATH * 4 };     /* BOTTOM: the buttons' row */
 
 static const wchar_t k_product[] = L"" RB_PRODUCT;
-static HWND s_wnd, s_bar, s_status, s_build, s_errtext, s_romtext;
+static HWND s_wnd, s_bar, s_status, s_build, s_errtext, s_filetext[RB_FILES];
 static HFONT s_font, s_bold, s_title, s_mono;
 static HWND s_ctl[64];
-static int s_nctl, s_page, s_game, s_target = RB_WINDOWS;
+static int s_nctl, s_page, s_target = RB_WINDOWS;
 static wchar_t s_dest[PATHS];               /* chosen; empty: the target's own (dest_dir) */
-static wchar_t s_rom[PATHS];
-static int s_check_state;                   /* of s_rom: 0 not checked, 1 being read, 2 s_check has it */
-static rb_check s_check;
+static wchar_t s_file[RB_FILES][PATHS];     /* empty: not chosen */
+static int s_check_state[RB_FILES];         /* of each: 0 not checked, 1 being read, 2 s_check has it */
+static rb_check s_check[RB_FILES];
 static volatile int s_cancel;
 static wchar_t s_status_text[256];
 static double s_fraction;
@@ -66,13 +65,13 @@ static const wchar_t *to16(const char *s, wchar_t *out, int n)
     return out;
 }
 
-void rb_host_games(char *path, size_t n)
+void rb_host_game(char *path, size_t n)
 {
     wchar_t w[PATHS], *s;
     GetModuleFileNameW(NULL, w, PATHS - 8);
     if ((s = wcsrchr(w, L'\\')) != NULL)
         *s = 0;
-    wcscat(w, L"\\games");
+    wcscat(w, L"\\game");
     to8(w, path, (int)n);
 }
 
@@ -102,7 +101,8 @@ static void clear_page(int page)
         DestroyWindow(s_ctl[i]);
     s_nctl = 0;
     s_page = page;
-    s_bar = s_status = s_build = s_errtext = s_romtext = NULL;
+    s_bar = s_status = s_build = s_errtext = NULL;
+    memset(s_filetext, 0, sizeof s_filetext);
 }
 
 static HWND add(const wchar_t *cls, const wchar_t *text, DWORD style, int x, int y, int w, int h, int id, HFONT font)
@@ -173,86 +173,87 @@ static void choices(int y, int n, const int *tags, int id, int chosen, const cha
     }
 }
 
-static void page_game(void)
+static void page_target(void)
 {
-    static const int tags[RB_GAMES] = { RB_US, RB_JP };
     static const wchar_t *const b[] = { L"Continue" };
     static const int id[] = { ID_NEXT };
-    wchar_t w1[256], w2[256];
-    const wchar_t *what[RB_GAMES] = { to16(rb_game_what(RB_US), w1, 256), to16(rb_game_what(RB_JP), w2, 256) };
-    int y = 20;
-    clear_page(P_GAME);
+    int t[RB_TARGETS], n = rb_targets(t), y = 20, i;
+    wchar_t t16[256], text[RB_TARGETS][256];
+    const wchar_t *what[RB_TARGETS];
+    clear_page(P_TARGET);
     flow(k_product, X, &y, WIDE, s_title, 10);
-    flow(L"This makes a native build of Secret of Mana, or of Seiken Densetsu 2, from your own copy of it: for Windows, or for Android. Choose the game.",
-         X, &y, WIDE, s_font, 18);
-    choices(y, RB_GAMES, tags, ID_GAME, s_game, rb_game_name, what);
+    flow(to16(rb_what(), t16, 256), X, &y, WIDE, s_font, 18);
+    for (i = 0; i < n; i++)
+        what[i] = to16(rb_target_what(t[i]), text[i], 256);
+    choices(y, n, t, ID_TARGET, s_target, rb_target_name, what);
     buttons(b, id, 1);
     page_shown();
 }
 
-static void page_target(void)
+static int checking(void)
 {
-    static const wchar_t *const b[] = { L"Continue", L"Back" };
-    static const int id[] = { ID_NEXT, ID_BACK };
-    int t[RB_TARGETS], n = rb_targets(t), y = 20, i;
-    wchar_t name[128], title[160], text[RB_TARGETS][256];
-    const wchar_t *what[RB_TARGETS];
-    clear_page(P_TARGET);
-    swprintf(title, 160, L"Build %ls", to16(rb_game_name(s_game), name, 128));
-    flow(title, X, &y, WIDE, s_title, 10);
-    flow(L"Choose what to build it for.", X, &y, WIDE, s_font, 18);
-    for (i = 0; i < n; i++)
-        what[i] = to16(rb_target_what(s_game, t[i]), text[i], 256);
-    choices(y, n, t, ID_TARGET, s_target, rb_target_name, what);
-    buttons(b, id, 2);
-    page_shown();
+    int f, n = 0;
+    for (f = 0; f < RB_FILES; f++)
+        n += s_check_state[f] == 1;
+    return n;
 }
 
-/* the ROM's line, from its check */
-static void show_check(void)
+static int fits(int f) { return s_file[f][0] && s_check_state[f] == 2 && s_check[f].ok; }
+
+/* each file's line, from its check; one that adds to the game and does not match is left out of the build */
+static void show_checks(void)
 {
-    wchar_t t[PATHS + 512], note[256];
+    static wchar_t t[1024];
+    char name[PATHS * 3], line[1024];
+    int f;
     if (s_build)
-        EnableWindow(s_build, s_rom[0] && s_check_state == 2 && s_check.ok);
-    if (!s_romtext || !s_rom[0])
-        return;
-    if (s_check_state != 2)
-        swprintf(t, PATHS + 512, L"%ls: checking...", base(s_rom));
-    else
-        swprintf(t, PATHS + 512, L"%ls\r\nYour file's MD5 %hs  %ls%ls%ls", base(s_rom), s_check.md5,
-                 s_check.ok ? L"\x2713 matches" : L"\x2717 does not match", s_check.note[0] ? L"\r\n" : L"",
-                 to16(s_check.note, note, 256));
-    SetWindowTextW(s_romtext, t);
-    InvalidateRect(s_romtext, NULL, TRUE);
+        EnableWindow(s_build, !checking() && fits(RB_ROM_US));
+    for (f = 0; f < RB_FILES; f++) {
+        if (!s_filetext[f])
+            continue;
+        if (!s_file[f][0]) {
+            swprintf(t, 1024, L"Expected MD5 %hs", rb_file_md5(f));
+        } else if (s_check_state[f] != 2) {
+            swprintf(t, 1024, L"%.200ls: checking...", base(s_file[f]));
+        } else {
+            to8(base(s_file[f]), name, sizeof name);
+            rb_check_text(f, name, &s_check[f], line, sizeof line);
+            to16(line, t, 1024);
+        }
+        SetWindowTextW(s_filetext[f], t);
+        InvalidateRect(s_filetext[f], NULL, TRUE);
+    }
 }
 
-static void start_check(void);
+static void start_check(int f);
 
-static void page_rom(void)
+static void page_files(void)
 {
     static const wchar_t *const b[] = { L"Build", L"Back" };
     static const int id[] = { ID_BUILD, ID_BACK };
+    enum { LINES = 38 };                    /* the height of two lines of a check */
     wchar_t t[1024], name[256];
-    int y = 20;
-    clear_page(P_ROM);
-    flow(L"Your copy of the game", X, &y, WIDE, s_title, 10);
-    flow(to16(rb_rom_what(), t, 1024), X, &y, WIDE, s_font, 20);
-    button(L"Choose...", X + WIDE - 104, y - 4, 104, ID_ROM, 0);
-    swprintf(t, 1024, L"%ls: cartridge ROM", to16(rb_rom_name(s_game), name, 256));
-    flow(t, X, &y, WIDE - 120, s_bold, 8);
-    swprintf(t, 1024, L"Expected MD5    %hs", rb_rom_md5(s_game));
-    flow(t, X, &y, WIDE, s_mono, 2);
-    s_romtext = add(L"STATIC", L"No file chosen", SS_LEFT | SS_NOPREFIX | SS_EDITCONTROL, X, y, WIDE, 76, 0, s_mono);
-    y += 92;
+    int y = 16, f;
+    clear_page(P_FILES);
+    flow(L"Your copy of the game", X, &y, WIDE, s_title, 8);
+    flow(to16(rb_files_what(), t, 1024), X, &y, WIDE, s_font, 14);
+    for (f = 0; f < RB_FILES; f++) {
+        button(L"Choose...", X + WIDE - 104, y - 4, 104, ID_FILE + f, 0);
+        flow(to16(rb_file_title(f), t, 1024), X, &y, WIDE - 120, s_bold, 6);
+        flow(to16(rb_file_adds(f), t, 1024), X, &y, WIDE, s_font, 2);
+        s_filetext[f] = add(L"STATIC", L"", SS_LEFT | SS_NOPREFIX | SS_EDITCONTROL, X, y, WIDE, LINES, 0, s_font);
+        y += LINES + 8;
+    }
     button(L"Choose...", X + WIDE - 104, y - 4, 104, ID_DEST, 0);
-    swprintf(t, 1024, L"Build %ls into:", to16(rb_output_name(s_game, s_target), name, 256));
+    swprintf(t, 1024, L"Build %ls into:", to16(rb_output_name(s_target), name, 256));
     flow(t, X, &y, WIDE - 120, s_bold, 8);
     path_line(dest_dir(), y, WIDE);
     buttons(b, id, 2);
     s_build = GetDlgItem(s_wnd, ID_BUILD);
-    if (s_rom[0] && s_check_state == 0)     /* (named on the command line) */
-        start_check();
-    show_check();
+    for (f = 0; f < RB_FILES; f++)
+        if (s_file[f][0] && s_check_state[f] == 0)          /* (named on the command line) */
+            start_check(f);
+    show_checks();
     page_shown();
 }
 
@@ -260,10 +261,10 @@ static void page_build(void)
 {
     static const wchar_t *const b[] = { L"Cancel" };
     static const int id[] = { ID_CANCEL };
-    wchar_t t[256], name[64], target[64];
+    wchar_t t[256], target[64];
     int y = 20;
     clear_page(P_BUILD);
-    swprintf(t, 256, L"Building %ls for %ls", to16(rb_game_name(s_game), name, 64), to16(rb_target_name(s_target), target, 64));
+    swprintf(t, 256, L"Building " RB_GAME L" for %ls", to16(rb_target_name(s_target), target, 64));
     flow(t, X, &y, WIDE, s_title, 20);
     s_bar = add(PROGRESS_CLASSW, L"", 0, X, y, WIDE, 22, 0, s_font);
     SendMessageW(s_bar, PBM_SETRANGE32, 0, 1000);
@@ -277,18 +278,16 @@ static void page_result(void)
     static const wchar_t *const played[] = { L"Play", L"Open Folder", L"Done" }, *const file[] = { L"Open Folder", L"Done" },
                          *const again[] = { L"Back", L"Quit" };
     static const int played_id[] = { ID_PLAY, ID_SHOW, ID_DONE }, file_id[] = { ID_SHOW, ID_DONE }, again_id[] = { ID_BACK, ID_DONE };
-    wchar_t t[4096], name[64], w[4096];
+    wchar_t t[4096], w[4096];
     int y = 20;
     clear_page(P_RESULT);
-    to16(rb_game_name(s_game), name, 64);
     if (s_result) {
         char how[4096], *p;
-        swprintf(t, 4096, L"%ls is ready", name);
-        flow(t, X, &y, WIDE, s_title, 10);
+        flow(L"" RB_GAME L" is ready", X, &y, WIDE, s_title, 10);
         flow(L"The build is complete. It carries everything it needs: the ROM is not needed to play.", X, &y, WIDE, s_font, 10);
         path_line(to16(s_out, w, 4096), y, WIDE);
         y += 32;
-        rb_ready_text(s_game, s_target, 0, how, sizeof how);
+        rb_ready_text(s_target, 0, how, sizeof how);
         for (p = how; p; ) {                /* each paragraph a control of its own: a static wants \r\n */
             char *e = strchr(p, '\n');
             if (e)
@@ -308,8 +307,7 @@ static void page_result(void)
     } else {
         HWND icon = add(L"STATIC", L"", SS_ICON, X, 20, 32, 32, 0, s_font);
         SendMessageW(icon, STM_SETICON, (WPARAM)LoadIconW(NULL, (LPCWSTR)IDI_ERROR), 0);
-        swprintf(t, 4096, L"%ls could not be built", name);
-        flow(t, X + 44, &y, WIDE - 44, s_title, 20);
+        flow(L"" RB_GAME L" could not be built", X + 44, &y, WIDE - 44, s_title, 20);
         swprintf(t, 4096, L"Error: %ls", to16(s_err, w, 4096));
         s_errtext = flow(t, X, &y, WIDE, s_font, 10);
         flow(L"Nothing was left behind in the folder.", X, &y, WIDE, s_font, 0);
@@ -357,13 +355,13 @@ static void snapshot(void)
 static void CALLBACK snapshot_due(HWND w, UINT m, UINT_PTR id, DWORD t)
 {
     (void)m, (void)t;
-    if (s_page == P_ROM && s_check_state == 1)
-        return;                             /* (its line is to come: the timer goes on) */
+    if (s_page == P_FILES && checking())
+        return;                             /* (a file's line is to come: the timer goes on) */
     KillTimer(w, id);
     snapshot();
-    if (s_page == P_GAME || s_page == P_TARGET)
+    if (s_page == P_TARGET)
         PostMessageW(w, WM_COMMAND, ID_NEXT, 0);
-    else if (s_page == P_ROM && s_check_state == 2 && s_check.ok)
+    else if (s_page == P_FILES && fits(RB_ROM_US))
         PostMessageW(w, WM_COMMAND, ID_BUILD, 0);
     else if (s_page != P_BUILD)
         DestroyWindow(w);
@@ -375,39 +373,39 @@ static void page_shown(void)
         SetTimer(s_wnd, 1, 400, snapshot_due);
 }
 
-/* ---- the ROM's check ------------------------------------------------------------------------------ */
-typedef struct check_job { int game; wchar_t path[PATHS]; rb_check c; } check_job;
+/* ---- the files' checks ----------------------------------------------------------------------------- */
+typedef struct check_job { int file; wchar_t path[PATHS]; rb_check c; } check_job;
 
 static DWORD WINAPI check_thread(LPVOID p)
 {
     check_job *j = (check_job *)p;
     char path[PATHS * 3];
     to8(j->path, path, sizeof path);
-    rb_check_rom(path, j->game, &j->c);
+    rb_check_file(path, j->file, &j->c);
     PostMessageW(s_wnd, WM_RB_CHECKED, 0, (LPARAM)j);
     return 0;
 }
 
-static void start_check(void)
+static void start_check(int f)
 {
     check_job *j = calloc(1, sizeof *j);
     HANDLE h;
     if (!j)
         return;
-    j->game = s_game;
-    wcscpy(j->path, s_rom);
-    s_check_state = 1;
-    show_check();
+    j->file = f;
+    wcscpy(j->path, s_file[f]);
+    s_check_state[f] = 1;
+    show_checks();
     if ((h = CreateThread(NULL, 0, check_thread, j, 0, NULL)) != NULL)
         CloseHandle(h);
 }
 
 static void checked(check_job *j)
 {
-    if (j->game == s_game && !wcscmp(j->path, s_rom)) {     /* (else another was chosen since) */
-        s_check = j->c;
-        s_check_state = 2;
-        show_check();
+    if (!wcscmp(j->path, s_file[j->file])) {                /* (else another was chosen since) */
+        s_check[j->file] = j->c;
+        s_check_state[j->file] = 2;
+        show_checks();
     }
     free(j);
 }
@@ -426,7 +424,7 @@ static int pick(int folder, wchar_t *out)
         IFileOpenDialog_GetOptions(d, &o);
         IFileOpenDialog_SetOptions(d, o | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
     } else {
-        COMDLG_FILTERSPEC f[2] = { { L"Super NES ROM (*.sfc;*.smc)", L"*.sfc;*.smc" }, { L"All files", L"*.*" } };
+        COMDLG_FILTERSPEC f[2] = { { L"Super NES ROM or patch (*.sfc;*.smc;*.zps)", L"*.sfc;*.smc;*.zps" }, { L"All files", L"*.*" } };
         IFileOpenDialog_SetFileTypes(d, 2, f);
     }
     if (SUCCEEDED(IFileOpenDialog_Show(d, s_wnd)) && SUCCEEDED(IFileOpenDialog_GetResult(d, &it))) {
@@ -455,15 +453,17 @@ static void progress(void *ctx, double f, const char *s)
 
 static DWORD WINAPI build_thread(LPVOID p)
 {
-    static char dest[PATHS * 3], rom[PATHS * 3];
+    static char dest[PATHS * 3], file[RB_FILES][PATHS * 3];
     rb_job job = { 0 };
+    int f;
     (void)p;
     to8(dest_dir(), dest, sizeof dest);
-    to8(s_rom, rom, sizeof rom);
-    job.game = s_game;
+    for (f = 0; f < RB_FILES; f++) {
+        to8(s_file[f], file[f], sizeof file[f]);
+        job.file[f] = fits(f) ? file[f] : NULL;
+    }
     job.target = s_target;
     job.dest_dir = dest;
-    job.rom = rom;
     s_result = rb_build(&job, progress, NULL, &s_cancel, s_err, sizeof s_err);
     rb_output_path(&job, s_out, sizeof s_out);
     PostMessageW(s_wnd, WM_RB_DONE, 0, 0);
@@ -478,7 +478,6 @@ static void build(void)
     int ours = 0;
     HANDLE h;
     to8(dest_dir(), dest, sizeof dest);
-    job.game = s_game;
     job.target = s_target;
     job.dest_dir = dest;
     if (rb_output_exists(&job, &ours)) {
@@ -509,7 +508,6 @@ static void open_build(int play)
     to16(s_out, o, PATHS);
     if (play) {
         to8(dest_dir(), dest, sizeof dest);
-        job.game = s_game;
         job.target = s_target;
         job.dest_dir = dest;
         rb_program_path(&job, exe, sizeof exe);
@@ -538,21 +536,20 @@ static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM wp, LPARAM lp)
     switch (m) {
     case WM_CTLCOLORSTATIC: {
         HWND c = (HWND)lp;
+        int f;
         SetBkMode((HDC)wp, TRANSPARENT);
-        if (c == s_romtext && s_rom[0] && s_check_state == 2)
-            SetTextColor((HDC)wp, s_check.ok ? RGB(0, 128, 0) : RGB(192, 0, 0));
+        for (f = 0; f < RB_FILES; f++)
+            if (c == s_filetext[f] && s_file[f][0] && s_check_state[f] == 2)
+                SetTextColor((HDC)wp, s_check[f].ok ? RGB(0, 128, 0) : RGB(192, 0, 0));
         if (c == s_errtext)
             SetTextColor((HDC)wp, RGB(192, 0, 0));
         return (LRESULT)GetSysColorBrush(COLOR_WINDOW);
     }
     case WM_COMMAND: {
         int id = LOWORD(wp);
-        if (id >= ID_GAME && id < ID_GAME + RB_GAMES) {
-            if (s_game != id - ID_GAME) {                   /* its ROM is another */
-                s_game = id - ID_GAME;
-                s_rom[0] = 0;
-                s_check_state = 0;
-            }
+        if (id >= ID_FILE && id < ID_FILE + RB_FILES) {
+            if (pick(0, s_file[id - ID_FILE]))
+                start_check(id - ID_FILE);
             return 0;
         }
         if (id >= ID_TARGET && id < ID_TARGET + RB_TARGETS) {
@@ -560,10 +557,9 @@ static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM wp, LPARAM lp)
             return 0;
         }
         switch (id) {
-        case ID_NEXT: if (s_page == P_GAME) page_target(); else page_rom(); break;
-        case ID_BACK: if (s_page == P_RESULT) page_rom(); else if (s_page == P_ROM) page_target(); else page_game(); break;
-        case ID_ROM: if (pick(0, s_rom)) start_check(); break;
-        case ID_DEST: if (pick(1, s_dest)) page_rom(); break;
+        case ID_NEXT: page_files(); break;
+        case ID_BACK: if (s_page == P_RESULT) page_files(); else page_target(); break;
+        case ID_DEST: if (pick(1, s_dest)) page_files(); break;
         case ID_BUILD: build(); break;
         case ID_CANCEL: stop_build(); break;
         case ID_SHOW: open_build(0); break;
@@ -633,7 +629,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     RECT r = { 0, 0, W, BOTTOM + 48 };
     MSG msg;
     UINT d;
-    int argc = 0, i, go = 0;
+    int argc = 0, i, f, go = 0;
+    char path[PATHS * 3];
     LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     (void)prev, (void)cmd;
     if (argv && argc > 1 && !wcscmp(argv[1], L"--cli"))
@@ -646,10 +643,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
         char v8[64];
         to8(v, v8, sizeof v8);
         if (!wcscmp(k, L"--build")) { go = 1; continue; }
-        if (!wcscmp(k, L"--game")) s_game = rb_game_arg(v8) < 0 ? RB_US : rb_game_arg(v8);
-        else if (!wcscmp(k, L"--target")) s_target = rb_target_arg(v8) < 0 ? RB_WINDOWS : rb_target_arg(v8);
+        if (!wcscmp(k, L"--target")) s_target = rb_target_arg(v8) < 0 ? RB_WINDOWS : rb_target_arg(v8);
         else if (!wcscmp(k, L"--dest") && wcslen(v) < PATHS) wcscpy(s_dest, v);
-        else if (!wcscmp(k, L"--rom") && wcslen(v) < PATHS) wcscpy(s_rom, v);
+        else if (!wcscmp(k, L"--rom") && wcslen(v) < PATHS) {
+            to8(v, path, sizeof path);
+            f = rb_file_of(path);
+            wcscpy(s_file[f < 0 ? RB_ROM_US : f], v);
+        }
         else continue;
         i++;
     }
@@ -680,15 +680,17 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     wcscpy(lf.lfFaceName, L"Consolas");
     s_mono = CreateFontIndirectW(&lf);
     ShowWindow(s_wnd, show);
-    if (go && s_rom[0]) {                                   /* (the check here: the build asks what it said) */
-        char rom[PATHS * 3];
-        to8(s_rom, rom, sizeof rom);
-        rb_check_rom(rom, s_game, &s_check);
-        s_check_state = 2;
-        page_rom();
+    for (f = 0; go && f < RB_FILES; f++)                    /* (the checks here: the build asks what they said) */
+        if (s_file[f][0]) {
+            to8(s_file[f], path, sizeof path);
+            rb_check_file(path, f, &s_check[f]);
+            s_check_state[f] = 2;
+        }
+    if (go && fits(RB_ROM_US)) {
+        page_files();
         build();
     } else {
-        page_game();
+        page_target();
     }
     while (GetMessageW(&msg, NULL, 0, 0) > 0) {
         if (!IsDialogMessageW(s_wnd, &msg)) {

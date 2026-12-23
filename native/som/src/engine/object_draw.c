@@ -26,7 +26,7 @@ void SpriteTableClear(void)
         s->x = 255;
         s->y = SPRITE_OFF;
         s->large = false;
-        s->effect = false;
+        s->from = SPRITE_COMMON;
     }
     g.sprite_next = 0;
     ObjectSortDrawOrder();

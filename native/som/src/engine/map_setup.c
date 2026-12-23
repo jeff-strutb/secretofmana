@@ -15,7 +15,9 @@
 #include "engine/party_walk.h"
 #include "engine/screen_colours.h"
 #include "engine/screen_fades.h"
+#include "input/controls.h"
 #include "menu/battle_messages.h"
+#include "plus/plus.h"
 
 /* The header of the map g.map_number. Some numbers have none, and no door that anything leads through goes to them. */
 static const MapHeader *header_of_map(void)
@@ -141,7 +143,8 @@ void MapClearVariables(void)
     g.secret_presses = 0;
 
     memset(g.pads_held, 0, sizeof g.pads_held);
-    memset(g.pads_pressed, 0, sizeof g.pads_pressed);
+    for (int player = 0; player < PLAYERS; player++)
+        g.pads_pressed[player] &= plus(PLUS_RUN_AFTER_AREA_CHANGE) ? BUTTON_A : 0;
 
     g.text_scroll_x = 0;
     g.text_scroll_y = 0;

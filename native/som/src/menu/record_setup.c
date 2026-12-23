@@ -6,6 +6,7 @@
 #include "data/data.h"
 #include "menu/actor_values.h"
 #include "menu/party_records.h"
+#include "plus/plus.h"
 
 /* Someone who does not fight: his number and no weapon, no ailments. */
 static void set_up_bystander(Actor *a, u8 number)
@@ -23,10 +24,12 @@ static void set_up_bystander(Actor *a, u8 number)
     StatusActorUpdate(a);
 }
 
+static u32 twice(u32 value, u32 most) { return value * 2 < most ? value * 2 : most; }
+
 /*
  * @routine C0:55EC EnemySetUpRecord
  * WHAT IT DOES: Fills an actor's record: with an enemy's numbers, or, for a number of $80 and more, with nothing but the
- * number, for one who does not fight.
+ * number, for one who does not fight. In a "New Game +" an enemy has twice as much of what it can lose, and is worth twice as much.
  */
 void EnemySetUpRecord(Actor *a, u8 number)
 {
@@ -55,6 +58,12 @@ void EnemySetUpRecord(Actor *a, u8 number)
     a->name = number;
     a->level = enemy->level;
     a->magic_points = a->magic_points_most = enemy->magic_points;
+    if (plus(PLUS_MONSTER_STAT_MODIFIERS)) {
+        a->hit_points = a->hit_points_most = (u16)twice(enemy->hit_points, 0xFFFF);
+        a->magic_points = a->magic_points_most = (u8)twice(enemy->magic_points, 0xFF);
+        a->experience = twice(enemy->experience, 0xFFFF);
+        a->money = (u16)twice(enemy->money, 0xFFFF);
+    }
     a->evade_percent = enemy->evade_percent;
     a->magic_evade_percent = enemy->magic_evade_percent;
     a->chest_kind = enemy->chest_kind;

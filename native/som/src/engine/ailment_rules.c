@@ -5,6 +5,7 @@
 #include "menu/actor_timers.h"
 #include "menu/actor_values.h"
 #include "menu/battle_messages.h"
+#include "plus/plus.h"
 #include "sprite/script_run.h"
 
 enum { SHORTEST_TIME = 20 };            /* turns for which an ailment holds at least */
@@ -67,9 +68,9 @@ static void StatusAilmentsRise(Actor *a)
 /*
  * @routine C8:E487 StatusAilmentsLowGroup
  * WHAT IT DOES: Of the ailments of TIMER_LOW only the gravest is left, and it shuts out others too. A petrified actor also
- * is left with half of his hit points and one.
+ * is left with half of his hit points and one, in a "New Game +" with three quarters.
  *
- * What slows down takes itself off again here: the original's mask has one bit too few. So it never holds.
+ * What slows down takes itself off again here: the original's mask has one bit too few, so it never holds. In a "New Game +" it does.
  */
 static void StatusAilmentsLowGroup(Actor *a)
 {
@@ -80,14 +81,14 @@ static void StatusAilmentsLowGroup(Actor *a)
 
     if (a->condition & AILMENT_PETRIFIED) {
         a->condition &= (u16)~(SHUT_OUT_BY_FROST | AILMENT_FROZEN);
-        a->hit_points = a->hit_points / 2 + 1;
+        a->hit_points = plus(PLUS_DEFENSIVE_PETRIFY) ? a->hit_points - a->hit_points / 4 : a->hit_points / 2 + 1;
     } else if (a->condition & AILMENT_FROZEN) {
         a->condition &= (u16)~SHUT_OUT_BY_FROST;
     } else if (a->condition & AILMENT_ASLEEP) {
         a->condition &= (u16)~SHUT_OUT_BY_SLEEP;
         a->shields |= SHIELD_FELL_ASLEEP;
     } else if (a->condition & AILMENT_SLOWED) {
-        a->condition &= (u16)~SHUT_OUT_BY_SLEEP;
+        a->condition &= (u16)~(plus_game() ? SHUT_OUT_BY_SLEEP & ~AILMENT_SLOWED : SHUT_OUT_BY_SLEEP);
     } else if (a->condition & AILMENT_TANGLED) {
         a->condition &= (u16)~AILMENTS_DOWN;
     }

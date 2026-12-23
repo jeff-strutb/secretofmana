@@ -5,7 +5,9 @@
 #include "engine/object_animate.h"
 #include "engine/object_life.h"
 #include "engine/objects.h"
+#include "engine/party.h"
 #include "engine/spells.h"
+#include "plus/plus.h"
 
 /*
  * @routine C0:F8B3 ObjectChooseDeed
@@ -66,6 +68,7 @@ static ScriptGoes end_of_script(Actor *a, const u8 **at, bool *nobody_on_screen)
         *at = a->steps_back;
         return SCRIPT_GOES_ON;
     }
+    a->strike_shown = 0;
 
     if (a->deed != DEED_NONE) {
         bool charged = a->deed & DEED_STRIKES_CHARGED;
@@ -75,7 +78,11 @@ static ScriptGoes end_of_script(Actor *a, const u8 **at, bool *nobody_on_screen)
             a->charge_level = 0;
         }
         if (charged || a->deed == DEED_STRIKES) {
-            if (!a->missiles_fly) {         /* else the last of them does this */
+            if (plus(PLUS_TURBO_MODE)) {
+                PartyGaugeAtRest(a);
+                if (!a->missiles_fly)
+                    a->charge = 0;
+            } else if (!a->missiles_fly) {  /* else the last of them does this */
                 recharge(a, nobody_on_screen);
             }
         } else if (a->deed == DEED_EVENT_POSE && g.event_state != EVENT_NONE) {

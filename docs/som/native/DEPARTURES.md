@@ -1,7 +1,8 @@
 # Departures: where the native game does not do what the cartridge does
 
 The game's logic is the reference's on every path. What is listed here is left out, replaced or guessed on purpose. What of it has
-been compared with the original is in [PLAN.md](PLAN.md), "State of the testing". Mistakes of the original that a player can see are kept, and are not listed.
+been compared with the original is in [PLAN.md](PLAN.md), "State of the testing". Other mistakes of the original that a player can see are kept, and are not listed. What a "New Game +"
+changes besides is in [PLUS.md](PLUS.md).
 
 ## Time the console needed and the native game does not
 
@@ -56,7 +57,7 @@ no voice was not heard. Here every track of a song and of an effect has a voice 
 ## A name typed
 
 Where a name is entered the keys of a keyboard are letters (`src/input/typing.c`): A to Z go into the name and take the frame along, Backspace takes the last
-one away, Return is done. The arrows still move the frame, and Space takes the letter in it, for the kana of the Japanese version. No other key is a
+one away, Return is done. The arrows still move the frame, and Space takes the letter in it, for the kana. No other key is a
 button there, whatever it is bound to. The American help says so to a player at the keyboard.
 
 ## Played by touch
@@ -83,6 +84,41 @@ half, so on a sharp display every stone is seen twice. Here the two are in step.
 - The limit of 22 copies of tiles a frame is gone; a spell that is ready still waits for a frame in which none were sent.
 - Three pads are read, not the five an adapter could carry; the game uses three.
 
+## Two languages
+
+- One game speaks English and Japanese, and the pause menu changes the language at any time ([PAUSE.md](PAUSE.md)). In Japanese too the rules, prices, maps
+  and enemies are Secret of Mana's; Seiken Densetsu 2 differed in some of them.
+- The title shows the Japanese cartridge's whole picture in both languages, when that cartridge's data is there. Its colours move in Japanese alone, as they did.
+- A saved game has the heroes' names in both languages, in bytes the original leaves unused.
+
+## Mistakes that are put right
+
+In both games. Most were found by the makers of the hack "Secret of Mana, Turbo"; where only numbers of the data are wrong, the right ones are in `src/plus/repairs.inc`.
+
+- **Fights.** A beaten enemy is always beaten and goes. Enemy beams from the wall hit again whom they have hit before. The second place of the rooted boss's arm is the
+  right one. The Dark Lich cannot be held by blows on its head. The snakes have no boxes beside their bodies. What always turns a blow away spoils nothing. The dead are not
+  hit by shots. All players' buttons rest when a boss is beaten, and the heroes are seen again. Bosses' rooms begin where all of the boss is in the picture. The strongest
+  Change Form works on bosses. An actor's ailments no longer count towards his aim.
+- **Magic.** The last blow of magic on a weapon does what the others do. The Lucid Barrier's defence stops at its most. Magic on a weapon does not stop the time of the Mana Magic,
+  after which each has the weapon he had; its sword is told from the ninth one. A spell a wall throws back earns nothing when it beats a hero. Magic's colours move at their own pace.
+- **Heroes.** A charge does not go on past the hero's skill. Armour that gives wisdom gives it. A better weapon from Watts is in the hand at once. He who sleeps, is ice or stone, keeps
+  the look of it, and nobody is lost for good by an animation. The whip's strongest blow does not jump, and a hero in a barrel is drawn right. The whip takes the party over a
+  gap only by a plain blow.
+- **Events.** One who is tangled or slowed walks through an event as the others do. An event whose player is lost goes on for another. An event does not move one who has another form, and
+  ailments do not hold a text up. A flight, and the end of a boss, wait for the event of the place. People cannot be spoken to before they stand where they belong. The whole party
+  comes to the leader from any side. The sprite child's player can leave.
+- **Story.** The earth's seed is noted as itself. The spear cannot be missed, and an orb too many does not stop the event that finds it. The king of Pandora finds his bed.
+  No drum before the ice castle, no rope in Pandora's barracks, and the rope leads out of the northern ruins by the front door. Three spots where one was caught are closed. The
+  far west of the frozen land is there to land on.
+- **Menus.** A ring never opens beyond the picture. The rope and the drum are refused only when the ring stands still. Nothing can be sold that is not there.
+- **Sight and sound.** The last fight, the sky and the edge of the world have their right colours; the shadows keep theirs whatever ails the boy. Sounds from the left, and from beside
+  the picture, come from there. The underground city, the tropics and the places the cannons lead to have their songs. The snow of the credits is snow. The vampire's room has no door
+  that opens. The water of the seeds' fountains runs down, and the maps' pieces are tidied, if `game.dat` has the hack's pictures ([BUILD.md](BUILD.md)).
+- The title is the Japanese one's whole picture ("Two languages" above). The window with the money can be shut while a talk is open and leaves the talk's window as it is.
+
+Others of the hack's repairs are for what cannot happen here, since nothing is packed, sent or written past its place: the pictures of rings, bosses and windows, colours that came late, and
+the memory of what is thrown away.
+
 ## In a window that is not 4:3
 
 What a larger view shows and does differently is in [VIEW.md](VIEW.md). What of it can be told in playing: enemies wake and go to sleep further
@@ -107,7 +143,6 @@ The original's result depends on what happened to lie there. Where the effect is
 | The guard's mark for a strike from far above or below | kept where it met an actor's data, else no mark |
 | An enemy on the second layer whose left edge is off the map, from row 97 on (`tile_at`, actor/actor_walls.c) | the ground there is tile 0 |
 | Setup commands $25 and $33 with all nine records taken | make no actor; the original overwrites low memory |
-| `ActorMakeFlashNear` in the Japanese version without a free actor: one byte of the last event's object | left alone |
 
 ## Ends of the original that hang or run wild
 

@@ -4,6 +4,7 @@
  * colours of the charge's gauge, the letters. Everything is in dots as large as each other, near the size the game's are.
  */
 #include "input/touch.h"
+#include "input/told.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -12,15 +13,19 @@
 #include "data/data.h"
 #include "engine/objects.h"
 #include "engine/party_icons.h"
+#include "engine/players.h"
 #include "engine/weapon_charge.h"
 #include "input/touch_signs.h"
+#include "menu/actor_values.h"
 #include "menu/ring.h"
+#include "menu/ring_list.h"
 #include "menu/window_background.h"
 #include "nshvc/nshvc.h"
 #include "pause/canvas.h"
 #include "pause/pause.h"
-
-#define SAYS(american, japanese) (JP ? (japanese) : (american))
+#include "plus/quick.h"
+#include "plus/second_weapon.h"
+#include "system/language.h"
 
 enum { NO_ICON = -1, GAUGE_CELLS = 64, FACE_BYTES = 128 };
 
@@ -45,14 +50,18 @@ typedef struct Look {
     const char *arrow, *word;           /* NULL: none */
     bool has_gauge;
     Gauge gauge;
+    int cells[QUICK_CELLS];             /* of the quick menu's panel: numbers in data.ring_icons, or NO_ICON */
+    bool cells_ready[QUICK_CELLS], cells_lit[QUICK_CELLS];
 } Look;
 
 /* ---- what is to be seen ---- */
 
-static const char *const words[TOUCH_PIECES] = {
-    [TOUCH_JOIN] = SAYS("JOIN", "入る"), [TOUCH_BACK] = SAYS("BACK", "戻る"), [TOUCH_RUN] = SAYS("DASH", "ダッシュ"),
-    [TOUCH_RING] = SAYS("MENU", "リング"), [TOUCH_ALL] = SAYS("ALL", "みんな"), [TOUCH_DONE] = "OK", [TOUCH_ERASE] = SAYS("ERASE", "けす"),
-    [TOUCH_RISE] = SAYS("RISE", "上へ"), [TOUCH_SINK] = SAYS("SINK", "下へ"), [TOUCH_MAP] = SAYS("MAP", "ちず")
+static const char *const words[TOUCH_PIECES][2] = {           /* English, Japanese */
+    [TOUCH_JOIN] = { "JOIN", "入る" }, [TOUCH_BACK] = { "BACK", "戻る" }, [TOUCH_RUN] = { "DASH", "ダッシュ" },
+    [TOUCH_RING] = { "MENU", "リング" }, [TOUCH_ALL] = { "ALL", "みんな" }, [TOUCH_DONE] = { "OK", "OK" }, [TOUCH_ERASE] = { "ERASE", "けす" },
+    [TOUCH_QUICK] = { "QUICK", "すぐに" }, [TOUCH_BAG] = { "ITEMS", "アイテム" },
+    [TOUCH_STATUS] = { "STATUS", "ステータス" }, [TOUCH_SET_SECOND] = { "2ND", "2つめ" },
+    [TOUCH_RISE] = { "RISE", "上へ" }, [TOUCH_SINK] = { "SINK", "下へ" }, [TOUCH_MAP] = { "MAP", "ちず" }
 };
 
 static const char *const arrows[TOUCH_PIECES] = {
@@ -65,23 +74,16 @@ static void take_pair(u16 to[2], int pair)
     to[1] = data.recharge_colours[pair * 2 + 1];
 }
 
-/* The first pair of colours is for recharging, then comes one for each level. */
 static bool look_at_gauge(const Actor *hero, Gauge *gauge)
 {
-    if (hero->recharge != 0) {
-        gauge->cells = WeaponRechargeDone(hero, hero->recharge) * GAUGE_CELLS / 100;
-        take_pair(gauge->filled, 0);
-        return true;
-    }
-    if (hero->charge_step <= 1 && hero->charge_level == 0)      /* the first step stands also for one who has no skill to charge */
+    GaugeShown shown;
+
+    if (!WeaponGaugeShown(hero, &shown))
         return false;
-    gauge->cells = hero->charge_step * GAUGE_CELLS / CHARGE_STEPS;
-    if (hero->charge_level > 0)
-        take_pair(gauge->below, hero->charge_level);
-    if (hero->charge_step == CHARGE_STEPS)              /* the level that was reached last stays */
-        take_pair(gauge->filled, hero->charge_level);
-    else
-        take_pair(gauge->filled, hero->charge_level + 1);
+    gauge->cells = shown.part * GAUGE_CELLS / shown.whole;
+    take_pair(gauge->filled, shown.filled);
+    if (shown.below >= 0)
+        take_pair(gauge->below, shown.below);
     return true;
 }
 
@@ -114,10 +116,34 @@ static void look_at_act(const TouchOffers *o, Look *look)
         look->sign = o->asks ? SIGN_CHOOSE : SIGN_NEXT;
     else if (o->person != NULL)
         look->sign = sign_for(o->person);
+    else if (o->hero->first_weapon == WEAPON_MANA_SWORD)
+        look->weapon = ICONS_WEAPONS + WEAPON_BEST_SWORD;
     else if (o->hero->first_weapon < HEROES_WEAPONS)
         look->weapon = ICONS_WEAPONS + o->hero->first_weapon;
     if (o->scene == SCENE_MAP && g.map_has_fights)
         look->has_gauge = look_at_gauge(o->hero, &look->gauge);
+}
+
+/* The pictures of what the quick menu has. */
+static void look_at_panel(Look *look)
+{
+    const Quick *q = plus_quick(player_here());
+    u8 cells[QUICK_CELLS];
+
+    plus_quick_panel(player_here(), cells);
+    for (int i = 0; i < QUICK_CELLS; i++) {
+        look->cells[i] = cells[i] == QUICK_NONE ? NO_ICON : plus_quick_icon(cells[i]);
+        look->cells_ready[i] = plus_quick_ready(PlayerHero(player_here()), q->whose, cells[i]);
+        look->cells_lit[i] = cells[i] != QUICK_NONE && plus_quick_row_open(q, cells[i]);
+    }
+}
+
+/* What is in it, for whom there is something: a spirit, else an item. */
+static int icon_for_quick(void)
+{
+    enum { SPIRIT = 1 };
+
+    return plus_quick_opens(GIRL) || plus_quick_opens(SPRITE_CHILD) ? ICONS_ELEMENTS + SPIRIT : ICONS_ITEMS + g.pack[PACK_ITEMS].thing;
 }
 
 static void look_at_piece(const TouchOffers *o, const TouchLayout *l, TouchPiece piece, Look *look)
@@ -132,7 +158,7 @@ static void look_at_piece(const TouchOffers *o, const TouchLayout *l, TouchPiece
     look->ready = touch_ready(o, piece);
     look->weapon = NO_ICON;
     look->arrow = arrows[piece];
-    look->word = o->word[piece] != NULL ? o->word[piece] : words[piece];
+    look->word = o->word[piece] != NULL ? o->word[piece] : words[piece][japanese];
     switch (piece) {
     case TOUCH_ACT:
         look_at_act(o, look);
@@ -149,6 +175,18 @@ static void look_at_piece(const TouchOffers *o, const TouchLayout *l, TouchPiece
     case TOUCH_ALLY: case TOUCH_OTHER_ALLY:
         look_at_face(o->ally[piece - TOUCH_ALLY], look);
         break;
+    case TOUCH_SECOND:
+        look->weapon = ICONS_WEAPONS + RingWeaponNumber(plus_second_weapon(o->hero));
+        break;
+    case TOUCH_QUICK:
+        look->weapon = icon_for_quick();
+        break;
+    case TOUCH_BAG:
+        look->weapon = ICONS_ITEMS + g.pack[PACK_ITEMS].thing;
+        break;
+    case TOUCH_PANEL:
+        look_at_panel(look);
+        break;
     case TOUCH_KEEP_FACING:
         look->facing = o->hero->facing;
         break;
@@ -159,47 +197,13 @@ static void look_at_piece(const TouchOffers *o, const TouchLayout *l, TouchPiece
 
 /* ---- the game's pictures ---- */
 
-enum { TILE_DOTS = 8, PICTURE = 16 };           /* a picture is two tiles by two, the upper ones first */
+enum { PICTURE = 16 };                          /* a picture is two tiles by two */
 
 static void put_dot(Canvas *c, int x, int y, u16 colour, bool grey)
 {
     const u32 dot = canvas_colour(colour);
 
-    canvas_dot(c, x, y, grey ? touch_grey(dot) : dot);
-}
-
-/* Three planes, whose colour 7 is clear. */
-static void put_icon(Canvas *c, int number, int x, int y)
-{
-    enum { TILE_BYTES = 24, CLEAR = 7, COLOURS = 5, TILES = 4 };
-    const RingIcon icon = data.ring_icons[number];
-    const u16le *colours = &data.ring_icon_colors[icon.colours * COLOURS];
-
-    for (int i = 0; i < PICTURE * PICTURE; i++) {
-        const int across = i % PICTURE, down = i / PICTURE, bit = TILE_DOTS - 1 - across % TILE_DOTS;
-        const int tile = icon.picture * TILES + down / TILE_DOTS * 2 + across / TILE_DOTS;
-        const u8 *planes = &data.ring_icon_pictures[tile * TILE_BYTES + down % TILE_DOTS * 3];
-        const int colour = (planes[0] >> bit & 1) | (planes[1] >> bit & 1) << 1 | (planes[2] >> bit & 1) << 2;
-
-        if (colour != CLEAR)
-            put_dot(c, x + across, y + down, colours[colour], false);
-    }
-}
-
-/* Four planes, the first two of a tile's eight lines before the other two. */
-static void put_face(Canvas *c, const Look *look, int x, int y)
-{
-    enum { TILE_BYTES = 32, OTHER_PLANES = 16 };
-
-    for (int i = 0; i < PICTURE * PICTURE; i++) {
-        const int across = i % PICTURE, down = i / PICTURE, bit = TILE_DOTS - 1 - across % TILE_DOTS;
-        const u8 *planes = &look->face[(down / TILE_DOTS * 2 + across / TILE_DOTS) * TILE_BYTES + down % TILE_DOTS * 2];
-        const int colour = (planes[0] >> bit & 1) | (planes[1] >> bit & 1) << 1 | (planes[OTHER_PLANES] >> bit & 1) << 2
-            | (planes[OTHER_PLANES + 1] >> bit & 1) << 3;
-
-        if (colour != 0)
-            put_dot(c, x + across, y + down, look->face_colours[colour - 1], !look->ready);
-    }
+    canvas_dot(c, x, y, grey ? canvas_grey(dot) : dot);
 }
 
 /* ---- the pieces ---- */
@@ -233,6 +237,21 @@ static void put_facing(Canvas *c, int facing)
     canvas_text_centred(c, arrow, (Area){ 0, 8, 32, 16 }, INK_WHITE);
 }
 
+static void put_panel(Canvas *c, const Look *look)
+{
+    enum { CELL = 24, INTO = (CELL - PICTURE) / 2 };
+
+    for (int i = 0; i < QUICK_CELLS; i++) {
+        const int x = WINDOW_CELL + i % QUICK_ACROSS * CELL, y = WINDOW_CELL + i / QUICK_ACROSS * CELL;
+
+        if (look->cells[i] == NO_ICON)
+            continue;
+        canvas_icon(c, look->cells[i], x + INTO, y + INTO, !look->cells_ready[i]);
+        if (look->cells_lit[i])
+            canvas_corners(c, (Area){ x, y, CELL, CELL });
+    }
+}
+
 static void put_pause(Canvas *c, TouchSize size)
 {
     enum { HALF_HIGH = 4, FROM = 1, WIDE = 2 };
@@ -262,13 +281,15 @@ static void draw_piece(Canvas *c, TouchPiece piece, const Look *look)
     if (look->has_gauge)
         put_gauge(c, &look->gauge);
     if (look->weapon != NO_ICON)
-        put_icon(c, look->weapon, middle_x - PICTURE / 2, middle_y - PICTURE / 2);
+        canvas_icon(c, look->weapon, middle_x - PICTURE / 2, middle_y - PICTURE / 2, !look->ready);
     if (look->face != NULL)
-        put_face(c, look, middle_x - PICTURE / 2, middle_y - PICTURE / 2);
+        canvas_face(c, look->face, look->face_colours, middle_x - PICTURE / 2, middle_y - PICTURE / 2, !look->ready);
     if (look->sign != SIGN_NONE)
         touch_sign(c, look->sign, middle_x, middle_y, !look->ready);
     if (piece == TOUCH_KEEP_FACING)
         put_facing(c, look->facing);
+    if (piece == TOUCH_PANEL)
+        put_panel(c, look);
     if (piece == TOUCH_PAUSE)
         put_pause(c, size);
     if (look->arrow != NULL)
@@ -407,20 +428,18 @@ static float next_alpha(float now, bool there, float full)
 /* The bubble goes up and down a dot, as the game's own cursor does. */
 static float bob(const TouchLayout *l) { return g.frame_counter & 0x10 ? (float)l->down : 0; }
 
-static void lay(TouchPiece piece, nshvc_image image)
+static void lay(TouchPiece piece, nshvc_image image, u32 overlay)
 {
     const Shown *s = &all_shown[piece];
     const float left = s->at.x - s->at.w, right = s->at.x + s->at.w, top = s->at.y - s->at.h, bottom = s->at.y + s->at.h;
 
-    if (s->alpha == 0)
-        nshvc_overlay_set(OVERLAY_TOUCH + piece, (nshvc_image){ 0 }, NULL, 0);
-    else
-        nshvc_overlay_set(OVERLAY_TOUCH + piece, image, (const float[6]){ left, top, right, top, left, bottom }, s->alpha);
+    nshvc_overlay_set(overlay, image, (const float[6]){ left, top, right, top, left, bottom }, s->alpha);
 }
 
 void touch_draw(bool hidden)
 {
     const bool away = hidden || !touch_shown() || nshvc_display_info().width <= 0;
+    u32 overlay = OVERLAY_TOUCH;                /* never so many are seen at once that they do not suffice */
     TouchOffers o;
     TouchLayout l;
 
@@ -439,6 +458,9 @@ void touch_draw(bool hidden)
                 s->at.y -= bob(&l);
         }
         s->alpha = away ? 0 : next_alpha(s->alpha, there, piece == TOUCH_PERSON || touch_presses(piece) ? 1 : 0.8f);
-        lay(piece, away ? (nshvc_image){ 0 } : s->images[scale_of(&l)]);
+        if (s->alpha > 0 && overlay < OVERLAY_NOTICE)
+            lay(piece, s->images[scale_of(&l)], overlay++);
     }
+    while (overlay < OVERLAY_NOTICE)
+        sheet_lift(overlay++);
 }

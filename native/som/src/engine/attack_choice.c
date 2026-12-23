@@ -95,16 +95,19 @@ static int state_of_target(const Actor *target)
  * WHAT IT DOES: Chooses the animation with which an actor attacks his target.
  * HOW: Distance, charge, the target's state and the lowest bit of the frame counter, which is the chance in it, make a row
  * of a table; it gives a column among the attacks of a hero's shape, or of an enemy's kind and which of his two weapons
- * he holds.
+ * he holds. A hero in a barrel can only shuffle about.
  */
 u8 ObjectChooseAttack(Actor *a, bool target_known)
 {
     enum { ROWS_OF_CLASS = 144, ROWS_OF_CHARGE = 16, HERO_ATTACKS = 40, ENEMY_ATTACKS = 32, SECOND_WEAPON = 16 };
+    enum { SHUFFLES = 0x8B };
     int distance_class;
     Actor *target = ObjectChooseTarget(a, target_known, &distance_class);
     int row = distance_class * ROWS_OF_CLASS + a->charge * ROWS_OF_CHARGE + state_of_target(target) + (g.frame_counter & 1);
 
     a->target = target;
+    if (actor_number(a) < HEROES && (a->condition & AILMENT_BARREL))
+        return SHUFFLES;
     if (actor_number(a) < HEROES)
         return data.hero_attacks[a->shape * HERO_ATTACKS + data.hero_attack_columns[row]];
 

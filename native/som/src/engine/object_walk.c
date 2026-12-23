@@ -8,6 +8,7 @@
 #include "engine/objects.h"
 #include "engine/weapon_touch.h"
 #include "input/controls.h"
+#include "plus/plus.h"
 
 const TileGround object_no_ground = { 0 };
 
@@ -66,12 +67,18 @@ static u8 usual_animation(const ObjectStep *step)
     return abs(speed) < RUNS_FROM_SPEED ? HERO_WALKS : HERO_RUNS;
 }
 
+/* In a "New Game +" the ailment that slows an actor down holds it where it is, but no hero while the map is left or an event runs. */
+bool ObjectHeldFast(const Actor *a)
+{
+    return plus_game() && (a->condition & AILMENT_SLOWED) && (!actor_is_hero(a) || (g.leave_state == 0 && g.event_state == EVENT_NONE));
+}
+
 /* A dead hero follows at speed 2 at most, one in a barrel or tangled creeps; not while the map is being left. */
 static void slow_by_ailments(ObjectStep *step)
 {
     u16 ailments = step->a->condition;
 
-    if (g.leave_state != 0)
+    if (g.leave_state != 0 || g.event_state != EVENT_NONE)      /* what an event has him walk is reckoned without them */
         return;
     if (ailments & AILMENT_DEAD) {
         step->across = held_down(step->across, 2);
@@ -95,7 +102,7 @@ static void ObjectWalkAnimation(ObjectStep *step)
 {
     enum {
         OUT_OF_ACTION = AILMENT_ON_FIRE | AILMENT_BALLOON | AILMENT_PETRIFIED | AILMENT_FROZEN,
-        SLOWED = AILMENT_DEAD | AILMENT_BARREL | AILMENT_TANGLED
+        SLOWED = AILMENT_DEAD | AILMENT_BARREL | AILMENT_TANGLED | AILMENT_SLOWED
     };
     Actor *a = step->a;
 
@@ -126,7 +133,7 @@ static void ObjectWalkAnimation(ObjectStep *step)
     bool dead = (a->condition & AILMENT_DEAD) != 0;
     if (!dead && (a->condition & AILMENT_BARREL))
         a->animation = HERO_CREEPS;
-    else if (step->across == 0 && step->down == 0)
+    else if ((step->across == 0 && step->down == 0) || ObjectHeldFast(a))
         a->animation = HERO_STANDS;
     else
         a->animation = dead ? HERO_WALKS : HERO_CREEPS;
@@ -216,6 +223,14 @@ static void start_tile_event(ObjectStep *step)
     EventStart(event);
 }
 
+/* "New Game +": a weapon of the last level is no burden, however long it is charged. */
+static bool carries_lightly(const Actor *a)
+{
+    enum { LAST_LEVEL = 8 };
+
+    return plus(PLUS_LEVEL_9_WEAPON_PERK) && actor_is_hero(a) && g.pack[PACK_WEAPONS + a->weapon_type].thing == LAST_LEVEL;
+}
+
 /* Whether the ground does nothing to this object just now. During an event the led hero and the event's own object are left
    alone too. */
 static bool ground_is_idle(const Actor *a)
@@ -248,7 +263,7 @@ void ObjectWalkOnGround(ObjectStep *step)
         ObjectWalkAnimation(step);
         return;
     }
-    if ((actor_is_hero(a) || g.event_state == EVENT_NONE) && (a->charge_level != 0 || a->charge_step >= 2)) {
+    if ((actor_is_hero(a) || g.event_state == EVENT_NONE) && (a->charge_level != 0 || a->charge_step >= 2) && !carries_lightly(a)) {
         step->across = held_down(step->across, 1);
         step->down = held_down(step->down, 1);
     }

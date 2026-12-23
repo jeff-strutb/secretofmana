@@ -133,16 +133,21 @@ EventGoes EventOrderShowHealth(const u8 *order)
 
 /*
  * @routine C1:EEAF EventStartAnimation
- * WHAT IT DOES: Brings somebody to rest and gives him an animation.
+ * WHAT IT DOES: Brings somebody to rest and gives him an animation. A hero who is a statue, of stone or of ice, has only the first, that of
+ * standing: in any other the game would go astray.
  */
 static void EventStartAnimation(const u8 *order, u8 deed, bool event_waits)
 {
+    enum { FIRST_STATUE = 0xEC, LAST_STATUE = 0xEF };
     Actor *a = EventWhom(order[1]);
+    bool statue = actor_is_hero(a) && a->kind >= FIRST_STATUE && a->kind <= LAST_STATUE;
 
     EventPass(3);
     ObjectBringToRest(a);
-    a->deed = deed;
-    a->animation = order[2];
+    if (!statue) {
+        a->deed = deed;
+    }
+    a->animation = statue ? 0 : order[2];
     a->animated = ANIMATE_ANEW;
     a->event_waits = event_waits;
 }
@@ -301,6 +306,17 @@ EventGoes EventOrderSetValue(const u8 *order)
 {
     EventPass(4);
     EventSetValue(EventWhom(order[1]), order[2], order[3]);
+    return EVENT_RESTS;
+}
+
+/*
+ * @routine C1:F0E9 EventOrderNothing3D
+ * WHAT IT DOES: Event order $3D, only in a "New Game +": somebody turns. Behind it stand who and which way. The original has nothing here.
+ */
+EventGoes EventOrderTurn(const u8 *order)
+{
+    EventPass(3);
+    EventWhom(order[1])->facing = order[2];
     return EVENT_RESTS;
 }
 

@@ -2,6 +2,8 @@
 #include "menu/actor_acts.h"
 
 #include "menu/status_random.h"
+#include "plus/plus.h"
+#include "plus/strikes.h"
 
 enum {
     /* these keep an actor as it is */
@@ -9,6 +11,7 @@ enum {
                            | AILMENT_FROZEN | AILMENT_ASLEEP | AILMENT_SLOWED,
     AILMENTS_CANNOT_DODGE = AILMENTS_CANNOT_MOVE | AILMENT_TANGLED | AILMENT_FLINCHES,
 
+    NEVER_FALLS = 0xF000,
     SHORTEST_FALL = 6,          /* turns */
     LAST_FALL = 32,
     MAGIC_LOST_TURNS = 3
@@ -43,6 +46,9 @@ void StatusActDodge(Actor *who)
         return;
     }
     int way = StatusRandom() * 3 / 256;
+
+    if (plus(PLUS_MANUAL_BLOCK) && (who->marks & (MARK_HERO | MARK_SPECIAL)))
+        way = 2;                                        /* he leaps out of the way: the others are what blocking looks like */
     who->act = (u8)(act_for(who, ACT_HERO_DODGES, ACT_ENEMY_DODGES) + way);
 }
 
@@ -73,7 +79,11 @@ void StatusActStruck(Actor *who, u16 damage)
         return;
     }
     u16 down = AILMENT_FLINCHES;
-    if (damage > who->hit_points_most / 4) {
+    u16 falls_above = plus(PLUS_QUICK_RECOVERY) ? NEVER_FALLS : who->hit_points_most / 4;
+
+    if (plus(PLUS_STRONG_AND_WEAK_ATTACKS))
+        falls_above = plus_falls_above(who, damage, falls_above);
+    if (damage > falls_above) {
         act++;
         down = AILMENT_FALLEN;
     }
@@ -84,7 +94,7 @@ void StatusActStruck(Actor *who, u16 damage)
     if (turns < SHORTEST_FALL) {
         turns = SHORTEST_FALL;
     }
-    who->ailment_timers[TIMER_DOWN] = (who->marks & MARK_HERO) ? 1 : turns;
+    who->ailment_timers[TIMER_DOWN] = (who->marks & MARK_HERO) || plus(PLUS_QUICK_RECOVERY) ? 1 : turns;
 }
 
 /*

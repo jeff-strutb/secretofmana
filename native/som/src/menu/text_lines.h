@@ -3,17 +3,18 @@
 #define SOM_TEXT_LINES_H
 
 #include "system/types.h"
+#include "system/language.h"
 
 /* Codes of the text that the screens put down one by one. A Japanese digit has the page of the digits before it. */
 enum {
     MENU_CODE_END = 0x00,
     MENU_CODE_COLUMN = 0x5C,                    /* the column follows */
     MENU_CODE_DIGIT_PAGE = 0x60,                /* Japanese */
-    MENU_CODE_LINE_END = 0x7F,
-    MENU_CODE_BLANK = JP ? 0xFF : 0x80,
-    MENU_CODE_ZERO = JP ? 0x80 : 0xB5,
-    MENU_CODE_SLASH = JP ? 0xF8 : 0xC1
+    MENU_CODE_LINE_END = 0x7F
 };
+#define MENU_CODE_BLANK (japanese ? 0xFF : 0x80)
+#define MENU_CODE_ZERO (japanese ? 0x80 : 0xB5)
+#define MENU_CODE_SLASH (japanese ? 0xF8 : 0xC1)
 
 /* A text on its way together: `MenuText text = { 0 };`, then only what the TextPut routines add, so that a 0 always
    stands behind it. Room for more than the longest text of any screen. */

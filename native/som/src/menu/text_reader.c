@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "menu/text_inside.h"
+#include "system/language.h"
 
 /*
  * @routine C0:17B0 TextMarkEnd
@@ -35,7 +36,7 @@ static bool put_letter(u8 code, const u8 **at)
     if (text.count >= LINE_LETTERS)
         TextFail("a letter behind the end of the line, at place", text.count);
     text.letters[text.count++] = (u16)(text.font_page << 8 | code);
-    if (JP)
+    if (japanese)
         text.page_run--;
     if (--text.places_left != 0)
         return false;
@@ -43,7 +44,8 @@ static bool put_letter(u8 code, const u8 **at)
     return true;
 }
 
-#if JP
+/* ---- Japanese ---- */
+
 static void back_to_first_page(void)
 {
     text.font_page = 0;
@@ -67,7 +69,7 @@ static bool put_run(const u8 **at)
 }
 
 /* 0x5F to 0x67 say that the next 1 to 8 bytes are of page 1, 0x68 to 0x7E that the next 1 to 4 are of a later one. */
-static bool put_letters(u8 code, const u8 **at)
+static bool put_kana(u8 code, const u8 **at)
 {
     if (code >= 0x80) {
         if (put_letter(code, at))
@@ -85,10 +87,12 @@ static bool put_letters(u8 code, const u8 **at)
     }
     return put_run(at);
 }
-#else
+
+/* ---- English ---- */
+
 /* 0x80 to 0xD2 are letters, 0x60 to 0x7E and 0xD3 to 0xFF two each. The two stretches have entries in common: 0x70 to 0x7E are
    the same pairs as 0xD3 to 0xE1. */
-static bool put_letters(u8 code, const u8 **at)
+static bool put_latin(u8 code, const u8 **at)
 {
     enum { FIRST_PAIR = 0x60, FIRST_LETTER = 0x80, LAST_LETTER = 0xD2, UPPER_PAIRS = 0xC3 };
     u16 pair;
@@ -100,7 +104,6 @@ static bool put_letters(u8 code, const u8 **at)
     pair = data.letter_pairs[code < FIRST_LETTER ? code - FIRST_PAIR : code - UPPER_PAIRS];
     return put_letter((u8)pair, at) || put_letter((u8)(pair >> 8), at);
 }
-#endif
 
 /*
  * @routine C0:190C TextInsertName
@@ -116,14 +119,18 @@ static const u8 *insert_name(const u8 *number, const u8 *name)
 /*
  * @routine C0:182D TextInsertPersonName
  * @routine C0:182B TextCodePersonName
- * WHAT IT DOES: The name the player gave to one of the characters, with an end behind it.
+ * WHAT IT DOES: The name the player gave to one of the characters, with an end behind it. One without a name yet has nothing.
  */
 static const u8 *person_name(int person)
 {
+    enum { NO_NAME = 0xFF };            /* SaveNewGameBags fills all names with it */
+
     if (person >= HEROES)
         TextFail("the name of a character is wanted that there is not:", person);
     memcpy(g.person_name, g.names[person], sizeof(g.names[person]));
     g.person_name[sizeof(g.names[person])] = 0;
+    if (g.person_name[0] == NO_NAME)
+        g.person_name[0] = 0;
     return g.person_name;
 }
 
@@ -158,7 +165,7 @@ static void begin_answer(int column)
  */
 static void end_answers(void)
 {
-    enum { BRACKET = JP ? 0xFA : 0xCC };
+    const int BRACKET = japanese ? 0xFA : 0xCC;
     int column = text.count;
 
     text.state.stopped = true;
@@ -225,7 +232,7 @@ static bool read_next(const u8 **at)
         return true;
     }
     if (code >= FIRST_LETTERS)
-        return put_letters(code, at);
+        return japanese ? put_kana(code, at) : put_latin(code, at);
     g.menu_text_ended = true;
     if (code >= TEXT_NOTHING && code <= TEXT_COLUMN) {
         *at = run_code(code, *at);
@@ -250,7 +257,7 @@ static bool read_next(const u8 **at)
  */
 void TextReadLine(void)
 {
-    enum { BLANK = JP ? 0xFF : 0x80 };
+    const int BLANK = japanese ? 0xFF : 0x80;
     const u8 *at = g.text_pointer;
 
     for (int i = 0; i < COUNT(text.letters); i++)

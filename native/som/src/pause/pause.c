@@ -26,9 +26,12 @@
 #include "pause/games.h"
 #include "pause/notice.h"
 #include "pause/panel.h"
+#include "pause/switches.h"
+#include "plus/plus.h"
 #include "save/quick_save.h"
 #include "system/settings.h"
 #include "system/state.h"
+#include "system/language.h"
 
 enum { KEY_BACKSPACE = 0x08, KEY_RETURN = 0x0D, KEY_ESCAPE = 0x1B, KEY_LEFT = 0x25, KEY_UP, KEY_RIGHT, KEY_DOWN };
 enum { NOTHING = -1 };
@@ -52,6 +55,9 @@ static struct {
     CardAnswer answer;          /* the one the card's corners are on */
     bool on_games;              /* the page of the games that can be joined is shown in the menu's place */
     int game;                   /* what is chosen there */
+    bool on_controls;           /* the page of the controls is */
+    bool on_switches;           /* the page of a "New Game +" is shown in the menu's place */
+    SwitchesPlace switches;
 } menu = { .awaiting = NOTHING, .asked_again = NOTHING };
 
 /* ---- the menu's own controls ---- */
@@ -154,21 +160,43 @@ static bool may_watch(void)
     return !controls_can_be_set(0) && steps_run() && players > 1 && g.player_hero_bits[player_here()] != 0;
 }
 
+/* The players whose controls can be set. */
+static int players_to_set(void)
+{
+    int count = 0;
+
+    for (int player = 0; player < PLAYERS; player++)
+        count += controls_can_be_set(player);
+    return count;
+}
+
+/* The page of the controls has nothing but them. */
+static u32 controls_there(void)
+{
+    u32 there = ((1u << BUTTONS) - 1) | 1u << ITEM_DEFAULTS | 1u << ITEM_BACK;
+
+    for (int player = 0; player < PLAYERS && players_to_set() > 1; player++)
+        if (controls_can_be_set(player))
+            there |= 1u << (ITEM_PLAYER_1 + player);
+    return there;
+}
+
 static u32 items_there(void)
 {
-    u32 there = (1u << ITEMS) - 1;
+    u32 there = (1u << ITEM_DEFAULTS) - (1u << ITEM_RESUME);
 
-    if (menu.awaiting != NOTHING)       /* the prompt stands where the buttons were */
-        there &= ~((1u << ITEM_PLAYER_1) - (1u << ITEM_RESUME));
+    if (menu.on_controls)
+        return controls_there();
     if (!full_screen_offered())
         there &= ~(1u << ITEM_FULL_SCREEN);
-    for (int player = 0; player < PLAYERS; player++)
-        if (!controls_can_be_set(player))
-            there &= ~(1u << (ITEM_PLAYER_1 + player));
-    if (!controls_can_be_set(menu.player))
-        there &= ~((1u << BUTTONS) - 1 | 1u << ITEM_DEFAULTS);
+    if (!language_offered())
+        there &= ~(1u << ITEM_LANGUAGE);
+    if (players_to_set() == 0)
+        there &= ~(1u << ITEM_CONTROLS);
     if (menu.on_title)
         there &= ~(1u << ITEM_TITLE | 1u << ITEM_QUICK_SAVE);
+    if (menu.on_title || !plus_game())
+        there &= ~(1u << ITEM_PLUS);
     if (quick_save_there() == QUICK_SAVE_NONE)
         there &= ~(1u << ITEM_QUICK_LOAD);
     if (session_state() != SESSION_HOSTS && !session_can_host())
@@ -176,7 +204,8 @@ static u32 items_there(void)
     if (!may_watch())
         there &= ~(1u << ITEM_WATCH);
     if (session_is_guest())             /* it is another's game */
-        there &= ~(1u << ITEM_QUICK_SAVE | 1u << ITEM_QUICK_LOAD | 1u << ITEM_HOST | 1u << ITEM_TITLE);
+        there &= ~(1u << ITEM_QUICK_SAVE | 1u << ITEM_QUICK_LOAD | 1u << ITEM_HOST | 1u << ITEM_PLUS | 1u << ITEM_LANGUAGE
+                   | 1u << ITEM_TITLE);
     else
         there &= ~(1u << ITEM_LEAVE);
     if (!can_quit)
@@ -190,10 +219,12 @@ static void look_who_plays(void)
     for (int player = 0; player < PLAYERS && !controls_can_be_set(menu.player); player++)
         if (controls_can_be_set(player))
             menu.player = player;
-    if (!controls_can_be_set(menu.player))
+    if (!controls_can_be_set(menu.player)) {
         menu.awaiting = NOTHING;
-    if (!(items_there() >> menu.chosen & 1) && menu.awaiting == NOTHING)
-        menu.chosen = ITEM_RESUME;
+        menu.on_controls = false;
+    }
+    if (!(items_there() >> menu.chosen & 1))
+        menu.chosen = menu.on_controls ? ITEM_BACK : ITEM_RESUME;
 }
 
 /* The button that does this now: the game has a menu of its own where buttons change places. */
@@ -214,6 +245,8 @@ static void open_menu(int player, bool on_title)
     menu.opening = 0;
     menu.card = CARD_NONE;
     menu.on_games = false;
+    menu.on_switches = false;
+    menu.on_controls = false;
     look_who_plays();
     if (!steps_run())                   /* a network game goes on behind it */
         sound_hold(true);
@@ -361,7 +394,47 @@ static PauseSays go_about_games(const Presses *now)
     return PAUSE_GAME_HELD;
 }
 
+/* ---- the page of a "New Game +" ---- */
+
+static void choose_on_switches(int item)
+{
+    menu.switches.chosen = item;
+    if (item < SWITCHES_A_PAGE) {
+        int number = switches_number(menu.switches);
+
+        session_switch(number, !plus_switch_on(number));
+    } else if (item == SWITCHES_BACK) {
+        menu.on_switches = false;
+    } else {
+        menu.switches.page = switches_page_beside(menu.switches.page, item == SWITCHES_NEXT ? 1 : -1);
+    }
+}
+
+static void go_about_switches(const Presses *now)
+{
+    if (now->click) {
+        int x, y, item;
+
+        place_on_screen(now->click_x, now->click_y, &x, &y);
+        item = switches_at(x, y, menu.switches.page);
+        if (item >= 0)
+            choose_on_switches(item);
+    } else if (now->escape || now->back || now->menu_by != NOTHING) {
+        menu.on_switches = false;
+    } else if (now->direction != 0) {
+        menu.switches = switches_beside(menu.switches, now->direction);
+    } else if (now->choose) {
+        choose_on_switches(menu.switches.chosen);
+    }
+}
+
 /* ---- choosing ---- */
+
+static void leave_controls(void)
+{
+    menu.on_controls = false;
+    menu.chosen = ITEM_CONTROLS;
+}
 
 static PauseSays choose(int item)
 {
@@ -399,6 +472,21 @@ static PauseSays choose(int item)
         shut_menu();
         touch_wish_for(WISH_LEAVE, PlayerHero(player_here()));
         return PAUSE_GAME_RUNS;
+    case ITEM_LANGUAGE:
+        language_want(!language_wanted());
+        settings_save();
+        break;
+    case ITEM_CONTROLS:
+        menu.on_controls = true;
+        menu.chosen = ITEM_BACK;
+        break;
+    case ITEM_BACK:
+        leave_controls();
+        break;
+    case ITEM_PLUS:
+        menu.on_switches = true;
+        menu.switches = (SwitchesPlace){ 0, 0 };
+        break;
     case ITEM_LEAVE: case ITEM_TITLE:
         if (!chosen_twice(item))
             break;
@@ -459,9 +547,15 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
         return go_about_card(now);
     if (menu.on_games)
         return go_about_games(now);
+    if (menu.on_switches) {
+        go_about_switches(now);
+        return PAUSE_GAME_HELD;
+    }
     if (now->click) {
         int item = item_clicked(now);
 
+        if (menu.awaiting != NOTHING && (item == ITEM_DEFAULTS || item == ITEM_BACK))
+            item = NOTHING;             /* the prompt stands there */
         menu.awaiting = NOTHING;
         return item == NOTHING ? PAUSE_GAME_HELD : choose(item);
     }
@@ -470,6 +564,10 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
             menu.awaiting = NOTHING;
         else
             await_binding(in, now);
+        return PAUSE_GAME_HELD;
+    }
+    if ((leaves || now->back) && menu.on_controls) {
+        leave_controls();
         return PAUSE_GAME_HELD;
     }
     if (leaves || now->back) {
@@ -523,21 +621,21 @@ static void say_prompt(char lines[PROMPT_LINES][sizeof ((PanelLook *)0)->prompt[
     char menu_button[24];
 
     if (menu.player > 0 && !by_controller)
-        snprintf(lines[0], SIZE, JP ? "プレイヤー%dのコントローラーがない" : "CONNECT PLAYER %d'S CONTROLLER.", menu.player + 1);
+        snprintf(lines[0], SIZE, japanese ? "プレイヤー%dのコントローラーがない" : "CONNECT PLAYER %d'S CONTROLLER.", menu.player + 1);
     else if (menu.player > 0 || TOUCH_DEVICE)
-        snprintf(lines[0], SIZE, JP ? "「%s」のボタンを押す" : "PRESS A BUTTON FOR “%s”.", name);
+        snprintf(lines[0], SIZE, japanese ? "「%s」のボタンを押す" : "PRESS A BUTTON FOR “%s”.", name);
     else if (by_controller)
-        snprintf(lines[0], SIZE, JP ? "「%s」のキーかボタンを押す" : "PRESS A KEY OR BUTTON FOR “%s”.", name);
+        snprintf(lines[0], SIZE, japanese ? "「%s」のキーかボタンを押す" : "PRESS A KEY OR BUTTON FOR “%s”.", name);
     else
-        snprintf(lines[0], SIZE, JP ? "「%s」のキーを押す" : "PRESS A KEY FOR “%s”.", name);
+        snprintf(lines[0], SIZE, japanese ? "「%s」のキーを押す" : "PRESS A KEY FOR “%s”.", name);
     if (by_controller) {
         on_controller_name(menu.player, NSHVC_CTL_MENU, menu_button, sizeof menu_button);
         if (!TOUCH_DEVICE)
-            snprintf(lines[1], SIZE, JP ? "ESCAPEか%sで戻る" : "PRESS ESCAPE OR %s TO CANCEL.", menu_button);
+            snprintf(lines[1], SIZE, japanese ? "ESCAPEか%sで戻る" : "PRESS ESCAPE OR %s TO CANCEL.", menu_button);
         else
-            snprintf(lines[1], SIZE, JP ? "%sで戻る" : "PRESS %s TO CANCEL.", menu_button);
+            snprintf(lines[1], SIZE, japanese ? "%sで戻る" : "PRESS %s TO CANCEL.", menu_button);
     } else {
-        snprintf(lines[1], SIZE, JP ? "ESCAPEで戻る" : "PRESS ESCAPE TO CANCEL.");
+        snprintf(lines[1], SIZE, japanese ? "ESCAPEで戻る" : "PRESS ESCAPE TO CANCEL.");
     }
 }
 
@@ -550,6 +648,8 @@ typedef struct MenuLook {
     bool game_there;                            /* if there is one */
     bool on_games;
     GamesLook games;
+    bool on_switches;
+    SwitchesLook switches;
 } MenuLook;
 
 static void look_at_panel(PanelLook *look)
@@ -562,6 +662,7 @@ static void look_at_panel(PanelLook *look)
     look->full_screen = full_screen_on();
     look->hosting = session_state() == SESSION_HOSTS;
     look->guests = session_guests() > 0;
+    look->in_japanese = japanese;
     look->opening = menu.opening;
     for (int item = 0; item < BUTTONS; item++) {
         if (menu.player == 0 && controls_last_by_keyboard() && !TOUCH_DEVICE)
@@ -582,6 +683,9 @@ static void look_now(MenuLook *look)
     look->on_games = menu.on_games;
     if (menu.on_games)
         games_look(&look->games, menu.game);
+    look->on_switches = menu.on_switches;
+    if (menu.on_switches)
+        look->switches = switches_look(menu.switches);
     look->game_there = quick_save_there() != QUICK_SAVE_NONE;
     if (look->game_there)
         memcpy(&look->game, quick_save_shown(), sizeof look->game);
@@ -593,6 +697,8 @@ static void draw_look(Canvas *c, const MenuLook *look)
         card_draw(c, look->card, look->answer, look->game_there && look->card != CARD_NO_NETWORK ? &look->game : NULL);
     else if (look->on_games)
         games_draw(c, &look->games);
+    else if (look->on_switches)
+        switches_draw(c, &look->switches);
     else
         panel_draw(c, &look->panel);
 }

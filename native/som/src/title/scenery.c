@@ -3,8 +3,6 @@
 
 #include "video/video.h"
 
-enum { ROWS = 2 * PICTURE_SQUARES_DOWN };
-
 static KEEP_HERE TitleBits reader;
 static KEEP_HERE int first_light;
 static KEEP_HERE int next_tile;
@@ -16,7 +14,8 @@ static KEEP_HERE int next_tile;
  */
 static void TitleSceneryLayTilemap(void)
 {
-    static KEEP_HERE u16 words[ROWS][TITLE_COLUMNS];
+    static KEEP_HERE u16 words[2 * PICTURE_SQUARES_DOWN_MOST][TITLE_COLUMNS];
+    const int ROWS = 2 * PICTURE_SQUARES_DOWN;
     u16 tile = 0;
 
     for (int row = ROWS - 2; row >= 0; row -= 2) {

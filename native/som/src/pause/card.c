@@ -5,8 +5,9 @@
 
 #include "data/data.h"
 #include "pause/letters.h"
+#include "system/language.h"
 
-#define SAYS(american, japanese) (JP ? (japanese) : (american))
+#define SAYS(in_english, in_japanese) (japanese ? (in_japanese) : (in_english))
 
 enum { LINE = 16 };
 
@@ -18,7 +19,7 @@ static const Area question_window = { 0, 168, SCREEN_ACROSS, 48 };
 /* `have` of `most`, as HP and MP are shown. */
 static void put_points(Canvas *c, const char *name, int have, int most, int y)
 {
-    enum { NAME = JP ? 56 : 64, RIGHT = JP ? 134 : 132 };
+    const int NAME = japanese ? 56 : 64, RIGHT = japanese ? 134 : 132;
     char points[16];
 
     snprintf(points, sizeof points, "%3d/%3d", have, most);
@@ -29,7 +30,7 @@ static void put_points(Canvas *c, const char *name, int have, int most, int y)
 static void put_member(Canvas *c, int hero, const SavedMember *m)
 {
     enum { FIRST_FIGURE = 4, FIGURE_CELL = 8 };                 /* the save screen's places in data.menu_figure_place */
-    enum { TOP = 16, LINES = 3, NAME = JP ? 40 : 56, LEVEL = JP ? 96 : 112, RIGHT = JP ? 134 : 132 };
+    const int TOP = 16, LINES = 3, NAME = japanese ? 40 : 56, LEVEL = japanese ? 96 : 112, RIGHT = japanese ? 134 : 132;
     const u8 *figure = &data.menu_figure_place[(FIRST_FIGURE + hero) * 2];
     int y = TOP + hero * LINES * LINE;
     char name[64], level[8];
@@ -52,7 +53,7 @@ static void put_member(Canvas *c, int hero, const SavedMember *m)
 /* What a window says: its label, and in the same line or the next one the value, from the left or to the right. */
 static void put_value(Canvas *c, int top, int lines, const char *label, const char *value, bool to_the_right)
 {
-    enum { LEFT = 168, WIDE = 88, LABEL = LEFT + (JP ? 8 : 12), RIGHT = LEFT + WIDE - (JP ? 9 : 12), IN = JP ? 8 : 0 };
+    const int LEFT = 168, WIDE = 88, LABEL = LEFT + (japanese ? 8 : 12), RIGHT = LEFT + WIDE - (japanese ? 9 : 12), IN = japanese ? 8 : 0;
     int y = top + WINDOW_CELL, below = y + (lines - 1) * LINE;
 
     canvas_window(c, (Area){ LEFT, top, WIDE, lines * LINE + 2 * WINDOW_CELL }, false, false);
@@ -66,7 +67,7 @@ static void put_values(Canvas *c, const SavedGame *game)
     char place[NAME_MOST * 3 + 1], money[16], number[8], mana[8];
 
     letters_of_game(data_at(SET_PLACE_NAMES, data.place_name_pointers[game->place % PLACES]), NAME_MOST, place, sizeof place);
-    snprintf(money, sizeof money, JP ? "%uルク" : "%uGP", (unsigned)game->money);
+    snprintf(money, sizeof money, japanese ? "%uルク" : "%uGP", (unsigned)game->money);
     snprintf(number, sizeof number, "%d", game->number);
     snprintf(mana, sizeof mana, "%d", game->mana);
     put_value(c, 8, 2, SAYS("SAVE  POINT", "セーブポイント"), place, false);
@@ -77,17 +78,17 @@ static void put_values(Canvas *c, const SavedGame *game)
 
 /* ---- the question ---- */
 
-static const char *const words[][2] = {
-    [CARD_SAVE_OVER] = { SAYS("SAVE OVER THIS QUICK SAVE?", "クイックセーブをしますか?"),
-                         SAYS("IT WILL BE ERASED.", "このふるいデータはきえます") },
-    [CARD_LOAD] = { SAYS("LOAD THIS QUICK SAVE?", "このクイックセーブをロードしますか?"),
-                    SAYS("ANYTHING NOT SAVED WILL BE LOST.", "セーブしていないデータはきえます") },
-    [CARD_SAVED] = { SAYS("QUICK SAVE DONE.", "クイックセーブしました") },
-    [CARD_NOT_SAVED] = { SAYS("THE QUICK SAVE COULD NOT BE WRITTEN.", "クイックセーブできませんでした") },
-    [CARD_FOREIGN] = { SAYS("ANOTHER VERSION OF THE GAME MADE THIS.", "ちがうバージョンのデータです"),
-                       SAYS("IT CANNOT BE LOADED HERE.", "ロードできません") },
-    [CARD_NOT_LOADED] = { SAYS("THE QUICK SAVE COULD NOT BE READ.", "ロードできませんでした") },
-    [CARD_NO_NETWORK] = { SAYS("THERE IS NO NETWORK HERE NOW.", "ネットワークがありません") }
+static const char *const words[][2][2] = {                         /* lines, English and Japanese */
+    [CARD_SAVE_OVER] = { { "SAVE OVER THIS QUICK SAVE?", "クイックセーブをしますか?" },
+                         { "IT WILL BE ERASED.", "このふるいデータはきえます" } },
+    [CARD_LOAD] = { { "LOAD THIS QUICK SAVE?", "このクイックセーブをロードしますか?" },
+                    { "ANYTHING NOT SAVED WILL BE LOST.", "セーブしていないデータはきえます" } },
+    [CARD_SAVED] = { { "QUICK SAVE DONE.", "クイックセーブしました" } },
+    [CARD_NOT_SAVED] = { { "THE QUICK SAVE COULD NOT BE WRITTEN.", "クイックセーブできませんでした" } },
+    [CARD_FOREIGN] = { { "ANOTHER VERSION OF THE GAME MADE THIS.", "ちがうバージョンのデータです" },
+                       { "IT CANNOT BE LOADED HERE.", "ロードできません" } },
+    [CARD_NOT_LOADED] = { { "THE QUICK SAVE COULD NOT BE READ.", "ロードできませんでした" } },
+    [CARD_NO_NETWORK] = { { "THERE IS NO NETWORK HERE NOW.", "ネットワークがありません" } }
 };
 
 enum { ANSWER_WIDE = 40, ANSWERS_RIGHT = SCREEN_ACROSS - WINDOW_CELL };
@@ -123,12 +124,12 @@ static void put_answer(Canvas *c, const char *text, Area box, bool chosen)
 static void put_question(Canvas *c, Card card, CardAnswer chosen)
 {
     enum { ASIDE = 12 };
-    int lines = words[card][1] != NULL ? 2 : 1;
+    int lines = words[card][1][0] != NULL ? 2 : 1;
     int y = question_window.y + (question_window.h - lines * LINE) / 2;
 
     canvas_window(c, question_window, false, true);         /* no gaps: the game may show its gauges behind it */
     for (int i = 0; i < lines; i++)
-        canvas_text(c, words[card][i], ASIDE, y + i * LINE, SCREEN_ACROSS, INK_WHITE);
+        canvas_text(c, words[card][i][japanese], ASIDE, y + i * LINE, SCREEN_ACROSS, INK_WHITE);
     if (card_asks(card)) {
         put_answer(c, SAYS("YES", "はい"), answer_box(ANSWER_YES, false), chosen == ANSWER_YES);
         put_answer(c, SAYS("NO", "いいえ"), answer_box(ANSWER_NO, false), chosen == ANSWER_NO);

@@ -9,9 +9,12 @@
 #include "actor/enemy_script.h"
 #include "audio/orders.h"
 #include "data/data.h"
+#include "engine/objects.h"
 #include "menu/actor_death.h"
 #include "menu/actor_values.h"
 #include "menu/record_setup.h"
+#include "plus/bosses.h"
+#include "plus/plus.h"
 
 /* boss.mode: what it is about */
 enum { AT_REST, HUNTING, HOLDING };
@@ -23,12 +26,8 @@ enum {
     HOLD_TIME = 32
 };
 
-/* How far inside the screen it must be to catch somebody; the two versions differ. */
-#if JP
-enum { SCREEN_LEFT = 0x30, SCREEN_RIGHT = 0xD0, SCREEN_TOP = 0x30, SCREEN_BOTTOM = 0xB0 };
-#else
+/* How far inside the screen it must be to catch somebody. */
 enum { SCREEN_LEFT = 0x40, SCREEN_RIGHT = 0xC0, SCREEN_TOP = 0x40, SCREEN_BOTTOM = 0xA0 };
-#endif
 
 static const u8 *script_of(const u16le *links, int entry)
 {
@@ -41,6 +40,9 @@ static Actor *its_hero(const Actor *a)
     return &g.actors[a->boss.nearest_hero];
 }
 
+/* "New Game +": it does not catch him while a blow or something else has thrown him into a pose. */
+static bool gets_away(const Actor *hero) { return plus(PLUS_TONPOLE_TRIO_VENGEANCE) && (hero->deed & DEED_POSE); }
+
 static void hold(Actor *hero)
 {
     hero->condition |= AILMENT_FLINCHES;
@@ -52,6 +54,8 @@ static void release(Actor *hero)
 {
     hero->ailment_timers[TIMER_DOWN] = 1;
     hero->look_flags &= (u8)~LOOK_NOT_DRAWN;
+    if (plus(PLUS_TONPOLE_TRIO_VENGEANCE))
+        hero->condition &= (u16)~AILMENT_POISONED;
 }
 
 /* ---- its end ---- */
@@ -63,6 +67,8 @@ static void release(Actor *hero)
  */
 bool EnemyCatcherDeathStart(Actor *a)
 {
+    if (plus(PLUS_TONPOLE_TRIO_VENGEANCE))
+        plus_boss_avenged(a);
     ActorSetAnimation(a, 0xAE);
     a->boss.state++;
     a->boss.frames = 0;
@@ -297,9 +303,13 @@ void EnemyCatcherCatch(Actor *a)
 {
     Actor *hero = its_hero(a);
 
-    if (hero->effect == EFFECT_NONE && hero->look_flags == 0 && hero->act != ACT_HELD) {
+    if (hero->effect == EFFECT_NONE && hero->look_flags == 0 && hero->act != ACT_HELD && !gets_away(hero)) {
         hero->act = ACT_HELD;
         hold(hero);
+        if (plus(PLUS_TONPOLE_TRIO_VENGEANCE)) {
+            hero->ailment_timers[TIMER_DOWN] = hero->ailment_timers[TIMER_DRAIN] = ACT_HELD;
+            hero->condition &= (u16)~(AILMENT_MOOGLE | AILMENT_TINY | AILMENT_PETRIFIED | AILMENT_FROZEN);
+        }
         return;
     }
     EnemySkipNextStep(a);
@@ -308,31 +318,43 @@ void EnemyCatcherCatch(Actor *a)
 
 /*
  * @routine C2:620D EnemyCatcherHideHeld
- * WHAT IT DOES: Takes the held character out of sight and holds him on, if he shows that he is held.
+ * WHAT IT DOES: Takes the held character out of sight and holds him on, if he shows that he is held. In a "New Game +" he is digested,
+ * which costs him hit points as poison does.
  */
 void EnemyCatcherHideHeld(Actor *a)
 {
     Actor *hero = its_hero(a);
 
-    if (hero->effect != EFFECT_NONE || hero->animation != ANIMATION_HELD || hero->look_flags != 0)
+    if (hero->effect != EFFECT_NONE || hero->animation != ANIMATION_HELD)
+        return;
+    if (hero->look_flags != 0 && !plus(PLUS_TONPOLE_TRIO_VENGEANCE))
         return;
     hero->look_flags |= LOOK_NOT_DRAWN;
     hold(hero);
+    if (plus(PLUS_TONPOLE_TRIO_VENGEANCE)) {
+        hero->condition |= AILMENT_POISONED;
+        hero->condition_in_force |= AILMENT_POISONED;           /* neither told nor seen */
+    }
 }
 
 /*
  * @routine C2:6242 EnemyCatcherSpit
  * WHAT IT DOES: Script order: lets the held character go, who falls, and hunts again.
  * HOW: That he falls was to depend on the boss not being beaten. The original looks at the wrong half of its ailments: it
- * depends on the boss not being confused.
+ * depends on the boss not being confused. In a "New Game +" it is the character who must not have died, and he falls on his knees.
  */
 void EnemyCatcherSpit(Actor *a)
 {
     Actor *hero = its_hero(a);
 
     a->boss.mode = HUNTING;
-    if (hero->effect == EFFECT_NONE && !(a->condition & AILMENT_CONFUSED))
+    if (plus(PLUS_TONPOLE_TRIO_VENGEANCE)) {
+        if (hero->effect != EFFECT_NONE || (hero->condition & AILMENT_DEAD))
+            return;
+        hero->act = 0x06;
+    } else if (hero->effect == EFFECT_NONE && !(a->condition & AILMENT_CONFUSED)) {
         hero->act = 0x0E;
+    }
     release(hero);
 }
 
@@ -342,7 +364,8 @@ void EnemyCatcherSpit(Actor *a)
  */
 void EnemyCatcherFree(Actor *a)
 {
-    release(its_hero(a));
+    if (!plus(PLUS_TONPOLE_TRIO_VENGEANCE) || a->boss.mode != HUNTING)
+        release(its_hero(a));
     EnemyCatcherColours(a);
 }
 

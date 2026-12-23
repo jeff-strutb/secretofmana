@@ -427,6 +427,51 @@ static ScriptEnd take_first(Actor *a, const ScriptStep *step)
     return take_target(a, 0, search(a, step));
 }
 
+/* ---- commands of our own, for "New Game +" ---- */
+
+/* 0x7D: the nearest enemy becomes the first target. */
+static ScriptEnd target_nearest(Actor *a, const ScriptStep *step)
+{
+    Actor *nearest = NULL;
+
+    (void)step;
+    for (int i = HEROES; i < HEROES + ENEMIES; i++) {
+        Actor *enemy = &g.actors[i];
+
+        if (ActorIsMonsterTarget(enemy, a) && (nearest == NULL || ActorRangeTo(enemy, a) < ActorRangeTo(nearest, a)))
+            nearest = enemy;
+    }
+    return take_target(a, 0, nearest);
+}
+
+/* 0x7E: the first target is striking or casts a spell. */
+static bool target_strikes(Actor *a, const ScriptStep *step)
+{
+    enum { STRIKES = 0xB0 };
+    const Actor *target = ActorTargetFirst(a);
+
+    (void)step;
+    return target != NULL && (target->deed & STRIKES);
+}
+
+/* 0x7F: it is no farther away than the ring in the script. */
+static bool target_within(Actor *a, const ScriptStep *step)
+{
+    const Actor *target = ActorTargetFirst(a);
+
+    return target != NULL && ActorRangeTo(target, a) <= (ActorRange)step->own[0];
+}
+
+/* 0x80: it lies straight to one side, not on a slant. */
+static bool target_in_a_line(Actor *a, const ScriptStep *step)
+{
+    const Actor *target = ActorTargetFirst(a);
+    int sides = target != NULL ? ActorDirectionTo(target, a).sides : 0;
+
+    (void)step;
+    return sides != 0 && (sides & (sides - 1)) == 0;
+}
+
 /*
  * @routine C1:14CD ActorScriptSecondTargetHeroAt16
  * @routine C1:14DF ActorScriptSecondTargetHeroAt32
@@ -674,7 +719,12 @@ const ScriptCommand script_commands[256] = {
     [0x7A] = ON_SIDE(SECOND, SIDE_LEFT | SIDE_RIGHT),
     [0x7B] = ON_SIDE(FIRST, SIDE_RIGHT),
     [0x7C] = ON_SIDE(SECOND, SIDE_LEFT | SIDE_RIGHT),
-    [0x7D ... 0x9C] = DEED(ActorScriptRestart, 0),
+    /* for the companions' own script in a "New Game +"; the game's scripts have no command from 0x7D to 0x9C */
+    [0x7D] = DEED(target_nearest, 0),
+    [0x7E] = VALUE(target_strikes, 0),
+    [0x7F] = VALUE(target_within, 1),
+    [0x80] = VALUE(target_in_a_line, 0),
+    [0x81 ... 0x9C] = DEED(ActorScriptRestart, 0),
     [0x9D] = VALUE(script_if_moved, 0),
     [0x9E] = VALUE(script_if_not_moved, 0),
     [0x9F] = DEED(script_keep_place, 0),

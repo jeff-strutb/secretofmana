@@ -6,6 +6,7 @@
 #include "actor/actor_tiles.h"
 #include "actor/boss_scripts.h"
 #include "actor/color_sets.h"
+#include "plus/plus.h"
 #include "video/video.h"
 
 enum { OTHER_SHAPE = 0x0001, TURN = 0x8000 };   /* boss.mode: the shape it is in, and a bit that turns over with each attack */
@@ -28,14 +29,15 @@ enum { ANIMATION_FIRST = 0xFA, ANIMATION_SECOND = 0xFB, ANIMATION_CHANGING = 0xF
  * WHAT IT DOES: Picks the boss's next move. In its first shape it changes to the other one time in five; else it is a script by
  * the character's direction, from one table within eight steps and another beyond. In the other shape there are two
  * tables by direction, the second for when the top bit of the mode is set; where they have none for a direction one of two
- * scripts comes up by chance. With that bit clear it changes back one time in five.
+ * scripts comes up by chance. With that bit clear it changes back one time in five;
+ * in a "New Game +" one time in ten, whatever the bit.
  */
 const u8 *EnemyPhantomChooseMove(Actor *a)
 {
     const u8 *script;
 
     if (!(a->boss.mode & OTHER_SHAPE)) {
-        if (ActorRandom(4) == 0)
+        if (ActorRandom(plus(PLUS_HARDER_FINAL_BOSS) ? 19 : 4) == 0)
             return boss_script(data.phantom_scripts, PHANTOM_CHANGE);
         ActorLookAtNearestFour(a);
         if (ActorDistanceSteps(a, a->boss.nearest_hero) < 8)
@@ -44,11 +46,13 @@ const u8 *EnemyPhantomChooseMove(Actor *a)
     }
 
     ActorLookAtNearestFour(a);
+    if (plus(PLUS_DARK_LICH_NETHER_PURSUIT) && ActorRandom(9) == 0)
+        return boss_script(data.phantom_scripts, PHANTOM_CHANGE_BACK);
     if (a->boss.mode & TURN) {
         script = boss_script_by_direction(data.phantom_other_moves_turned, a);
         return script != NULL ? script : boss_script_by_chance(data.phantom_spare_moves_turned, 2);
     }
-    if (ActorRandom(4) == 0)
+    if (!plus(PLUS_DARK_LICH_NETHER_PURSUIT) && ActorRandom(4) == 0)
         return boss_script(data.phantom_scripts, PHANTOM_CHANGE_BACK);
     script = boss_script_by_direction(data.phantom_other_moves, a);
     return script != NULL ? script : boss_script_by_chance(data.phantom_spare_moves, 2);
@@ -57,12 +61,16 @@ const u8 *EnemyPhantomChooseMove(Actor *a)
 /*
  * @routine C2:6E82 EnemyPhantomChooseAttack
  * WHAT IT DOES: Picks the boss's next attack: in its first shape in turn one of nine and one of seven by chance; in the other
- * always the same, or none while the top bit of the mode is set.
+ * always the same, which brings its head out. In the original it has no attack while the top bit of the mode is set, but the bit
+ * stays set, so that the head came out over and over; here a script for the head that is out follows, and the bit is cleared.
  */
 const u8 *EnemyPhantomChooseAttack(Actor *a)
 {
-    if (a->boss.mode & OTHER_SHAPE)
-        return a->boss.mode & TURN ? NULL : boss_script(data.phantom_scripts, PHANTOM_OTHER_ATTACK);
+    if (a->boss.mode & OTHER_SHAPE) {
+        if (a->boss.mode & TURN)
+            return boss_script_by_chance(data.phantom_spare_moves_turned, 2);
+        return boss_script(data.phantom_scripts, PHANTOM_OTHER_ATTACK);
+    }
     a->boss.mode ^= TURN;
     if (a->boss.mode & TURN)
         return boss_script_by_chance(data.phantom_attacks_turned, 9);

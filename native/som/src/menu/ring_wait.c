@@ -2,9 +2,12 @@
 #include "menu/ring_wait.h"
 
 #include "engine/pads.h"
+#include "engine/party_icons.h"
 #include "input/controls.h"
+#include "menu/ring_menu.h"
 #include "menu/ring_open.h"
 #include "menu/ring_touch.h"
+#include "plus/plus.h"
 
 /*
  * @routine C0:68EA RingMakeAndSettle
@@ -131,7 +134,21 @@ void RingClearResult(void)
 void RingFrame(void)
 {
     RingCaptionFrame();
+    if (plus(PLUS_RING_MENU_HIGHLIGHT))
+        ScreenIconsForRing();
     RingReadPad();
+}
+
+/* "New Game +": left and right are exchanged, in the rings or in a shop's; with both switches in the rings alone. */
+static u16 as_it_turns(u16 pad)
+{
+    const u16 aside = pad & (BUTTON_LEFT | BUTTON_RIGHT);
+    const bool shop = ring.menu == RING_MENU_BUY && plus(PLUS_INVERTED_SHOP_MENU_ROTATION);
+
+    if (aside == 0 || plus(PLUS_INVERTED_RING_MENU_ROTATION) == shop)
+        return pad;
+    return (u16)((pad & ~(BUTTON_LEFT | BUTTON_RIGHT)) | (aside & BUTTON_LEFT ? BUTTON_RIGHT : 0)
+        | (aside & BUTTON_RIGHT ? BUTTON_LEFT : 0));
 }
 
 /*
@@ -144,7 +161,7 @@ void RingReadPad(void)
     u16 pressed;
 
     ScreenReadPads();
-    ring.pad = g.pads_held[ring.player];
+    ring.pad = as_it_turns(g.pads_held[ring.player]);
     pressed = ring.pad & (u16)~ring.pad_before;
     ring.pad_before = ring.pad;
     if (pressed != 0 && (ring.motion != RING_AT_REST || ring.turn != 0))

@@ -17,6 +17,11 @@ u16 *gauge_colours(const Actor *hero);
 /* How much of the recharging is done, in hundredths, when `left` of it is to come. */
 int WeaponRechargeDone(const Actor *hero, u8 left);
 
+/* What a gauge is to show of a hero, `part` of `whole`, by pairs of data.recharge_colours: the first pair is for recharging, then comes
+   one for each level. False: nothing. */
+typedef struct GaugeShown { int part, whole, filled, below; } GaugeShown;       /* below: of the level that is reached, -1 when none is */
+bool WeaponGaugeShown(const Actor *hero, GaugeShown *gauge);
+
 /* Shows how far the weapon has recharged: `left` is a->recharge, counted down already. At 0 it holds the full figure a while. */
 void StatusRechargeStep(Actor *hero, u8 left);
 

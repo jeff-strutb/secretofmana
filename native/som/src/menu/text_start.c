@@ -9,6 +9,7 @@
 #include "menu/menu_loop.h"
 #include "menu/staff_roll.h"
 #include "menu/text_inside.h"
+#include "menu/window.h"
 #include "save/save.h"
 #include "sprite/unpacker.h"
 
@@ -295,10 +296,12 @@ void TextResetSteps(void)
 void TextClearAll(void)
 {
     text.state = (TextState){ 0 };
+    text.talk_open = false;
     g.text_window_open = false;
     memset(g.window_map, 0, sizeof(g.window_map));
     g.text_status = (TextStatus){ .update = true, .map_changed = true };
     text.money_open = false;
+    text.opens_again = false;
     text.pad_held = false;
     TextResetSteps();
 }

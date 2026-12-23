@@ -8,8 +8,10 @@
 #define SOM_PAUSE_LETTERS_H
 
 #include "system/types.h"
+#include "system/language.h"
 
-enum { LETTER_DOWN = 12, LETTER_ACROSS = JP ? 12 : 8 };
+enum { LETTER_DOWN = 12 };
+#define LETTER_ACROSS (japanese ? 12 : 8)
 
 /* The next letter's dots, a row each with the leftmost in the highest of LETTER_ACROSS bits, and how far it is to the letter after it.
    Moves `s` on; false at the end, where nothing is given. A sign the font does not have is a blank. */
@@ -19,6 +21,7 @@ bool letter_is_there(const char *s);            /* the font has the first sign o
 
 /* The other way: the next letter as a text of the game's own has it, one code or two. Moves `s` on; returns how many. */
 int letter_codes(const char **s, u8 codes[2]);
+int letter_codes_in(bool in_japanese, const char **s, u8 codes[2]);
 
 /* A text of the game's own, a hero's name or a place's, for letter_next(): up to a 0 or the end of its codes. Each letter becomes a sign of
    three bytes that stands for its place in the font; what does not fit into `size` is left out. */

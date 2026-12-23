@@ -56,14 +56,14 @@ static void draw_step(void)
    window that was shown before goes from the screen, unless the money's is open. */
 static void draws_on_step(void)
 {
-#if JP
     if (text.print_step >= PRINT_JOINS && text.caller == CALLER_FIGHT && !text.money_open) {
         text.map_empty = true;
         g.text_status.update = true;
         g.text_status.window_open = false;
     }
-#endif
     text.print_step++;
+    if (text.print_step == PRINT_JOINS && !japanese)
+        text.print_step = PRINT_FILL;
 }
 
 /* The background comes behind the line. A message's window gets its colours only now, and counts as open. */

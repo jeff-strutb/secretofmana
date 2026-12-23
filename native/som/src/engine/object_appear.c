@@ -190,6 +190,9 @@ static void forget_object_before(Actor *a)
     a->near_marks = 0;
     a->effect_colours = 0;
     memset(a->gaps, 0, sizeof a->gaps);
+    for (int i = 0; i < COUNT(a->gaps); i++) {
+        a->gaps[i].across = a->gaps[i].down = 0xFF;     /* far from everybody, until it is measured */
+    }
     a->hit_by = 0;
     a->has_hit = 0;
     a->pusher = NULL;

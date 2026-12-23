@@ -16,6 +16,16 @@ picture of its own, and they are those of the place he is in. The console's butt
 | Faces | a tap opens that hero's ring menu, held for 24 updates the player leads him | he has such companions |
 | Join | brings the player in, as Start does | he leads nobody |
 
+In a "New Game +" ([PLUS.md](PLUS.md)) there are besides:
+
+| Control | What it does | There when |
+|---|---|---|
+| His other weapon | changes to it | he has chosen one; grey while somebody else holds it or he is not free |
+| Quick | the quick menu | he has companions with magic, or there are items |
+| The hero himself | held, he blocks | the map has fights |
+
+The finger on the stick turns him while he runs. In a barrel, which only running takes off, the weapon is grey.
+
 A bubble has three dots for people, an exclamation mark for chests and things, a coin for shops and inns.
 
 A tap on Menu or a face during a blow is not lost, as a button of the console's is: it waits for up to 40 updates until the hero is free
@@ -37,6 +47,9 @@ is tapped. Back is there where the choice can be left.
 | Faces | that hero's ring |
 | Tap a target, or slide to it and let go | it is for him; All, where a spell can go to all of them |
 
+In a "New Game +" the ring of weapons has a control that makes the weapon at the top the hero's second one. In the quick menu the faces choose whose spells, Items the
+things; a tap on an element shows its spells, one on a spell or a thing takes it, and then whom it is for is tapped, or All. The game goes on meanwhile.
+
 In a shop a tap goes on when the shopkeeper has said something; to a question the tick is yes and Back is no.
 
 ## In the menus that fill the screen
@@ -51,6 +64,8 @@ In a shop a tap goes on when the shopkeeper has said something; to a question th
 | Status | the faces, or a stroke to the side, for another hero |
 | Skills | the weapon or the spirit; a stroke to the side, or the control, for the other skills |
 
+In a "New Game +" the skills have the faces too, and a control to the status, from which another leads to the skills.
+
 OK, Save, Erase and Back are beside the menu. The game's own pictures of the cross and the buttons are left out, and the help that names them is told anew
 for a finger (`menu/touch_help.c`). Only Controller edit shows a controller's buttons, since it is for them: the ring of
 settings has it when the player has a controller, and six entries without it when he has none.
@@ -64,6 +79,7 @@ any keyboard is in [DEPARTURES.md](DEPARTURES.md).
 - The title: a tap anywhere.
 - A flight: the stick, Rise and Sink, View, and Map for the map of the world.
 - The map of the world: the stick, the other map, and Back.
+- The choice of a game: New Game, New Game + and the saved games are tapped.
 
 ## How it looks
 

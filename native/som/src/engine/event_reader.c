@@ -2,10 +2,14 @@
 #include "engine/event_orders.h"
 
 #include "data/data.h"
+#include "engine/event_language.h"
 #include "engine/event_flags.h"
 #include "engine/map_leave.h"
 #include "engine/map_return.h"
 #include "engine/screen_fades.h"
+#include "input/controls.h"
+#include "menu/text.h"
+#include "plus/plus.h"
 #include "system/flow.h"
 
 /* Both outlive a change of maps, as g.event_state does. */
@@ -15,10 +19,11 @@ KEPT_LINK(event_pointer);
 KEPT_LINK(return_pointer);
 
 /* An event may go on: the presses noted for the three players are forgotten. */
-static void forget_presses(void)
+/* "New Game +": the press that makes a hero run may wait on. */
+static void forget_presses(bool runs_on)
 {
     for (int player = 0; player < COUNT(g.pads_pressed); player++) {
-        g.pads_pressed[player] = 0;
+        g.pads_pressed[player] &= runs_on ? BUTTON_A : 0;
     }
 }
 
@@ -27,18 +32,13 @@ void EventsForgetAll(void)
     g.event_state = EVENT_NONE;
     event_pointer = NULL;
     return_pointer = NULL;
+    EventLanguageForget();
 }
 
 /* Reads on with another event. */
-static void read_event(int number)
+static void read_event(int number, bool called)
 {
-    enum { IN_FIRST = 0x400 };
-
-    if (number < IN_FIRST) {
-        event_pointer = data_at(SET_EVENTS_FIRST, data.event_starts_low[number]);
-    } else {
-        event_pointer = data_at(SET_EVENTS_SECOND, data.event_starts_high[number - IN_FIRST]);
-    }
+    event_pointer = EventBegin(number, called);
     g.event_state = EVENT_READS;
 }
 
@@ -48,10 +48,10 @@ static void begin_event(int number)
     enum { DOES_NOT_COUNT = 0x80 };
     Actor *hero = g.led_hero;
 
-    read_event(number);
-    forget_presses();
-    if (hero->player != 0) {
-        g.player_hero_bits[hero->player - 1] |= DOES_NOT_COUNT;
+    read_event(number, false);
+    forget_presses(plus(PLUS_RUN_ON_TRIGGER_TILES));
+    if (hero->player != 0 || hero->player_waits != 0) {
+        g.player_hero_bits[(hero->player != 0 ? hero->player : hero->player_waits) - 1] |= DOES_NOT_COUNT;
     }
     if (g.leave_state == 0) {
         hero->speed_x = 0;
@@ -117,7 +117,25 @@ void EventStart(u16 number)
             MapLeaveForFlight();
         }
     }
-    forget_presses();
+    forget_presses(plus(number >= EVENT_DOORS ? PLUS_RUN_AFTER_AREA_CHANGE : PLUS_RUN_ON_TRIGGER_TILES));
+}
+
+/* ---- the language turns ---- */
+
+enum { NEXT, IN_ORDER };
+static KEEP Step turn;                  /* of EventRun */
+
+bool EventCanTurnLanguage(void) { return step_at(&turn) == NEXT && EventLanguageCanTurn(event_pointer); }
+
+/* A page that waits for a button is said once more, in the other language. */
+void EventTurnLanguage(void)
+{
+    const u8 *page = EventPageInOther(event_pointer);
+
+    if (page != NULL) {
+        event_pointer = page;
+        g.event_state = EVENT_READS;
+    }
 }
 
 /*
@@ -132,7 +150,7 @@ void EventEnd(void)
     g.event_state = EVENT_NONE;
     g.party_gathering = 0;
     g.event_object = NULL;
-    forget_presses();
+    forget_presses(plus(PLUS_RUN_ON_TRIGGER_TILES));
     for (int player = 0; player < COUNT(g.player_hero_bits); player++) {
         g.player_hero_bits[player] &= (u8)~DOES_NOT_COUNT;
     }
@@ -201,21 +219,20 @@ static EventGoes EventOrderJump(const u8 *order)
 static EventGoes EventOrderCall(const u8 *order)
 {
     return_pointer = order + 2;
-    read_event(other_event(order));
+    read_event(other_event(order), true);
     return EVENT_GOES_ON;
 }
 
 /*
  * @routine C1:EC1A EventOrderWait
- * WHAT IT DOES: Event order $28: waits a number of frames, or with 0 for a button of the player who leads the party.
+ * WHAT IT DOES: Event order $28: waits a number of frames, or with 0 for a button of the player the event listens to.
  */
 static EventGoes EventOrderWait(const u8 *order)
 {
     if (order[1] == 0) {
         g.event_state = EVENT_WAITS_BUTTON;
-        if (g.led_hero->player != 0) {
-            g.pads_pressed[g.led_hero->player - 1] = 0;
-        }
+        WindowWaitSign(true);
+        g.pads_pressed[EventPlayer()] = 0;
     } else {
         EventWaitForFrames(order[1]);
     }
@@ -272,7 +289,7 @@ static const EventCommand event_orders[ORDER_TEXT] = {
     [0x3A] = EventOrderSetFrame,
     [0x3B] = EventOrderIfPlayer,
     [0x3C] = EventOrderIfPlayers,
-    [0x3D] = EventOrderNothing, EventOrderNothing, EventOrderNothing,
+    [0x3D] = EventOrderTurn, EventOrderSetKeptDoor, EventOrderIfWeaponMissing,
     [0x40] = EventOrderSound,
     [0x41] = EventOrderMapPiece,
     [0x42] = EventOrderIfFlag,
@@ -287,7 +304,7 @@ static const EventCommand event_orders[ORDER_TEXT] = {
 /* While the screen fades, the map is being left or the logo is there, no event goes on. */
 static bool events_rest(void)
 {
-    return (g.screen_effects & SCREEN_FADES) || g.leave_state != 0 || g.logo_stage != LOGO_OFF
+    return (g.screen_effects & SCREEN_FADES) || (g.leave_state != 0 && !EventBeforeFlight()) || g.logo_stage != LOGO_OFF
         || (g.map_arrival_kind & ARRIVAL_ENDS_MAP);
 }
 
@@ -307,6 +324,12 @@ static bool wait_is_over(void)
     return true;
 }
 
+/* An event that has begun before the party flies off still runs, on a dark screen: the flight waits for it. */
+bool EventBeforeFlight(void)
+{
+    return g.event_state != EVENT_NONE && g.leave_state == LEAVING_FOR_FLIGHT && !(g.screen_effects & SCREEN_FADES);
+}
+
 /*
  * @routine C1:E8D3 EventRun
  * @routine C1:E8C7 EventRunFar
@@ -316,21 +339,19 @@ static bool wait_is_over(void)
  */
 EventTurn EventRun(void)
 {
-    enum { NEXT, IN_ORDER };
-    static KEEP Step step;
     static KEEP const u8 *order;
     KEPT_LINK(order);
 
     for (;;) {
-        if (step_at(&step) == NEXT) {
+        if (step_at(&turn) == NEXT) {
             if (events_rest() || !wait_is_over()) {
                 return EVENT_TURN_OVER;
             }
-            order = event_pointer;
+            order = event_pointer = EventInLanguage(event_pointer);
         }
         EventGoes goes = order[0] < ORDER_TEXT ? event_orders[order[0]](order) : EventOrderText(order);
 
-        step_to(&step, goes == EVENT_STAYS ? IN_ORDER : NEXT);
+        step_to(&turn, goes == EVENT_STAYS ? IN_ORDER : NEXT);
         switch (goes) {
         case EVENT_GOES_ON:
             break;

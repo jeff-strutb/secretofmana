@@ -7,6 +7,7 @@
 #include "menu/ring_list.h"
 #include "menu/ring_open.h"
 #include "menu/ring_wait.h"
+#include "plus/plus.h"
 
 enum { FIRST_ENEMY = 3, SWORD = 1 };
 
@@ -43,10 +44,12 @@ static bool is_target(const Actor *a, u8 targets, TargetUse use)
         if (a->kind & SPECIAL)
             return (targets & TARGET_ONE_KIND) && a->kind == THE_ONE_KIND;
     } else {
-        if ((targets & TARGET_SWORD_BEARER) && !bears_sword(a))
+        if (targets == TARGET_SWORD_BEARER && !bears_sword(a))
             return false;
         if (use == FOR_THE_AILING)
             return (a->condition & HERB_HEALS) != 0;
+        if (use == FOR_CASTERS && a == &g.actors[BOY])
+            return false;
         if (use == FOR_THE_FALLEN)
             return (a->condition & AILMENT_DEAD) != 0;
     }
@@ -57,19 +60,24 @@ static bool is_target(const Actor *a, u8 targets, TargetUse use)
  * @routine D0:DA60 RingListTargets
  * WHAT IT DOES: Makes the list of those a spell or an item can go to. With a single one there is no choice of all at once.
  */
-bool RingListTargets(u8 targets, TargetUse use)
+bool TargetsList(RingTargets *list, u8 targets, TargetUse use)
 {
     Actor *first = &g.actors[targets & TARGET_ENEMIES ? FIRST_ENEMY : BOY];
 
-    ring.targets.count = 0;
+    list->count = 0;
     for (int i = 0; i < 3; i++) {
-        ring.targets.who[i] = is_target(first + i, targets, use) ? first + i : NULL;
-        if (ring.targets.who[i] != NULL)
-            ring.targets.count++;
+        list->who[i] = is_target(first + i, targets, use) ? first + i : NULL;
+        if (list->who[i] != NULL)
+            list->count++;
     }
-    ring.targets.all_allowed = (targets & TARGET_ALL) && ring.targets.count != 1;
-    return ring.targets.count != 0;
+    if (list->count == 0 && (targets & TARGET_OTHER_SIDE))
+        return TargetsList(list, (targets ^ TARGET_ENEMIES) & (u8)~TARGET_OTHER_SIDE, use);
+    list->at_enemies = (targets & TARGET_ENEMIES) != 0;
+    list->all_allowed = (targets & TARGET_ALL) && list->count != 1;
+    return list->count != 0;
 }
+
+bool RingListTargets(u8 targets, TargetUse use) { return TargetsList(&ring.targets, targets, use); }
 
 /* ---- the marks ---- */
 
@@ -136,8 +144,8 @@ static void next_target(int step)
     } while (!can_choose(ring.targets.chosen));
 }
 
-/* The choice begins with the hero whose ring it is, if he can be a target, else with the first who can. */
-static int first_choice(void)
+/* The hero whose ring it is, if he can be a target, else the first who can. */
+static int first_alone(void)
 {
     int first = 0;
 
@@ -148,12 +156,36 @@ static int first_choice(void)
     return first;
 }
 
+/* The choice begins with him; in a "New Game +" with all of them at once, where that is allowed. */
+static int first_choice(void)
+{
+    return ring.targets.all_allowed && plus(PLUS_MULTI_TARGET_DEFAULT) ? RING_ALL_TARGETS : first_alone();
+}
+
 /* Which way the pad goes, for next_target(); 0: nowhere. */
 static int step_of_pad(void)
 {
     if (ring.pad & (BUTTON_LEFT | BUTTON_UP))
         return RING_ALL_TARGETS;
     return ring.pad & (BUTTON_RIGHT | BUTTON_DOWN) ? 1 : 0;
+}
+
+/* "New Game +": up is all at once, down one alone, and the other two go round among the single ones. False: up, but not all are allowed. */
+static bool go_by_direction(void)
+{
+    if (ring.pad & BUTTON_UP) {
+        if (ring.targets.all_allowed)
+            ring.targets.chosen = RING_ALL_TARGETS;
+        return ring.targets.all_allowed;
+    }
+    if (ring.pad & BUTTON_DOWN || ring.targets.chosen == RING_ALL_TARGETS)
+        ring.targets.chosen = first_alone();
+    if (ring.pad & BUTTON_DOWN)
+        return true;
+    do {
+        next_target(ring.pad & BUTTON_LEFT ? RING_ALL_TARGETS : 1);
+    } while (ring.targets.chosen == RING_ALL_TARGETS);
+    return true;
 }
 
 /*
@@ -201,9 +233,15 @@ RingChoice RingChooseTarget(void)
             step_end(&step);
             return CHOICE_MADE;
         } else if (way != 0) {
-            RingSoundTarget();
+            const bool gone = !plus(PLUS_NEW_SPELL_TARGETING_CONTROLS) || go_by_direction();
+
+            if (gone)
+                RingSoundTarget();
+            else
+                RingSoundRefuse();
             ring.caption_wanted = true;
-            next_target(way);
+            if (!plus(PLUS_NEW_SPELL_TARGETING_CONTROLS))
+                next_target(way);
             mark_targets();
             step_to(&step, STEPPED);
         }

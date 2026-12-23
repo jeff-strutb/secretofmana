@@ -3,9 +3,12 @@
 
 #include "data/data.h"
 #include "menu/menu_screens.h"
+#include "plus/fashion.h"
+#include "plus/plus.h"
 #include "save/save.h"
 #include "system/state.h"
 #include "video/video.h"
+#include "system/language.h"
 
 enum { TILE_DOTS = 8, OUT_OF_SIGHT = 0xF8 };
 enum { BLOCK_SPRITES = 4, FIGURE_SPRITES = 2 * BLOCK_SPRITES };
@@ -20,7 +23,7 @@ typedef struct FigurePosition { int column, line; } FigurePosition;
  */
 static FigurePosition place_on_grid(void)
 {
-    enum { MARGIN_LEFT = JP ? 5 : 6, MARGIN_TOP = 6 };
+    const int MARGIN_LEFT = japanese ? 5 : 6, MARGIN_TOP = 6;
     FigurePosition at = { g.action_grid_square % 4 * 4 + MARGIN_LEFT, g.action_grid_square / 4 * 4 + MARGIN_TOP };
 
     if (g.menu_member == 2) {
@@ -115,14 +118,31 @@ void SaveShowParty(int slot)
 }
 
 /* the sprites' colours, from the palette's second one on: the first is never seen */
-static void send_palette(int palette, const u16le *from)
+static void send_palette(int hero, const u16 colours[HERO_COLOURS])
 {
-    enum { SPRITE_COLOURS = 128 };
-    u16 colours[15];
+    enum { SPRITE_COLOURS = 128, FIRST_PALETTE = 1 };
+
+    video_colours(SPRITE_COLOURS + (FIRST_PALETTE + hero) * 16 + 1, HERO_COLOURS, colours);
+}
+
+static void send_plain_colours(int hero)
+{
+    enum { SETS_OF_HEROES = 128 };
+    const u16le *from = &data.object_colour_sets[(SETS_OF_HEROES + hero) * HERO_COLOURS];
+    u16 colours[HERO_COLOURS];
 
     for (int i = 0; i < COUNT(colours); i++)
         colours[i] = from[i];
-    video_colours(SPRITE_COLOURS + palette * 16 + 1, COUNT(colours), colours);
+    send_palette(hero, colours);
+}
+
+/* "New Game +": the hero is seen in his armour. */
+static void send_dressed(int hero, const u8 armour[3])
+{
+    u16 colours[HERO_COLOURS];
+
+    plus_dress(colours, hero, armour);
+    send_palette(hero, colours);
 }
 
 static void send_seed_colours(void)
@@ -142,7 +162,6 @@ static void send_seed_colours(void)
 void MenuLoadSpriteGraphics(void)
 {
     enum { FIRST_TILE = 48, HERO_TILES = 8, SEED_TILES = 16 };
-    enum { COLOURS_OF_HEROES = 128, COLOURS_IN_SET = 15, FIRST_PALETTE = 1 };
 
     video_tiles(TILES_MENU_SPRITES, FIRST_TILE, data.menu_hero_1_tiles, HERO_TILES);
     video_tiles(TILES_MENU_SPRITES, FIRST_TILE + HERO_TILES, data.menu_hero_2_tiles, HERO_TILES);
@@ -151,6 +170,20 @@ void MenuLoadSpriteGraphics(void)
         video_tiles(TILES_MENU_SPRITES, FIRST_TILE + 3 * HERO_TILES, data.status_sprite_tiles, SEED_TILES);
         send_seed_colours();
     }
-    for (int hero = 0; hero < HEROES; hero++)
-        send_palette(FIRST_PALETTE + hero, &data.object_colour_sets[(COLOURS_OF_HEROES + hero) * COLOURS_IN_SET]);
+    for (int hero = 0; hero < HEROES; hero++) {
+        if (plus(PLUS_FUNCTIONAL_FASHION))
+            send_dressed(hero, g.actors[hero].armour);
+        else
+            send_plain_colours(hero);
+    }
+}
+
+void MenuColoursOfSaved(int slot)
+{
+    for (int hero = 0; hero < HEROES; hero++) {
+        if (save_slot(slot)->plus && data_art(&(u32){ 0 }) != NULL)
+            send_dressed(hero, save_armour(slot, hero));
+        else
+            send_plain_colours(hero);
+    }
 }

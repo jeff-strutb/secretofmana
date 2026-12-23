@@ -31,7 +31,8 @@ typedef struct Telling {
     u32 landed;                         /* a bit for each TouchPiece that a finger has landed on in this step */
     u8 wish, wish_hero;                 /* a Wish and the hero's number, each and one; 0: none */
     u8 typed;                           /* a letter, TYPED_ERASE or TYPED_DONE; 0: none */
-    u8 spare;                           /* 0 */
+    u8 on_x, on_y;                      /* where on the last control that a finger has landed on: 0 to 255 */
+    u8 spare[3];                        /* 0 */
 } Telling;
 
 /* What this machine's own controls say now for one of its players, 0 to 2. The touch screen and the letters are the first one's. `next`: a letter
@@ -55,7 +56,8 @@ bool told_key(int player, char *key);           /* 'A' to 'Z', '0' to '9', a spa
 TouchFinger told_finger(int player);
 bool told_lift(int player, TouchFinger *f);     /* it was lifted */
 bool told_tap(int player, int *x, int *y);      /* the same, if it had not moved; a finger that had is forgotten too */
-bool told_piece(int player, TouchPiece piece);  /* one landed on this control */
+bool told_piece(int player, TouchPiece piece);  /* one landed on this control, */
+bool told_piece_on(int player, TouchPiece piece, float *x, float *y);   /* and where on it, from 0 to 1 */
 
 /* ---- whose machine this is ---- */
 

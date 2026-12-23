@@ -47,7 +47,6 @@ void TextFillBackground(const LineTiles *text, LineTiles *filled)
     }
 }
 
-#if JP
 /*
  * @routine_jp C0:17C0 TextJoinKanaShifted
  * @routine_jp C0:1788 TextJoinKanaPlain
@@ -98,4 +97,3 @@ void TextJoinKana(const KanaTiles letters[16], int shown, const u8 edge[2][16], 
         column += way == 3 ? 1 : 2;
     }
 }
-#endif

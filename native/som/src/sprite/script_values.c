@@ -4,6 +4,8 @@
 
 #include "data/data.h"
 #include "engine/object_tiles.h"
+#include "menu/status_random.h"
+#include "plus/plus.h"
 #include "sprite/script_commands.h"
 
 /* Neither version has a script that comes here. */
@@ -204,6 +206,9 @@ bool script_if_at_least(Actor *a, const ScriptStep *step)
  */
 bool script_if_at_most(Actor *a, const ScriptStep *step)
 {
+    /* a weapon that does not recharge gives a script nothing to wait for: two times in three it goes on */
+    if (plus(PLUS_TURBO_MODE) && step->own[1] == FIELD_RECHARGE)
+        return StatusRandomBelow(3) != 0;
     return byte_meant(a, step) <= step->own[2];
 }
 

@@ -6,7 +6,7 @@
 #include "engine/object_animate.h"
 #include "engine/object_rest.h"
 #include "engine/objects.h"
-#include "engine/spell_landing.h"
+#include "menu/mana_magic.h"
 #include "engine/spell_levels.h"
 #include "menu/mana_magic.h"
 
@@ -30,11 +30,7 @@ void MagicTargetRestore(Actor *target)
     const Kept *kept = &target->kept;
 
     if ((u8)target->free_x != ITEM_FREE_X) {
-#if JP
-        StatusSpellStrikes(target, target->spell_caster);
-#else
         StatusSpellLand(target, target->spell_caster);
-#endif
     }
     ObjectColoursRest(target);
     target->deed = kept->deed;

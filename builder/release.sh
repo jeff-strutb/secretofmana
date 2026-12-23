@@ -29,12 +29,15 @@ REV=$REV VERSION=$VERSION builder/build.sh
 
 NOTES=build/builder/notes.md
 cat > $NOTES <<EOF
-Secret of Mana Builder makes a native build of the game from your own copy of it, in either version:
-
-- **Secret of Mana** (Super NES, 1993, USA, in English)
-- **Seiken Densetsu 2** (Super Famicom, 1993, Japan, in Japanese)
+Secret of Mana Builder makes a native build of Secret of Mana (Super NES, 1993) from your own copy of it.
 
 The game fills a window or a screen of any shape, is played with keys, controllers or by touch, by up to three, and has a pause menu with a quick save, where every player's keys and buttons can be changed.
+
+### New
+- **English and Japanese in one game.** Give the Builder the Japanese ROM as well, and the pause menu switches the language at any time.
+- **New Game +**, beside the game as it was: the combat, magic, items, balance, comforts, pictures and flight of the hack "Secret of Mana, Turbo", rewritten for this port, with a page of switches in the pause menu, by keys, controller or touch.
+- **Bugs of the original put right**, in both games ([the list](${REPO}/blob/$REV/docs/som/native/DEPARTURES.md)).
+- **The title's whole picture**, as the Japanese cartridge has it.
 
 ### What the game has
 - **Native, with no emulation**: menus at their full width, no loading, no sprite limit, and the picture fills a window or screen of any shape.
@@ -42,7 +45,7 @@ The game fills a window or a screen of any shape, is played with keys, controlle
 - **A quick save**, in the pause menu: one save you can make anywhere but on the title, even in a fight or in the middle of a talk. Only the version of the game that made it can load it, so save in the game itself before you change to a newer version.
 - **Names can be typed**, on the computer's keyboard or the phone's.
 
-If you have a build from an earlier Builder, build again into the same place. Your saved games stay; on Android, for as long as the Builder still has the key it made.
+If you have a build from an earlier Builder, build again into the same place. Your saved games stay; on Android, for as long as the Builder still has the key it made. The Japanese game of an earlier Builder was a game of its own: this one does not replace it, and does not read its saves.
 
 | The Builder on | builds for |
 |---|---|
@@ -50,23 +53,24 @@ If you have a build from an earlier Builder, build again into the same place. Yo
 | Windows | Windows, Android |
 | Linux | Linux, Android |
 
-The game's data is copyrighted, so the Builder does not include it: you provide a ROM of your cartridge, the Builder checks it by MD5, converts the data the game needs from it, and makes a game that runs on its own. The ROM is not needed once the build is done. The game is written in C from the decompilation and compiled natively, with no emulation: [what is better than on the console, and what is not done yet](${REPO}#the-native-game-secret-of-mana-remastered).
+The game's data is copyrighted, so the Builder does not include it: you provide a ROM of your cartridge, the Builder checks it by MD5, converts the data the game needs from it, and makes a game that runs on its own. Nothing you provide is needed once the build is done. The game is written in C from the decompilation and compiled natively, with no emulation: [what is better than on the console, and what is not done yet](${REPO}#the-native-game-secret-of-mana-remastered).
 
 ### Download
 - **macOS** (12 or later, Apple silicon and Intel): \`SecretOfManaBuilder-$VERSION-macOS.zip\`. Unzip and open Secret of Mana Builder. It is not notarized: if macOS refuses to open it, allow it in System Settings, Privacy & Security.
-- **Windows** (10 or later, 64-bit): \`SecretOfManaBuilder-$VERSION-Windows.zip\`. Unzip all of it and run \`SecretOfManaBuilder.exe\` from the unzipped folder (the \`games\` folder beside it holds the game's code). It is not signed: if SmartScreen stops it, choose More info, then Run anyway.
+- **Windows** (10 or later, 64-bit): \`SecretOfManaBuilder-$VERSION-Windows.zip\`. Unzip all of it and run \`SecretOfManaBuilder.exe\` from the unzipped folder (the \`game\` folder beside it holds the game's code). It is not signed: if SmartScreen stops it, choose More info, then Run anyway.
 - **Linux** (x86-64, glibc 2.31 or later, GTK 3; the game needs a Vulkan driver): \`SecretOfManaBuilder-$VERSION-Linux-x86_64.AppImage\`. Make it executable (\`chmod +x\`) and run it. On a Steam Deck, do this in Desktop Mode. If your system has no FUSE, run it with \`--appimage-extract-and-run\`.
 
 ### What it needs
-| Game | Your ROM | MD5 |
+| File | | MD5 |
 |---|---|---|
-| Secret of Mana | Secret of Mana (USA), 2 MB | \`10a894199a9adc50ff88815fd9853e19\` |
-| Seiken Densetsu 2 | Seiken Densetsu 2 (Japan), 2 MB | \`0836745a2275bad48e0f98a7925fe4a2\` |
+| Secret of Mana (USA), ROM of 2 MB | needed | \`10a894199a9adc50ff88815fd9853e19\` |
+| Seiken Densetsu 2 (Japan), ROM of 2 MB | adds Japanese and the title's whole picture | \`0836745a2275bad48e0f98a7925fe4a2\` |
+| SoM Turbo.231108.zps, from the hack "Secret of Mana, Turbo" | adds its pictures to New Game + and tidies some maps | \`8d3dad29e4c01e04132e403af203bc4a\` |
 
 A ROM with a copier's header (512 bytes more) is taken as well.
 
 ### Your saved games
-On a computer they are beside the game: on a Mac in the folder \`secret-of-mana-save\` or \`seiken-densetsu-2-save\` next to the app, on Windows and Linux in \`save\` in the game's folder. Building again into the same place keeps them.
+On a computer they are beside the game: on a Mac in the folder \`secret-of-mana-save\` next to the app, on Windows and Linux in \`save\` in the game's folder. Building again into the same place keeps them.
 
 ### Installing on a phone or tablet
 - **iPhone and iPad** (iOS 15 or later): where your Mac has Xcode signing, the .ipa is signed with it, ready to install from Xcode (Devices and Simulators) or Apple Configurator. Otherwise it is unsigned, for you to sign and install with a tool such as AltStore or Sideloadly.

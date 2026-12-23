@@ -212,7 +212,6 @@ engine/shot_pictures.c,object-draw
 engine/spell_aid.c,spells
 engine/spell_cast.c,spells
 engine/spell_harm.c,spells
-engine/spell_landing.c,spells
 engine/spell_levels.c,spells
 engine/spell_lunar.c,spells
 engine/spell_rules.c,spells

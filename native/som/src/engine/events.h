@@ -21,7 +21,13 @@ typedef enum EventTurn {
     EVENT_LEFT_MAP              /* flow_leave_for() was called: the map is over */
 } EventTurn;
 EventTurn EventRun(void);
+int EventPlayer(void);                  /* the player, from 0, whose buttons the running event waits for */
+bool EventBeforeFlight(void);           /* the party is to fly off and has to wait for an event */
 bool EventButtonCame(void);             /* the running event waits for a button, and it has been pressed */
+
+/* The language turns (system/language.c), if it can: the page that waits for a button is told again. */
+bool EventCanTurnLanguage(void);
+void EventTurnLanguage(void);
 
 /* The text of the running event, or without an event the messages of the fight; in every frame. */
 void EventTextStep(void);

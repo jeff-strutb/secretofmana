@@ -4,6 +4,7 @@
 #include "engine/effect_pictures.h"
 #include "engine/object_tiles.h"
 #include "engine/party_health.h"
+#include "plus/plus.h"
 
 enum { DIGITS = 3, NO_DIGIT = -1 };
 
@@ -91,7 +92,7 @@ static void place_pieces(Actor *a)
  */
 void EffectNumberStart(Actor *a, u16 number)
 {
-    enum { HEIGHT_BITS = 0x7F, PACE = 8, SWING = 0x28 };
+    enum { HEIGHT_BITS = 0x7F, PACE = 8, SWING = 0x28, QUICK_PACE = 16, LOW_SWING = 0x14 };
 
     if (a->effect != EFFECT_NONE && a->effect != EFFECT_NUMBER)
         return;
@@ -103,8 +104,8 @@ void EffectNumberStart(Actor *a, u16 number)
 
     a->free_x = 0;
     a->free_y = a->height & HEIGHT_BITS;
-    a->number_swing.pace = PACE;
-    a->number_swing.height = SWING;
+    a->number_swing.pace = plus(PLUS_QUICK_NUMBERS) ? QUICK_PACE : PACE;
+    a->number_swing.height = plus(PLUS_QUICK_NUMBERS) ? LOW_SWING : SWING;
     a->number_swing.phase = 0;
     a->number_swing.time_left = 0;
 

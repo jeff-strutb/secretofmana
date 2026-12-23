@@ -33,5 +33,6 @@ void WindowPieceSeven(void);
 
 /* The colours of the text's window: the pattern, the frame and the letters of the skin in use. */
 void WindowLoadColours(void);
+u16 WindowPaletteColour(int skin, bool background, int colour); /* 0 to 2, of the background's palette or the frame's */
 
 #endif

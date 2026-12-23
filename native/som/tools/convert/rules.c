@@ -18,10 +18,10 @@ static Part *records(const char *name, int entry, int size)
 #define EACH(at, table, size) (Place at = table_at(table, 0); at < table_end(table); at += (size))
 
 /* 12 bytes: type, bonuses, strength bonus, second shape, colours, against, critical, hit, attack, ailments (2), chance.
-   The byte `against` has no effect and is left out. */
+   The byte `against` comes last here; only a "New Game +" heeds it. */
 static void weapons(const Source *rom)
 {
-    Part *table = records("weapons", 14, 12);
+    Part *table = records("weapons", 15, 12);
 
     for EACH(at, table, 12) {
         const uint8_t *w = bytes_at(rom, at, 12);
@@ -29,7 +29,7 @@ static void weapons(const Source *rom)
         if (w[2] & 0x3C)
             stop("%06llX: bits %02X beside the strength bonus", (unsigned long long)at + 2, w[2]);
         put(table, at, (uint8_t[]){ w[0], bonuses[w[2] & 3], bonuses[w[1] >> 6], bonuses[w[1] >> 4 & 3], bonuses[w[1] >> 2 & 3],
-                                    bonuses[w[1] & 3], w[3], w[4], w[6], w[7], w[8], w[9], w[10], w[11] }, 14, 12);
+                                    bonuses[w[1] & 3], w[3], w[4], w[6], w[7], w[8], w[9], w[10], w[11], w[5] }, 15, 12);
     }
 }
 

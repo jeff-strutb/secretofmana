@@ -1,6 +1,7 @@
 /* text_script.c: running the text: an order or a step of printing a frame, the turn of the money's window, and what is shown. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "menu/staff_roll.h"
 #include "menu/text_inside.h"
@@ -88,18 +89,19 @@ static void open_money(void)
 
 /*
  * @routine C0:0F59 TextOrderCloseMoney
- * WHAT IT DOES: The order that closes the money's window. When it is not open the closing starts at its last step, which only
- * goes on in the text.
+ * WHAT IT DOES: The order that closes the money's window. When it is not open the text only goes on.
+ * HOW: Original: that is the last step of closing the talk's window, which takes a piece out of its frame and its colours away.
  */
 static void close_money(void)
 {
-    enum { LAST_STEP = 4 };
-
-    text.order = TEXT_CLOSE_WINDOW;
-    if (text.money_open)
+    if (text.money_open) {
+        text.order = TEXT_CLOSE_WINDOW;
         turn_to_money();
-    else
-        text.close_step = LAST_STEP;
+        return;
+    }
+    text.order = 0;
+    g.text_pointer++;
+    text.state.stopped = !text.talk_open;
 }
 
 /*
@@ -162,6 +164,30 @@ static void run_order(void)
     }
 }
 
+bool TextCanTurnLanguage(void)
+{
+    if (g.text_mode == TEXT_IN_MENU || g.text_status.runs || text.order != 0 || text.money_open)
+        return false;
+    return !text.message_holds || !g.text_window_open;
+}
+
+void TextTurnLanguage(void) { text.opens_again = g.text_window_open; }
+
+/* The window of the other language goes, and one of this language's size comes in its place, unless the text closes it now anyway. */
+static void open_again(u8 next)
+{
+    enum { CLOSE_LAST_STEP = 4 };
+
+    text.opens_again = false;
+    if (WindowHasNoFrame())
+        g.skin_backgrounds[g.window_skin] = text.pattern_kept;
+    memset(g.window_map, 0, sizeof(g.window_map));
+    TextAskScreenUpdate((TextStatus){ .update = true, .map_changed = true });
+    text.order = next == TEXT_CLOSE_WINDOW ? next : TEXT_OPEN_WINDOW;
+    text.close_step = next == TEXT_CLOSE_WINDOW ? CLOSE_LAST_STEP : 0;
+    text.state.opens_unasked = next != TEXT_CLOSE_WINDOW && next != TEXT_OPEN_WINDOW;
+}
+
 /*
  * @routine C0:0165 TextScriptFrame
  * WHAT IT DOES: One frame's work: an order that takes several frames goes on, else the next byte of the text says what is done.
@@ -186,6 +212,8 @@ static void run_script(void)
             return;
         }
         text.order = next >= FIRST_LETTER && next != TEXT_STAFF_ROLL ? TEXT_LETTERS : next;
+        if (text.opens_again)
+            open_again(next);
     }
     if (text.order == TEXT_STAFF_ROLL)
         text.order = TextRollFrame() == WAITING ? TEXT_STAFF_ROLL : 0;

@@ -1,6 +1,7 @@
 /* window_open.c: opening a window, a step a frame: a small square, its growth to the sides, then up and down; its colours. */
 #include "menu/text_inside.h"
 #include "menu/window.h"
+#include "plus/plus.h"
 #include "video/video.h"
 
 enum { STEP_START, STEP_SQUARE, STEP_GROW_SIDES, STEP_FRAME_ROWS, STEP_GROW_ROWS, STEP_END };
@@ -58,7 +59,9 @@ static void load_tiles(void)
     video_tiles(TILES_TEXT, TILE_CORNER, low_line, 1);
 }
 
-/* A window without a frame, as the event flag wants it: it is open at once, and has the background pattern 4 as long. */
+bool WindowHasNoFrame(void) { return g.event_flags[FLAG_FRAMELESS_WINDOW_FLAG] != 0 || text.plain; }
+
+/* A window without a frame, as the event flag or the player wants it: it is open at once, and has the background pattern 4 as long. */
 static void open_without_frame(void)
 {
     enum { PLAIN_PATTERN = 4 };
@@ -81,7 +84,8 @@ static void open_start(void)
         WindowLoadColours();
     g.text_status = (TextStatus){ .runs = true, .tiles = true, .update = true };
     text.open_step = STEP_SQUARE;
-    if (g.event_flags[FLAG_FRAMELESS_WINDOW_FLAG] != 0)
+    text.plain = plus(PLUS_NO_TEXT_BOXES);
+    if (WindowHasNoFrame())
         open_without_frame();
     TextAskScreenUpdate((TextStatus){ .window_open = true });
 }
@@ -89,6 +93,7 @@ static void open_start(void)
 /*
  * @routine C0:0A34 WindowOpenSquare
  * WHAT IT DOES: A square of four corners in the middle. A message's window does not grow to the sides: it gets its frame at once.
+ * In a "New Game +" nothing is seen before the frame has its ornaments, here and while it grows to the sides.
  */
 static void open_square(void)
 {
@@ -98,10 +103,12 @@ static void open_square(void)
     text.left = place.column;
     text.bottom = place.row + 1;
     text.right = place.column + 1;
-    WindowPutTile(text.top, text.left, TILE_CORNER);
-    WindowPutTile(text.bottom, text.left, TILE_CORNER | TILE_FLIP_Y);
-    WindowPutTile(text.top, text.right, TILE_CORNER | TILE_FLIP_X);
-    WindowPutTile(text.bottom, text.right, TILE_CORNER | TILE_FLIP_X | TILE_FLIP_Y);
+    if (!plus(PLUS_FANCY_TEXT_BOX_TRANSITIONS)) {
+        WindowPutTile(text.top, text.left, TILE_CORNER);
+        WindowPutTile(text.bottom, text.left, TILE_CORNER | TILE_FLIP_Y);
+        WindowPutTile(text.top, text.right, TILE_CORNER | TILE_FLIP_X);
+        WindowPutTile(text.bottom, text.right, TILE_CORNER | TILE_FLIP_X | TILE_FLIP_Y);
+    }
     text.open_step = STEP_GROW_SIDES;
     if (text.kind == WINDOW_MESSAGE) {
         text.open_step = STEP_FRAME_ROWS;
@@ -114,8 +121,10 @@ static void open_square(void)
 static bool grow_side(int *edge, int way)
 {
     for (int i = 0; i < 2; i++) {
-        WindowPutTile(text.top, *edge, TILE_CORNER);
-        WindowPutTile(text.top + 1, *edge, TILE_CORNER | TILE_FLIP_Y);
+        if (!plus(PLUS_FANCY_TEXT_BOX_TRANSITIONS)) {
+            WindowPutTile(text.top, *edge, TILE_CORNER);
+            WindowPutTile(text.top + 1, *edge, TILE_CORNER | TILE_FLIP_Y);
+        }
         *edge += way;
         text.columns_left--;
         if (text.columns_left == 0)
@@ -208,11 +217,15 @@ static void open_grow_rows(void)
 void WindowOpenEnd(void)
 {
     text.open_step = STEP_START;
+    if (text.kind != WINDOW_MONEY)
+        text.talk_open = true;
     TextStartPage();
     text.order = 0;
     text.state.line_full = false;
     text.message_holds = false;
-    g.text_pointer++;
+    if (!text.state.opens_unasked)
+        g.text_pointer++;
+    text.state.opens_unasked = false;
     TextGoBackToPlace();
 }
 

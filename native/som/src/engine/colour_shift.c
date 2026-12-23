@@ -1,6 +1,8 @@
 /* All colours of the picture moved together towards lighter, darker or tinted. */
 #include "engine/screen_colours.h"
 
+#include "data/data.h"
+
 enum { PALETTE = 16, LAYER_COLOURS = 128, ALL_COLOURS = 256 };
 enum { PART = 31, GREEN_AT = 5, BLUE_AT = 10 };
 
@@ -62,6 +64,14 @@ static u16 moved_colour(u16 colour)
     u16 blue = shifted(colour >> BLUE_AT & PART, g.colour_shift.now.blue);
 
     return (u16)(red | green << GREEN_AT | blue << BLUE_AT);
+}
+
+u16 ScreenShadowColour(void)
+{
+    enum { BOY_SET = 0x80, OBJECT_COLOURS = 15 };
+    u16 colour = data.object_colour_sets[BOY_SET * OBJECT_COLOURS];
+
+    return g.colour_shift.on && g.colour_shift.sprites_too ? moved_colour(colour) : colour;
 }
 
 static void step_on(u8 *now, u8 end)

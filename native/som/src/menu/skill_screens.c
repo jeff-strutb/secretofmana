@@ -13,8 +13,9 @@
 #include "menu/text.h"
 #include "menu/text_lines.h"
 #include "system/state.h"
+#include "system/language.h"
 
-enum { CODE_COLON = JP ? 0xF5 : 0xC5 };
+#define CODE_COLON (japanese ? 0xF5 : 0xC5)
 
 static const Actor *hero_shown(void)
 {
@@ -53,7 +54,7 @@ bool MenuWeaponIsOwned(int kind)
  */
 static void put_skill(MenuText *text, int level, int experience, u8 name_code, int name)
 {
-    if (JP)
+    if (japanese)
         TextPutCode(text, MENU_CODE_DIGIT_PAGE);
     TextPutCode(text, (u8)(MENU_CODE_ZERO + level));
     TextPutCode(text, CODE_COLON);
@@ -65,14 +66,14 @@ static void put_skill(MenuText *text, int level, int experience, u8 name_code, i
 static void begin_line(MenuText *text)
 {
     TextPutTwoBlanks(text);
-    if (!JP)
+    if (!japanese)
         TextPutTwoBlanks(text);
 }
 
 /* Eight lines on the right of the screen. */
 static void draw_list(const MenuText *text)
 {
-    enum { LINES_SHOWN = 8, FIRST_TILE = JP ? 508 : 520, TILES_A_LINE = 56 };
+    const int LINES_SHOWN = 8, FIRST_TILE = japanese ? 508 : 520, TILES_A_LINE = 56;
 
     TextDrawLines(text, LINES_SHOWN, FIRST_TILE, TILES_A_LINE, TILES_A_LINE);
 }
@@ -178,7 +179,7 @@ void MenuSetupWeaponSkills(void)
  */
 static void MenuDrawSkillData(const MenuText *text)
 {
-    enum { LINES_SHOWN = 6, FIRST_TILE = JP ? 148 : 160, TILES_A_LINE = 60 };
+    const int LINES_SHOWN = 6, FIRST_TILE = japanese ? 148 : 160, TILES_A_LINE = 60;
 
     TextDrawLines(text, LINES_SHOWN, FIRST_TILE, TILES_A_LINE, TILES_A_LINE);
     MenuDrawWindowsAnew();
@@ -204,13 +205,13 @@ static void MenuShowWeaponData(void)
     if (MenuWeaponIsOwned(kind)) {
         TextPutBlank(&text);
         put_menu_text(&text, data.menu_words[MENU_WORD_TYPE]);
-        TextPutColumn(&text, JP ? 7 : 4);
+        TextPutColumn(&text, japanese ? 7 : 4);
         put_menu_text(&text, data.weapon_kind_names[kind]);
         TextPutLineEnd(&text);
 
         TextPutColumn(&text, 4);
         put_menu_text(&text, data.menu_words[MENU_WORD_ORBS]);
-        if (!JP)
+        if (!japanese)
             TextPutTwoBlanks(&text);
         TextPutSmallNumber(&text, (u8)(g.event_flags[FLAG_WEAPON_LEVELS + kind] + 1));
         put_menu_text(&text, data.menu_words[MENU_WORD_STROKE]);

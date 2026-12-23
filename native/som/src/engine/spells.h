@@ -8,9 +8,13 @@
 /* Spells the code names: the places in data.spells. */
 enum {
     SPELL_MANA_BY_INTELLIGENCE = 0x20, SPELL_MANA_BY_WISDOM = 0x23,     /* the two halves of the Mana Magic */
-    SPELL_REVIVER = 0x21,
-    SPELL_TAKES_MAGIC_OFF = 0x26
+    SPELL_TAKES_MAGIC_OFF = 0x26,
+    /* "New Game +": spells that only enemies have, since the heroes have others in their places */
+    SPELL_SABER_EARTH_OF_ENEMIES = 0x39, SPELL_WALL_OF_FIRE_OF_ENEMIES = 0x3B, SPELL_GATE_OF_ENEMIES = 0x3D,
+    SPELL_WATERSPOUT = 0x2D, SPELL_BARRIER_OF_ICE = 0x2E        /* only seen (plus/bosses.h) */
 };
+int MagicTakerOff(void);                /* the spell that takes magic off */
+int MagicReviver(void);                 /* the spell that raises the dead; in a "New Game +" another spirit has it */
 enum { SPELL_LEVEL_MOST = 8 };
 
 /* He starts to gather power for the spell in a->spell, at a->spell_level, for a->spell_targets. Nothing while the party

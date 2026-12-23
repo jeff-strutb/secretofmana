@@ -2,6 +2,7 @@
 #include "engine/party_walk.h"
 
 #include "engine/objects.h"
+#include "plus/plus.h"
 
 enum { HELD_BY_EVENT = 0x80 };          /* g.hold_marks and g.party_gathering */
 
@@ -47,6 +48,16 @@ static void ObjectSpeedToLeader(const Actor *follower, const Leader *leader, s8 
     *down = speed_towards(leader->a->y, follower->y, g.map_wrap_height, leader->keep_down, leader->down);
 }
 
+/* One who stands behind the left or upper edge of the map, at its far end as he sees it, comes back over the edge: from there he would
+   take the wrong way round to the leader. */
+static void come_over_edge(Actor *a)
+{
+    if (a->screen_x < 0 && a->x > g.map_wrap_width / 2 && g.led_hero->x < g.map_wrap_width / 2)
+        a->x = 0;
+    if (a->screen_y < 0 && a->y > g.map_wrap_height / 2 && g.led_hero->y < g.map_wrap_height / 2)
+        a->y = 0;
+}
+
 /* Gives one follower his step for this frame. False: he is led, busy, in a special state, down or stunned. */
 static bool follow(Actor *a, const Leader *leader)
 {
@@ -61,6 +72,8 @@ static bool follow(Actor *a, const Leader *leader)
         return false;
     }
 
+    if (g.hold_marks & g.party_gathering & HELD_BY_EVENT)
+        come_over_edge(a);
     ObjectSpeedToLeader(a, leader, &across, &down);
     if (across == 0 && down == 0) {
         a->speed_x = 0;
@@ -103,8 +116,9 @@ static int size_of(s8 speed)
  */
 void ObjectFollowLeader(void)
 {
-    enum { ROOM = 0x40, ROOM_OF_SECOND = 0x80 };        /* half dots */
-    static const struct { u8 leader, first, second; } orders[HEROES] = { { 0, 2, 1 }, { 1, 0, 2 }, { 2, 0, 1 } };
+    const int room = plus(PLUS_PERSONAL_SPACE) ? 0x30 : 0x40;           /* half dots */
+    static const struct Order { u8 leader, first, second; }
+        orders[HEROES] = { { 0, 2, 1 }, { 1, 0, 2 }, { 2, 0, 1 } }, behind_boy = { 0, 1, 2 };
     int led;
 
     if (g.party_gathering != 0) {
@@ -118,13 +132,14 @@ void ObjectFollowLeader(void)
         led = bits & 1 ? 0 : bits & 2 ? 1 : 2;
     }
 
-    Actor *a = &g.actors[orders[led].leader];
+    const struct Order order = led == 0 && plus(PLUS_REARGUARD_SPRITE) ? behind_boy : orders[led];
+    Actor *a = &g.actors[order.leader];
     Leader leader = { .a = a, .across = size_of(a->speed_x), .down = size_of(a->speed_y) };
 
     g.leader_record = a;
     if (g.party_gathering == 0 && !(a->plane & PLANE_CROSSING)) {
-        leader.keep_across = ROOM;
-        leader.keep_down = ROOM;
+        leader.keep_across = room;
+        leader.keep_down = room;
         if (leader.across == 0 && leader.down != 0) {
             leader.keep_across = 0;
         } else if (leader.down == 0 && leader.across != 0) {
@@ -132,15 +147,15 @@ void ObjectFollowLeader(void)
         }
     }
 
-    if (follow(&g.actors[orders[led].first], &leader)) {
+    if (follow(&g.actors[order.first], &leader)) {
         if (leader.keep_across != 0) {
-            leader.keep_across = ROOM_OF_SECOND;
+            leader.keep_across = room * 2;
         }
         if (leader.keep_down != 0) {
-            leader.keep_down = ROOM_OF_SECOND;
+            leader.keep_down = room * 2;
         }
     }
-    follow(&g.actors[orders[led].second], &leader);
+    follow(&g.actors[order.second], &leader);
 }
 
 /*
@@ -157,15 +172,14 @@ void ObjectFollowLeader(void)
  * @routine C0:F111 ObjectCompareSecondThird
  * @routine C0:F123 ObjectCompareSecondThirdEnd
  * WHAT IT DOES: Tells whether the led hero still has to wait for another one, who is in play and not yet on his spot.
- * HOW: Only the low bytes of the places are compared, as in the original. One whom a player leads need not come, unless an event holds
- * the party.
+ * HOW: One whom a player leads need not come, unless an event holds the party.
  */
 static bool ObjectGatherWaits(const Actor *leader, const Actor *hero)
 {
     if (hero->player != 0 && !(g.hold_marks & HELD_BY_EVENT)) {
         return false;
     }
-    return actor_in_play(hero) && ((u8)hero->x != (u8)leader->x || (u8)hero->y != (u8)leader->y);
+    return actor_in_play(hero) && (hero->x != leader->x || hero->y != leader->y);
 }
 
 /*

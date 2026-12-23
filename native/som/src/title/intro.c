@@ -4,6 +4,7 @@
 #include "audio/orders.h"
 #include "title/scenery.h"
 #include "video/video.h"
+#include "system/language.h"
 
 enum { FULL_BRIGHT = 15 };
 
@@ -270,6 +271,7 @@ static Progress TitleIntroClosing(TitleThread *t)
 typedef struct IntroPart {
     TitleRoutine play;
     int wait;
+    int wait_full;              /* another wait where the whole picture is there, for it scrolls longer; 0: the same */
     bool flyers;
 } IntroPart;
 
@@ -279,7 +281,7 @@ static const IntroPart parts[] = {
     { .play = TitleIntroBandOpen },
     { .wait = 240 },
     { .play = TitleIntroScroll },
-    { .wait = JP ? 150 : 198 },
+    { .wait = 198, .wait_full = 150 },
     { .play = TitleIntroBandWiden },
     { .wait = 300, .flyers = true },
     { .wait = 300, .flyers = true },
@@ -305,8 +307,9 @@ static Progress play_intro(TitleThread *t)
     }
     for (;;) {
         const IntroPart *now = &parts[part];
+        int wait = now->wait_full != 0 && data_full_title() ? now->wait_full : now->wait;
 
-        if ((now->play != NULL ? now->play(t) : TitleIntroWait(t, now->wait)) == WAITING)
+        if ((now->play != NULL ? now->play(t) : TitleIntroWait(t, wait)) == WAITING)
             return WAITING;
         if (title_intro.broken_off)
             return step_end(&step);
@@ -335,9 +338,8 @@ static Progress TitleIntroSoundThread(TitleThread *t)
             step_to(&t->step, SEND);
             break;
         case SEND:
-#if JP
-            TitlePaletteTurnUp(TEXT_PALETTE, MOVING_FIRST, MOVING_FIRST + MOVING - 1);
-#endif
+            if (japanese)
+                TitlePaletteTurnUp(TEXT_PALETTE, MOVING_FIRST, MOVING_FIRST + MOVING - 1);
             TitlePaletteSendPart(TEXT_PALETTE, MOVING_FIRST, MOVING);
             step_to(&t->step, REST);
             break;

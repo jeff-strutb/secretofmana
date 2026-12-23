@@ -1,5 +1,6 @@
 /* spell_harm.c: the spells that hurt: damage, damage with something added, and those that take points for the caster. */
 #include "engine/spell_work.h"
+#include "plus/plus.h"
 
 enum { TURNS_AROUND = 32 };             /* turns of rest of a caster who gets something back */
 
@@ -53,13 +54,13 @@ void MagicHarmDefence(SpellWork *w)
  */
 void MagicDrainHitPoints(SpellWork *w)
 {
-    enum { UNDEAD = 0x20 };
+    const u8 turns_round = plus(PLUS_HP_ABSORB_REVERSIBLE) ? 0x60 : 0x20;       /* the undead, and there ghosts too */
     Actor *loser = w->target, *gainer = w->caster;
 
     w->caster->rest = TURNS_AROUND;
     MagicElement(w);
     MagicStrength(w);
-    if (w->target->family & UNDEAD) {
+    if (w->target->family & turns_round) {
         loser = w->caster;
         gainer = w->target;
         MagicDefence(w, loser);
@@ -102,13 +103,13 @@ void MagicHarmAilment(SpellWork *w)
  */
 void MagicDrainMagicPoints(SpellWork *w)
 {
-    enum { TURNS_MAGIC_ROUND = 0x40 };
+    const u8 turns_round = plus(PLUS_MP_ABSORB_REVERSIBLE) ? 0x60 : 0x40;
     Actor *loser = w->target, *gainer = w->caster;
 
     w->caster->rest = TURNS_AROUND;
     MagicElement(w);
     MagicStrength(w);
-    if (w->target->family & TURNS_MAGIC_ROUND) {
+    if (w->target->family & turns_round) {
         loser = w->caster;
         gainer = w->target;
     }

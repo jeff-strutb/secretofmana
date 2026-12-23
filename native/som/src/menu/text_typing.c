@@ -3,6 +3,7 @@
 
 #include "menu/text_inside.h"
 #include "video/video.h"
+#include "system/language.h"
 
 /*
  * @routine C0:1BC0 WindowPutTile
@@ -49,7 +50,6 @@ static void put_columns(int columns)
     }
 }
 
-#if JP
 /* Four letters of 14 dots lie on seven columns. The first three of them end inside a tile, with so many of its dots. */
 static const u8 own_dots[4] = { 0x00, 0xFC, 0xF0, 0xC0 };
 
@@ -67,7 +67,6 @@ static void keep_edge(void)
     }
     text.state.edge_kept = true;
 }
-#endif
 
 /*
  * @routine C0:13A3 TextCountChar
@@ -88,9 +87,8 @@ static bool count_letter(void)
         TextNextLine();
         return true;
     }
-#if JP
-    keep_edge();
-#endif
+    if (japanese)
+        keep_edge();
     return true;
 }
 
@@ -101,11 +99,10 @@ static bool count_letter(void)
  */
 static bool show_letter(void)
 {
-    put_columns(JP && text.line_shown % 4 != 3 ? 2 : 1);
+    put_columns(japanese && text.line_shown % 4 != 3 ? 2 : 1);
     return count_letter();
 }
 
-#if JP
 /*
  * @routine_jp C0:154C TextCutColumn
  * @routine_jp C0:155E TextFillUpperTile
@@ -135,7 +132,7 @@ static void end_column(u8 column[2][16], u8 own)
  * HOW: The tile two letters share is shown with each of them. The first of four begins on the edge of a tile, so that the next one
  * begins a column on; the others move on by two.
  */
-static void show_tiles(void)
+static void show_kana(void)
 {
     int place = text.line_shown % 4;
     int columns = place == 1 || place == 2 ? 3 : 2;
@@ -149,24 +146,26 @@ static void show_tiles(void)
     text.reading_column += moves_on;
     text.next_tile += moves_on * 2;
 }
-#else
+
 /*
  * @routine C0:1431 TextPrepareChar
  * @routine C0:146A TextCopyChar
  * @routine C0:1450 TextSizeChar
  * WHAT IT DOES: Shows the two tiles of the next letter.
  */
-static void show_tiles(void)
+static void show_latin(void)
 {
     video_tiles(TILES_TEXT, text.next_tile, text.drawn.tile[text.reading_column], 2);
     text.reading_column++;
     text.next_tile += 2;
 }
-#endif
 
 bool TextShowNextLetter(void)
 {
-    show_tiles();
+    if (japanese)
+        show_kana();
+    else
+        show_latin();
     return show_letter();
 }
 

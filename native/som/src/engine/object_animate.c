@@ -9,20 +9,31 @@
 #include "engine/objects.h"
 #include "engine/spells.h"
 #include "engine/views.h"
+#include "plus/plus.h"
+#include "plus/strikes.h"
 
 /* The first step of the animation an object has been given: three links for each, up, down and sideways, in the list for its deeds, or
-   in the common one. */
+   in the common one. Who stands in a barrel has the pictures of the one in which he creeps; the others do not fit it. */
 static const u8 *start_animation(Actor *a)
 {
-    enum { COMMON_LIST = 0x80, WAYS = 3, WAY = 0x0F };
+    enum { COMMON_LIST = 0x80, WAYS = 3, WAY = 0x0F, CREEPS = 4 };
     const u16le *list = a->animation_list;
     u8 number = a->animation;
+
+    if ((a->condition & AILMENT_BARREL) && (number & (u8)~COMMON_LIST) == 0) {
+        number |= CREEPS;
+    }
 
     a->steps_away = 0;
     a->pace = 0;
     a->has_hit = 0;
     if (a->deed != DEED_NONE) {
         a->slant = 0;
+        const u8 *own = plus_strike_script(a);
+        if (own != NULL) {
+            a->script_start = own;
+            return own;
+        }
         if (!(number & COMMON_LIST)) {
             list = a->action_list;
         }
@@ -52,7 +63,7 @@ static void show_step(Actor *a, const u8 *step)
     const FrameEntry *entry = &a->frame_list[a->frame];
 
     a->flips = entry->flips & TURNED;
-    if (a->forced_time == 0) {
+    if (a->forced_time == 0 || plus(PLUS_FASTER_CHEST_OPENING)) {
         a->flips ^= a->flags & TURNED;
     }
 
@@ -76,6 +87,7 @@ static void show_step(Actor *a, const u8 *step)
 Progress ObjectAnimateBody(Actor *a, bool nobody_on_screen)
 {
     enum { BEGIN, SPELL_GOES };
+    enum { FIRST_PERSON_KIND = 0x80, TIME_AT_ONCE = 3 };
     static KEEP Step step;
 
     if (step_at(&step) == SPELL_GOES) {
@@ -90,7 +102,10 @@ Progress ObjectAnimateBody(Actor *a, bool nobody_on_screen)
 
     if (wanted == a->animated) {
         if (a->frame_time != 0) {
-            a->frame_time--;
+            if (plus(PLUS_FASTER_ENEMIES) && g.map_has_fights && a->kind < FIRST_PERSON_KIND)
+                a->frame_time -= a->frame_time < TIME_AT_ONCE ? a->frame_time : TIME_AT_ONCE;
+            else
+                a->frame_time--;
             return DONE;
         }
         at = a->script_next;

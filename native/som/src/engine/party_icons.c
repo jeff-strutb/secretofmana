@@ -2,6 +2,13 @@
 #include "engine/party_icons.h"
 
 #include "data/data.h"
+#include "menu/ring.h"
+#include "menu/ring_menu.h"
+#include "plus/plus.h"
+#include "plus/status_line.h"
+#include "video/video.h"
+
+static KEEP u8 icon_sprites[HEROES];             /* where each one is, and one; 0: it is not shown */
 
 enum { ICON_TILE = 0x1E8, ICON_TILES_ACROSS = 2, TILE_ROW = 16 };
 
@@ -32,8 +39,26 @@ static void draw_icon(int hero)
     u16 palette = piece_look(g.actors[hero].body_list_made[0]) & PALETTE_BITS;
     Sprite *sprite = &g.sprites[g.sprite_next++];
     sprite->x = (s16)((g.gauges[hero].column % COLUMNS - ICON_TILES_ACROSS) * COLUMN);
-    sprite->y = (s16)(LINE + view.y);       /* the status line is at the foot of the view */
+    sprite->y = (s16)(LINE + plus_game() + view.y);       /* the status line is at the foot of the view */
     sprite->look = (u16)((ICON_TILE + hero * ICON_TILES_ACROSS) | palette | IN_FRONT);
+    icon_sprites[hero] = g.sprite_next;
+}
+
+void ScreenPlayerMark(int column, int player)
+{
+    enum { ROW = 25, CORNER = 0x16, FIRST_PLAYER = 0x21 };
+    const u8 tile = (u8)(player == 0 ? CORNER : FIRST_PLAYER + player - 1);
+
+    if (!plus_game())
+        video_map_tiles(MAP_TEXT, column + 1, ROW, 1, 1, &tile);
+}
+
+/* "New Game +": the icon of one who has to wait for his next spell blinks. */
+static bool blinks_off(const Actor *hero)
+{
+    enum { HALF = 8 };
+
+    return hero->spell_wait != 0 && !(hero->spell_wait & HALF);
 }
 
 /*
@@ -43,11 +68,26 @@ static void draw_icon(int hero)
  */
 void ScreenIconsDraw(void)
 {
+    for (int hero = 0; hero < HEROES; hero++)
+        icon_sprites[hero] = 0;
     if (g.event_flags[0] == 0 || g.logo_stage != 0 || g.map_arrival_kind == ARRIVAL_SCENE)
         return;
-    for (int hero = 0; hero < HEROES; hero++)
-        if (g.gauges[hero].column != 0)
+    for (int hero = 0; hero < HEROES; hero++) {
+        if (g.gauges[hero].column == 0)
+            continue;
+        if (plus_game())
+            plus_status_sprite(hero);
+        if (!blinks_off(&g.actors[hero]))
             draw_icon(hero);
+    }
+}
+
+/* "New Game +": while a hero's own ring is open the icons of the others are grey. */
+void ScreenIconsForRing(void)
+{
+    for (int hero = 0; hero < HEROES; hero++)
+        if (icon_sprites[hero] != 0)
+            g.sprites[icon_sprites[hero] - 1].from = ring.menu == RING_MENU_CHARACTER && ring.hero != hero ? SPRITE_GREY : SPRITE_COMMON;
 }
 
 /*
@@ -60,6 +100,7 @@ static void send_icon(int hero)
     enum { HALF_BYTES = 64 };
     const u8 *tiles = ScreenIconTiles(&g.actors[hero]);
     int to = ICON_TILE + hero * ICON_TILES_ACROSS;
+
     video_tiles(TILES_SPRITES, to, tiles, ICON_TILES_ACROSS);
     video_tiles(TILES_SPRITES, to + TILE_ROW, tiles + HALF_BYTES, ICON_TILES_ACROSS);
 }

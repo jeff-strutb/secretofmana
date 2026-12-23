@@ -3,12 +3,14 @@
 
 #include <stdlib.h>
 
+#include "engine/events.h"
 #include "engine/pads.h"
 #include "input/controls.h"
 #include "input/told.h"
 #include "menu/menu_setup.h"
 #include "menu/text_inside.h"
 #include "system/flow.h"
+#include "system/language.h"
 
 /*
  * @routine C0:1BA5 MenuSoundConfirm
@@ -31,7 +33,7 @@ static int tile_column(int letter_column)
 {
     enum { FIRST_COLUMN = 2 };
 
-    return JP ? data.kana_column_tiles[letter_column] : FIRST_COLUMN + letter_column;
+    return japanese ? data.kana_column_tiles[letter_column] : FIRST_COLUMN + letter_column;
 }
 
 /*
@@ -55,24 +57,12 @@ static void turn_mark(void)
     g.text_status.map_changed = true;
 }
 
-/* The player who chooses: the last of the three who holds the party, else the first. */
-static int find_chooser(void)
-{
-    enum { SPEAKS = 0x80 };
-
-    for (int player = COUNT(g.player_hero_bits) - 1; player > 0; player--) {
-        if (g.player_hero_bits[player] & SPEAKS)
-            return player;
-    }
-    return 0;
-}
-
 /*
  * @routine C0:1A52 ChoiceStart
  */
 static void start_choice(void)
 {
-    text.chooser = find_chooser();
+    text.chooser = g.event_state != EVENT_NONE ? EventPlayer() : 0;
     text.answer = 0;
     turn_mark();
     g.menu_pad_wait = 0;

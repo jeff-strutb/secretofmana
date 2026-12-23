@@ -8,15 +8,11 @@ enum { SKY_BOTTOM = 0x320, SCREEN_LINES = 224 };
 
 /*
  * @routine C6:41F6 FlightFlammieSkyLines
- * WHAT IT DOES: Shows the sky above and black below.
- * HOW: A mistake of the original that shows: with nothing climbed yet its table is empty, so the first two frames are not
- * black but all sky.
+ * WHAT IT DOES: Shows the sky above and black below: with nothing climbed yet all is black.
  */
 void FlightFlammieSkyLines(int climbed, u16 sky)
 {
     video_line_colours_clear();
-    if (climbed == 0)
-        return;
     for (int line = 0; line < SCREEN_LINES; line++)
         video_line_colour(line, 0, line < climbed ? sky : 0);
 }

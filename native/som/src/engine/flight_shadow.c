@@ -26,13 +26,13 @@ void FlightShadowDraw(void)
     if (g.flight_from_above || g.flight_by_itself || flight.shadow != SHADOW_NONE || g.flight_height >= TOO_HIGH)
         return;
 
-    u16 held = g.pads_held[0];
+    u16 turns = FlightTurnHeld();
     int shape = 0;
-    if (!(held & (BUTTON_LEFT | BUTTON_RIGHT)) && held & (BUTTON_UP | BUTTON_DOWN) && g.frame_counter & 8)
+    if (turns == 0 && FlightGoHeld() != 0 && g.frame_counter & 8)
         shape += SHAPE_OTHER_WINGS;
     if (flight.from_front)
         shape += SHAPE_FRONT;
-    int lean = held & BUTTON_LEFT ? LEANS_LEFT : held & BUTTON_RIGHT ? LEANS_RIGHT : LEANS_NOT;
+    int lean = turns == BUTTON_LEFT ? LEANS_LEFT : turns == BUTTON_RIGHT ? LEANS_RIGHT : LEANS_NOT;
 
     /* the flight never goes below a height of $10 */
     int step = (g.flight_height >> 2) - 4;

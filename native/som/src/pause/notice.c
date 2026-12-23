@@ -12,6 +12,7 @@
 #include "nshvc/nshvc.h"
 #include "pause/canvas.h"
 #include "pause/pause.h"
+#include "system/language.h"
 
 enum { SHOWN_FOR = 3 * 60, NOT_IN_THE_FIRST = 2 * 60 };         /* updates: the controllers there from the start are no news */
 enum { TEXT_SIZE = 56 };
@@ -26,11 +27,12 @@ static bool waits;                      /* the game waits for a player who choos
 static void line_of(int player, char *line)
 {
     int controller = controls_controller(player);
-    const char *name = controller >= 0 ? nshvc_controller_name((u32)controller) : JP ? "キーボード" : "KEYBOARD";
+    const char *name = controller >= 0 ? nshvc_controller_name((u32)controller) : japanese ? "キーボード" : "KEYBOARD";
 
     line[0] = 0;
     if (controller >= 0 || (player == 0 && !touch_shown()))
-        snprintf(line, TEXT_SIZE, JP ? "%d: %.32s" : "PLAYER %d: %.32s", player + 1, *name != 0 ? name : JP ? "コントローラー" : "CONTROLLER");
+        snprintf(line, TEXT_SIZE, japanese ? "%d: %.32s" : "PLAYER %d: %.32s", player + 1,
+            *name != 0 ? name : japanese ? "コントローラー" : "CONTROLLER");
 }
 
 /* Somebody of another machine has come into the game or left it, or this one's player has got his place. */
@@ -43,9 +45,9 @@ static void look_who_came(void)
     for (int player = 0; player < PLAYERS; player++) {
         const int now = session_machine_of(player);
         const bool here = run && player == player_here();
-        const char *says = here && guest ? (JP ? "あなたはプレイヤー%d" : "YOU ARE PLAYER %d.")
-                           : now != OWN_MACHINE ? (JP ? "プレイヤー%dがきました" : "PLAYER %d HAS JOINED.")
-                           : (JP ? "プレイヤー%dがぬけました" : "PLAYER %d HAS LEFT.");
+        const char *says = here && guest ? (japanese ? "あなたはプレイヤー%d" : "YOU ARE PLAYER %d.")
+                           : now != OWN_MACHINE ? (japanese ? "プレイヤー%dがきました" : "PLAYER %d HAS JOINED.")
+                           : (japanese ? "プレイヤー%dがぬけました" : "PLAYER %d HAS LEFT.");
 
         if (now == before[player])
             continue;
@@ -71,12 +73,16 @@ static void look_for_whom_it_waits(void)
     waits = now >= 0;
     lines[WAITING_FOR][0] = 0;
     if (waits)
-        snprintf(lines[WAITING_FOR], TEXT_SIZE, JP ? "プレイヤー%dがえらんでいます" : "PLAYER %d IS CHOOSING.", now + 1);
+        snprintf(lines[WAITING_FOR], TEXT_SIZE, japanese ? "プレイヤー%dがえらんでいます" : "PLAYER %d IS CHOOSING.", now + 1);
     changed = true;
 }
 
 void notice_update(void)
 {
+    static bool in_japanese;
+    bool same_news = japanese != in_japanese;           /* only its words are others now */
+
+    in_japanese = japanese;
     if (updates < NOT_IN_THE_FIRST)
         updates++;
     if (left > 0 && --left == 0)
@@ -95,7 +101,7 @@ void notice_update(void)
             continue;
         strcpy(lines[player], line);
         changed = true;
-        if (updates >= NOT_IN_THE_FIRST)
+        if (updates >= NOT_IN_THE_FIRST && !same_news)
             left = player == 0 && line[0] == 0 ? 0 : SHOWN_FOR;     /* the controls on the glass tell of themselves */
     }
 }

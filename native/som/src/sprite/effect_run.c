@@ -5,6 +5,8 @@
 
 #include "engine/objects.h"
 #include "engine/views.h"
+#include "engine/spells.h"
+#include "plus/plus.h"
 #include "sprite/effect_colours.h"
 #include "sprite/transfer_queue.h"
 
@@ -30,11 +32,37 @@ static u8 direction_of(const Actor *actor)
     }
 }
 
+enum { EFFECT_BURSTS = 1, EFFECT_GATE = 2, EFFECT_WHEEL = 4 };
+
+/* The same in a "New Game +", for the spells that are others there; -2 for the rest. */
+static int effect_of_changed_spell(u8 spell)
+{
+    switch (spell) {
+    case SPELL_GATE_OF_ENEMIES:
+        return EFFECT_GATE;
+    case 0x04:
+        return plus(PLUS_DUST_FLARE_REPLACES_FIRE_BOUQUET) ? EFFECT_WHEEL : -2;
+    case 0x0D:
+        return plus(PLUS_HELLFIRE_REPLACES_EXPLODER) ? EFFECT_GATE : plus(PLUS_BLACK_HEX_REPLACES_EVIL_GATE) ? -1 : -2;
+    case 0x10:
+        return plus(PLUS_DUST_FLARE_REPLACES_FIRE_BOUQUET) ? -1 : -2;
+    case 0x24:
+        return plus(PLUS_SHADOW_SABER_REPLACES_EVIL_GATE) ? -1 : -2;
+    case SPELL_TAKES_MAGIC_OFF:
+        return plus(PLUS_BLACK_HEX_REPLACES_EVIL_GATE) ? EFFECT_GATE : -2;
+    default:
+        return -2;
+    }
+}
+
 /* Which effect a spell has, 0 to 6; -1 for none. */
 static int effect_of_spell(u8 spell)
 {
     static const u8 spells[EFFECT_KINDS] = { 0x0C, 0x0D, 0x24, 0x25, 0x10, 0x1F, 0x28 };
+    int changed = plus_game() ? effect_of_changed_spell(spell) : -2;
 
+    if (changed != -2)
+        return changed;
     for (int i = 0; i < EFFECT_KINDS; i++) {
         if (spells[i] == spell)
             return i;

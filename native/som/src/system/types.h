@@ -25,11 +25,6 @@ typedef s32 __attribute__((aligned(1), may_alias)) s32le;
 typedef struct { u8 byte[3]; } u24le;
 static inline u32 u24_value(u24le n) { return n.byte[0] | (u32)n.byte[1] << 8 | (u32)n.byte[2] << 16; }
 
-/* The two versions: JP is 1 for Seiken Densetsu 2, 0 for Secret of Mana. */
-#ifndef JP
-#define JP 0
-#endif
-
 #define COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
 
 #endif

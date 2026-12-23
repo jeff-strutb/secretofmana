@@ -9,11 +9,14 @@ they come and go while he plays on.
   maps, saves, a quick load, the title after everybody has fallen; it ends with the program, with "Quit to title", or at the end of the story.
   Turned off in the menu it asks once more, and then all who have joined are out at once and read that the host has ended the game. The host
   plays on, and their heroes are the computer's.
-- **Join game**, on the first menu beside "New game", lists the games on the network: the heroes' names, the place, the level, how many
-  have joined and how many can. A game of another version of the program is listed too, and says so.
+- **Join Game**, on the first menu between "New Game +" and "Game File", lists the games on the network: the heroes' names, the place, the level, how many
+  have joined and how many can, and whether it is a "New Game +". Names are shown in the language of the machine that looks. A game of another version of the program is listed too, and says so.
 - **As many as there are members** can play: with two heroes one can join, with three two. Players at the host's own machine, with controllers,
   count as well. When a third member joins the party, there is room for a third player.
 - **Who joins** plays the first member that nobody plays. A small 1, 2 or 3 at the icons at the bottom says who plays whom, and a line tells who came or left.
+- **The kind of game is the host's.** Who joins has nothing to choose: he gets the host's game as it runs, a "New Game" or a "New Game +", whatever he has played or saved
+  himself. The host's switches of a "New Game +" ([PLUS.md](PLUS.md)) and his language hold for all, also when he changes them while they play, so
+  neither is in a guest's pause menu. Each player has his own quick menu and second weapon.
 - **Changing heroes** is as in the original: Select goes to a member the computer plays. With three players there is none; one has to
   drop out first.
 - **Dropping out** (Start, or by touch "Watch" in the pause menu) is not leaving: the machine stays in the game and sees what the first player sees, and
@@ -71,6 +74,9 @@ The host alone gives out the seats, and passes on what each player does. UDP, po
 
 - A step goes by the state and what is told, and by nothing of the machine: not its window, its settings, its clock, nor who sits at it. A view's size is told by the
   host. `player_here()` is for drawing and for the touch controls.
+- The language and the switches of a "New Game +" are told by the host with every step (`Seats` in `src/system/step.h`), as both are part of the game: a text's length and
+  a switch change what happens. Each machine sets its own by that at the start of the step.
+- A finger on a control is told as the control and where on it, not where on the glass. Whose quick menu is open is in the state, and he aims in his own view.
 - **No `sinf()`, `atan2f()`, `hypotf()` and the like in a step.** Each system rounds them in its own way. Adding, multiplying, dividing, `floorf()` and
   `fabsf()` are the same everywhere; the build keeps the compiler from joining a product and a sum (`-ffp-contract=off`).
 - What lies where is different in each build and on each system, so in the state each variable goes by name. The build writes the names into the program after it is
@@ -89,5 +95,10 @@ With players by chance (`roam` in `native/checks/play.h`), `tools/net_compare.py
 - A guest played by made-up fingers, from the title to a talk on a map.
 - Local play: three plays of 19,621 frames, byte for byte what the build before gave.
 
-Not tried: a real iPhone, iPad or Android device (their builds link); a whole boss fight, a flight by Flammie and a shop with several machines; the
-Japanese version past its title and its list of games; hours of play. There is no play without a network, straight from phone to phone.
+- With both languages and "New Game +" in it, on a Mac: guests with nothing saved, or with games of the other kind, in games of both kinds, by two and by three; the host turns twelve
+  switches and changes the language there and back meanwhile; a guest opens the quick menu with a finger, aims and casts. None of 226 to 1,551 steps apart in any of them, and the same with the
+  compiler's checks. By the first menu too: a "New Game" and a "New Game +" in the list at once, each joined.
+- A "New Game +" of three with a Mac as the host, Windows and Linux, the host turning seven switches and changing the language twice: 1,490 and 1,450 steps compared, none apart.
+
+Not tried: a real iPhone, iPad or Android device (their builds link); a whole boss fight, a flight by Flammie and a shop with several machines;
+hours of play. There is no play without a network, straight from phone to phone.

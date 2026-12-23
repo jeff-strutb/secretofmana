@@ -5,6 +5,7 @@
 
 #include "nshvc/nshvc.h"
 #include "system/kept.h"
+#include "system/language.h"
 
 static KEEP_HERE bool wanted_before;
 static KEEP_HERE char waiting[16];
@@ -14,7 +15,7 @@ void typing_update(bool wanted)
 {
     /* The phone's keyboard hides the table of letters. It has all of the American one; the Japanese is mostly kana, which it has not. */
     if (wanted != wanted_before)
-        typing_show_keyboard(wanted && !JP);
+        typing_show_keyboard(wanted && !japanese);
     wanted_before = wanted;
     count += (int)nshvc_text_read(waiting + count, (u32)(COUNT(waiting) - count));
     if (!wanted)

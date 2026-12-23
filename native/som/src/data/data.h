@@ -1,5 +1,5 @@
 /*
- * data.h: the game's data, from assets/game.dat, which tools/convert.py makes from your own ROM.
+ * data.h: the game's data, from assets/game.dat, which tools/convert.py makes from your own ROMs.
  *
  * It comes in two forms, both free of where anything lay in the cartridge:
  *   tables: the fields of `data` (tables.h), typed, each with its own entries and nothing behind them;
@@ -30,6 +30,27 @@ typedef struct DataLink { u16le offset; u8 set; } DataLink;
 typedef struct DataWideLink { u24le offset; u8 set; } DataWideLink;
 
 void data_load(void);                               /* once, before anything else; ends the run with a message when it cannot */
+
+/* The parts of data/languages.inc are the American version's until told otherwise. Pointers to the other language's stay good. */
+bool data_has_japanese(void);
+void data_use_japanese(bool japanese_texts);        /* system/language.c alone */
+const u8 *data_of_version(bool the_japanese, DataSet set, u16 offset);  /* a place in a set of one of the two, whatever the language */
+const u8 *data_event(bool the_japanese, int number);        /* the first order of an event, the same way */
+/* the title's picture is the Japanese one, which the American cartridge has cut at top and bottom */
+bool data_full_title(void);
+const u8 *data_art(u32 *packs);                     /* the pictures of a "New Game +" that are not ours, and how many packs (plus/art.c);
+                                                       NULL and 0: they are not there */
+
+/* ---- the copies of both versions, for a "New Game +": plus/plus_data.c alone ---- */
+enum { DATA_TABLES = sizeof(DataTables) / sizeof(const void *) };
+#define DATA_TABLE_PART(name) ((int)(offsetof(DataTables, name) / sizeof(const void *)))        /* the parts: the tables, then the sets */
+#define DATA_SET_PART(name) (DATA_TABLES + SET_##name)
+void data_copy_anew(void);                          /* they are as the versions again */
+enum { DATA_TABLE_ROOM = 2048, DATA_SET_ROOM = 12288 };
+/* One of a copy's parts, and how long it was before anything was added; behind that there is so much room for more.
+   NULL: there is no such version. */
+u8 *data_copy(bool the_japanese, int part, u32 *size);
+void data_use_copies(bool copies);                  /* what is read from now on. The pointers into either stay good */
 
 const u8 *data_at(DataSet set, u16 offset);         /* a place in a set; NULL for NO_LINK. It stays good for the whole run */
 const u8 *data_linked(DataLink link);               /* the same for a DataLink */

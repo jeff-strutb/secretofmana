@@ -17,6 +17,6 @@ bool EffectColourRunUpdate(Actor *a);   /* effect_glow.c: the last four colours 
 /* boss_colours.c; named by the setup scripts */
 bool EnemyShineUpdate(Actor *a);        /* the last four colours of set 14 move round */
 bool EnemyPulseUpdate(Actor *a);        /* a colour goes to and fro between two lists */
-bool EnemyPulseOtherUpdate(Actor *a);   /* the same between two others; for both versions (JP: EnemyPulseSecondUpdate) */
+bool EnemyPulseOtherUpdate(Actor *a);   /* the same between two others */
 
 #endif

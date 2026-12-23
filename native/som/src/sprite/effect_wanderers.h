@@ -2,6 +2,9 @@
 #ifndef SOM_SPRITE_EFFECT_WANDERERS_H
 #define SOM_SPRITE_EFFECT_WANDERERS_H
 
+/* Where their tiles lie among the sprites' tiles: behind the heroes' weapons that the staff roll shows. */
+enum { DOTS_FIRST_TILE = 0x1A4 };
+
 /* Gets them ready; none is under way yet. */
 void EffectWanderersOpen(void);
 

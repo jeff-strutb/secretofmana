@@ -31,6 +31,7 @@ typedef enum BattleText {
 
 /* ---- the queue ---- */
 void TextQueueShowNext(void);                   /* once a frame: runs the text and shows the next message when it is time */
+bool TextQueueEmpty(void);
 void TextQueueReset(void);                      /* after a fight: empties the queue and settles the three heroes */
 /* As a map starts and the fighting rules' variables are cleared: the count starts over, but only the first seven of the
    twelve places are emptied. A message that waited in a later one is shown when the queue comes to its place. */

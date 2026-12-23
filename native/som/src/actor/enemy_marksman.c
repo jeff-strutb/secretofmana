@@ -189,6 +189,8 @@ bool EnemyMarksmanEndBursts(Actor *a)
 {
     enum { EVENT_FRAME = 24, LAST_FRAME = 48, END_EVENT = 0x7F8, STOP_SHAKING = 0x8A };
 
+    if (EnemyEndWaits(a, EVENT_FRAME))
+        return false;
     if (a->boss.frames == EVENT_FRAME) {
         EnemyStartEvent(END_EVENT);
         StatusEnemyBeaten(a);

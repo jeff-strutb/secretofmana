@@ -1,8 +1,8 @@
 /*
- * panel.h: how the pause menu looks: windows like the game's own over its picture. At the top the title and a window for each player, below
- * them the twelve controls in two columns, then the menu's own buttons in two rows, or while a control waits for its key, what to do. Without
- * a control among what is there: only the title over the buttons, in the middle. The button that lets others into the game stands in the place of
- * the third player's window, or where he has one in the title's; without controls in the first row.
+ * panel.h: how the pause menu looks: one window like the game's own over its picture, and in it lists in two columns, each with a name: the game,
+ * leaving it, settings, playing together. What a setting is now stands at the right of its line. The lists are the same everywhere; what is not
+ * there leaves no gap. The controls have a page of their own: a line with the players when there are several, the twelve controls in two columns,
+ * and below the window two buttons, or while a control waits for its key, what to do.
  */
 #ifndef SOM_PAUSE_PANEL_H
 #define SOM_PAUSE_PANEL_H
@@ -12,10 +12,11 @@
 
 enum { CONTROLS_A_COLUMN = BUTTONS / 2 };
 
-/* What can be chosen. The first are the controls: the left column downwards, then the right one. */
+/* What can be chosen. The first are the controls: the left column downwards, then the right one. They are there on their own page alone. */
 enum {
-    ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_DEFAULTS, ITEM_FULL_SCREEN, ITEM_WATCH, ITEM_LEAVE, ITEM_TITLE,
-    ITEM_QUIT, ITEM_HOST, ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS
+    ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_LEAVE, ITEM_TITLE, ITEM_QUIT,
+    ITEM_LANGUAGE, ITEM_FULL_SCREEN, ITEM_CONTROLS, ITEM_PLUS, ITEM_HOST, ITEM_WATCH,
+    ITEM_DEFAULTS, ITEM_BACK, ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS       /* the page of the controls, with those */
 };
 
 /* The BUTTON_ bit whose work in the game the row tells, and what it does. */
@@ -34,16 +35,17 @@ typedef struct PanelLook {
     bool full_screen;
     bool hosting;
     bool guests;                        /* somebody is there who would be put out */
+    bool in_japanese;
     int opening;                        /* updates since it opened, up to PANEL_OPEN */
     char bound_to[BUTTONS][24];
     char prompt[PROMPT_LINES][96];      /* while a control waits */
 } PanelLook;
 
-enum { PANEL_OPEN = 7 };                /* the windows have grown to their size, and what is in them is shown */
+enum { PANEL_OPEN = 7 };                /* the window has grown to its size, and what is in it is shown */
 
 void panel_draw(Canvas *c, const PanelLook *look);
 
-/* A row of buttons is centred, so where one stands depends on which are there. */
+/* Where one stands depends on which are there. */
 int item_at(int x, int y, u32 items_there);             /* -1: none */
 /* Where a direction, one BUTTON_ bit, leads from an item. */
 int item_beside(int item, u16 direction, u32 items_there, int player);

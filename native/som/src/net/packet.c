@@ -101,8 +101,11 @@ void put_telling(Packet *p, const Telling *t, const Telling *before)
         put16(p, (u16)t->x);
         put16(p, (u16)t->y);
     }
-    if (has & HAS_LANDED)
+    if (has & HAS_LANDED) {
         put32(p, t->landed);
+        put8(p, t->on_x);
+        put8(p, t->on_y);
+    }
     if (has & HAS_WISH)
         put8(p, t->wish << 4 | t->wish_hero);
     if (has & HAS_TYPED)
@@ -115,7 +118,7 @@ void get_telling(Packet *p, Telling *t, const Telling *before)
 
     *t = *before;
     t->landed = 0;
-    t->wish = t->wish_hero = t->typed = 0;
+    t->wish = t->wish_hero = t->typed = t->on_x = t->on_y = 0;
     if (has & HAS_HELD)
         t->held = get16(p) & 0xFFF0;
     if (has & HAS_FLAGS)
@@ -130,8 +133,11 @@ void get_telling(Packet *p, Telling *t, const Telling *before)
         t->x = (s16)get16(p);
         t->y = (s16)get16(p);
     }
-    if (has & HAS_LANDED)
+    if (has & HAS_LANDED) {
         t->landed = get32(p);
+        t->on_x = get8(p);
+        t->on_y = get8(p);
+    }
     if (has & HAS_WISH) {
         const u8 wish = get8(p);
 
@@ -144,18 +150,20 @@ void get_telling(Packet *p, Telling *t, const Telling *before)
 
 void put_seats(Packet *p, const Seats *s)
 {
-    put8(p, s->machine[0] | s->machine[1] << 2 | s->machine[2] << 4);
+    put8(p, s->machine[0] | s->machine[1] << 2 | s->machine[2] << 4 | s->in_japanese << 6);
     put16(p, (u16)s->view_x);
     put16(p, (u16)s->view_y);
+    put_bytes(p, s->switches, sizeof s->switches);
 }
 
 void get_seats(Packet *p, Seats *s)
 {
     const u8 machines = get8(p);
 
-    *s = (Seats){ .machine = { machines & 3, machines >> 2 & 3, machines >> 4 & 3 } };
+    *s = (Seats){ .machine = { machines & 3, machines >> 2 & 3, machines >> 4 & 3 }, .in_japanese = machines >> 6 & 1 };
     s->view_x = (s16)get16(p);
     s->view_y = (s16)get16(p);
+    get_bytes(p, s->switches, sizeof s->switches);
     if (s->view_x < 0 || s->view_x > VIEW_X_MOST || s->view_y < 0 || s->view_y > VIEW_Y_MOST)
         p->bad = true;
 }

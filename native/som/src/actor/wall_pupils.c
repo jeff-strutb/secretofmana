@@ -6,6 +6,7 @@
 #include "actor/magic_shows.h"
 #include "engine/spell_levels.h"
 #include "menu/actor_values.h"
+#include "plus/plus.h"
 #include "sprite/script_run.h"
 
 /* The states of a pupil. */
@@ -14,21 +15,21 @@ enum { PUPIL_STARTS, PUPIL_WATCHES, PUPIL_ACTS };
 enum {
     ANIMATION_WATCHES = 0x11B, ANIMATION_OPENS = 0x11C, ANIMATION_SHUTS = 0x11D,
     ASIDE = 24, BELOW = 18,             /* where a pupil is in its eye */
-    SENT_FROM = 24,                     /* right of the eye */
+    SENT_FROM = 24,                     /* right of the left eye, left of the right one */
     WALL_TARGET = HEROES + TURN_WALL + 1    /* as in spell_targets */
 };
 
 /*
  * @routine C2:82C0 EnemyWallEyeSend
- * WHAT IT DOES: Sends out something from the eye at the pupil's target.
+ * WHAT IT DOES: Sends out something from the eye at the pupil's target, which it can hit anew.
  */
-static void send_out(Actor *a, u8 kind)
+static void send_out(Actor *a, u8 kind, int x)
 {
     Actor *eye = a->boss.owner;
 
-    a->has_hit = 0;
+    eye->has_hit = 0;
     StatusActorSetWeapon(eye, kind);
-    EnemyMakeSpellActor(eye, kind, a->boss.nearest_hero, SENT_FROM, 0);
+    EnemyMakeSpellActor(eye, kind, a->boss.nearest_hero, x, 0);
 }
 
 /* The eye, not its pupil, casts a spell on one target. */
@@ -56,8 +57,8 @@ static void cast(Actor *eye, u8 spell, u8 target)
 static void left_eye_acts(Actor *a, int act)
 {
     switch (act) {
-    case 0:     send_out(a, 0x17); break;
-    case 1:     send_out(a, a->boss.variant == 0 ? 0x0A : 0x10); break;
+    case 0:     send_out(a, 0x17, SENT_FROM); break;
+    case 1:     send_out(a, a->boss.variant == 0 ? 0x0A : 0x10, SENT_FROM); break;
     default:    cast(a->boss.owner, 0x0B, WALL_TARGET); break;
     }
 }
@@ -69,13 +70,18 @@ static void left_eye_acts(Actor *a, int act)
  * @routine C2:82B2 EnemyWallEyeCast13
  * @routine C2:82B9 EnemyWallEyeCast08Second
  * @routine C2:82E4 EnemyWallEyeCastOnTarget
- * WHAT IT DOES: Does one of the right eye's two acts: a spell on the eye's target, by the form of the wall.
+ * WHAT IT DOES: Does one of the right eye's two acts: a spell on the eye's target, by the form of the wall. In a
+ * "New Game +" the second of the first form is a beam that makes moogles.
  */
 static void right_eye_acts(Actor *a, int act)
 {
     static const u8 spells[2][2] = { { 0x08, 0x06 }, { 0x13, 0x08 } };
     Actor *eye = a->boss.owner;
 
+    if (plus(PLUS_WALL_FACE_UNCRUSHABLE_BARRELS) && a->boss.variant == 0 && act == 1) {
+        send_out(a, 0x0C, -SENT_FROM);
+        return;
+    }
     cast(eye, spells[a->boss.variant][act], (u8)(eye->boss.nearest_hero + 1));
 }
 

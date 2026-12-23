@@ -9,6 +9,7 @@
 #include "engine/object_rest.h"
 #include "engine/object_tiles.h"
 #include "engine/spells.h"
+#include "plus/plus.h"
 
 static Actor *hero_of(u8 number)
 {
@@ -19,18 +20,19 @@ static Actor *hero_of(u8 number)
  * @routine C1:DBAE MenuActionShowWeapon
  * WHAT IT DOES: Loads the look of a hero who was given another weapon, unless he is under an effect.
  */
-static void MenuActionShowWeapon(Actor *hero)
+void MenuActionShowWeapon(Actor *hero)
 {
     if (hero->effect != EFFECT_NONE)
         return;
-    hero->colours = 0;
+    if (!plus(PLUS_PERSISTENT_SABER_BUFFS) || hero->weapon_magic_left == 0)
+        hero->colours = 0;
     hero->part_cycle.flags = 0;
     ObjectLoadLook(hero);
 }
 
 /* The drum that calls the flying creature: the hero who beats it gets its picture, all stand still, and the event for this
    place on the world starts. */
-static void beat_drum(Actor *hero)
+void MenuActionBeatDrum(Actor *hero)
 {
     enum { DRUM_COLOURS = 0x7F, BEATS_DRUM = 5, DRUM_TILE = 430, DRUM_TILES = 64 };
 
@@ -55,7 +57,7 @@ static void beat_drum(Actor *hero)
  * @routine C1:DC48 MenuActionGiveItem
  * WHAT IT DOES: Begins the use of an item on a hero, unless he is under an effect.
  */
-static void MenuActionGiveItem(Actor *user, Actor *target, int item)
+void MenuActionGiveItem(Actor *user, Actor *target, int item)
 {
     if (target->effect != EFFECT_NONE)
         return;
@@ -86,7 +88,7 @@ void MenuActionStart(void)
         break;
     case ITEM:
         if (g.menu_action_what == ITEM_DRUM)
-            beat_drum(hero_of(g.menu_action_who));
+            MenuActionBeatDrum(hero_of(g.menu_action_who));
         else
             MenuActionGiveItem(hero_of(g.menu_action_who), hero_of(g.menu_action_target), g.menu_action_what);
         break;

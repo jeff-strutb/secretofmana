@@ -1,7 +1,6 @@
 /* mana_magic.c: magic paid for, and magic that reaches its target: the Mana Magic, and actors that wait for a spell. */
 #include "menu/mana_magic.h"
 
-#if !JP
 #include "data/data.h"
 #include "engine/ailments.h"
 #include "engine/events.h"
@@ -29,7 +28,7 @@ bool StatusSpellCost(const Actor *caster, int spell)
  */
 void StatusSpellLand(Actor *target, Actor *caster)
 {
-    enum { SPELL_MANA_GIRL = 0x20, SPELL_MANA_SPRITE = 0x23, WEAPON_MANA_SWORD = 0x11, EVENT_MANA_SWORD = 8 };
+    enum { SPELL_MANA_GIRL = 0x20, SPELL_MANA_SPRITE = 0x23, EVENT_MANA_SWORD = 8 };
 
     caster->rest = 0;
     target->rest = 0;
@@ -52,4 +51,3 @@ void StatusSpellLand(Actor *target, Actor *caster)
     StatusActorUpdate(boy);
     EventStart(EVENT_MANA_SWORD);
 }
-#endif

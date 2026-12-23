@@ -7,6 +7,7 @@
 #include "menu/menu_transfer.h"
 #include "system/state.h"
 #include "video/video.h"
+#include "system/language.h"
 
 enum { MAP_COLUMNS = 32, NUMBERS = 10 };
 
@@ -157,7 +158,7 @@ static void put_label_end(MenuText *text, int which)
     enum { LETTER_O = 0xA9, LETTER_N = 0xA8, LETTER_C = 0x9D, LETTER_E = 0x9F, LETTER_JP = 0x91 };
     u8 *end = &text->codes[text->length];
 
-    if (JP) {
+    if (japanese) {
         if (which == CONSTITUTION)
             end[-5] = LETTER_JP;
     } else if (which == CONSTITUTION) {
@@ -177,14 +178,14 @@ static void put_label_end(MenuText *text, int which)
  */
 static void StatusDrawNumbers(void)
 {
-    enum { NUMBERS_A_LINE = 5, FIRST_TILE = JP ? 240 : 280, TILES_A_LINE = JP ? 60 : 40 };
+    const int NUMBERS_A_LINE = 5, FIRST_TILE = japanese ? 240 : 280, TILES_A_LINE = japanese ? 60 : 40;
     u16 numbers[NUMBERS];
     MenuText text = { 0 };
 
     take_numbers(&g.actors[g.menu_character], numbers);
     for (int which = 0; which < NUMBERS; which++) {
         StatusDrawGauge(which, StatusScaleNumber(which, numbers[which]));
-        if (!JP)
+        if (!japanese)
             TextPutBlank(&text);
         TextPutThreeDigits(&text, numbers[which]);
         put_label_end(&text, which);
@@ -226,8 +227,8 @@ static int StatusLayRows(int tile, int cell, int width, int rows)
  */
 static void StatusLayText(void)
 {
-    enum { FIRST_TILE = 0x2050, LABELS_AT = 113, LABEL_LETTERS = JP ? 4 : 5 };
-    enum { NUMBERS_AT = JP ? 117 : 118, NUMBER_LETTERS = JP ? 3 : 2, NUMBER_ROWS = 10 };
+    const int FIRST_TILE = 0x2050, LABELS_AT = 113, LABEL_LETTERS = japanese ? 4 : 5;
+    const int NUMBERS_AT = japanese ? 117 : 118, NUMBER_LETTERS = japanese ? 3 : 2, NUMBER_ROWS = 10;
     enum { AILMENTS_AT = 513, AILMENT_LETTERS = 14, AILMENT_ROWS = 4, AILMENT_COLOURS = 0x1400 };
     enum { EDGE = 0x2022, MIRRORED = 0x4000, EDGE_AT = 640, WIDTH = 15 };
     int tile = StatusLayRows(FIRST_TILE, LABELS_AT, LABEL_LETTERS, NUMBER_ROWS);

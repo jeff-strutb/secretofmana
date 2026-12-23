@@ -10,6 +10,7 @@
 #include "menu/actor_values.h"
 #include "menu/battle_messages.h"
 #include "menu/status_money.h"
+#include "plus/plus.h"
 
 enum {
     SOUND_POISON = 0x39,
@@ -61,7 +62,7 @@ static void StatusFallAndDeath(Actor *who)
     if (who->marks & MARK_HERO) {
         who->act = ACT_LIES_DEAD;
         g.party_changed = true;
-    } else if (!was_down) {
+    } else {
         who->changes |= CHANGED_AILMENTS;
         who->condition_in_force = 0;
         who->condition_before = 0;
@@ -114,7 +115,8 @@ static void StatusTimerBits3And4(Actor *who)
 /*
  * @routine C0:3D5F StatusTimerPoison
  * WHAT IT DOES: Takes a hit point at a time, with a sound, from an actor that is poisoned or on fire.
- * HOW: Never the last one: with one point left, or at the end of the time, the two ailments are gone.
+ * HOW: Never the last one: with one point left, or at the end of the time, the two ailments are gone. In a "New Game +" the poison takes
+ * a sixty-fourth of all he can have, the fire of what he has.
  */
 static void StatusTimerPoison(Actor *who)
 {
@@ -126,7 +128,11 @@ static void StatusTimerPoison(Actor *who)
     if (!timer_ends(&who->ailment_timers[TIMER_DRAIN])) {
         g.party_changed = true;
         if (who->hit_points > 1) {
-            who->hit_points--;
+            int taken = 1;
+
+            if (plus(PLUS_DANGEROUS_POISON_AND_ENGULF))
+                taken = ((who->condition & AILMENT_ON_FIRE ? who->hit_points : who->hit_points_most) + 63) / 64;
+            who->hit_points = taken < who->hit_points ? (u16)(who->hit_points - taken) : 1;
             StatusPlaySound(SOUND_POISON);
             return;
         }
@@ -163,10 +169,13 @@ static void StatusTimerMagic(Actor *who)
 /*
  * @routine C0:3C88 StatusManaSwordEnds
  * WHAT IT DOES: One of the two Mana Magics on the first hero's sword ends: he gets the weapon back that he had before, and a
- * message says that the magic has faded.
+ * message says that the magic has faded. When the other one ends there is nothing left to do.
  */
 static void StatusManaSwordEnds(Actor *hero)
 {
+    if (hero->first_weapon != WEAPON_MANA_SWORD) {
+        return;
+    }
     hero->first_weapon = g.hero_weapon_kept;
     StatusLookSetHeld(hero);
     hero->changes |= CHANGED_LOOK;

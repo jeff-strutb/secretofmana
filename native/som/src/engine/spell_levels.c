@@ -1,13 +1,15 @@
 /* spell_levels.c: the rules for spells: casting, the level, the skill that grows by it, the wall that throws a spell back. */
 #include "engine/spell_levels.h"
 #include "data/data.h"
-#include "engine/spell_landing.h"
+#include "menu/mana_magic.h"
 #include "engine/spell_work.h"
 #include "engine/spells.h"
 #include "menu/battle_messages.h"
 #include "menu/mana_magic.h"
 #include "menu/status_money.h"
+#include "menu/ring_targets.h"
 #include "menu/status_random.h"
+#include "plus/plus.h"
 #include <stdlib.h>
 
 /* Where the level of an actor's magic and the points towards the next one stand: a hero has them for each spirit, an enemy
@@ -60,7 +62,7 @@ Actor *MagicSpellReach(Actor *caster, Actor *target)
         target->shields |= SHIELD_LIFE_CHANGED;
 
     bool goes_through = caster->spell == SPELL_MANA_BY_INTELLIGENCE || caster->spell == SPELL_MANA_BY_WISDOM
-        || caster->spell == SPELL_TAKES_MAGIC_OFF;
+        || caster->spell == MagicTakerOff() || (plus_game() && (data.spells[caster->spell].targets & TARGET_THROUGH_WALL));
     if ((target->shields & SHIELD_SPELL_WALL) && !goes_through && was_aimed_at(caster, target)) {
         if (--target->wall_count == 0)
             target->shields &= ~SHIELD_SPELL_WALL;
@@ -100,11 +102,7 @@ bool MagicSpellCast(Actor *caster)
         caster->spell_reached[i] = ACTOR_NOBODY;
     g.magic_level = caster->magic_skills[place];
     MagicSetSpellLevel(caster, caster->magic_skill_points[place]);
-#if JP
-    return StatusSpellAfford(caster, caster->spell);
-#else
     return StatusSpellCost(caster, caster->spell);
-#endif
 }
 
 /*
@@ -127,7 +125,7 @@ void MagicSkillGain(Actor *caster)
         limit++;
     if (*level >= limit)
         return;
-    int worth = 9 - *level;
+    int worth = (plus(PLUS_FASTER_SPELL_GRINDING) ? 12 : 9) - *level;
     *points += g.map_has_fights ? worth : worth / 2;
     if (*points < FULL)
         return;

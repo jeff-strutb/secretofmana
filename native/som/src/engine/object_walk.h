@@ -6,6 +6,7 @@
 
 /* One frame of walking for all heroes, with the scrolling after them, and then for all other objects. */
 void ObjectWalkParty(void);
+bool ObjectHeldFast(const Actor *a);     /* an ailment keeps it from taking any step */
 
 /* ---- the map under those who walk ---- */
 /* The number of the tile in a field of the layer that `plane` (PLANE_SECOND) stands for, and what that tile's ground is like. */

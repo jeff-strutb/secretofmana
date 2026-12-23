@@ -6,6 +6,7 @@
 #include "engine/objects.h"
 #include "engine/screen_fades.h"
 #include "input/controls.h"
+#include "menu/text.h"
 
 static KEEP u8 wait_frames;             /* so many are left of EVENT_WAITS_FRAMES */
 static KEEP bool text_runs;             /* the text machine works for the event */
@@ -39,10 +40,31 @@ void EventTextOver(void)
     text_runs = false;
 }
 
-/* The presses of the player who leads the party; when nobody leads the hero, those of the first. */
+/* The one who leads the hero of the event, or who gets him back later. If the hero is lost to him, it is a player who is held for the
+   event, and if there is none the first who plays, who is held from now on. */
+int EventPlayer(void)
+{
+    enum { DOES_NOT_COUNT = 0x80 };
+    const int leads = g.led_hero->player != 0 ? g.led_hero->player : g.led_hero->player_waits;
+
+    if (leads != 0 && g.player_hero_bits[leads - 1] != 0)
+        return leads - 1;
+    for (int player = 0; player < COUNT(g.player_hero_bits); player++) {
+        if (g.player_hero_bits[player] & DOES_NOT_COUNT)
+            return player;
+    }
+    for (int player = 0; player < COUNT(g.player_hero_bits); player++) {
+        if (g.player_hero_bits[player] != 0) {
+            g.player_hero_bits[player] |= DOES_NOT_COUNT;
+            return player;
+        }
+    }
+    return 0;
+}
+
 static u16 *awaited_presses(void)
 {
-    return &g.pads_pressed[g.led_hero->player != 0 ? g.led_hero->player - 1 : 0];
+    return &g.pads_pressed[EventPlayer()];
 }
 
 /*
@@ -102,6 +124,7 @@ bool EventWaitOver(void)
             return false;
         }
         *awaited_presses() = 0;
+        WindowWaitSign(false);
         return true;
     case EVENT_WAITS_ACTORS:
         return actors_are_done();

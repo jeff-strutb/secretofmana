@@ -54,7 +54,7 @@ void EffectSpriteHide(EffectSprite *sprite)
     Sprite *shown = shown_as(sprite);
 
     shown->y = SPRITE_OFF;
-    shown->effect = false;              /* the game's own use it again after the effect */
+    shown->from = SPRITE_COMMON;              /* the game's own use it again after the effect */
 }
 
 /*
@@ -112,7 +112,7 @@ void EffectSpriteShow(const EffectSprite *sprite, int x, int y)
     shown->y = (s16)y;
     shown->look = (u16)(sprite->turned | IN_FRONT | sprite->palette << 9 | sprite->tile);
     shown->large = false;
-    shown->effect = !only_eight_bits;
+    shown->from = only_eight_bits ? SPRITE_COMMON : SPRITE_EFFECT;
 }
 
 /*

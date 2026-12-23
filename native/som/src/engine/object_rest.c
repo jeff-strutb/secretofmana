@@ -4,6 +4,8 @@
 #include "engine/effect_pictures.h"
 #include "engine/object_orders.h"
 #include "engine/objects.h"
+#include "engine/party.h"
+#include "plus/plus.h"
 
 /* Beside a boss only the heroes are objects like all others. */
 static bool boss_has_record(const Actor *a)
@@ -22,7 +24,10 @@ static void ObjectStartRecharge(Actor *a)
     a->charge_step = 0;
     a->charge_level = 0;
     a->charge = 0;
-    a->recharge = (u8)(lacking / 2 + 50);
+    if (plus(PLUS_TURBO_MODE))
+        PartyGaugeAtRest(a);
+    else
+        a->recharge = (u8)(lacking / 2 + 50);
     a->may_run = false;
     a->figure_time = 0;
 }

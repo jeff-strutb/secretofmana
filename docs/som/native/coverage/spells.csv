@@ -92,9 +92,9 @@ C8:EBE5,MagicHarmAilment,converted,src/engine/spell_harm.c,
 C8:EBF4,MagicAilment,converted,src/engine/spell_harm.c,
 C8:EC3B,MagicDrainMagicPoints,converted,src/engine/spell_harm.c,
 C8:ED82,MagicHarmByHalf,converted,src/engine/spell_harm.c,
-CA:7433,StatusSpellAfford,converted,src/engine/spell_landing.c,JP only; the US form is in menu/mana_magic.c
-CA:745E,StatusSpellStrikes,converted,src/engine/spell_landing.c,JP only; the US form is in menu/mana_magic.c
-CA:74C9,StatusSpellLeave,merged,src/engine/spell_landing.c StatusSpellStrikes,JP only: an empty way out
+CA:7433,StatusSpellAfford,left out,,JP only; the rules are the US version's: menu/mana_magic.c
+CA:745E,StatusSpellStrikes,left out,,JP only; the rules are the US version's: menu/mana_magic.c
+CA:74C9,StatusSpellLeave,left out,,JP only: an empty way out
 D0:4C82,MagicSpellReach,converted,src/engine/spell_levels.c,
 D0:4D9E,MagicSpellCast,converted,src/engine/spell_levels.c,
 D0:4DCD,MagicSkillGain,converted,src/engine/spell_levels.c,

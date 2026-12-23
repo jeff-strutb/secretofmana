@@ -3,6 +3,7 @@
 #include "engine/spell_work.h"
 #include "menu/actor_values.h"
 #include "menu/battle_messages.h"
+#include "plus/plus.h"
 
 /* Works out the strength of a spell to which no element counts: it is doubled. */
 static void strength_without_element(SpellWork *w)
@@ -14,8 +15,7 @@ static void strength_without_element(SpellWork *w)
 /*
  * @routine C8:EABF MagicSaber
  * WHAT IT DOES: Puts magic on the target's weapon: an element, an ailment and more strength for a number of blows.
- * HOW: Older magic is taken off the weapon first, by working out the values anew without it. The Mana Magic ends, whoever the
- * target is.
+ * HOW: Older magic is taken off the weapon first, by working out the values anew without it.
  */
 static void MagicSaber(SpellWork *w, u8 element)
 {
@@ -25,8 +25,6 @@ static void MagicSaber(SpellWork *w, u8 element)
     StatusActorUpdate(target);
     strength_without_element(w);
     target->weapon_elements |= element;
-    g.mana_magic_timers[0] = 0;
-    g.mana_magic_timers[1] = 0;
     target->weapon_ailments |= w->spell->ailments;
     MagicShareLevel(w);
     target->weapon_magic_left = (g.magic_level + 1) * 4;
@@ -49,6 +47,7 @@ void MagicSaberFire(SpellWork *w) { MagicSaber(w, 0x08); }
 void MagicSaberWind(SpellWork *w) { MagicSaber(w, 0x02); }
 void MagicSaberLight(SpellWork *w) { MagicSaber(w, 0x20); }
 void MagicSaberMoon(SpellWork *w) { MagicSaber(w, 0x40); }
+void MagicSaberShade(SpellWork *w) { MagicSaber(w, 0x10); }
 
 /*
  * @routine C8:EB04 MagicSpeedUp
@@ -112,6 +111,11 @@ void MagicMoonBoost(SpellWork *w)
     Actor *target = w->target;
 
     strength_without_element(w);
+    if (plus(PLUS_SPELL_BALANCE_OVERHAUL)) {
+        target->magic = (target->magic & (u8)~MAGIC_ATTACK_DOWN) | MAGIC_ATTACK_UP;
+        target->attack_magic_time = w->effect_time;
+        return;
+    }
     target->magic = (target->magic & ~(MAGIC_ATTACK_DOWN | MAGIC_EVADE_UP)) | MAGIC_ATTACK_UP | MAGIC_EVADE_DOWN;
     target->attack_magic_time = w->effect_time;
     target->evade_magic_time = w->effect_time;
@@ -170,6 +174,8 @@ void MagicBarrier(SpellWork *w)
 
     strength_without_element(w);
     target->shields |= SHIELD_BARRIER;
-    target->wall_strength = target->defence / 2 / w->caster->spell_target_count;
+    target->fire_barrier = 0;
+    int off = target->defence / 2 / w->caster->spell_target_count;
+    target->wall_strength = (u8)(off < 0xFF ? off : 0xFF);
     target->wall_points = w->strength < target->hit_points_most ? w->strength : target->hit_points_most;
 }

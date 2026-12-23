@@ -4,6 +4,8 @@
 #include <string.h>
 
 #include "data/data.h"
+#include "plus/plus.h"
+#include "system/language.h"
 #include "system/state.h"
 #include "video/video.h"
 
@@ -48,7 +50,8 @@ void MenuSendBackground(void)
  * @routine C0:20E4 MenuSendColorsFor
  * @routine C0:212F MenuColorsExchange
  * WHAT IT DOES: Sets the menu's first 32 colours: the background's own first one, then eight palettes of three. The American
- * version gives four of them others when the menu was opened as number 4 or 5.
+ * version gives four of them others when the menu was opened as number 4 or 5; one of these stays, with the buttons' colours of the other
+ * version.
  */
 void MenuSendColors(int opened_for)
 {
@@ -58,16 +61,13 @@ void MenuSendColors(int opened_for)
     colours[0] = data.background_colors[0];
     for (int i = 0; i < PALETTES; i++)
         set_three(colours, i, i);
-#if JP
-    (void)opened_for;
-#else
-    if (opened_for == 4 || opened_for == 5) {
+    if (!japanese && (opened_for == 4 || opened_for == 5)) {
         set_three(colours, 3, 2);
         set_three(colours, 5, 2);
         set_three(colours, 2, 6);
-        set_three(colours, 4, 6);
+        if (!plus(PLUS_JAPANESE_BUTTON_COLORS))
+            set_three(colours, 4, 6);
     }
-#endif
     video_colours(0, MENU_COLOURS, colours);
 }
 

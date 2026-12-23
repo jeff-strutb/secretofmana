@@ -8,6 +8,8 @@
 #include "menu/ring_open.h"
 #include "menu/ring_wait.h"
 #include "menu/shop.h"
+#include "plus/fashion.h"
+#include "plus/plus.h"
 
 enum { STAND_IN_WEAPON = 0xF1 };                /* from here on what is in hand hides the real weapon */
 enum { NOTHING_WORN = 21 };                     /* the body armour's first number: put on whoever may not wear what he got */
@@ -58,6 +60,7 @@ void GearWriteWorn(Actor *hero, RingKind kind, int thing)
 {
     if (kind >= RING_HELMETS) {
         hero->armour[kind - RING_HELMETS] = (u8)thing;
+        plus_dress_anew(hero);
         return;
     }
     if (hero->weapon_in_hand < STAND_IN_WEAPON)
@@ -80,15 +83,30 @@ void GearWorkOutAgain(Actor *hero)
 
 /*
  * @routine C0:7699 ExchangeWeaponLook
- * WHAT IT DOES: Takes the magic off a weapon that has just changed hands.
+ * WHAT IT DOES: Takes the magic off a weapon that has just changed hands; in a "New Game +" it goes over to the new one.
  * HOW: Original: it also means to note the new weapon's type, but takes the byte from four times the weapon's number where
  * a record has twelve bytes. GearWorkOutAgain follows at once, notes the right type, and asks nothing of the wrong one but
  * its top bit, which is clear in all of those bytes; so nothing comes of it, and it is not done here.
  */
 static void take_magic_off(Actor *hero)
 {
+    if (plus(PLUS_PERSISTENT_SABER_BUFFS) && hero->weapon_magic_left != 0)
+        return;
     hero->weapon_elements = 0;
     hero->weapon_magic_left = 0;
+}
+
+void GearTakeWeapon(Actor *hero, int kind)
+{
+    PackPlace *weapons = &g.pack[PACK_WEAPONS];
+
+    for (int i = 0; i < WEAPON_KINDS; i++)
+        if (weapons[i].thing != PACK_FREE && weapons[i].wearer == actor_number(hero) + 1)
+            weapons[i].wearer = 0;
+    weapons[kind].wearer = (u8)(actor_number(hero) + 1);
+    GearWriteWorn(hero, RING_WEAPONS, RingWeaponNumber(kind));
+    take_magic_off(hero);
+    GearWorkOutAgain(hero);
 }
 
 /* ---- the ring while things change hands ---- */

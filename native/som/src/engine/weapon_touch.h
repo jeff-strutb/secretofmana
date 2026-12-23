@@ -6,6 +6,8 @@
 
 void ObjectAskSound(Actor *a, u8 sound);        /* a sound heard from where the object stands; one from $80 on that waits is not replaced */
 
+bool ObjectRecovers(const Actor *a);            /* "New Game +": a hero whom nothing strikes now */
+
 /* The field of the map that the hero's weapon reaches: it changes, or it has an event. Hands back the number of that event for a hero
    whom a player leads, else NO_FIELD_EVENT. The event has no object, and none is started when the frame has one already. */
 enum { NO_FIELD_EVENT = -1 };

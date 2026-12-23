@@ -45,7 +45,7 @@ static void send_map(void)
  */
 static void TextRollLoadDots(void)
 {
-    enum { FIRST_TILE = 0x144, TILES = 8, ROW_BELOW = 16, TILE_BYTES = 32 };
+    enum { FIRST_TILE = DOTS_FIRST_TILE, TILES = 8, ROW_BELOW = 16, TILE_BYTES = 32 };
     static const u8 empty[TILES][TILE_BYTES];
     u8 tiles[TILES][TILE_BYTES] = { 0 };
 

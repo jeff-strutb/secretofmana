@@ -5,12 +5,16 @@
 #include "engine/map_leave.h"
 #include "engine/object_orders.h"
 #include "engine/objects.h"
+#include "input/controls.h"
+#include "plus/plus.h"
+#include "plus/strikes.h"
 
 enum {
     CHARGE_PAUSE = 1,                   /* frames between two of them */
     TILE_STEPS = 9,                     /* steps in which one of the gauge's five tiles fills up */
     FIRST_FILL_TILE = 0x38,             /* nine tiles for each level, from empty to full */
     LAST_FILL_OF_LEVEL_0 = 0x40,
+    NOT_SHOWN = 0,                      /* for the tile that fills up */
     TILE_LEVEL = 0x18, TILE_SKILL = 0x28,
     SOUND_STEP = 0xA7, SOUND_LEVEL = 0xA8,
     FINISHED_COLOURS = 20               /* in data.recharge_colours */
@@ -76,7 +80,10 @@ void WeaponStrike(Actor *a)
     if (a->deed != DEED_NONE || a->missiles_fly)
         return;
     begin_blow(a, DEED_STRIKES);
-    a->animation = a->condition & AILMENT_TINY ? g.frame_counter >> 1 & 1 : ObjectChooseAttack(a, false);
+    if (plus(PLUS_STRONG_AND_WEAK_ATTACKS) && plus_strikes(a))
+        plus_strike(a);
+    else
+        a->animation = a->condition & AILMENT_TINY ? g.frame_counter >> 1 & 1 : ObjectChooseAttack(a, false);
     ObjectColoursUnmarkHero(a);
 
     if (a->recharge != 0)
@@ -117,20 +124,43 @@ static u8 charge_goal(Actor *hero)
     return goal;
 }
 
+/* A goal that has come down below what is reached already counts as reached. */
 static bool at_goal(const Actor *hero, u8 goal)
 {
-    return hero->charge_level == goal && hero->charge_step == CHARGE_STEPS;
+    return hero->charge_level > goal || (hero->charge_level == goal && hero->charge_step == CHARGE_STEPS);
 }
 
-/* One step of the charge, with its sounds and the gauge's tiles. Hands back the tile that fills up. `finished` is set when a level is
-   reached that is the goal or lies above it: one whose goal is lowered while he charges goes on from level to level without end. */
+/* "New Game +": how fast the charge goes. The levels up to half his skill take a step in every frame, those above it in two of three, and
+   the last one in every other as they all did. While his player holds the button for running it stands. False: no step in this one. */
+static bool charge_steps_now(Actor *hero)
+{
+    if (hero->player != 0 && (g.pads_held[hero->player - 1] & BUTTON_A))
+        return false;
+
+    const int level = hero->charge + 1;
+    const bool steps = hero->charge_skips != 2;
+
+    if (level == hero->weapon_skill) {
+        hero->charge_skips = 0;
+        hero->charge_wait = CHARGE_PAUSE;
+    } else {
+        hero->charge_skips = level <= hero->weapon_skill / 2 ? 0 : hero->charge_skips == 0 ? 2 : hero->charge_skips - 1;
+        hero->charge_wait = 0;
+    }
+    return steps;
+}
+
+/* One step of the charge, with its sounds and the gauge's tiles. Hands back the tile that fills up, or NOT_SHOWN. `finished` is set when a
+   level is reached that is the goal or lies above it: one whose goal is lowered while he charges goes on from level to level without end.
+   */
 static u8 charge_one_step(Actor *hero, u8 goal, bool *finished)
 {
     HeroGauge *gauge = &g.gauges[actor_number(hero)];
     u8 step_before = hero->charge_step;
     u8 level_before = hero->charge_level;
 
-    hero->charge_step++;
+    if (!plus(PLUS_FASTER_CHARGING) || charge_steps_now(hero))
+        hero->charge_step++;
     if (hero->charge_step > CHARGE_STEPS) {
         ObjectAskSoundIfPlayer(hero, SOUND_LEVEL);
         hero->charge_level++;
@@ -140,7 +170,10 @@ static u8 charge_one_step(Actor *hero, u8 goal, bool *finished)
             *finished = true;
         }
     }
-    if ((hero->charge_step & 3) == 1)
+    if (plus(PLUS_TURBO_MODE)) {                /* a blow is no charge yet: neither gauge nor sound */
+        if (hero->charge_level == 0 && hero->charge_step < TILE_STEPS)
+            return NOT_SHOWN;
+    } else if ((hero->charge_step & 3) == 1)
         ObjectAskSoundIfPlayer(hero, SOUND_STEP);
 
     hero->charge = hero->charge_level;
@@ -186,6 +219,8 @@ void WeaponCharge(Actor *hero)
 
     if (goal == 0 || (hero->condition & AILMENT_TINY) || hero->deed != DEED_NONE || hero->missiles_fly || hero->recharge != 0)
         return;
+    if (plus(PLUS_REMOVE_BARRELS_ON_RUN) && (hero->condition & AILMENT_BARREL))
+        return;
 
     if (hero->charge_wait != 0) {
         hero->charge_wait--;
@@ -193,8 +228,12 @@ void WeaponCharge(Actor *hero)
         hero->charge_wait = CHARGE_PAUSE;
         if (!at_goal(hero, goal)) {
             bool finished = false;
-            while (charge_one_step(hero, goal, &finished) == LAST_FILL_OF_LEVEL_0 && !at_goal(hero, goal))
-                continue;
+            u8 tile = charge_one_step(hero, goal, &finished);
+
+            while (tile == LAST_FILL_OF_LEVEL_0 && !at_goal(hero, goal) && !plus(PLUS_FASTER_CHARGING))
+                tile = charge_one_step(hero, goal, &finished);
+            if (tile == NOT_SHOWN)
+                return;
             choose_colours(hero, finished);
         }
     }
@@ -203,4 +242,26 @@ void WeaponCharge(Actor *hero)
     u16 *shown = gauge_colours(hero);
     shown[0] = now[0];
     shown[1] = now[1];
+}
+
+bool WeaponGaugeShown(const Actor *hero, GaugeShown *gauge)
+{
+    enum { ALL = 100, NONE = -1 };
+
+    if (hero->recharge != 0) {
+        *gauge = (GaugeShown){ .part = WeaponRechargeDone(hero, hero->recharge), .whole = ALL, .filled = 0, .below = NONE };
+        return true;
+    }
+    if (hero->charge_step <= 1 && hero->charge_level == 0)      /* the first step stands also for one who has no skill to charge */
+        return false;
+
+    const int goal = hero->player != 0 ? hero->weapon_skill : g.hero_charge_wanted[actor_number(hero)];
+    const bool stays = hero->charge_step == CHARGE_STEPS && hero->charge_level >= goal;     /* the level that was reached last */
+
+    *gauge = (GaugeShown){
+        .part = hero->charge_step, .whole = CHARGE_STEPS,
+        .filled = stays && hero->charge_level > 0 ? hero->charge_level : hero->charge_level + 1,
+        .below = hero->charge_level > 0 ? hero->charge_level : NONE
+    };
+    return true;
 }

@@ -1,5 +1,6 @@
 /* window_flight.c: the text's window during the flight, where there is no layer for text: it is made of sprite tiles. */
 #include "menu/text_inside.h"
+#include "menu/window.h"
 #include "video/video.h"
 
 /*
@@ -43,7 +44,8 @@ static u8 mirrored(u8 dots)
  * @routine C0:054D WindowFlightTileMirrored
  * @routine C0:0583 WindowFlightTileTurned
  * WHAT IT DOES: Adds a tile of 4 colours to the strip, turned as `flips` says.
- * HOW: The third plane has every dot that is not empty; of the background only those of the first plane. The fourth is empty.
+ * HOW: The frame has the upper colours of the palette, with every dot that is not empty in the third plane, and the background the lower
+ * ones.
  */
 static void add_tile(Strip *strip, const u8 *picture, u16 flips, bool background)
 {
@@ -62,7 +64,7 @@ static void add_tile(Strip *strip, const u8 *picture, u16 flips, bool background
         }
         to[row * 2] = first;
         to[row * 2 + 1] = second;
-        to[16 + row * 2] = background ? first : first | second;
+        to[16 + row * 2] = background ? 0 : first | second;
         to[16 + row * 2 + 1] = 0;
     }
 }

@@ -1,11 +1,10 @@
 /* Which hero each player leads: changing him, joining the game and leaving it. */
 #include "engine/objects.h"
 #include "engine/party.h"
+#include "engine/party_icons.h"
 #include "engine/players.h"
 #include "input/controls.h"
 #include "sprite/script_run.h"
-#include "system/step.h"
-#include "video/video.h"
 
 /* The bit of a hero in g.player_hero_bits. */
 static u8 bit_of(const Actor *hero) { return (u8)(1 << actor_number(hero)); }
@@ -37,12 +36,9 @@ static void HeroLetGo(Actor *hero)
  */
 static void HeroShowPlayer(const Actor *hero, int gauge)
 {
-    enum { FIRST_ROW = 24, COLUMNS = 32, FRAME = 0x16, FIRST_PLAYER = 0x21 };
-    int cell = gauge - COLUMNS - 1;
-    u8 player = hero->player != 0 ? hero->player : hero->player_waits;
-    u8 tile = player != 0 ? FIRST_PLAYER + player - 1 : FRAME;
+    enum { COLUMNS = 32, ICON_COLUMNS = 2 };
 
-    video_map_tiles(MAP_TEXT, cell % COLUMNS, FIRST_ROW + cell / COLUMNS, 1, 1, &tile);
+    ScreenPlayerMark(gauge % COLUMNS - ICON_COLUMNS, hero->player != 0 ? hero->player : hero->player_waits);
 }
 
 /*
@@ -135,16 +131,12 @@ static void join(int player)
 /* Leaving: the hero must not be busy, and the last player cannot go. */
 static void leave(int player)
 {
-    /* A mistake of the original: for the third hero it looks at the record of the second object behind the heroes. In a network game, where
-       people come and go, it would keep one from leaving for no reason he can see. */
-    static const u8 looked_at[HEROES] = { BOY, GIRL, 4 };
-    int hero = g.player_hero_bits[player] / 2;          /* the bit of a hero, and half of it his number */
-    const Actor *busy = &g.actors[game_in_net() ? hero : looked_at[hero]];
+    Actor *hero = &g.actors[g.player_hero_bits[player] / 2];        /* half the bit of a hero is his number */
 
-    if (busy->deed != DEED_NONE || busy->effect != EFFECT_NONE || !another_plays(player))
+    if (hero->deed != DEED_NONE || hero->effect != EFFECT_NONE || !another_plays(player))
         return;
     g.player_hero_bits[player] = 0;
-    HeroLetGo(&g.actors[hero]);
+    HeroLetGo(hero);
 }
 
 /*

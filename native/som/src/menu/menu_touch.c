@@ -15,8 +15,11 @@
 #include "menu/status_screen.h"
 #include "menu/text_choice.h"
 #include "menu/window_edit.h"
+#include "plus/full_screens.h"
+#include "plus/plus.h"
 #include "save/save.h"
 #include "system/state.h"
+#include "system/language.h"
 
 enum { CELL = 8, MAP_COLUMNS = 32 };
 
@@ -118,7 +121,8 @@ static void obey_on_name(void)
 
 static void tap_grid(int x, int y)
 {
-    enum { LEFT = JP ? 32 : 40, TOP = 56, SQUARE = 32, SQUARES = 4, CHARGES_LEFT = JP ? 184 : 208, FIRST_CHARGE = 48, CHARGE = 16 };
+    const int LEFT = japanese ? 32 : 40, TOP = 56, SQUARE = 32, SQUARES = 4,
+        CHARGES_LEFT = japanese ? 184 : 208, FIRST_CHARGE = 48, CHARGE = 16;
     const int column = (x - LEFT) / SQUARE, row = (y - TOP) / SQUARE, charge = (y - FIRST_CHARGE) / CHARGE;
 
     if (x >= CHARGES_LEFT && y >= FIRST_CHARGE && charge < g.menu_choice_count) {
@@ -212,28 +216,44 @@ static void obey_on_controller(void)
 
 /* ---- a hero ---- */
 
+/* Another whose portrait was touched; -1: none. */
+static int other_hero_taken(void)
+{
+    for (int which = 0; which < 2; which++) {
+        const int hero = told_piece(g.menu_pad, TOUCH_ALLY + which) ? touch_other_hero(g.menu_character, which) : -1;
+
+        if (hero >= 0 && MenuIsMemberThere(hero))
+            return hero;
+    }
+    return -1;
+}
+
 static void obey_on_status(void)
 {
-    int hero = -1;
+    const int hero = other_hero_taken();
 
-    for (int which = 0; which < 2 && hero < 0; which++)
-        if (told_piece(g.menu_pad, TOUCH_ALLY + which))
-            hero = touch_other_hero(g.menu_character, which);
     if (told_piece(g.menu_pad, TOUCH_BACK))
         press(BUTTON_Y);
-    else if (hero >= 0 && MenuIsMemberThere(hero))
+    else if (hero >= 0)
         MenuStatusOf(hero);
+    else if (told_piece(g.menu_pad, TOUCH_SWITCH))
+        plus_menu_other_screen();
     else if (stroke_aside() != 0)
-        press(BUTTON_B);
+        press(plus(PLUS_NEW_FULLSCREEN_MENU_CONTROLS) ? BUTTON_X : BUTTON_B);
 }
 
 static void obey_on_skills(void)
 {
     const bool other = told_piece(g.menu_pad, TOUCH_SWITCH) || stroke_aside() != 0;
+    const int hero = other_hero_taken();
     int window;
 
     if (told_piece(g.menu_pad, TOUCH_BACK))
         press(BUTTON_Y);
+    else if (hero >= 0)
+        plus_menu_member(hero);
+    else if (told_piece(g.menu_pad, TOUCH_STATUS))
+        plus_menu_other_screen();
     else if (other)
         press(g.menu_screen == MENU_SCREEN_WEAPON_SKILL ? BUTTON_R : BUTTON_L);
     else if (window_tapped(&window))

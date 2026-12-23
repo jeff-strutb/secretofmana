@@ -61,6 +61,14 @@ void TextResetSteps(void);
 /* Closes all windows at once. */
 void TextClearAll(void);
 
+/* The language turns (system/language.c), if it can: no text is under way and no menu open. A talk's window that is on the screen has the
+   size of the old one and is drawn anew with the next text. */
+bool TextCanTurnLanguage(void);
+void TextTurnLanguage(void);
+
+/* "New Game +": the foot of the window says that the text waits to be read on, or no longer. */
+void WindowWaitSign(bool shown);
+
 /* A menu that takes the whole screen begins, and is over: the text gives up what it had going on. */
 void TextEnterMenu(void);
 void TextLeaveMenu(void);

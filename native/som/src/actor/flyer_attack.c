@@ -7,10 +7,12 @@
 #include "actor/color_sets.h"
 #include "actor/enemy_script.h"
 #include "engine/spell_levels.h"
+#include "engine/spells.h"
+#include "plus/plus.h"
 
 /* The spells, numbers of the game's list of spells: a wall against spells for itself, one against a character who has
    such a wall, and one for others. */
-enum { SPELL_OWN_WALL = 0x22, SPELL_AGAINST_WALL = 0x26, SPELL_PLAIN = 0x28 };
+enum { SPELL_OWN_WALL = 0x22, SPELL_PLAIN = 0x28 };
 
 /*
  * @routine C2:9445 FlyerSpellCast
@@ -42,7 +44,7 @@ static void cast_spell(Actor *a, int spell, SpellWhom whom)
 static void cast_on_hero(Actor *a)
 {
     if (g.actors[a->boss.nearest_hero].shields & SHIELD_SPELL_WALL)
-        cast_spell(a, SPELL_AGAINST_WALL, FOR_ONE_HERO);
+        cast_spell(a, (u8)MagicTakerOff(), FOR_ONE_HERO);
     else if (ActorRandom(2) == 0)
         cast_spell(a, SPELL_PLAIN, FOR_ONE_HERO);
 }
@@ -54,7 +56,7 @@ static void cast_on_hero(Actor *a)
 static void cast_next(Actor *a)
 {
     ActorLookAtNearestEight(a);
-    if (a->shields & SHIELD_SPELL_WALL)
+    if ((a->shields & SHIELD_SPELL_WALL) || plus(PLUS_HARDER_FINAL_BOSS))
         cast_on_hero(a);
     else
         cast_spell(a, SPELL_OWN_WALL, FOR_ITSELF);

@@ -14,8 +14,10 @@
 #include "net/steps.h"
 #include "nshvc/nshvc.h"
 #include "pause/pause.h"
+#include "plus/quick.h"
 #include "save/quick_save.h"
 #include "save/save.h"
+#include "system/language.h"
 #include "system/settings.h"
 #include "system/state.h"
 #include "system/step.h"
@@ -26,7 +28,7 @@
 /* One step of a game that is played on this machine alone. */
 static void step(const Telling told[PLAYERS])
 {
-    Turn turn = { .seats = { .view_x = (s16)view.x, .view_y = (s16)view.y } };
+    Turn turn = { .seats = { .view_x = (s16)view.x, .view_y = (s16)view.y, .in_japanese = language_wanted() } };
 
     memcpy(turn.told, told, sizeof turn.told);
     game_step(&turn, false);
@@ -99,6 +101,10 @@ static void update(const nshvc_input *input)
         session_leave();
         game_to_title();
     }
+    if (says == PAUSE_GAME_HELD && !steps_run())
+        language_show();
+    else
+        game_follow_language();
     view_choose();
     was_guest = session_is_guest();
     session_update();
@@ -138,6 +144,7 @@ static void draw(float between)
 {
     (void)between;
     video_draw();
+    plus_quick_draw(pause_is_open());
     touch_draw(pause_is_open());
     pause_draw();
 }
@@ -145,8 +152,8 @@ static void draw(float between)
 int main(int argc, char **argv)
 {
     static const nshvc_game game = {
-        .title = JP ? "Seiken Densetsu 2" : "Secret of Mana",
-        .id = JP ? "seiken-densetsu-2" : "secret-of-mana",
+        .title = "Secret of Mana",
+        .id = "secret-of-mana",
         .update_hz = 60,
         .init = init,
         .update = update,

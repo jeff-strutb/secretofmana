@@ -257,6 +257,17 @@ unsigned play_step(void)
             fprintf(stderr, "frame %ld %s %ld\n", play_frame, w[1], value(w[1]));
         } else if (!strcmp(what, "shot")) {
             side_shot(w[1]);
+        } else if (!strcmp(what, "touch")) {
+            if (n < 2 * number(w[2])) {
+                side_touch(0, n < number(w[2]) ? w[1] : NULL);
+                return 0;
+            }
+        } else if (!strcmp(what, "rest")) {
+            side_touch(1, w[1]);
+        } else if (!strcmp(what, "lift")) {
+            side_touch(1, NULL);
+        } else if (!strcmp(what, "language")) {
+            side_language(!strcmp(w[1], "japanese"));
         } else if (!strcmp(what, "quick")) {
             if (!strcmp(w[1], "save"))
                 side_quick_save(w[2]);

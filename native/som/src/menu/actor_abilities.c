@@ -110,8 +110,8 @@ void StatusWeaponBonuses(Actor *who, const WeaponRecord *weapon)
 
 /*
  * @routine C0:4B90 StatusArmourBonus
- * WHAT IT DOES: Adds what one piece of armour gives to the abilities: 5 more strength, agility, constitution or intelligence,
- * by its bits 4 to 1.
+ * WHAT IT DOES: Adds what one piece of armour gives to the abilities: 5 more strength, agility, constitution, intelligence or wisdom,
+ * by its bits 4 to 0.
  * HOW: A mistake of the original: it is 2 less instead when the byte has a bit in common with work RAM $40, where it most
  * likely meant the number $40, bit 6 of the byte. At $40 lies how far the text's layer is scrolled down.
  */
@@ -123,6 +123,7 @@ static void StatusArmourBonus(Actor *who, u8 bits)
     who->agility += (bits & 0x08) ? bonus : 0;
     who->constitution += (bits & 0x04) ? bonus : 0;
     who->intelligence += (bits & 0x02) ? bonus : 0;
+    who->wisdom += (bits & 0x01) ? bonus : 0;
 }
 
 /*

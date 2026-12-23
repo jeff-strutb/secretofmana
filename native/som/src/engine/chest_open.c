@@ -5,6 +5,7 @@
 #include "menu/battle_messages.h"
 #include "menu/status_money.h"
 #include "menu/status_random.h"
+#include "plus/plus.h"
 
 enum { ORB = 0x80 };                    /* a thing from here on is the orb of a weapon */
 enum { OUTCOME_NOTHING = 0, OUTCOME_ORB = 8 };                      /* chest_outcome, as chest_spring.c has them all */
@@ -35,17 +36,41 @@ static bool leave_orb(Actor *chest, u8 weapon)
     return true;
 }
 
+/* "New Game +": the chest closes again with the thing in it, and lets itself be pushed out of the way. */
+static void keep_thing(Actor *opener, Actor *chest, u8 thing)
+{
+    opener->condition &= (u16)~AILMENTS_DOWN;
+    opener->marks &= (u8)~MARK_AT_CHEST;
+    chest->can_be_pushed = true;
+    chest->turn_targets[0] = ACTOR_NOBODY;
+    chest->level = 0;
+    chest->chest_thing = thing;
+}
+
+/* A thing for the bag. */
+static void give_thing(Actor *opener, Actor *chest, u8 thing)
+{
+    SaveBagAdd(thing);
+    if (g.event_flags[FLAG_PACK_OR_MONEY_REFUSAL] == PACK_TOOK_IT) {
+        TextSayThingFound(thing + THING_NAMES);
+        return;
+    }
+    TextSayThingNoRoom(thing + THING_NAMES);
+    if (plus(PLUS_DONT_DESPAWN_CHESTS_WHEN_FULL))
+        keep_thing(opener, chest, thing);
+}
+
 /*
  * @routine C8:E12C StatusChestGive
  * @routine_jp C0:54C5 EnemyChestGive
  * WHAT IT DOES: Gives the party what the chest holds: money, a thing for the bag or the orb of a weapon.
- * HOW: The record has two things. The second one comes in 0 to 7 of 64 cases. In place of an orb too many there is an item. When the
- * bag has no room, a message says so. The original would take money out of record 11 from the party instead of giving it; that record
- * holds no money in either version.
+ * HOW: The record has two things. The second one comes in 0 to 7 of 64 cases ("New Game +": of 32, as the player likes). In place of an
+ * orb too many there is an item. When the bag has no room, a message says so. The original would take money out of record 11 from the
+ * party instead of giving it; that record holds no money in either version.
  */
-static void StatusChestGive(Actor *chest, const DropRecord *drop)
+static void StatusChestGive(Actor *opener, Actor *chest, const DropRecord *drop)
 {
-    bool first = (StatusRandom() & 0x3F) >= (drop->rule >> 3 & 7);
+    bool first = (StatusRandom() & (plus(PLUS_CHEST_RARITY_ADJUSTMENT) ? 0x1F : 0x3F)) >= (drop->rule >> 3 & 7);
     u8 thing = first ? drop->first : drop->second;
 
     if (is_money(drop, first)) {
@@ -58,12 +83,7 @@ static void StatusChestGive(Actor *chest, const DropRecord *drop)
             return;
         thing = GIVE_ITEM;
     }
-
-    SaveBagAdd(thing);
-    if (g.event_flags[FLAG_PACK_OR_MONEY_REFUSAL] != PACK_TOOK_IT)
-        TextSayThingNoRoom(thing + THING_NAMES);
-    else
-        TextSayThingFound(thing + THING_NAMES);
+    give_thing(opener, chest, thing);
 }
 
 /*
@@ -81,10 +101,14 @@ void StatusChestOpen(Actor *opener, Actor *chest)
     opener->marks |= MARK_ACTED_ON | MARK_AT_CHEST;
     opener->attacker = (u8)actor_number(chest);
 
-    if (chest->hit_points_most != 0 || drop->lock * 8 < opener->agility || (StatusRandom() & 1)) {
+    if (chest->chest_thing != 0) {
         chest->chest_outcome = OUTCOME_NOTHING;
         chest->hit_points |= 0xFF00;
-        StatusChestGive(chest, drop);
+        give_thing(opener, chest, chest->chest_thing);
+    } else if (chest->hit_points_most != 0 || drop->lock * 8 < opener->agility || (StatusRandom() & 1)) {
+        chest->chest_outcome = OUTCOME_NOTHING;
+        chest->hit_points |= 0xFF00;
+        StatusChestGive(opener, chest, drop);
     } else {
         TextSayTrapName(chest);
     }

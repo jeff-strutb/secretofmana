@@ -7,8 +7,8 @@
 /* The world is 512 fields square, 8 dots a field; the ground's picture shows 128 by 128 of them. */
 enum { WORLD_FIELDS = 512, GROUND_FIELDS = 128 };
 
-/* One row of the world, 512 fields; the row comes round. */
-const u8 *WorldRow(int row);
+/* One row of the world, 512 fields; the row comes round. `room` is for one that the story has changed. */
+const u8 *WorldRow(int row, u8 room[WORLD_FIELDS]);
 
 /* Fills the ground's picture and the horizon's layers round the place of the flight, at its start. */
 void FlightMapFillPicture(void);

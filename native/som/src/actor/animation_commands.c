@@ -12,6 +12,7 @@
 #include "actor/enemy_script.h"
 #include "audio/orders.h"
 #include "data/data.h"
+#include "plus/bosses.h"
 
 typedef struct Offset { s16 x, y; } Offset;
 
@@ -257,6 +258,12 @@ const u8 *ActorAnimationCommand(Actor *a, AnimationCommand command, const u8 *at
     case ANIMATION_ADD_ACTOR_AS:
         add_actor(a, data_u16(at), data_u16(at + 2), read_place(a, at + 4));
         return at + 6;
+    case ANIMATION_PULL_HEROES:
+        plus_boss_pulls(a);
+        return at;
+    case ANIMATION_WATERSPOUT:
+        plus_boss_waterspout(a);
+        return at;
     }
     stop(a, command);
 }

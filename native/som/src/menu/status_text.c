@@ -5,6 +5,7 @@
 #include "menu/menu_text.h"
 #include "save/save.h"
 #include "system/state.h"
+#include "system/language.h"
 
 enum { MARGIN = 4 };
 
@@ -146,7 +147,7 @@ static void StatusPutNextLevel(MenuText *text)
 static void StatusPutManaPower(MenuText *text)
 {
     put_word(text, MENU_WORD_MANA_POWER);
-    TextPutCode(text, JP ? MENU_CODE_DIGIT_PAGE : MENU_CODE_BLANK);
+    TextPutCode(text, japanese ? MENU_CODE_DIGIT_PAGE : MENU_CODE_BLANK);
     TextPutCode(text, (u8)(MENU_CODE_ZERO + StatusCountMana()));
     TextPutLineEnd(text);
 }

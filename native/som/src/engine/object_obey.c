@@ -7,6 +7,7 @@
 #include "engine/party.h"
 #include "engine/spells.h"
 #include "engine/weapon_charge.h"
+#include "plus/plus.h"
 
 static void stand_still(Actor *a)
 {
@@ -133,7 +134,8 @@ bool ObjectObeyScript(Actor *a, ScriptCall call)
         break;
     case ORDER_STRIKE:
         a->order_done = true;
-        a->charges_alone = false;
+        if (!plus(PLUS_TURBO_MODE))
+            a->charges_alone = false;
         WeaponStrikeCharged(a, true);
         break;
     case ORDER_CHARGE_TOO:
@@ -146,8 +148,10 @@ bool ObjectObeyScript(Actor *a, ScriptCall call)
         }
         break;
     case ORDER_VANISH:
-        a->state = ACTOR_FREE;
-        a->asleep = false;
+        if (!actor_is_hero(a)) {
+            a->state = ACTOR_FREE;
+            a->asleep = false;
+        }
         break;
     case ORDER_END_CHARGE:
         PartyClearCharge(a);

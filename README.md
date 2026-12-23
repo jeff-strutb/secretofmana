@@ -32,8 +32,8 @@ If you have a game you would like to see again, write to me at
 in *Secret of Mana* (US), in *Seiken Densetsu 2* (Japan) and in the sound
 driver they share is filed as assembly and typed C. M1 and M2 stand at 100%.
 One C and one assembly tree build both versions. The native game, **Secret of
-Mana Remastered**, is written from that C on nativeshvc and builds for both
-versions; the US one is compared with the original in part
+Mana Remastered**, is written from that C on nativeshvc and has both languages
+in one game; in English it is compared with the original in part
 ([below](#the-native-game-secret-of-mana-remastered)). The game is
 decompiled twice, to one standard:
 
@@ -113,6 +113,16 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
 - **Menus at their true width.** The menus are 512 dots wide. The console wove
   two half-wide pictures together to get there; here letters, frames and
   background are drawn whole at that fineness.
+- **English and Japanese in one game.** The pause menu changes the language at
+  any time, in the middle of a talk too.
+- **New Game +.** Beside the game as it was there is a second one with the
+  combat, magic, items, balance, comforts, pictures and flight of the hack
+  "Secret of Mana, Turbo", rewritten for this port, and a page of switches in
+  the pause menu ([PLUS.md](docs/som/native/PLUS.md)).
+- **The original's bugs put right,** in both games: what is fixed is listed in
+  [DEPARTURES.md](docs/som/native/DEPARTURES.md).
+- **The title as it was drawn,** with the whole picture the American cartridge
+  cut down, when you have the Japanese one.
 - **No loading.** Pictures, maps and songs are there at once, where the console
   unpacked and sent them over many frames.
 - **No sprite limit.** The original drops what is past its limit on a line;
@@ -126,8 +136,9 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
 
 - **The comparison with the original:** the staff roll, the story's events one by
   one, whole boss fights side by side and the sound have not been compared.
-- **The Japanese version** has not been compared with the original. It plays the
-  scripts written for the US version, 37 of them to the end as that one does.
+- **In Japanese** only the title, the prologue and the menus have been compared
+  with the original.
+- **New Game +** has been tried in single scenes, not played through.
 - **Playing it through** from the title to the end by hand.
 - **Where the original reads memory that holds something else,** a few results
   are chosen, not known ([PLAN.md](docs/som/native/PLAN.md), "Still open").
@@ -141,9 +152,10 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
 
 ### Playing it: the Builder
 
-[Secret of Mana Builder](builder/README.md) makes the game from your own
-cartridge ROM, with nothing else to install. You pick Secret of Mana (USA) or
-Seiken Densetsu 2 (Japan), and what to build for:
+[Secret of Mana Builder](builder/README.md) makes the game from your own ROM of
+Secret of Mana (USA), with nothing else to install. If you also have Seiken
+Densetsu 2 (Japan), the game has Japanese as well, and the patch of "Secret of
+Mana, Turbo" adds its pictures to New Game +. You pick what to build for:
 
 | The Builder on | builds for |
 |---|---|
@@ -151,8 +163,8 @@ Seiken Densetsu 2 (Japan), and what to build for:
 | Windows | Windows, Android |
 | Linux | Linux, Android |
 
-It holds none of the cartridges' data: that is converted from your ROM, which is
-checked by MD5. `builder/build.sh` builds it for all three systems.
+It holds none of the cartridges' data: that is converted from your files, which
+are checked by MD5. `builder/build.sh` builds it for all three systems.
 
 ### Building it from source
 
@@ -160,13 +172,13 @@ The build expects nativeshvc's checkout beside this one (`../nativeshvc`) and
 the ROM in `references/` ([below](#reference-roms-you-supply-not-tracked-in-git)):
 
 ```sh
-python3 native/som/tools/convert.py us    # writes native/som/assets/game.dat; the ROM is checked by SHA-1
+python3 native/som/tools/convert.py       # writes native/som/assets/game.dat; the ROMs are checked by SHA-1
 ../nativeshvc/tools/nshvc-build macos native/som
 open native/som/build/macos/som.app
 ```
 
 `game.dat` holds data only, turned into the forms the game uses, and is never
-committed. The Japanese version is `convert.py jp` and one option more
+committed. It has Japanese when that ROM is there too
 ([BUILD.md](docs/som/native/BUILD.md)).
 
 ### Checks

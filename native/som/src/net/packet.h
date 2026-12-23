@@ -46,7 +46,7 @@ u64 get64(Packet *p);
 void get_bytes(Packet *p, void *to, int count);
 
 /* What a player does, by what is other than in the step before. */
-enum { TELLING_BYTES_MOST = 21 };
+enum { TELLING_BYTES_MOST = 23 };
 void put_telling(Packet *p, const Telling *t, const Telling *before);
 void get_telling(Packet *p, Telling *t, const Telling *before);
 void put_seats(Packet *p, const Seats *s);

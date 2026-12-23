@@ -11,15 +11,21 @@
 #include "menu/ring.h"
 #include "menu/ring_open.h"
 #include "menu/ring_touch.h"
+#include "menu/shop.h"
 #include "menu/status_screen.h"
 #include "menu/text.h"
 #include "menu/text_choice.h"
+#include "plus/plus.h"
+#include "plus/quick.h"
+#include "plus/running.h"
+#include "plus/second_weapon.h"
 #include "title/title.h"
+#include "system/language.h"
 
-#define SAYS(american, japanese) (JP ? (japanese) : (american))
+#define SAYS(in_english, in_japanese) (japanese ? (in_japanese) : (in_english))
 
 /* A menu that fills the screen can stand over a ring, and a ring over an event. */
-TouchScene touch_scene(void)
+TouchScene touch_scene(int player)
 {
     if (g.text_mode == TEXT_IN_MENU)
         return SCENE_MENU;
@@ -31,14 +37,16 @@ TouchScene touch_scene(void)
         return SCENE_NONE;
     if (RingIsOpen())
         return SCENE_RING;
-    return g.event_state != EVENT_NONE ? SCENE_EVENT : SCENE_MAP;
+    if (g.event_state != EVENT_NONE)
+        return SCENE_EVENT;
+    return plus_quick(player) != NULL ? SCENE_QUICK : SCENE_MAP;
 }
 
 static void offer(TouchOffers *o, TouchPiece piece, bool ready)
 {
-    o->there |= 1u << piece;
+    o->there |= (u64)1 << piece;
     if (ready)
-        o->ready |= 1u << piece;
+        o->ready |= (u64)1 << piece;
 }
 
 /* With another word on it than usual. */
@@ -114,18 +122,47 @@ static void offer_on_map(TouchOffers *o)
     }
     o->hero = hero;
     o->person = ObjectInReach(hero);
-    idle = hero->deed == DEED_NONE && hero->effect == EFFECT_NONE;
+    idle = hero->deed == DEED_NONE && hero->effect == EFFECT_NONE && !plus_barrel_hinders(hero);
     if (o->person != NULL)
         offer(o, TOUCH_PERSON, true);
     if (g.map_has_fights || o->person != NULL)
         offer(o, TOUCH_ACT, idle);
     if (g.map_has_fights && touch_holds(TOUCH_ACT) >= HELD_LONG && touch_presses(TOUCH_STICK))
         offer(o, TOUCH_KEEP_FACING, true);
+    else if (g.map_has_fights && plus(PLUS_EQUIP_2ND_WEAPON) && plus_second_weapon(hero) != NO_SECOND)
+        offer(o, TOUCH_SECOND, plus_can_swap(hero));
     offer(o, TOUCH_RUN, rests(hero) && hero->recharge == 0 && hero->stun == 0);
     if (g.event_flags[0] == 0)                  /* the story has not begun: nobody has a ring yet */
         return;
     offer(o, TOUCH_RING, rests(hero));
+    if (plus_quick_offered(hero))
+        offer(o, TOUCH_QUICK, true);
     offer_others(o, can_be_asked);
+}
+
+/* ---- in the quick menu of a "New Game +" ---- */
+
+/* Whose spells, or the items; then what there is of these, and once that is chosen the targets themselves. */
+static void offer_in_quick(TouchOffers *o)
+{
+    const Quick *q = plus_quick(player_here());
+
+    o->hero = PlayerHero(player_here());
+    o->ally[0] = &g.actors[GIRL];
+    o->ally[1] = &g.actors[SPRITE_CHILD];
+    offer(o, TOUCH_BACK, true);
+    if (q->stage == QUICK_AIMS) {
+        if (q->targets.all_allowed)
+            offer(o, TOUCH_ALL, true);
+        return;
+    }
+    if (plus_quick_opens(GIRL))
+        offer(o, TOUCH_ALLY, true);
+    if (plus_quick_opens(SPRITE_CHILD))
+        offer(o, TOUCH_OTHER_ALLY, true);
+    if (plus_quick_opens(BOY))
+        offer(o, TOUCH_BAG, true);
+    offer(o, TOUCH_PANEL, true);
 }
 
 /* ---- in a ring menu ---- */
@@ -163,6 +200,8 @@ static void offer_in_ring(TouchOffers *o)
         offer(o, TOUCH_NEXT_KIND, still);
         offer(o, TOUCH_KIND_BEFORE, still);
     }
+    if (plus(PLUS_EQUIP_2ND_WEAPON) && ring.menu == RING_MENU_CHARACTER && ring.kind == RING_WEAPONS && still)
+        offer(o, TOUCH_SET_SECOND, plus_second_weapon(RingHero()) != ForgeFindWeapon());
     if (ring.menu == RING_MENU_CHARACTER) {
         o->hero = RingHero();
         offer_others(o, RingMayGoTo);
@@ -172,6 +211,16 @@ static void offer_in_ring(TouchOffers *o)
 /* ---- in a menu that fills the screen ---- */
 
 static bool is_shown_too(int hero) { return MenuIsMemberThere(hero); }
+
+/* "New Game +": from the skills to the other heroes' and to the status. */
+static void offer_from_skills(TouchOffers *o)
+{
+    if (!plus(PLUS_NEW_FULLSCREEN_MENU_CONTROLS))
+        return;
+    o->hero = &g.actors[g.menu_character];
+    offer_others(o, is_shown_too);
+    offer(o, TOUCH_STATUS, true);
+}
 
 static void offer_in_menu(TouchOffers *o)
 {
@@ -193,13 +242,17 @@ static void offer_in_menu(TouchOffers *o)
     case MENU_SCREEN_STATUS:
         o->hero = &g.actors[g.menu_character];
         offer_others(o, is_shown_too);
+        if (plus(PLUS_NEW_FULLSCREEN_MENU_CONTROLS))
+            offer_as(o, TOUCH_SWITCH, true, SAYS("SKILLS", "レベル"));
         break;
     case MENU_SCREEN_WEAPON_SKILL:
         if (g.menu_character != BOY)            /* he has no magic */
             offer_as(o, TOUCH_SWITCH, true, SAYS("MAGIC", "魔法"));
+        offer_from_skills(o);
         break;
     case MENU_SCREEN_MAGIC_SKILL:
         offer_as(o, TOUCH_SWITCH, true, SAYS("WEAPON", "武器"));
+        offer_from_skills(o);
         break;
     default:
         break;
@@ -218,7 +271,7 @@ static void offer_in_flight(TouchOffers *o)
     offer(o, TOUCH_SINK, steers);
     offer(o, TOUCH_MAP, steers);
     offer_as(o, TOUCH_SWITCH, steers, SAYS("VIEW", "みかた"));
-    o->other = BUTTON_R;
+    o->other = plus(PLUS_ENHANCED_WORLD_MAP) ? BUTTON_Y : BUTTON_R;
 }
 
 static void offer_on_world_map(TouchOffers *o)
@@ -236,9 +289,10 @@ TouchOffers touch_offers(void)
 {
     static void (*const offer_for[])(TouchOffers *o) = {
         [SCENE_MAP] = offer_on_map, [SCENE_EVENT] = offer_for_event, [SCENE_FLIGHT] = offer_in_flight,
-        [SCENE_WORLD] = offer_on_world_map, [SCENE_RING] = offer_in_ring, [SCENE_MENU] = offer_in_menu
+        [SCENE_WORLD] = offer_on_world_map, [SCENE_RING] = offer_in_ring, [SCENE_MENU] = offer_in_menu,
+        [SCENE_QUICK] = offer_in_quick
     };
-    TouchOffers o = { .scene = touch_scene(), .back = BUTTON_Y };
+    TouchOffers o = { .scene = touch_scene(player_here()), .back = BUTTON_Y };
 
     offer(&o, TOUCH_PAUSE, true);
     if (offer_for[o.scene] != NULL)

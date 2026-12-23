@@ -5,6 +5,7 @@
 #include "engine/held_pictures.h"
 #include "engine/objects.h"
 #include "engine/object_tiles.h"
+#include "plus/art.h"
 
 enum { TILES_A_PIECE = 4, PIECE_BYTES = 2, PIECES = 0x0F, BOTH_PRIORITY_BITS = 0x30 };
 
@@ -248,7 +249,7 @@ static bool make_held_pieces(Actor *a, const HeldFrame *held, u8 turned)
 static void make_held(Actor *a)
 {
     HeldFrame held;
-    bool there_is_one = ObjectHeldFrame(a, a->frame, &held);
+    bool there_is_one = ObjectHeldFrame(a, plus_threw_it(a) ? 0 : a->frame, &held);     /* the first frame is empty */
     u8 turned = a->flags & (TURNED_ACROSS | TURNED_DOWN);
 
     a->held_form = held.form;

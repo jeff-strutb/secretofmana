@@ -1,11 +1,10 @@
 # Secret of Mana Builder
 
 A native app for macOS, Windows and Linux that builds the native game (`native/som`) from the
-player's own copy of it: Secret of Mana (USA) or Seiken Densetsu 2 (Japan). It is for people who
-want to play, not to compile: nothing else has to be installed. Nothing in it is game data.
+player's own copy of it. It is for people who want to play, not to compile: nothing else has to be
+installed. Nothing in it is game data.
 
-1. Which game.
-2. What to build for:
+1. What to build for:
 
    | The Builder on | builds for |
    |---|---|
@@ -13,27 +12,29 @@ want to play, not to compile: nothing else has to be installed. Nothing in it is
    | Windows | Windows (a folder with the game in it), Android (`.apk`) |
    | Linux | Linux (a folder with the game in it), Android (`.apk`) |
 
-3. The cartridge's ROM, and the folder to build into. The Builder shows the MD5 it expects and the
-   file's own, and builds only from a ROM that matches. A copier's header, 512 bytes before the
-   ROM, is left out; the other game's ROM and a zip are named as what they are.
-4. The build: the code ships inside the Builder, the data comes from the ROM.
-5. The result, with what to do with it, or the reason the build stopped. A build that failed
+2. The player's files, and the folder to build into. The Builder shows the MD5 it expects of each and
+   the file's own, and builds only from files that match. A copier's header, 512 bytes before a
+   ROM, is left out; a file in another's place and a zip are named as what they are. One that only
+   adds to the game and does not match is left out of the build, and its line says so.
+3. The build: the code ships inside the Builder, the data comes from the files.
+4. The result, with what to do with it, or the reason the build stopped. A build that failed
    or was cancelled leaves nothing in the folder, and the earlier build as it was. An earlier build
    is replaced after a question, and only one this Builder made: anything else of that name is
    left alone.
 
-| Game | ROM, 2 MB | MD5 |
+| File | What it is for | MD5 |
 |---|---|---|
-| Secret of Mana | Secret of Mana (USA) | `10a894199a9adc50ff88815fd9853e19` |
-| Seiken Densetsu 2 | Seiken Densetsu 2 (Japan) | `0836745a2275bad48e0f98a7925fe4a2` |
+| Secret of Mana (USA), ROM of 2 MB | needed: the game | `10a894199a9adc50ff88815fd9853e19` |
+| Seiken Densetsu 2 (Japan), ROM of 2 MB | adds Japanese, which the pause menu switches to while playing, and the title's whole picture | `0836745a2275bad48e0f98a7925fe4a2` |
+| `SoM Turbo.231108.zps`, from the hack "Secret of Mana, Turbo" | adds the hack's pictures to New Game +, and its tidied maps to both games | `8d3dad29e4c01e04132e403af203bc4a` |
 
-The finished game needs neither the ROM nor the Builder.
+The finished game needs none of them, nor the Builder. There is one game with both languages, no build for each.
 
 ## Saved games
 
 | The game on | keeps them, and its settings, in |
 |---|---|
-| macOS | `secret-of-mana-save` or `seiken-densetsu-2-save`, beside the app |
+| macOS | `secret-of-mana-save`, beside the app |
 | Windows, Linux | `save`, in the game's own folder |
 | a phone or tablet | the app's own storage |
 
@@ -41,6 +42,9 @@ On Windows and Linux that is inside what a rebuild replaces, so the Builder move
 earlier build into the new one. The earlier build is set aside whole until the new one is in its
 place, and comes back with its saved games if that fails; what an interrupted build left set aside is
 put back by the next one.
+
+Builders before 1.1 made a game of its own from the Japanese ROM. Its saved games are its own too, in
+`seiken-densetsu-2-save` on a Mac, and the one game does not read them.
 
 The pause menu's quick save (`quick.sav`) moves with them, but only the version of the game that made it can load it
 ([PAUSE.md](../docs/som/native/PAUSE.md)).
@@ -85,8 +89,9 @@ with SHA-256, `src/core/sign.c`).
 The game reads its data from one file, `game.dat`: in a Mac or iPhone app's resources, beside the program
 on Windows and Linux, in an Android package's assets. It is the same file for every system. The converter that makes it
 (`../native/som/tools/convert`) is C and part of the Builder, so nothing is run and nothing but the
-result is written. `build.sh` converts both ROMs itself and gives the Builder the MD5 of each
-result: the Builder uses no data that differs.
+result is written. It has a part for each file the player provided, one behind the other. `build.sh`
+converts all three files itself and gives the Builder the MD5 of each part: the Builder uses no data
+that differs.
 
 ## Layout
 
@@ -114,18 +119,19 @@ builder/release.sh --dry-run     # the files and the release's notes, nothing pu
 builder/release.sh               # tag vVERSION at HEAD, which is pushed already, and publish
 ```
 
-It runs on a Mac and builds the rest from there; `build.sh` lists what it needs, both ROMs in
-`references/` among it. Everything is built from the last commit of this repository and of nativeshvc,
+It runs on a Mac and builds the rest from there; `build.sh` lists what it needs, both ROMs and the
+patch in `references/` among it. Everything is built from the last commit of this repository and of nativeshvc,
 laid out in `build/builder`: changes that are not committed are not in it. `REV=` and `NSHVC_REV=`
 name other commits.
 
 ## Without a window
 
 ```sh
-"Secret of Mana Builder.app/Contents/MacOS/SecretOfManaBuilder" --cli --target android --rom FILE --dest DIR
+"Secret of Mana Builder.app/Contents/MacOS/SecretOfManaBuilder" --cli --target android --rom FILE [--rom FILE...] --dest DIR
 ```
 
-The same on every system. `--game us` or `--game jp` is optional: the ROM says which it is. `--target` is one of
+The same on every system. `--rom` names each of the player's files, in any order: the Builder tells
+which is which. `--target` is one of
 `mac`, `ios`, `windows`, `linux` and `android` that the system builds for, itself when none is
 named. Without `--cli` the same arguments fill in the pages, and on Windows and Linux `--build`
 starts the build. `RB_SNAPSHOT=DIR` walks through the pages and writes a picture of each to DIR: on the

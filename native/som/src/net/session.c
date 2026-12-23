@@ -12,8 +12,10 @@
 #include "net/names.h"
 #include "net/state.h"
 #include "net/steps.h"
+#include "plus/plus.h"
 #include "save/save_slot.h"
 #include "system/flow.h"
+#include "system/language.h"
 #include "system/print.h"
 #include "video/video.h"
 
@@ -299,9 +301,10 @@ static void give_up_state(Peer *peer)
     peer->piece_sent = NULL;
 }
 
-/* The largest view of all, and who sits where. */
+/* The largest view of all, who sits where, and the language that the host has chosen for all. */
 static void set_seats(Seats s)
 {
+    s.in_japanese = language_wanted();
     s.view_x = (s16)view.x;
     s.view_y = (s16)view.y;
     for (int i = 1; i < MACHINES; i++) {
@@ -393,8 +396,9 @@ static s32 first_step;                  /* each time a host begins it is with hi
 
 static void begin_steps(void)
 {
-    const Seats alone = { .view_x = (s16)view.x, .view_y = (s16)view.y };
+    Seats alone = { .view_x = (s16)view.x, .view_y = (s16)view.y, .in_japanese = language_wanted() };
 
+    plus_switches_tell(alone.switches);
     nshvc_ahead_set(0);
     save_wait_to_write(true);
     sound_hold(false);                          /* the pause menu can be open */
@@ -502,6 +506,7 @@ static HostedGame hosted(void)
 
     if (game_is_played())
         last.shown = save_shown_now();
+    last.in_japanese = language_of_game();
     last.seats = (u8)(room < 0 ? 0 : room);
     last.taken = (u8)session_guests();
     return last;
@@ -813,13 +818,29 @@ static void take_all(void)
 
 void session_game_is_other(void)
 {
+    Seats s = seats_now();
+
     if (state != SESSION_HOSTS || !steps_run())
         return;
+    plus_switches_tell(s.switches);             /* it has its own */
+    set_seats(s);
     steps_state_is_new();
     for (int i = 1; i < MACHINES; i++) {
         take_seat(i);
         peers[i].wants_state = peers[i].there;
     }
+}
+
+void session_switch(int number, bool on)
+{
+    Seats s = seats_now();
+
+    if (!steps_run()) {
+        plus_switch_set(number, on);
+        return;
+    }
+    s.switches[number / 8] = (u8)((s.switches[number / 8] & ~(1u << number % 8)) | (u32)on << number % 8);
+    set_seats(s);
 }
 
 bool session_host(bool on)

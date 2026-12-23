@@ -177,22 +177,12 @@ static void make_arm(Actor *a, u16 look, int side, const u16le *place)
     arm->hit_points = 1;
 }
 
-/* Which entry of the wrong places the second arm gets: the upper eight buttons of the first player, B to right, and the
-   shoulder button R of the second. */
-static int wrong_place(void)
-{
-    return (g.pads_held[0] >> 8) + ((g.pads_held[1] & BUTTON_R) ? 256 : 0);
-}
-
 /*
  * @routine C2:4596 EnemyRootedGrowArms
  * @routine C2:4628 EnemyRootedArmPlace
  * WHAT IT DOES: Makes the arms that are missing, at two places that go with the variant. The first variant does so only while
  * fewer than two were made; after that it no longer waits for its ball.
- * HOW: The arms are always the second and third enemy. An original mistake: when the first arm has just been made, the
- * variant for the second one's place is not read from the boss but from the players' buttons. With none held the second arm
- * comes where the first variant's belongs, with only the button for right where the second variant's does; with most others it
- * lands far outside the map, so that the boss has a single arm until that one is beaten.
+ * HOW: The arms are always the second and third enemy.
  */
 static void grows_arms(Actor *a)
 {
@@ -202,14 +192,11 @@ static void grows_arms(Actor *a)
         own->arms_over = true;
     } else {
         const u16le *places = &data.rooted_arm_places[a->boss.variant * 4];
-        const u16le *second = &places[2];
 
-        if (!(g.actors[HEROES + 1].state & 1)) {
+        if (!(g.actors[HEROES + 1].state & 1))
             make_arm(a, LOOK_FIRST_SLOTS | LOOK_ANIMATED | LOOK_SOLID | 1, 0, places);
-            second = &data.rooted_wrong_arm_places[wrong_place() * 2];
-        }
         if (!(g.actors[HEROES + 2].state & 1))
-            make_arm(a, LOOK_FIRST_SLOTS | LOOK_ANIMATED | LOOK_SOLID | 0x0100 | 1, 1, second);
+            make_arm(a, LOOK_FIRST_SLOTS | LOOK_ANIMATED | LOOK_SOLID | 0x0100 | 1, 1, &places[2]);
     }
     go_to_state(a, ROOTED_WAITS);
     own->arms_seen_to = true;
@@ -448,15 +435,11 @@ static void watches_ball(Actor *a)
 
 /*
  * @routine C2:4AEA EnemyRootedEnd
- * WHAT IT DOES: The last of the boss's end. The common end has started its event already; it is started a second time here,
- * even if it has none, which is event 0.
+ * WHAT IT DOES: The last of the boss's end.
  */
 static bool vanishes(Actor *a)
 {
-    if (!EnemyDefeatVanish(a))
-        return false;
-    EnemyStartEvent(a->boss.end_event);
-    return true;
+    return EnemyDefeatVanish(a);
 }
 
 /*

@@ -15,6 +15,7 @@
 #include "menu/start_screen.h"
 #include "menu/party_records.h"
 #include "menu/record_setup.h"
+#include "plus/plus.h"
 #include "save/save_slot.h"
 
 enum { FILE_SIZE = 8192, SLOT_SIZE = 1024, SECOND_COPY = 4096, LAST_SLOT = FILE_SIZE - 1 };
@@ -128,6 +129,8 @@ static const u8 *SavePickCopy(int slot)
 
 /* ---- what is in a slot ---- */
 
+static const u8 *shown_copy(int slot) { return copy_of(slot, saves.bad[slot][0] ? 1 : 0); }
+
 /*
  * @routine C7:5D00 SaveFindShownSlot
  * WHAT IT DOES: Finds what the lists show of a slot: the second copy whenever the first is bad.
@@ -136,9 +139,11 @@ const SavedGame *save_slot(int slot)
 {
     static KEEP SavedGame shown[SAVE_SLOTS];
 
-    save_slot_look(copy_of(slot, saves.bad[slot][0] ? 1 : 0), &shown[slot]);
+    save_slot_look(shown_copy(slot), &shown[slot]);
     return &shown[slot];
 }
+
+const u8 *save_armour(int slot, int hero) { return save_slot_armour(shown_copy(slot), hero); }
 
 /* ---- saving ---- */
 
@@ -272,8 +277,8 @@ static void SaveClearGame(void)
 
 /*
  * @routine C7:5F4A SaveStartNewGame
- * WHAT IT DOES: Sets the heroes to their start and leaves the screen for the entry of a name, with START_NEW, or for the list of
- * the saved games.
+ * WHAT IT DOES: Sets the heroes to their start and leaves the screen for the entry of a name, or for the list of the saved
+ * games: as g.menu_choice says, a StartChoice.
  */
 void SaveStartNewGame(void)
 {
@@ -281,6 +286,8 @@ void SaveStartNewGame(void)
     if (saves.file[LAST_SLOT] >= SAVE_SLOTS)
         save_set_last_slot(0);
     if (g.menu_choice != START_FILE) {
+        plus_begin(g.menu_choice == START_PLUS);
+        plus_choose_window();
         memset(g.event_flags, 0, sizeof g.event_flags);
         SaveNewGameBags();
         g.menu_next_screen = MENU_SCREEN_NAME_ENTRY;

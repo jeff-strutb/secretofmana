@@ -7,6 +7,7 @@
 #include "actor/actor_move.h"
 #include "actor/enemy_circler.h"
 #include "data/data.h"
+#include "plus/plus.h"
 
 enum { NO_ATTACK_BEFORE = 0, ATTACK_BEFORE = 0xFFFF };     /* boss.mode: whether an attack has just been chosen */
 enum { THIRD_FORM = 2 };                                    /* boss.variant */
@@ -32,7 +33,8 @@ void EnemyOrbitStart(Actor *a)
  * @routine C2:62C2 EnemyOrbitChooseMove
  * WHAT IT DOES: Picks the boss's next move.
  * HOW: Right after an attack one time in two, and otherwise one time in five, it goes after a character taken by chance.
- * Else it is the nearest one, and one of three scripts goes by the direction he is in.
+ * Else it is the nearest one, and one of three scripts goes by the direction he is in. A "New Game +" can have it go after one seldom, or
+ * never.
  */
 const u8 *EnemyOrbitChooseMove(Actor *a)
 {
@@ -42,7 +44,8 @@ const u8 *EnemyOrbitChooseMove(Actor *a)
         a->boss.mode = NO_ATTACK_BEFORE;
         any_hero = ActorRandom(1) == 0;
     }
-    if (any_hero || ActorRandom(4) == 0) {
+    if (!plus(PLUS_GIGAS_BOSSES_NEVER_DISASSEMBLE) && (plus(PLUS_GIGAS_BOSSES_DISASSEMBLE_LESS) ? ActorRandom(3) == 0
+                                                                                              : any_hero || ActorRandom(4) == 0)) {
         a->boss.nearest_hero = (u16)ActorRandom(2);
         return script_of(data.orbit_scripts, ORBIT_ANY_HERO);
     }

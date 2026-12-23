@@ -5,12 +5,13 @@
 #include "menu/text_lines.h"
 #include "pause/letters.h"
 #include "system/kept.h"
+#include "system/language.h"
 
 /* A row of a help window is read in two lines, the first of LINE_LETTERS letters: one that has no more ends with two line ends, a longer one
    with one. Each has as many rows as the game's own, which the window counts on. By g.help_text. */
-#if JP
-static const char *const texts[] = {
-    "ようこそ『聖剣伝説2』の世界へ。\n" "最初から始めるには「ニューゲーム」に、\n" "続きから始めるには「ゲームファイル」に、\n" "それぞれさわってください。\n",
+static const char *const japanese_texts[] = {
+    "「ニューゲーム」は、最初から始めます。\n" "「ニューゲーム+」は、いろいろ変わっています。\n"
+    "「ゲームにさんか」は、ネットワークであそびます。\n" "「ゲームファイル」は、続きから始めます。\n",
     "セーブをすると、ふるいデータが消えます。\n" "セーブする:「セーブ」  しない:「戻る」",
     "ゲージをなぞるとカラーが変わります。\n" "ウィンドウを左右になぞるともよう、上下でわくが変わります。\n" "「OK」でとうろく、「戻る」でキャンセル",
     NULL,
@@ -21,9 +22,9 @@ static const char *const texts[] = {
     "「OK」でとうろく、「戻る」でキャンセル\n\n",
     NULL
 };
-#else
-static const char *const texts[] = {
-    "WELCOME TO SECRET OF MANA.\n\n" "TAP “NEW GAME” TO START FROM THE BEGINNING.\n" "TAP “GAME FILE” TO START FROM WHERE YOU LAST SAVED.\n\n",
+static const char *const english_texts[] = {
+    "TAP “NEW GAME” TO START FROM THE BEGINNING.\n" "TAP “NEW GAME +” FOR THE SAME WITH MANY CHANGES.\n"
+    "TAP “JOIN GAME” TO PLAY WITH OTHERS ON YOUR NETWORK.\n" "TAP “GAME FILE” TO START FROM WHERE YOU LAST SAVED.\n",
     "SAVING OVER AN OLD FILE WILL ERASE THE OLD DATA.\n" "TAP “SAVE” TO SAVE IT.  TAP “BACK” TO LEAVE IT.",
     "DRAG A GAUGE TO CHANGE ITS COLOR. SWIPE THE WINDOW ABOVE:\n" "SIDEWAYS FOR ITS PATTERN, UP AND DOWN FOR ITS FRAME.\n"
     "TAP “OK” TO SET.  TAP “BACK” TO EXIT.",
@@ -35,19 +36,28 @@ static const char *const texts[] = {
     "TAP “OK” TO SET.  TAP “BACK” TO EXIT.\n\n",
     NULL
 };
-#endif
+
+/* The choice of a game has two choices more than the cartridge's text tells of. */
+static const char start_by_buttons[] =
+    "“NEW GAME” STARTS ANEW, “NEW GAME +” WITH MANY CHANGES.\n" "“JOIN GAME” LETS YOU PLAY WITH OTHERS ON YOUR NETWORK.\n"
+    "“GAME FILE” GOES ON FROM WHERE YOU LAST SAVED.\n" "PRESS B-BUTTON TO START.\n\n";
+static const char japanese_start_by_buttons[] =
+    "「ニューゲーム」は最初から、「+」は変わったゲームです。\n" "「ゲームにさんか」は、ネットワークであそびます。\n"
+    "「ゲームファイル」は、続きから始めます。\n" "Bボタンで決定してください。\n";
 
 /* The name's help for a keyboard; the Japanese screen has none. */
-static const char *const name_by_keyboard = JP ? NULL
-    : " TYPE A NAME, OR PICK LETTERS WITH THE ARROWS AND SPACE.\n" " NAMES CAN BE UP TO 6 LETTERS LONG.\n" " PRESS RETURN TO CONTINUE.\n\n";
+static const char name_by_keyboard[] =
+    " TYPE A NAME, OR PICK LETTERS WITH THE ARROWS AND SPACE.\n" " NAMES CAN BE UP TO 6 LETTERS LONG.\n" " PRESS RETURN TO CONTINUE.\n\n";
 
 static const char *help_text(int number)
 {
-    enum { HELP_NAME = 3 };
+    enum { HELP_START = 0, HELP_NAME = 3 };
 
     if (told_flag(g.menu_pad, TOLD_BY_TOUCH))
-        return texts[number];
-    return number == HELP_NAME && told_flag(g.menu_pad, TOLD_BY_KEYBOARD) ? name_by_keyboard : NULL;
+        return japanese ? japanese_texts[number] : english_texts[number];
+    if (number == HELP_START)
+        return japanese ? japanese_start_by_buttons : start_by_buttons;
+    return !japanese && number == HELP_NAME && told_flag(g.menu_pad, TOLD_BY_KEYBOARD) ? name_by_keyboard : NULL;
 }
 
 void MenuCodes(const char *s, u8 *codes, int most)

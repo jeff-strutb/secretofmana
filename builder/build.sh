@@ -8,16 +8,16 @@
 #                                                        the game for the Mac, the iPhone and iPad, or
 #                                                        Android
 #     SecretOfManaBuilder-VERSION-Windows.zip            Secret of Mana Builder\SecretOfManaBuilder.exe
-#                                                        and games\, x64: for Windows or Android
-#     SecretOfManaBuilder-VERSION-Linux-x86_64.AppImage  the GTK 3 builder with the games in it
-#                                                        (usr/share/secret-of-mana-builder/games): for
+#                                                        and game\, x64: for Windows or Android
+#     SecretOfManaBuilder-VERSION-Linux-x86_64.AppImage  the GTK 3 builder with the game in it
+#                                                        (usr/share/secret-of-mana-builder/game): for
 #                                                        Linux or Android
 #
-# Each carries the native game (native/som on nativeshvc) for each system it builds for, in both
-# versions, us and jp, with none of the cartridges' data: the game reads game.dat, which the
-# Builder's converter (native/som/tools/convert) makes of the player's ROM. check_payload.py proves
-# that before anything is packed. Your ROMs are needed for that proof, and for the MD5 of each
-# game.dat, which the Builder checks its own against.
+# Each carries the native game (native/som on nativeshvc) for each system it builds for, with none of
+# the cartridges' data: the game reads game.dat, which the Builder's converter
+# (native/som/tools/convert) makes of the player's files. check_payload.py proves that before anything
+# is packed. Both ROMs and the hack's patch are needed for that proof, and for the MD5 of what is made
+# of each, which the Builder checks its own against.
 #
 # All of it, the Builder and nativeshvc too, is built from commits laid out in build/builder, never
 # from the files being worked on: what is given away is what is committed.
@@ -28,6 +28,7 @@
 #        CLEAN=1     compile everything again, not only what changed since the last run
 #        SOM_ROM_US, SOM_ROM_JP   the two ROMs (default: references/Secret of Mana (USA).sfc and
 #                    references/Seiken Densetsu 2 (Japan).sfc)
+#        SOM_PATCH   the patch of "Secret of Mana, Turbo" (default: references/SoM Turbo.231108.zps)
 #        NSHVC       nativeshvc's checkout (default: ../nativeshvc)
 #        TOOLCHAINS  the folder with linux/sysroot and linux/appimage (default: ../brally/tools/toolchains)
 #        ANDROID_HOME, ANDROID_NDK_HOME
@@ -58,7 +59,8 @@ TOOLCHAINS=${TOOLCHAINS:-$(cd .. && pwd)/brally/tools/toolchains}
 LLD=$(command -v ld.lld || echo /opt/homebrew/opt/lld/bin/ld.lld)
 ROM_US=${SOM_ROM_US:-$ROOT/references/Secret of Mana (USA).sfc}
 ROM_JP=${SOM_ROM_JP:-$ROOT/references/Seiken Densetsu 2 (Japan).sfc}
-for f in "$ROM_US" "$ROM_JP"; do [ -f "$f" ] || { echo "build.sh: no ROM at $f" >&2; exit 1; }; done
+PATCH=${SOM_PATCH:-$ROOT/references/SoM Turbo.231108.zps}
+for f in "$ROM_US" "$ROM_JP" "$PATCH"; do [ -f "$f" ] || { echo "build.sh: there is no $f" >&2; exit 1; }; done
 if command -v brew >/dev/null; then
     : "${ANDROID_HOME:=$(brew --prefix)/share/android-commandlinetools}"
     : "${ANDROID_NDK_HOME:=$(brew --prefix)/share/android-ndk}"
@@ -99,21 +101,19 @@ MINOR=$(echo "${VERSION#*.}" | sed 's/^0*\([0-9]\)/\1/')
 VERSION_CODE=$((MAJOR * 1000 + MINOR))
 echo "$NAME $VERSION, from $(git log -1 --format=%h "$REV"), nativeshvc $(git -C "$NSHVC" log -1 --format=%h "$NSHVC_REV")"
 
-title() { [ "$1" = us ] && echo "Secret of Mana" || echo "Seiken Densetsu 2"; }
-prog() { [ "$1" = us ] && echo secretofmana || echo seikendensetsu2; }
+TITLE="Secret of Mana"
+P=secretofmana
 
-# ---- the games, all at once, the processors shared out among them
+# ---- the game for each system, all at once, the processors shared out among them
 TARGETS=android
 [ -z "$DO_MAC" ] || TARGETS="$TARGETS macos-arm64 macos-x86_64 ios"
 [ -z "$DO_WIN" ] || TARGETS="$TARGETS windows"
 [ -z "$DO_LINUX" ] || TARGETS="$TARGETS linux"
-JOBS=$(($(sysctl -n hw.ncpu) / (2 * $(echo $TARGETS | wc -w)) + 1))
-game() {                                # us|jp, target
-    d=$B/game/$1-$2
-    jp=OFF
-    [ "$1" = us ] || jp=ON
-    case $2 in
-        macos-*) set -- -DNSHVC_HOST=macos -DNSHVC_RENDER=metal -DCMAKE_OSX_ARCHITECTURES="${2#macos-}" \
+JOBS=$(($(sysctl -n hw.ncpu) / $(echo $TARGETS | wc -w) + 1))
+game() {                                # target
+    d=$B/game/$1
+    case $1 in
+        macos-*) set -- -DNSHVC_HOST=macos -DNSHVC_RENDER=metal -DCMAKE_OSX_ARCHITECTURES="${1#macos-}" \
                      -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0;;
         ios) set -- -DNSHVC_HOST=ios -DNSHVC_RENDER=metal -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
                      -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
@@ -126,16 +126,14 @@ game() {                                # us|jp, target
                      -DSYSROOT="$TOOLCHAINS/linux/sysroot" -DLLD="$LLD" -DLLVM="$LLVM";;
     esac
     # (no file is named by where it is on this machine, in an assertion or a message)
-    cmake -S "$T/native/som" -B "$d" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNSHVC_ROOT="$E" -DSOM_JP=$jp \
+    cmake -S "$T/native/som" -B "$d" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNSHVC_ROOT="$E" \
         -DCMAKE_C_FLAGS="-ffile-prefix-map=$B=." -DCMAKE_OBJC_FLAGS="-ffile-prefix-map=$B=." "$@" &&
         cmake --build "$d" -j $JOBS
 }
 clear_out failed
 mkdir "$B/failed"
 for t in $TARGETS; do
-    for g in us jp; do
-        { if game $g $t > "$B/log/$g-$t.log" 2>&1; then echo "built $g $t"; else : > "$B/failed/$g-$t"; fi; } &
-    done
+    { if game $t > "$B/log/$t.log" 2>&1; then echo "built $t"; else : > "$B/failed/$t"; fi; } &
 done
 wait
 if [ -n "$(ls "$B/failed")" ]; then
@@ -146,77 +144,74 @@ if [ -n "$(ls "$B/failed")" ]; then
     exit 1
 fi
 
-# ---- the payload: each game packed for each system
-fill() {                                # us|jp, a file with @TITLE@, @PROG@, @VERSION@ in it, where it goes
-    sed -e "s/@TITLE@/$(title $1)/g" -e "s/@PROG@/$(prog $1)/g" -e "s/@VERSION@/$VERSION/g" "$2" > "$3"
+# ---- the payload: the game packed for each system
+fill() {                                # a file with @TITLE@, @PROG@, @VERSION@ in it, where it goes
+    sed -e "s/@TITLE@/$TITLE/g" -e "s/@PROG@/$P/g" -e "s/@VERSION@/$VERSION/g" "$1" > "$2"
 }
 BT=$ANDROID_HOME/build-tools/35.0.0
 clear_out payload apk
-for g in us jp; do
-    P=$(prog $g)
-    # Android: whole but for the data and the signature, which the Builder adds. The icon's picture is all inside what every
-    # launcher shows of it, 72 of 108
-    A=$B/apk/$g
-    mkdir -p "$A/res/mipmap-nodpi" "$A/res/mipmap-anydpi-v26" "$A/res/values" "$A/lib/arm64-v8a" "$B/payload/android"
-    sips -z 432 432 "$T/native/som/icon/icon.png" --padToHeightWidth 648 648 --padColor 1C3A20 \
-        --out "$A/res/mipmap-nodpi/icon_front.png" >/dev/null
-    cp "$S/android/icon.xml" "$A/res/mipmap-anydpi-v26/icon.xml"
-    cp "$S/android/colors.xml" "$A/res/values/colors.xml"
-    fill $g "$S/android/AndroidManifest.xml" "$A/AndroidManifest.xml"
-    cp "$B/game/$g-android/apk/lib/arm64-v8a/libsom.so" "$A/lib/arm64-v8a/"
-    "$LLVM/llvm-strip" "$A/lib/arm64-v8a/libsom.so"
-    "$BT/aapt2" compile --dir "$A/res" -o "$A/res.zip"
-    "$BT/aapt2" link -o "$A/base.apk" -I "$ANDROID_HOME/platforms/android-35/android.jar" --manifest "$A/AndroidManifest.xml" \
-        --min-sdk-version 26 --target-sdk-version 35 --version-code $VERSION_CODE --version-name "$VERSION" "$A/res.zip"
-    (cd "$A" && zip -qrX base.apk lib)
-    "$BT/zipalign" -f -P 16 4 "$A/base.apk" "$B/payload/android/$g.apk"
+# Android: whole but for the data and the signature, which the Builder adds. The icon's picture is all inside what every
+# launcher shows of it, 72 of 108
+A=$B/apk
+mkdir -p "$A/res/mipmap-nodpi" "$A/res/mipmap-anydpi-v26" "$A/res/values" "$A/lib/arm64-v8a" "$B/payload/android"
+sips -z 432 432 "$T/native/som/icon/icon.png" --padToHeightWidth 648 648 --padColor 1C3A20 \
+    --out "$A/res/mipmap-nodpi/icon_front.png" >/dev/null
+cp "$S/android/icon.xml" "$A/res/mipmap-anydpi-v26/icon.xml"
+cp "$S/android/colors.xml" "$A/res/values/colors.xml"
+fill "$S/android/AndroidManifest.xml" "$A/AndroidManifest.xml"
+cp "$B/game/android/apk/lib/arm64-v8a/libsom.so" "$A/lib/arm64-v8a/"
+"$LLVM/llvm-strip" "$A/lib/arm64-v8a/libsom.so"
+"$BT/aapt2" compile --dir "$A/res" -o "$A/res.zip"
+"$BT/aapt2" link -o "$A/base.apk" -I "$ANDROID_HOME/platforms/android-35/android.jar" --manifest "$A/AndroidManifest.xml" \
+    --min-sdk-version 26 --target-sdk-version 35 --version-code $VERSION_CODE --version-name "$VERSION" "$A/res.zip"
+(cd "$A" && zip -qrX base.apk lib)
+"$BT/zipalign" -f -P 16 4 "$A/base.apk" "$B/payload/android/game.apk"
 
-    if [ -n "$DO_MAC" ]; then
-        D=$B/payload/macos/$g
-        C=$D/mac/Contents
-        mkdir -p "$C/MacOS" "$C/Resources" "$D/ios"
-        lipo -create "$B/game/$g-macos-arm64/som.app/Contents/MacOS/som" "$B/game/$g-macos-x86_64/som.app/Contents/MacOS/som" \
-            -output "$C/MacOS/$P"
-        strip -Sx "$C/MacOS/$P"
-        cp "$B/game/$g-macos-arm64/som.app/Contents/Resources/AppIcon.icns" "$C/Resources/"
-        fill $g "$S/src/mac/game-Info.plist" "$C/Info.plist"
-        printf 'APPL????' > "$C/PkgInfo"
-        plutil -lint -s "$C/Info.plist"
-        codesign --force --sign - "$D/mac" 2>/dev/null
-        # the iPhone and iPad's, not signed
-        cp "$B/game/$g-ios/som.app/som" "$D/ios/$P"
-        xcrun vtool -show-build "$D/ios/$P" | grep -q 'platform IOS$' || { echo "build.sh: the iPhone's game is not a device's" >&2; exit 1; }
-        xcrun strip -Sx "$D/ios/$P"
-        cp "$B/game/$g-ios/som.app/Assets.car" "$D/ios/"
-        fill $g "$S/src/mac/game-ios-Info.plist" "$D/ios/Info.plist"
-        printf 'APPL????' > "$D/ios/PkgInfo"
-        plutil -lint -s "$D/ios/Info.plist"
-        cp "$B/payload/android/$g.apk" "$D/android.apk"
-        cp "$S/src/mac/ios_sign.sh" "$B/payload/macos/"
-    fi
-    if [ -n "$DO_WIN" ]; then
-        D=$B/payload/windows/$g
-        mkdir -p "$D/windows"
-        x86_64-w64-mingw32-strip -o "$D/windows/$P.exe" "$B/game/$g-windows/som.exe"
-        fill $g "$S/README.game.txt" "$D/windows/README.txt"
-        perl -pi -e 's/\n/\r\n/' "$D/windows/README.txt"
-        cp "$B/payload/android/$g.apk" "$D/android.apk"
-    fi
-    if [ -n "$DO_LINUX" ]; then
-        D=$B/payload/linux/$g
-        mkdir -p "$D/linux"
-        "$LLVM/llvm-strip" -o "$D/linux/$P" "$B/game/$g-linux/som"
-        chmod 755 "$D/linux/$P"
-        cp "$B/game/$g-linux/icon.png" "$B/game/$g-linux/icon.argb" "$D/linux/"
-        fill $g "$S/linux/game.desktop" "$D/linux/$P.desktop"
-        fill $g "$S/linux/install.sh" "$D/linux/install.sh"
-        chmod 755 "$D/linux/install.sh"
-        fill $g "$S/README.game.txt" "$D/linux/README.txt"
-        cp "$B/payload/android/$g.apk" "$D/android.apk"
-    fi
-done
+if [ -n "$DO_MAC" ]; then
+    D=$B/payload/macos
+    C=$D/mac/Contents
+    mkdir -p "$C/MacOS" "$C/Resources" "$D/ios"
+    lipo -create "$B/game/macos-arm64/som.app/Contents/MacOS/som" "$B/game/macos-x86_64/som.app/Contents/MacOS/som" \
+        -output "$C/MacOS/$P"
+    strip -Sx "$C/MacOS/$P"
+    cp "$B/game/macos-arm64/som.app/Contents/Resources/AppIcon.icns" "$C/Resources/"
+    fill "$S/src/mac/game-Info.plist" "$C/Info.plist"
+    printf 'APPL????' > "$C/PkgInfo"
+    plutil -lint -s "$C/Info.plist"
+    codesign --force --sign - "$D/mac" 2>/dev/null
+    # the iPhone and iPad's, not signed
+    cp "$B/game/ios/som.app/som" "$D/ios/$P"
+    xcrun vtool -show-build "$D/ios/$P" | grep -q 'platform IOS$' || { echo "build.sh: the iPhone's game is not a device's" >&2; exit 1; }
+    xcrun strip -Sx "$D/ios/$P"
+    cp "$B/game/ios/som.app/Assets.car" "$D/ios/"
+    fill "$S/src/mac/game-ios-Info.plist" "$D/ios/Info.plist"
+    printf 'APPL????' > "$D/ios/PkgInfo"
+    plutil -lint -s "$D/ios/Info.plist"
+    cp "$B/payload/android/game.apk" "$D/android.apk"
+    cp "$S/src/mac/ios_sign.sh" "$B/payload/macos/"
+fi
+if [ -n "$DO_WIN" ]; then
+    D=$B/payload/windows
+    mkdir -p "$D/windows"
+    x86_64-w64-mingw32-strip -o "$D/windows/$P.exe" "$B/game/windows/som.exe"
+    fill "$S/README.game.txt" "$D/windows/README.txt"
+    perl -pi -e 's/\n/\r\n/' "$D/windows/README.txt"
+    cp "$B/payload/android/game.apk" "$D/android.apk"
+fi
+if [ -n "$DO_LINUX" ]; then
+    D=$B/payload/linux
+    mkdir -p "$D/linux"
+    "$LLVM/llvm-strip" -o "$D/linux/$P" "$B/game/linux/som"
+    chmod 755 "$D/linux/$P"
+    cp "$B/game/linux/icon.png" "$B/game/linux/icon.argb" "$D/linux/"
+    fill "$S/linux/game.desktop" "$D/linux/$P.desktop"
+    fill "$S/linux/install.sh" "$D/linux/install.sh"
+    chmod 755 "$D/linux/install.sh"
+    fill "$S/README.game.txt" "$D/linux/README.txt"
+    cp "$B/payload/android/game.apk" "$D/android.apk"
+fi
 
-# ---- the converter: its lists, and what it makes of each ROM
+# ---- the converter: its lists, and what it makes of each file
 V=$T/native/som/tools/convert
 G=$B/gen
 mkdir -p "$G"
@@ -224,10 +219,12 @@ python3 "$T/native/som/tools/lists.py" "$G/lists.c"
 clang -O2 -Wall -Wextra -I"$V" "$V"/*.c "$G/lists.c" -o "$G/convert"
 "$G/convert" us "$ROM_US" "$G/us.dat" >/dev/null
 "$G/convert" jp "$ROM_JP" "$G/jp.dat" >/dev/null
-cat > "$G/games.h" <<EOF
-/* games.h: made by builder/build.sh */
+"$G/convert" art "$ROM_US" "$G/patch.dat" "$G/us.dat" "$PATCH" >/dev/null
+cat > "$G/data_md5.h" <<EOF
+/* data_md5.h: made by builder/build.sh */
 #define RB_US_DATA_MD5 "$(md5 -q "$G/us.dat")"
 #define RB_JP_DATA_MD5 "$(md5 -q "$G/jp.dat")"
+#define RB_PATCH_DATA_MD5 "$(md5 -q "$G/patch.dat")"
 EOF
 CORE="-O2 -Wall -Wextra -DRB_VERSION=\"$VERSION\" -I$S/src/core -I$V -I$G -ffile-prefix-map=$B=."
 SOURCES="$(ls "$S"/src/core/*.c "$V"/*.c | grep -v '/convert/main\.c$') $G/lists.c"
@@ -241,7 +238,7 @@ if [ -n "$DO_MAC" ]; then
     clang -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 -fobjc-arc $CORE $SOURCES "$S/src/mac/main.m" \
         -framework Cocoa -o "$APP/Contents/MacOS/$EXE"
     strip "$APP/Contents/MacOS/$EXE"
-    cp "$B/game/us-macos-arm64/som.app/Contents/Resources/AppIcon.icns" "$APP/Contents/Resources/"
+    cp "$B/game/macos-arm64/som.app/Contents/Resources/AppIcon.icns" "$APP/Contents/Resources/"
     sed "s/@VERSION@/$VERSION/g" "$S/src/mac/Info.plist" > "$APP/Contents/Info.plist"
     printf 'APPL????' > "$APP/Contents/PkgInfo"
     cp -R "$B/payload/macos" "$APP/Contents/Resources/payload"
@@ -250,7 +247,7 @@ if [ -n "$DO_MAC" ]; then
     set -- "$@" "$B/mac"
 fi
 
-# ---- Windows: the program, and the games beside it as plain files: it carries no program in itself
+# ---- Windows: the program, and the game beside it as plain files: it carries no program in itself
 if [ -n "$DO_WIN" ]; then
     W="$B/win/$NAME"
     O=$B/win/obj
@@ -261,11 +258,11 @@ if [ -n "$DO_WIN" ]; then
 #define RB_VER_MINOR $MINOR
 #define RB_VERSION_STR "$VERSION"
 EOF
-    cp "$B/game/us-windows/som-icon/icon.ico" "$O/icon.ico"
+    cp "$B/game/windows/som-icon/icon.ico" "$O/icon.ico"
     x86_64-w64-mingw32-windres -I"$O" -I"$S/src/win" "$S/src/win/builder.rc" -O coff -o "$O/res.o"
     x86_64-w64-mingw32-gcc -municode -mwindows -static -s -DUNICODE -D_UNICODE $CORE $SOURCES "$S/src/win/main.c" "$O/res.o" \
         -lcomctl32 -lole32 -lshell32 -luuid -lbcrypt -o "$W/$EXE.exe"
-    cp -R "$B/payload/windows" "$W/games"
+    cp -R "$B/payload/windows" "$W/game"
     set -- "$@" "$W"
 fi
 
@@ -281,15 +278,15 @@ if [ -n "$DO_LINUX" ]; then
         $CORE -Wno-unused-command-line-argument $SOURCES "$S/src/linux/main.c" -Wl,--as-needed $GTK -lm -o "$AD/usr/bin/$EXE"
     "$LLVM/llvm-strip" "$AD/usr/bin/$EXE"
     chmod 755 "$AD/usr/bin/$EXE"
-    cp -R "$B/payload/linux" "$AD/usr/share/$ID/games"
+    cp -R "$B/payload/linux" "$AD/usr/share/$ID/game"
     ln -s usr/bin/$EXE "$AD/AppRun"
-    cp "$B/game/us-linux/icon.png" "$AD/$ID.png"
+    cp "$B/game/linux/icon.png" "$AD/$ID.png"
     ln -s $ID.png "$AD/.DirIcon"
     cat > "$AD/$ID.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=$NAME
-Comment=Builds Secret of Mana or Seiken Densetsu 2 from your own cartridge ROM
+Comment=Builds Secret of Mana from your own cartridge ROM
 Exec=$EXE
 Icon=$ID
 Terminal=false
@@ -300,7 +297,7 @@ EOF
 fi
 
 # ---- the proofs: no data of the cartridges in it, no folder of this machine's and not its user's name
-python3 "$S/check_payload.py" --data "$ROM_US" "$ROM_JP" "$G/us.dat" "$G/jp.dat" --in "$@"
+python3 "$S/check_payload.py" --data "$ROM_US" "$ROM_JP" "$G/us.dat" "$G/jp.dat" "$G/patch.dat" --in "$@"
 if grep -rlaF -e "$HOME" -e "/$(id -un)/" "$@"; then
     echo "build.sh: those name this machine's folders" >&2
     exit 1

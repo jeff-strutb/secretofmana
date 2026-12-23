@@ -1,15 +1,19 @@
 /* bag_add.c: putting a thing into the party's bags. */
 #include "menu/bag_add.h"
 
+#include "plus/plus.h"
+
 static u8 *const refusal = &g.event_flags[FLAG_PACK_OR_MONEY_REFUSAL];
 
-/* One of the rows of armour: the thing goes into its first free place. */
+/* One of the rows of armour: the thing goes into its first free place. In a "New Game +" there is only ever one of each. */
 static void add_armour(int thing, int wearer)
 {
     int row = thing < 0x15 ? PACK_HELMETS : thing < 0x2A ? PACK_ARMOUR : PACK_ACCESSORIES;
 
     for (int i = 0; i < PACK_ROW_USED; i++) {
         PackPlace *place = &g.pack[row + i];
+        if (place->thing == thing && plus(PLUS_UNIQUE_EQUIPMENT))
+            break;
         if (place->thing == PACK_FREE) {
             *place = (PackPlace){ (u8)thing, (u8)wearer, 0 };
             *refusal = PACK_TOOK_IT;
@@ -22,7 +26,7 @@ static void add_armour(int thing, int wearer)
 /* An item that is there already is counted up; else it takes the first free place. */
 static void add_item(int item)
 {
-    enum { MOST = 4 };
+    const int most = plus(PLUS_ITEM_LIMIT_INCREASE) ? 9 : plus(PLUS_SEVEN_ITEMS_MAX) ? 7 : 4;
 
     for (int i = 0; i < PACK_ITEM_PLACES; i++) {
         PackPlace *place = &g.pack[PACK_ITEMS + i];
@@ -32,7 +36,7 @@ static void add_item(int item)
             return;
         }
         if (place->thing == item) {
-            if (place->count >= MOST)
+            if (place->count >= most)
                 break;
             place->count++;
             *refusal = PACK_TOOK_IT;

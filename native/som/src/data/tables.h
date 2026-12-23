@@ -70,6 +70,7 @@ typedef struct WeaponRecord {
     u8 attack;                         /* the strength is added to it */
     u16le ailments;                    /* AILMENT_ bits a blow can give */
     u8 ailment_chance;                 /* chance in 100 of those */
+    u8 against;                        /* the kinds of being (Actor.family) it is meant for; the original never asks, a "New Game +" does */
 } WeaponRecord;
 
 /* What a great enemy strikes with. */
@@ -384,9 +385,6 @@ typedef struct DataTables {
     const u16le *shadow_animations;    /* [8] animation for each size of shadow */
     const u8 *dot_bits;                /* [8] the bit of each of the 8 dots of a tile's row */
     const u16le *rooted_arm_places;    /* [8] places of the rooted boss's two arms for each variant: across, down */
-    const u16le *rooted_wrong_arm_places; /* [1024] where its second arm lands by a mistake when it is made together with the
-                                          first: across and down, for each of 512 states of the players' buttons
-                                          (actor/rooted_boss.c) */
     const u16le *rooted_spells;        /* [3] the three spells of the rooted boss */
     const u16le *rooted_places;        /* [56] places where the rooted boss comes up, 16 for each variant: across,
                                           down */
@@ -497,7 +495,7 @@ typedef struct DataTables {
     const u8 *skin_frame_palette;      /* [8] palette of each skin's frame */
     const u16le *skin_frame_row;       /* [120] tiles of the left half of the frame's top row, 15 words a skin */
     const u16le *skin_frame_side;      /* [32] tiles of the frame's side, 4 words a skin */
-    const u16le *letter_pairs;         /* [61] the two characters each pair code of the US text stands for; JP: not there, all FF */
+    const u16le *letter_pairs;         /* [61] the two characters each pair code of the English text stands for */
     const u8 *name_letter_table;       /* [54] letter codes of the name screen, two bytes a letter: the code and a
                                           blank */
     const u8 *background_block;        /* [32] tile map entries of the menu background's block of four by four */

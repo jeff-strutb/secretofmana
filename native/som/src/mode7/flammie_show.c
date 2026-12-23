@@ -44,7 +44,7 @@ static void set_up_screen(void)
     picture.mosaic = 1;
     picture.mosaic_layers = 0;
     picture.fixed_colour = 0;
-    picture.main = SHOW_1 | SHOW_SPRITES;
+    picture.main = SHOW_1;                  /* the sprites are still those of the map */
     picture.sub = 0;
     picture.window_main = 0;
     picture.window_sub = 0;
@@ -65,6 +65,7 @@ static void climb_into_sky(void)
 {
     FlightFlammieSkyLines(show.climbed, show.sky);
     FlightFlammieSendSprites();
+    picture.main = SHOW_1 | SHOW_SPRITES;
     show.climbed += SKY_STEP;
     FlightFlammieDrawSky(show.climbed);
 }

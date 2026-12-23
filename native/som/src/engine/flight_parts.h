@@ -4,6 +4,7 @@
 
 #include "engine/flight.h"
 #include "input/controls.h"
+#include "plus/plus.h"
 #include "video/video.h"
 
 typedef enum FlightTurn { TURN_NONE, TURN_LEFT, TURN_RIGHT } FlightTurn;
@@ -74,12 +75,17 @@ void FlightMusicStart(void);
 /* ---- flight_run.c, flight_steer.c ---- */
 void FlightClimbOrSink(void);
 void FlightMove(void);
+void FlightPressView(void);             /* counts as a press of the button for the other view */
+/* What is asked for, with the buttons of the usual game or those of a "New Game +". */
+u16 FlightTurnHeld(void);               /* BUTTON_LEFT, BUTTON_RIGHT or 0 */
+u16 FlightGoHeld(void);                 /* BUTTON_UP, BUTTON_DOWN or 0 */
 
 /* ---- flight_creature.c, with the view from above ---- */
 void FlightCreatureSetUp(void);         /* hides all sprites; the parts at their places, a wave running through them */
 void FlightDrawFlyer(void);             /* the creature, or the heroes without it */
 void FlightDrawFromAbove(void);         /* flight_above.c */
 FlightView FlightCreatureView(void);
+bool FlightSeenFromFront(void);         /* it has pictures of its own for that; from above a "New Game +" turns the usual ones round */
 const u8 *FlightPartPicture(u16 link);  /* a picture of a part, by its link in the tables */
 const u8 *FlightPartPictureOf(u16 list, int number);    /* one of the two or three a list has */
 int FlightWingPicture(void);            /* which of two pictures is shown: they change every eight frames */

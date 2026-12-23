@@ -4,7 +4,7 @@
 # Development or Distribution) and an unexpired iOS provisioning profile made
 # for that certificate (Xcode keeps one for each app it has signed), either for
 # any app (a wildcard) or for this one (an app ID ending in the game's program
-# name, "secretofmana" or "seikendensetsu2").
+# name, "secretofmana").
 #
 #   ios_sign.sh check GAME       the signing found: "identity<TAB>profile<TAB>bundle id";
 #                                exit 1 when there is none
@@ -15,7 +15,7 @@
 # them revoked. Uses only what macOS has: security, plutil, base64, shasum, codesign.
 set -u
 VERB=${1:-} GAME=${2:-}
-case $GAME in secretofmana|seikendensetsu2) ;; *) VERB= ;; esac
+case $GAME in secretofmana) ;; *) VERB= ;; esac
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)

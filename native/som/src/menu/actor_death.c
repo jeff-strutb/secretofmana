@@ -3,10 +3,12 @@
 
 #include "data/data.h"
 #include "engine/ailments.h"
+#include "engine/objects.h"
 #include "menu/actor_growth.h"
 #include "menu/battle_messages.h"
 #include "menu/party_records.h"
 #include "menu/status_random.h"
+#include "plus/plus.h"
 
 enum {
     FIGHTERS = HEROES + ENEMIES,
@@ -46,23 +48,27 @@ static void leave_chest(Actor *who, u8 chance)
     who->magic = 0;
     who->chest_outcome = who->chest_effect != 0 ? (u8)(who->chest_effect - 1) : choose_trap(who);
     who->drop_number = who->name;
+    who->chest_thing = 0;
     who->level = 0;
 }
 
 /*
  * @routine C0:4247 StatusEnemyReward
  * WHAT IT DOES: Gives the reward for an enemy, if a hero beat it, and settles whether it leaves a chest.
- * HOW: A hero, a great enemy or a special one leaves nothing. Any other is dead now and takes the kind of a chest; the chest
- * stays by its chance in 64.
+ * HOW: For a hero there is no reward: a spell thrown back by a wall can beat one. A great enemy or a special one leaves nothing. Any
+ * other is dead now and takes the kind of a chest; the chest stays by its chance in 64, in a "New Game +" in 32 if the player likes.
  */
 static void StatusEnemyReward(Actor *who)
 {
+    if (who->marks & MARK_HERO) {
+        return;
+    }
     if (who->killer < HEROES) {
         StatusSkillForAll(who, &g.actors[who->killer]);
         StatusExperienceForAll(who);
         StatusMoneyFromEnemy(who);
     }
-    if (who->marks & (MARK_HERO | MARK_BOSS | MARK_SPECIAL)) {
+    if (who->marks & (MARK_BOSS | MARK_SPECIAL)) {
         return;
     }
 
@@ -72,7 +78,7 @@ static void StatusEnemyReward(Actor *who)
     who->changes |= CHANGED_ALL;
     StatusAilmentsEnforce(who);
 
-    int needed = (StatusRandom() & 0x3F) + 1;
+    int needed = (StatusRandom() & (plus(PLUS_CHEST_RARITY_ADJUSTMENT) ? 0x1F : 0x3F)) + 1;
     u8 chance = who->chest_chance;
     if ((chance & CHANCE_ALWAYS) || (chance & 0x3F) >= needed) {
         leave_chest(who, chance);
@@ -110,8 +116,8 @@ static void StatusForgetActor(const Actor *dead)
  * @routine C0:4203 StatusActorDies
  * WHAT IT DOES: What follows when an actor has lost its last hit point.
  * HOW: The magic on it goes and nobody aims at it any more. An ordinary one gets on to the reward. With a great enemy the
- * fight is over: the heroes lose all ailments but death and being tiny, the messages that wait are dropped, and the reward
- * comes when its end has run.
+ * fight is over: the heroes lose all ailments but death and being tiny and are seen again, the messages that wait are dropped, and the
+ * reward comes when its end has run.
  */
 void StatusActorDies(Actor *who)
 {
@@ -125,6 +131,7 @@ void StatusActorDies(Actor *who)
     g.fight_over = true;
     for (int i = 0; i < HEROES; i++) {
         g.actors[i].condition &= AILMENT_DEAD | AILMENT_TINY;
+        g.actors[i].look_flags &= (u8)~OBJECT_HIDDEN;
     }
     who->condition = AILMENT_DEAD;
     TextQueueReset();

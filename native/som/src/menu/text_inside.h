@@ -9,11 +9,13 @@
 #include "menu/text.h"
 #include "menu/window_background.h"
 #include "system/state.h"
+#include "system/language.h"
 
 typedef enum WindowKind { WINDOW_TALK, WINDOW_MESSAGE, WINDOW_MONEY } WindowKind;   /* as in the tables data.window_... */
 typedef enum TextCaller { CALLER_RING, CALLER_FIGHT, CALLER_TALK } TextCaller;
 
-enum { LINE_LETTERS = JP ? 16 : 32 };           /* letters drawn at a time; a line of a window is no longer */
+#define LINE_LETTERS (japanese ? 16 : 32)       /* letters drawn at a time; a line of a window is no longer */
+enum { LINE_LETTERS_MOST = 32 };
 enum { FONT_ROWS = 12 };
 
 /* The tiles of the window in TILES_TEXT, 8 of each: the frame's, then the background's; then a corner; then the letters. */
@@ -27,12 +29,8 @@ enum {
 typedef enum PrintStep {
     PRINT_READ, PRINT_DRAW,
     PRINT_DRAWS_ON,                             /* three frames in which the original worked on the letters' dots */
-#if JP
-    PRINT_JOINS = PRINT_DRAWS_ON + 3,           /* and four in which it laid them side by side */
+    PRINT_JOINS = PRINT_DRAWS_ON + 3,           /* Japanese: and four in which it laid them side by side */
     PRINT_FILL = PRINT_JOINS + 4,
-#else
-    PRINT_FILL = PRINT_DRAWS_ON + 3,
-#endif
     PRINT_SHOW,                                 /* the talk's window: a letter a frame; else the line at once */
     PRINT_LINE_SHOWN,
     PRINT_PAGE_DONE
@@ -43,6 +41,7 @@ typedef struct TextState {
     bool line_full;                             /* the line shown last was full, or was the last of its text */
     bool inserted;                              /* a name put into the text is being read */
     bool no_order_there;                        /* the page is to be cleared without an order in the text that says so */
+    bool opens_unasked;                         /* the same for the window that is opened */
     bool edge_kept;                             /* Japanese: text.edge has the tile a piece of text ended on */
     bool clear_asked;                           /* the next letters begin a new page */
     bool stopped;                               /* the answers are complete, or the window is closed: no more is read */
@@ -58,9 +57,11 @@ typedef struct TextMachine {
     WindowKind kind_kept;                       /* the text's own, while the money's has its turn */
     const u8 *after_order;                      /* where the text goes on then */
     bool money_open;
+    bool talk_open;                             /* the talk's window, or a message's */
 
     /* the window */
     int open_step, close_step, clear_step;
+    bool opens_again;                           /* the language has turned: before the next text, whatever its order is */
     bool clears_inside;                         /* flight: the steps of opening only empty the window */
     bool closing;                               /* the closing has worked out its places */
     int rows, columns;                          /* its size without the frame; while it closes, with it */
@@ -69,6 +70,9 @@ typedef struct TextMachine {
     int map_rows;                               /* rows of g.window_map that are shown, 0 before the first window */
     int side_tile;                              /* of the frame's side: the next one, from the ornament outwards */
     u8 pattern_kept;                            /* the skin's own background while a window without a frame is open */
+    bool plain;                                 /* "New Game +": opened without a frame because the player wants none */
+    bool sign_shown;                            /* "New Game +": the text waits, and the foot of the window says so */
+    u16 under_sign[2];                          /* the tiles of the frame that are there at other times */
     bool map_empty;                             /* the frame's end shows an empty map, whatever g.window_map has */
 
     /* the page */
@@ -81,7 +85,7 @@ typedef struct TextMachine {
     int next_tile;                              /* the next letter goes to this one of TILES_TEXT */
 
     /* the piece of text that is being read, drawn and shown: a line, or a part of one */
-    u16 letters[LINE_LETTERS + 1];              /* codes; Japanese ones with the font's page in the upper half */
+    u16 letters[LINE_LETTERS_MOST + 1];              /* codes; Japanese ones with the font's page in the upper half */
     int count;
     bool line_ends;                             /* nothing more comes into this line */
     int places_left;                            /* letters that still go into the line */
@@ -91,9 +95,7 @@ typedef struct TextMachine {
     const u8 *after_name;                       /* where the text goes on behind a name put into it */
     LineTiles drawn;
     int reading_column;                         /* the column of `drawn` that is shown next */
-#if JP
-    u8 edge[2][16];
-#endif
+    u8 edge[2][16];                             /* Japanese: see state.edge_kept */
 
     /* the answers */
     int answers;
@@ -121,13 +123,8 @@ bool TextIsShownNow(void);
 void TextReadLine(void);                /* from g.text_pointer on into text.letters, text.count */
 
 /* ---- text_font.c ---- */
-#if JP
-typedef u16 LetterRow;                  /* 12 dots, the leftmost in bit 14 */
-#else
-typedef u8 LetterRow;
-#endif
-typedef LetterRow LetterRows[FONT_ROWS];
-void TextLoadLetters(LetterRows letters[LINE_LETTERS]);         /* the dots of text.letters */
+typedef u16 LetterRows[FONT_ROWS];      /* 8 dots; Japanese: 12, the leftmost in bit 14 */
+void TextLoadLetters(LetterRows letters[LINE_LETTERS_MOST]);    /* the dots of text.letters */
 void TextDrawLine(void);                /* text.letters with a border into text.drawn, without a background */
 
 /* ---- text_print.c ---- */
@@ -150,11 +147,11 @@ void ChoiceRunStep(void);
 const u8 *TextMakeMoney(void);          /* the party's money as a text */
 
 /* ---- window_open.c, window_close.c, window_flight.c ---- */
+bool WindowHasNoFrame(void);            /* the one that is open, or the next */
 void TextOrderOpenWindow(void);
 void TextOrderCloseWindow(void);
 void TextPageTurn(void);
 u16 WindowPutTile(int row, int column, u16 tile);       /* rows count from 1; returns what stood there */
-u16 WindowPaletteColour(int skin, bool background, int colour); /* 0 to 2, of the background's palette or the frame's */
 /* Three colours of the skin in use; its main colour goes over the second one of the window's frame and of its letters. */
 void WindowLoadPalette(u16 colours[3], bool background);
 void WindowOpenEnd(void);

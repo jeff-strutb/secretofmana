@@ -5,6 +5,7 @@
 #include "title/intro.h"
 
 #include "video/video.h"
+#include "system/language.h"
 
 enum { TEXT_COLOUR = 4 };
 enum { FULL = FADE_STEPS - 1 };
@@ -343,7 +344,7 @@ static Progress TitleMakersThread(TitleThread *t)
                 step_to(&t->step, STAY);
             break;
         case STAY:
-            if (TitleThreadWait(t, JP ? 180 : 240) == WAITING)
+            if (TitleThreadWait(t, japanese ? 180 : 240) == WAITING)
                 return WAITING;
             step_to(&t->step, FADE_OUT);
             break;

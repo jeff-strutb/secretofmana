@@ -1,10 +1,10 @@
-/* start_screen.h: the choice behind the title: a new game, a game of somebody else on the network, or a saved one. */
+/* start_screen.h: the choice behind the title: a new game, a "New Game +", a game of somebody else on the network, or a saved one. */
 #ifndef SOM_MENU_START_SCREEN_H
 #define SOM_MENU_START_SCREEN_H
 
 #include "system/types.h"
 
-typedef enum StartChoice { START_NEW, START_JOIN, START_FILE } StartChoice;     /* g.menu_choice on MENU_SCREEN_GAME_SELECT */
+typedef enum StartChoice { START_NEW, START_PLUS, START_JOIN, START_FILE } StartChoice;     /* g.menu_choice on MENU_SCREEN_GAME_SELECT */
 
 /* The original's screen has two choices. Ours takes the place of its words and windows, in the same form (menu/window.h). */
 const u8 *StartScreenWords(void);

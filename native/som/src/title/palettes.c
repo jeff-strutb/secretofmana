@@ -55,7 +55,6 @@ void TitlePaletteSend(int palette)
     TitlePaletteSendPart(palette, 0, COLOURS);
 }
 
-#if JP
 /*
  * @routine E0:BDA7 TitlePaletteTurnUp
  */
@@ -70,4 +69,3 @@ void TitlePaletteTurnUp(int palette, int first, int last)
         colours[i] = colours[i - 1];
     colours[first] = kept;
 }
-#endif

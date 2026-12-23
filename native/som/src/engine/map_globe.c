@@ -10,12 +10,13 @@
 #include "engine/map_run.h"
 #include "engine/pads.h"
 #include "input/controls.h"
+#include "plus/world.h"
 #include "system/frame.h"
 #include "system/state.h"
 #include "video/video.h"
 
 enum { ROWS = 64, WIDEST = 64, PICTURE = 128, TILE_DOTS = 64 };
-enum { FIELD_KINDS = 192, NO_FIELD = 192 };     /* the kinds of field are the tiles, one more is the space round the globe */
+enum { NO_FIELD = 255 };                /* the kinds of field are the tiles, one more is the space round the globe */
 
 /*
  * How many frames after a step the globe is seen from the new place, and the next step can follow. The original works the
@@ -28,7 +29,8 @@ enum { FIELD_KINDS = 192, NO_FIELD = 192 };     /* the kinds of field are the ti
  *     a frame: 262 lines of 1364, less 40 a line for the memory's refresh, less some 4000 for the vertical blank   342,888
  * That is 31.9 frames, so it is ready for the 32nd, and goes to the screen in three parts, one a frame.
  */
-enum { GLOBE_STEP_FRAMES = 34 };
+/* a "New Game +" has the world unpacked, and less to work out for a dot */
+enum { GLOBE_STEP_FRAMES = 34, GLOBE_STEP_FRAMES_PLUS = 13 };
 
 static KEEP struct {
     u16 x, y;                   /* the field in the middle, of the world's 512 each way */
@@ -73,7 +75,8 @@ static void draw(void)
         bool south = line >= ROWS;
         int row = south ? PICTURE - 1 - line : line;
         int from_middle = data.globe_curve[ROWS - 1 - row];
-        const u8 *fields = WorldRow(south ? globe.y + from_middle : globe.y - from_middle);
+        u8 room[WORLD_FIELDS];
+        const u8 *fields = WorldRow(south ? globe.y + from_middle : globe.y - from_middle, room);
 
         for (int dot = 0; dot < globe.half_width[row]; dot++) {
             int away = globe.away[row][dot];
@@ -134,8 +137,8 @@ static void set_up_screen(void)
     picture.ground.y = 0x190;
     video_colours(0, 1, &black);
 
-    for (int kind = 0; kind <= FIELD_KINDS; kind++) {
-        memset(dots, kind == NO_FIELD ? 0 : data.field_colours[kind], sizeof dots);
+    for (int kind = 0; kind <= NO_FIELD; kind++) {
+        memset(dots, kind == NO_FIELD ? 0 : data.field_colours[plus_usual_field((u8)kind)], sizeof dots);
         video_ground_tiles(TILES_GROUND, kind, dots, 1);
     }
 }
@@ -158,8 +161,8 @@ void GlobeSetUp(void)
 
 /*
  * @routine C0:A7D8 MapGlobeSteer
- * WHAT IT DOES: Reads the pad for the globe: R asks for the flat map, B leaves, left and right turn, up and down travel
- * along the heading.
+ * WHAT IT DOES: Reads the pad for the globe: R, in a "New Game +" Start too, asks for the flat map, B leaves, left and right turn, up and
+ * down travel along the heading.
  * HOW: The two buttons count in every frame; the original reads the pad only when the picture of the last step is ready.
  */
 static WorldMapEnd look_at_buttons(void)
@@ -167,8 +170,9 @@ static WorldMapEnd look_at_buttons(void)
     FlightReadPads();
     if (flow_leaving())
         return WORLD_MAP_GOES_ON;
-    if (g.pads_pressed[0] & BUTTON_R) {
-        g.pads_pressed[0] &= (u16)~BUTTON_R;
+    const u16 other = plus(PLUS_ENHANCED_WORLD_MAP) ? BUTTON_R | BUTTON_START : BUTTON_R;
+    if (g.pads_pressed[0] & other) {
+        g.pads_pressed[0] &= (u16)~other;
         return WORLD_MAP_OTHER;
     }
     if (g.pads_pressed[0] & BUTTON_B) {
@@ -191,7 +195,7 @@ static void steer(void)
         int way = g.pads_held[0] & BUTTON_DOWN ? 1 : -1;
         globe.x = (u16)(globe.x + way * step.x);
         globe.y = (u16)(globe.y + way * step.y);
-        globe.wait = GLOBE_STEP_FRAMES;
+        globe.wait = plus(PLUS_ENHANCED_WORLD_MAP) ? GLOBE_STEP_FRAMES_PLUS : GLOBE_STEP_FRAMES;
     }
 }
 
@@ -243,9 +247,9 @@ static Progress leave(Step *step, FrameEnd end_before)
  * @routine C0:A5CC MapGlobeShow
  * @routine C0:A638 MapGlobeSetBlank
  */
-Progress MapGlobeShow(void)
+Progress MapGlobeShow(WorldMap first)
 {
-    enum { BEGIN, GLOBE, FLAT };
+    enum { BEGIN, TO_GLOBE, GLOBE, TO_FLAT, FLAT };
     static KEEP Step step;
     static KEEP FrameEnd end_before;
 
@@ -255,9 +259,19 @@ Progress MapGlobeShow(void)
         switch (step_at(&step)) {
         case BEGIN:
             end_before = frame_end_set(FRAME_END_GLOBE);
-            GlobeSetUp();
+            step_to(&step, first == WORLD_MAP_FLAT ? TO_FLAT : TO_GLOBE);
+            break;
+        case TO_GLOBE:
+            frame_end_set(FRAME_END_GLOBE);
             step_to(&shown, WORLD_MAP_GLOBE);
+            GlobeSetUp();
             step_to(&step, GLOBE);
+            break;
+        case TO_FLAT:
+            frame_end_set(FRAME_END_FLAT_MAP);
+            step_to(&shown, WORLD_MAP_FLAT);
+            FlatMapSetUp();
+            step_to(&step, FLAT);
             break;
         case GLOBE:
             end = GlobeFrame();
@@ -265,10 +279,7 @@ Progress MapGlobeShow(void)
                 return WAITING;
             if (end == WORLD_MAP_LEFT)
                 return leave(&step, end_before);
-            frame_end_set(FRAME_END_FLAT_MAP);
-            FlatMapSetUp();
-            step_to(&shown, WORLD_MAP_FLAT);
-            step_to(&step, FLAT);
+            step_to(&step, TO_FLAT);
             break;
         case FLAT:
             end = FlatMapFrame();
@@ -276,10 +287,7 @@ Progress MapGlobeShow(void)
                 return WAITING;
             if (end == WORLD_MAP_LEFT)
                 return leave(&step, end_before);
-            frame_end_set(FRAME_END_GLOBE);
-            GlobeSetUp();
-            step_to(&shown, WORLD_MAP_GLOBE);
-            step_to(&step, GLOBE);
+            step_to(&step, TO_GLOBE);
             break;
         }
     }

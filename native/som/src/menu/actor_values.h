@@ -6,6 +6,9 @@
 
 #include "system/state.h"
 
+/* of data.weapons: the ninth sword, and the one the Mana Magic makes of any sword */
+enum { WEAPON_BEST_SWORD = 0x11, WEAPON_MANA_SWORD = 0xBE };
+
 void StatusActorUpdate(Actor *who);                     /* works them out anew; to be called after any change of the above */
 void StatusEnemyUpdate(Actor *who);                     /* for an enemy just set up: notes what it is, then the same, and
                                                            its look is to be made anew */

@@ -16,7 +16,8 @@ enum {
     ACT_HERO_DODGES = 0x11,             /* to $13, by chance */
     ACT_ENEMY_HEALED = 0x12,
     ACT_HERO_HEALED = 0x2B,             /* also when he has risen */
-    ACT_LIES_DEAD = 0x2F
+    ACT_LIES_DEAD = 0x2F,
+    ACT_HERO_TURNS_AWAY = 0x92          /* "New Game +": a blow, with his weapon; bit 7: he can still be struck (DEED_TURNS_AWAY) */
 };
 
 /* Each does nothing while the actor's ailments keep it as it is. */

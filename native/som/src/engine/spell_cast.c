@@ -5,6 +5,8 @@
 #include "engine/effect_pictures.h"
 #include "engine/object_draw.h"
 #include "engine/objects.h"
+#include "plus/plus.h"
+#include "plus/spells.h"
 #include "sprite/effects.h"
 
 enum { PARTY_HELD = 0x80, OTHERS_HELD = 0x40 };         /* g.hold_marks: by an event; everybody, by a great spell */
@@ -147,7 +149,7 @@ static bool MagicShotsPrepare(Actor *caster)
 
     u8 kind = EffectSpellLook(caster->spell, caster->cast_power, caster->cast_on_several)->flight_kind;
 
-    if (caster->cast_power == SPELL_LEVEL_MOST)
+    if (caster->cast_power == SPELL_LEVEL_MOST && (!plus(PLUS_TURBO_MODE) || plus(PLUS_SPELLS_PAUSE_GAMEPLAY)))
         g.hold_marks |= OTHERS_HELD;
     for (int i = 1; i < SPELL_SHOTS; i++) {
         if (caster->spell_targets[i] == 0)
@@ -224,6 +226,8 @@ Progress MagicSpellRelease(Actor *caster)
     if (step_at(&step) == SETS_OUT) {
         caster->frame_time = 0;
         caster->held_pieces = 0;
+        if (is_hero(caster))
+            plus_spell_wait_begin(caster);
         if (MagicShotsPrepare(caster)) {
             const SpellLook *look = EffectSpellLook(caster->spell, caster->cast_power, caster->cast_on_several);
 

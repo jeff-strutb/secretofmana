@@ -6,6 +6,7 @@
 #include "data/data.h"
 #include "engine/flight.h"
 #include "engine/flight_shows.h"
+#include "plus/world.h"
 #include "system/state.h"
 #include "video/video.h"
 
@@ -56,7 +57,7 @@ static void keep_ground_pictures(void)
 {
     bool up = g.flight_kind & FLIGHT_LAND_UP;
 
-    memcpy(g.flight_moving_pictures, ground_dots(GROUND_TILES_MOVING), sizeof g.flight_moving_pictures);
+    memcpy(g.flight_moving_pictures, plus_moving_ground(ground_dots(GROUND_TILES_MOVING)), sizeof g.flight_moving_pictures);
     memcpy(g.flight_ground_hidden, ground_dots(up ? GROUND_TILES_SHOWN : GROUND_TILES_HIDDEN), sizeof g.flight_ground_hidden);
     memcpy(g.flight_ground_shown, ground_dots(up ? GROUND_TILES_HIDDEN : GROUND_TILES_SHOWN), sizeof g.flight_ground_shown);
     settle_last_tile();

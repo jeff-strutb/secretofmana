@@ -5,7 +5,10 @@
 #include "engine/map_screen.h"
 #include "engine/map_view.h"
 #include "engine/object_tile_sending.h"
+#include "engine/screen_colours.h"
 #include "menu/text.h"
+#include "plus/plus.h"
+#include "plus/status_line.h"
 #include "video/video.h"
 
 enum { ROW_COLOURS = 15 };      /* the colours of a palette without its first */
@@ -49,6 +52,7 @@ static void shade_window(void)
 
 static void show_colours(void)
 {
+    video_shadow_colour(ScreenShadowColour());
     if (g.colour_shift.on) {
         video_colours(0, COUNT(g.moved_palettes), g.moved_palettes);
         return;
@@ -147,7 +151,9 @@ void ScreenVerticalBlank(void)
     if (g.blank_wanted & (WANT_FRAME | WANT_SPRITES))
         video_sprites(g.sprites);
     if (g.blank_wanted & WANT_FRAME) {
-        for (int hero = 0; hero < HEROES; hero++)
+        if (plus_game())
+            plus_status_draw();
+        for (int hero = 0; hero < HEROES && !plus_game(); hero++)
             show_gauge(&g.gauges[hero]);
         ScreenSendObjectTiles();
         set_scroll();

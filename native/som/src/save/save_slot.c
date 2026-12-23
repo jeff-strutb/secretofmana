@@ -3,11 +3,14 @@
  *
  * The bytes lie as they do in the original's battery memory, so a save can be taken over from there and back. Each part goes
  * both ways through the same function, so that saving and loading cannot differ. Bytes the original saves and never reads
- * are written as 0.
+ * are written as 0. Behind the original's bytes stand the names in the other language (save_slot.h).
  */
 #include "save/save_slot.h"
 
 #include <string.h>
+
+#include "menu/hero_names.h"
+#include "plus/plus.h"
 
 /* The next byte of the slot, and which way it goes. */
 typedef struct Mover {
@@ -78,12 +81,13 @@ static void skip(Mover *m, int count)
     m->at += count;
 }
 
-/* A place of the bags: armour and weapons with the wearer in bits 6 and 7, items with the count from bit 5 on. */
+/* A place of the bags: armour and weapons with the wearer in bits 6 and 7, items with the count from bit 5 on, in a "New Game +", which
+   has more of them, from bit 4 on. */
 static void move_pack_place(Mover *m, int number)
 {
     PackPlace *place = &g.pack[number];
     bool item = number >= PACK_ITEMS && number < PACK_WEAPONS;
-    int shift = item ? 5 : 6;
+    int shift = item ? plus_game() ? 4 : 5 : 6;
     u8 byte = place->thing;
 
     if (byte != PACK_FREE && byte != PACK_CLOSED)
@@ -297,14 +301,120 @@ static void move_game(u8 *copy, bool loads)
     move16(&m, &g.door_kept);
 }
 
-void save_slot_write(u8 *copy) { move_game(copy, false); }
+/* ---- the names in the two languages ---- */
+
+static const u8 OWN_MARK[4] = { 'S', 'O', 'M', '1' };
+enum { OWN_LANGUAGE = OWN_FIRST + sizeof OWN_MARK };
+
+/* Of the names, and what stands from one place to another. */
+static u16 sum_with_names(const u8 *copy, int from, int to)
+{
+    u16 sum = 0;
+
+    for (int i = 0; i < HEROES * NAME_CODES; i++)
+        sum = (u16)(sum * 31 + copy[SAVED_FIRST + i]);
+    for (int i = from; i < to; i++)
+        sum = (u16)(sum * 31 + copy[i]);
+    return sum;
+}
+
+static u16 own_sum(const u8 *copy) { return sum_with_names(copy, OWN_FIRST, OWN_SUM); }
+
+static void write_own(u8 *copy)
+{
+    memset(&copy[OWN_FIRST], 0, OWN_SUM - OWN_FIRST);
+    memcpy(&copy[OWN_FIRST], OWN_MARK, sizeof OWN_MARK);
+    copy[OWN_LANGUAGE] = language_of_game();
+    for (int hero = 0; hero < HEROES; hero++)
+        memcpy(&copy[OWN_NAMES + hero * NAME_CODES], HeroNameTwin(hero), NAME_CODES);
+    *(u16le *)&copy[OWN_SUM] = own_sum(copy);
+}
+
+static bool has_own(const u8 *copy)
+{
+    return memcmp(&copy[OWN_FIRST], OWN_MARK, sizeof OWN_MARK) == 0 && data_u16(&copy[OWN_SUM]) == own_sum(copy);
+}
+
+/* A save without those comes from a cartridge or from a time before there were two languages. No English name has one of the codes that
+   begin kana. */
+static bool names_japanese(const u8 *copy)
+{
+    enum { KANA_FIRST = 0x60, KANA_LAST = 0x7E };
+
+    if (has_own(copy))
+        return copy[OWN_LANGUAGE] == 1;
+    for (int i = 0; i < HEROES * NAME_CODES; i++)
+        if (copy[SAVED_FIRST + i] >= KANA_FIRST && copy[SAVED_FIRST + i] <= KANA_LAST)
+            return true;
+    return false;
+}
+
+/* A hero's name in the language of now, and in the other one. */
+static void read_name(const u8 *copy, int hero, u8 name[NAME_CODES], u8 twin[NAME_CODES])
+{
+    const u8 *kept = &copy[SAVED_FIRST + hero * NAME_CODES], *other = &copy[OWN_NAMES + hero * NAME_CODES];
+    bool as_now = names_japanese(copy) == japanese;
+    u8 turned[NAME_CODES];
+
+    if (has_own(copy))
+        memcpy(turned, other, NAME_CODES);
+    else
+        HeroNameTurn(kept, turned, !names_japanese(copy));
+    memcpy(name, as_now ? kept : turned, NAME_CODES);
+    memcpy(twin, as_now ? turned : kept, NAME_CODES);
+}
+
+/* ---- a "New Game +" ---- */
+
+static const u8 PLUS_MARK[4] = { 'P', 'L', 'U', '1' };
+_Static_assert(PLUS_KEPT + PLUS_BYTES <= PLUS_SUM, "the switches have no room in a slot");
+
+static void write_plus(u8 *copy)
+{
+    memset(&copy[PLUS_FIRST], 0, PLUS_SUM + 2 - PLUS_FIRST);
+    if (!plus_game())
+        return;
+    memcpy(&copy[PLUS_FIRST], PLUS_MARK, sizeof PLUS_MARK);
+    plus_write(&copy[PLUS_KEPT]);
+    *(u16le *)&copy[PLUS_SUM] = sum_with_names(copy, PLUS_FIRST, PLUS_SUM);
+}
+
+static bool is_plus(const u8 *copy)
+{
+    return memcmp(&copy[PLUS_FIRST], PLUS_MARK, sizeof PLUS_MARK) == 0
+        && data_u16(&copy[PLUS_SUM]) == sum_with_names(copy, PLUS_FIRST, PLUS_SUM);
+}
+
+static void read_plus(const u8 *copy)
+{
+    if (is_plus(copy))
+        plus_read(&copy[PLUS_KEPT]);
+    else
+        plus_begin(false);
+}
+
+/* ---- both ways ---- */
+
+void save_slot_write(u8 *copy)
+{
+    move_game(copy, false);
+    write_own(copy);
+    write_plus(copy);
+}
 
 void save_slot_load(const u8 *copy)
 {
     u8 bytes[SAVED_LAST_MARK];
 
+    read_plus(copy);
     memcpy(bytes, copy, sizeof bytes);
     move_game(bytes, true);
+    for (int hero = 0; hero < HEROES; hero++) {
+        u8 twin[NAME_CODES];
+
+        read_name(copy, hero, g.names[hero], twin);
+        HeroNameTwinSet(hero, twin);
+    }
 }
 
 /* ---- what the lists show ---- */
@@ -344,9 +454,10 @@ void save_slot_look(const u8 *copy, SavedGame *shown)
     for (int hero = 0; hero < HEROES; hero++) {
         SavedMember *who = &shown->members[hero];
         const u8 *values = &copy[VALUES + hero * VALUES_SIZE];
+        u8 twin[NAME_CODES];
 
         who->in_party = copy[HEADS + hero * HEAD_SIZE] == 1;
-        memcpy(who->name, &copy[SAVED_FIRST + hero * sizeof who->name], sizeof who->name);
+        read_name(copy, hero, who->name, twin);
         who->level = values[LEVEL];
         who->hp = data_u16(&values[HIT_POINTS]);
         who->hp_most = data_u16(&values[HIT_POINTS_MOST]);
@@ -357,6 +468,14 @@ void save_slot_look(const u8 *copy, SavedGame *shown)
     shown->place = (u8)(saved_flag(copy, FLAG_PLACE_HIGH) << 4 | saved_flag(copy, FLAG_PLACE_LOW)) & NAME_OF_PLACE;
     shown->number = copy[SAVED_NUMBER] & SAVE_NUMBER;
     shown->mana = SaveCountMana(copy);
+    shown->plus = is_plus(copy);
+}
+
+const u8 *save_slot_armour(const u8 *copy, int hero)
+{
+    enum { ARMOUR = 96 };                       /* in a hero's values */
+
+    return &copy[VALUES + hero * VALUES_SIZE + ARMOUR];
 }
 
 /*
@@ -374,13 +493,15 @@ u8 StatusCountMana(void)
 
 SavedGame save_shown_now(void)
 {
-    u8 slot[SAVED_LAST_MARK + 1] = { 0 };
+    u8 slot[SLOT_USED] = { 0 };
     SavedGame now;
 
     memset(&now, 0, sizeof now);
     save_slot_write(slot);
     save_slot_look(slot, &now);
-    for (int hero = 0; hero < HEROES; hero++)
+    for (int hero = 0; hero < HEROES; hero++) {
         now.members[hero].in_party = g.actors[hero].state != 0;
+        memcpy(now.members[hero].name, g.names[hero], sizeof now.members[hero].name);
+    }
     return now;
 }

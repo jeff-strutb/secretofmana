@@ -43,6 +43,7 @@ bool session_search(void);              /* false: there is no network */
 void session_join(const FoundGame *game);
 void session_leave(void);               /* and the others are told. A guest is back at the title */
 void session_game_is_other(void);       /* the host has put another game in place of the one that runs: a quick save */
+void session_switch(int number, bool on);        /* one of a "New Game +" (plus/plus.h): for all who play, and not for a guest to set */
 int session_guests(void);               /* how many machines are in the hosted game */
 bool session_seat_is_far(int player);   /* another machine's player has it */
 int session_machine_of(int player);

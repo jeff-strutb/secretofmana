@@ -5,6 +5,8 @@
 #include "engine/object_tiles.h"
 #include "engine/object_walk.h"
 #include "engine/objects.h"
+#include "plus/plus.h"
+#include "plus/strikes.h"
 
 enum { FIRST_SHOT_PIECE = 8, SHOT_TILES = 8, NO_TILE = 0xFF };
 
@@ -76,6 +78,10 @@ static void ObjectShotPhase(const Actor *a, Missile *m)
     m->time_step = 14 - a->charge;
     m->time = 0;
     m->arc = m->kind == MISSILE_STRAIGHT ? 0x50 : m->kind == MISSILE_LONG ? 0x30 : 0;
+    if (m->kind == MISSILE_STRAIGHT && plus(PLUS_STRONG_AND_WEAK_ATTACKS)) {    /* slower, but further */
+        m->time_step = m->time_step / 2 + m->time_step % 2 + 3;
+        m->arc = 0x38;
+    }
 }
 
 /*
@@ -91,6 +97,36 @@ static void ObjectShotMake(const Actor *a, Missile *m)
     ObjectShotPlace(a, m);
     ObjectShotAddGround(m);
     ObjectShotPhase(a, m);
+    m->rains = false;
+    m->quick = plus_strike_quick(a);
+}
+
+/* "New Game +": three arrows come down from high above the place he aims at, 48 dots before him (96 when it is the blow with a direction
+   held), one further than the other two or, up and down, nearer. */
+static void make_rain(Missile missiles[ACTOR_MISSILES])
+{
+    enum { FROM_ABOVE = 146, HEIGHT = 64, IN_FRONT = 0x30 };
+    const bool far = plus(PLUS_ALTERNATE_ATTACK_SET);
+    const int before = far ? 0x60 : 0x30, beside = far ? 15 : 11, behind = far ? 30 : 28;
+    const u8 way = missiles[0].way;
+    const int across = way == WAY_RIGHT ? 1 : way == WAY_LEFT ? -1 : 0;
+    const int down = way == WAY_DOWN ? 1 : way == WAY_UP ? -1 : 0;
+
+    for (int i = 0; i < ACTOR_MISSILES; i++) {
+        Missile *m = &missiles[i];
+        const int side = i == 0 ? 0 : i == 1 ? -beside : beside, reach = i == 0 ? before : before - behind;
+
+        m->kind = MISSILE_STRAIGHT;
+        m->wait = 0;
+        m->rains = true;
+        m->way = WAY_DOWN;
+        m->height = HEIGHT;
+        m->piece.x = -8;
+        m->piece.y = -8;
+        m->piece.look = (m->piece.look & 0x0F) | IN_FRONT | TURNED_DOWN;
+        m->x = place_after(m->x, across * reach + (down != 0 ? side + 3 : 0), g.map_wrap_width);
+        m->y = place_after(m->y, down * reach + (across != 0 ? side : 0) - FROM_ABOVE, g.map_wrap_height);
+    }
 }
 
 /*
@@ -115,7 +151,7 @@ static void ObjectShotCopy(Missile missiles[ACTOR_MISSILES])
  */
 static void ObjectShotTiles(Actor *a)
 {
-    bool to_side = a->facing >= FACING_RIGHT;
+    bool to_side = a->facing >= FACING_RIGHT && !a->missiles[0].rains;
     int shape;
 
     if (a->shot_shape == MISSILE_STRAIGHT)
@@ -149,7 +185,9 @@ void ObjectShoot(Actor *a)
     ObjectShotMake(a, &m[0]);
     ObjectShotCopy(m);
 
-    if (a->charge >= 3) {
+    if (plus_strike_rains(a)) {
+        make_rain(m);
+    } else if (a->charge >= 3) {
         m[1].kind = m[0].kind;
         m[1].wait = 10;
         if (a->charge >= 6) {

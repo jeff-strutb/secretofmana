@@ -51,6 +51,13 @@ EventGoes EventOrderIfPlayers(const u8 *order)
     return choose(2, players == order[1]);
 }
 
+/* Event order $3F, which the original does not have: does the next order only if the party has no weapon of a kind. The third byte says
+   nothing. */
+EventGoes EventOrderIfWeaponMissing(const u8 *order)
+{
+    return choose(3, g.pack[PACK_WEAPONS + order[1]].thing == PACK_FREE);
+}
+
 /*
  * @routine C1:F1F1 EventOrderIfValue
  * WHAT IT DOES: Event orders $49 to $4E: do the next order only if a value of somebody fits.
@@ -80,16 +87,13 @@ EventGoes EventOrderIfValue(const u8 *order)
 }
 
 /*
- * @routine C1:F0E9 EventOrderNothing3D
- * @routine C1:F0EA EventOrderNothing3E
- * @routine C1:F0EB EventOrderNothing3F
  * @routine C1:F1CB EventOrderNothing44
  * @routine C1:F1CC EventOrderNothing45
  * @routine C1:F1CD EventOrderNothing46
  * @routine C1:F1CE EventOrderNothing47
  * @routine C1:F279 EventOrderNothing4F
- * WHAT IT DOES: Event orders $3D to $3F, $44 to $47 and $4F: nothing. The order is not passed either, so an event that has one stands still
- * there; none has.
+ * WHAT IT DOES: Event orders $3E and $3F, $44 to $47 and $4F: nothing. The order is not passed either, so an event that has one stands
+ * still there; none has.
  */
 EventGoes EventOrderNothing(const u8 *order)
 {

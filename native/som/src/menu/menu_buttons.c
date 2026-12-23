@@ -11,6 +11,7 @@
 #include "menu/start_screen.h"
 #include "menu/text_choice.h"
 #include "menu/window_edit.h"
+#include "plus/full_screens.h"
 #include "save/save.h"
 #include "system/state.h"
 
@@ -445,17 +446,13 @@ static const ButtonRow button_rows[] = {
         [MENU_SCREEN_SAVE_CONFIRM] = SaveFileWrite } },
     { BUTTON_UP, {
         ON_LISTS(MenuFileCursorUp),
-#if JP
         [MENU_SCREEN_NAME_ENTRY] = MenuNameUp,
-#endif
         [MENU_SCREEN_ACTION_GRID] = MenuActionGridUp,
         [MENU_SCREEN_WINDOW_EDIT] = MenuWindowPatternNext,
         ON_SKILLS(MenuSkillsUp) } },
     { BUTTON_DOWN, {
         ON_LISTS(MenuFileCursorDown),
-#if JP
         [MENU_SCREEN_NAME_ENTRY] = MenuNameDown,
-#endif
         [MENU_SCREEN_ACTION_GRID] = MenuActionGridDown,
         [MENU_SCREEN_WINDOW_EDIT] = MenuWindowPatternBack,
         ON_SKILLS(MenuSkillsDown) } },
@@ -501,7 +498,7 @@ void MenuButtons(MenuLook look)
     for (int i = 0; i < COUNT(button_rows); i++) {
         ButtonWork work = button_rows[i].work[g.menu_screen];
 
-        if (at_work & button_rows[i].button && work != NULL)
+        if (at_work & button_rows[i].button && !plus_menu_button(button_rows[i].button) && work != NULL)
             work();
     }
     if (held() == 0)

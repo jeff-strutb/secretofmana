@@ -1,6 +1,6 @@
-/* build.c: checking the player's ROM and assembling the build.
+/* build.c: checking what the player provides and assembling the build.
  *
- * What the builder ships of a game is the game packed for each system (build.sh), without its data.
+ * What the builder ships is the game packed for each system (build.sh), without its data.
  * A build is a copy of that with the data, game.dat, put in:
  *
  *   Mac      Secret of Mana.app        Contents/Resources/game.dat, sealed anew
@@ -11,7 +11,8 @@
  *   Android  Secret of Mana.apk        assets/game.dat, signed with the player's own key (apk.c)
  *
  * The data is made here, by the converter of native/som/tools/convert: the same file for every
- * system, and always the same bytes from the same ROM, so it is checked before it is used.
+ * system, one part for each file the player provides, and always the same bytes from the same file, so
+ * each part is checked before it is used.
  *
  * The build is made in a hidden folder beside its destination and renamed into place when
  * complete; an earlier build is replaced only when it carries this builder's marker. On Windows
@@ -21,10 +22,11 @@
 #include <string.h>
 #include "rb_int.h"
 #include "som_convert.h"
-#include "games.h"              /* made by build.sh: the MD5 of each game's data */
+#include "data_md5.h"           /* made by build.sh: the MD5 of what is made of each file */
 
 #define MARKER ".secret-of-mana-builder"
 #define APK_MARKER "assets/secret-of-mana-builder.txt"
+#define PROGRAM "secretofmana"
 #define PACK "game.dat"
 #define SAVES "save"            /* the game's own folder for its saved games (nshvc_game.save_in_game_folder) */
 
@@ -37,12 +39,11 @@ enum { HERE = RB_LINUX };
 #endif
 
 static const struct {
-    const char *name, *dir, *exe, *what, *rom, *md5, *data_md5;
-} k_game[RB_GAMES] = {
-    { "Secret of Mana", "us", "secretofmana", "The 1993 Super NES game in English, from your cartridge ROM (USA).",
-      "Secret of Mana (USA)", "10a894199a9adc50ff88815fd9853e19", RB_US_DATA_MD5 },
-    { "Seiken Densetsu 2", "jp", "seikendensetsu2", "The same game as released first, for the Super Famicom, in Japanese, from your "
-      "cartridge ROM (Japan).", "Seiken Densetsu 2 (Japan)", "0836745a2275bad48e0f98a7925fe4a2", RB_JP_DATA_MD5 },
+    const char *name, *title, *md5, *data_md5;
+} k_file[RB_FILES] = {
+    { "Secret of Mana (USA)", "Secret of Mana (USA): cartridge ROM", "10a894199a9adc50ff88815fd9853e19", RB_US_DATA_MD5 },
+    { "Seiken Densetsu 2 (Japan)", "Seiken Densetsu 2 (Japan): cartridge ROM", "0836745a2275bad48e0f98a7925fe4a2", RB_JP_DATA_MD5 },
+    { "SoM Turbo.231108.zps", "Secret of Mana, Turbo: SoM Turbo.231108.zps", "8d3dad29e4c01e04132e403af203bc4a", RB_PATCH_DATA_MD5 },
 };
 
 static const struct { const char *name, *arg, *dir, *ext; } k_target[RB_TARGETS] = {
@@ -53,10 +54,9 @@ static const struct { const char *name, *arg, *dir, *ext; } k_target[RB_TARGETS]
     { "Android", "android", "android.apk", ".apk" },
 };
 
-const char *rb_game_name(int g) { return k_game[g].name; }
-const char *rb_game_what(int g) { return k_game[g].what; }
-const char *rb_rom_name(int g) { return k_game[g].rom; }
-const char *rb_rom_md5(int g) { return k_game[g].md5; }
+const char *rb_file_name(int f) { return k_file[f].name; }
+const char *rb_file_title(int f) { return k_file[f].title; }
+const char *rb_file_md5(int f) { return k_file[f].md5; }
 const char *rb_target_name(int t) { return k_target[t].name; }
 
 int rb_targets(int out[RB_TARGETS])
@@ -78,27 +78,25 @@ int rb_target_arg(const char *s)
     return -1;
 }
 
-int rb_game_arg(const char *s) { return !strcmp(s, "us") ? RB_US : !strcmp(s, "jp") ? RB_JP : -1; }
-
-const char *rb_output_name(int g, int t)
+const char *rb_output_name(int t)
 {
-    static char buf[RB_GAMES][RB_TARGETS][64];
-    snprintf(buf[g][t], sizeof buf[g][t], "%s%s", k_game[g].name, k_target[t].ext);
-    return buf[g][t];
+    static char buf[RB_TARGETS][64];
+    snprintf(buf[t], sizeof buf[t], "%s%s", RB_GAME, k_target[t].ext);
+    return buf[t];
 }
 
 void rb_output_path(const rb_job *job, char *out, size_t n)
 {
     char dest[2048];
     rb_abspath(dest, sizeof dest, job->dest_dir);
-    rb_join(out, n, dest, rb_output_name(job->game, job->target));
+    rb_join(out, n, dest, rb_output_name(job->target));
 }
 
 /* where a build's program is in it (`root`: the build) */
-static void program_in(int g, int t, const char *root, char *out, size_t n)
+static void program_in(int t, const char *root, char *out, size_t n)
 {
     char rel[128];
-    snprintf(rel, sizeof rel, "%s%s%s", t == RB_MACOS ? "Contents/MacOS/" : "", k_game[g].exe, t == RB_WINDOWS ? ".exe" : "");
+    snprintf(rel, sizeof rel, "%s%s%s", t == RB_MACOS ? "Contents/MacOS/" : "", PROGRAM, t == RB_WINDOWS ? ".exe" : "");
     rb_join(out, n, root, rel);
 }
 
@@ -106,7 +104,7 @@ void rb_program_path(const rb_job *job, char *out, size_t n)
 {
     char root[2048];
     rb_output_path(job, root, sizeof root);
-    program_in(job->game, job->target, root, out, n);
+    program_in(job->target, root, out, n);
 }
 
 /* ---- the ROM ----------------------------------------------------------------------------- */
@@ -120,18 +118,17 @@ static void md5_of(const uint8_t *p, size_t n, char hex[33])
     rb_md5_hex(d, hex);
 }
 
-/* the file, read, without a copier's header, checked against the game; NULL: it cannot be read, or is
- * no ROM of this size */
-static uint8_t *load_rom(const char *path, int game, rb_check *c)
+/* the file, read, a ROM without a copier's header, checked; NULL: it cannot be read, or is not the one asked for */
+static uint8_t *load_file(const char *path, int file, rb_check *c, size_t *size)
 {
     enum { HEADER = 512 };
     size_t n = 0;
     uint8_t *r;
     char md5[33];
-    int g, header;
+    int f, header;
     memset(c, 0, sizeof *c);
     if (rb_file_size(path) > 16 * (uint64_t)SOM_ROM_BYTES) {        /* (not read whole to say so) */
-        snprintf(c->note, sizeof c->note, "This is not %s, which has 2 MB.", k_game[game].rom);
+        snprintf(c->note, sizeof c->note, "This is not %s: it is far too large.", k_file[file].name);
         return NULL;
     }
     if (!(r = rb_read_file(path, &n))) {
@@ -142,102 +139,95 @@ static uint8_t *load_rom(const char *path, int game, rb_check *c)
     header = n == SOM_ROM_BYTES + HEADER;
     if (header)
         memmove(r, r + HEADER, n -= HEADER);
-    if (n == SOM_ROM_BYTES) {
-        md5_of(r, n, md5);
-        if (!strcmp(md5, k_game[game].md5)) {
-            c->ok = 1;
-            if (header)
-                snprintf(c->note, sizeof c->note, "%s with a copier's header: without it, its MD5 is the expected one.", k_game[game].rom);
-            return r;
-        }
-        for (g = 0; g < RB_GAMES; g++)
-            if (!strcmp(md5, k_game[g].md5))
-                snprintf(c->note, sizeof c->note, "This is %s. To build %s, go back and choose it.", k_game[g].rom, k_game[g].name);
+    md5_of(r, n, md5);
+    if (!strcmp(md5, k_file[file].md5)) {
+        c->ok = 1;
+        if (header)
+            snprintf(c->note, sizeof c->note, "It has a copier's header, which is left out.");
+        *size = n;
+        return r;
     }
+    for (f = 0; f < RB_FILES; f++)
+        if (!strcmp(md5, k_file[f].md5))
+            snprintf(c->note, sizeof c->note, "This is %s, which has a place of its own.", k_file[f].name);
     if (n > 4 && !memcmp(r, "PK\3\4", 4))
-        snprintf(c->note, sizeof c->note, "This is a zip: unzip it and choose the ROM that is in it.");
+        snprintf(c->note, sizeof c->note, "This is a zip: unzip it and choose the file that is in it.");
     else if (!c->note[0])
-        snprintf(c->note, sizeof c->note, "This is not %s, or it is a changed copy.", k_game[game].rom);
+        snprintf(c->note, sizeof c->note, "This is not %s, or it is a changed copy.", k_file[file].name);
     free(r);
     return NULL;
 }
 
-int rb_check_rom(const char *path, int game, rb_check *out)
+int rb_check_file(const char *path, int file, rb_check *out)
 {
-    free(load_rom(path, game, out));
+    size_t n;
+    free(load_file(path, file, out, &n));
     return out->ok;
 }
 
-int rb_game_of(const char *path)
+int rb_file_of(const char *path)
 {
     rb_check c;
-    int g;
-    for (g = 0; g < RB_GAMES; g++)
-        if (rb_check_rom(path, g, &c))
-            return g;
+    int f;
+    for (f = 0; f < RB_FILES; f++)
+        if (rb_check_file(path, f, &c))
+            return f;
     return -1;
 }
 
 /* ---- the output ------------------------------------------------------------------------- */
-/* a game's piece of what the builder ships */
-static void shipped(int g, const char *name, char *out, size_t n)
+/* a piece of what the builder ships */
+static void shipped(const char *name, char *out, size_t n)
 {
-    char dir[2048], game[2048];
-    rb_host_games(dir, sizeof dir);
-    rb_join(game, sizeof game, dir, k_game[g].dir);
-    rb_join(out, n, game, name);
+    char dir[2048];
+    rb_host_game(dir, sizeof dir);
+    rb_join(out, n, dir, name);
 }
 
 #ifdef __APPLE__
-static int ios_sign(int game, const char *verb, const char *app, char *out, size_t n)
+static int ios_sign(const char *verb, const char *app, char *out, size_t n)
 {
-    char dir[2048], sh[2048];
-    const char *argv[] = { "sh", sh, verb, k_game[game].exe, app, NULL };
-    rb_host_games(dir, sizeof dir);
-    rb_join(sh, sizeof sh, dir, "ios_sign.sh");
+    char sh[2048];
+    const char *argv[] = { "sh", sh, verb, PROGRAM, app, NULL };
+    shipped("ios_sign.sh", sh, sizeof sh);
     return rb_run("/bin/sh", argv, NULL, NULL, out, n) == 0;
 }
 #endif
 
-int rb_ios_signing(int game, char *desc, size_t n)
+int rb_ios_signing(char *desc, size_t n)
 {
 #ifdef __APPLE__
     char line[2048];
-    if (!ios_sign(game, "check", NULL, line, sizeof line) || !line[0])
+    if (!ios_sign("check", NULL, line, sizeof line) || !line[0])
         return 0;
     line[strcspn(line, "\t\n")] = 0;                        /* the certificate's name */
     snprintf(desc, n, "%s", line);
     return 1;
 #else
-    (void)game, (void)desc, (void)n;
+    (void)desc, (void)n;
     return 0;
 #endif
 }
 
 /* the app inside the .ipa */
-static void ios_app(int g, const char *root, char *out, size_t n)
-{
-    char rel[128];
-    snprintf(rel, sizeof rel, "Payload/%s.app", k_game[g].name);
-    rb_join(out, n, root, rel);
-}
+static void ios_app(const char *root, char *out, size_t n) { rb_join(out, n, root, "Payload/" RB_GAME ".app"); }
 
 /* where a folder's data goes: the Mac app's Resources, the iPhone's app, the folder itself */
-static void data_dir(int g, int t, const char *root, char *out, size_t n)
+static void data_dir(int t, const char *root, char *out, size_t n)
 {
     if (t == RB_MACOS)
         rb_join(out, n, root, "Contents/Resources");
     else if (t == RB_IOS)
-        ios_app(g, root, out, n);
+        ios_app(root, out, n);
     else
         snprintf(out, n, "%s", root);
 }
 
 /* an .ipa is a zip: this builder's has its marker among the names */
-static int ipa_ours(int g, const char *path)
+static int ipa_ours(const char *path)
 {
-    char name[160];
-    size_t n = 0, i, k = (size_t)snprintf(name, sizeof name, "Payload/%s.app/" MARKER, k_game[g].name);
+    static const char name[] = "Payload/" RB_GAME ".app/" MARKER;
+    size_t n = 0, i, k = sizeof name - 1;
     char *d = rb_read_file(path, &n);
     int ours = 0;
     for (i = 0; d && !ours && i + k <= n; i++)
@@ -254,11 +244,11 @@ int rb_output_exists(const rb_job *job, int *ours)
         return 0;
     if (ours) {
         if (job->target == RB_IOS) {
-            *ours = ipa_ours(job->game, out);
+            *ours = ipa_ours(out);
         } else if (job->target == RB_ANDROID) {
             *ours = rb_apk_has(out, APK_MARKER);
         } else {
-            data_dir(job->game, job->target, out, dir, sizeof dir);
+            data_dir(job->target, out, dir, sizeof dir);
             rb_join(mk, sizeof mk, dir, MARKER);
             *ours = rb_exists(mk);
         }
@@ -321,13 +311,13 @@ static int recover(ctx *c)
 static int stage(ctx *c)
 {
     char dest[2048], hidden[128], from[2048], to[2048];
-    int g = c->job->game, t = c->job->target;
+    int t = c->job->target;
     rb_abspath(dest, sizeof dest, c->job->dest_dir);
     if (!rb_is_dir(dest) && !rb_mkdirs(dest))
         return fail(c, "cannot make the folder", dest);
-    snprintf(hidden, sizeof hidden, ".%s.building", rb_output_name(g, t));
+    snprintf(hidden, sizeof hidden, ".%s.building", rb_output_name(t));
     rb_join(c->root, sizeof c->root, dest, hidden);
-    snprintf(hidden, sizeof hidden, ".%s.earlier", rb_output_name(g, t));
+    snprintf(hidden, sizeof hidden, ".%s.earlier", rb_output_name(t));
     rb_join(c->old, sizeof c->old, dest, hidden);
     if (!recover(c))
         return 0;
@@ -337,11 +327,11 @@ static int stage(ctx *c)
         return fail(c, "cannot write in (is it writable?)", dest);
     if (t == RB_ANDROID)
         return 1;                                           /* (made whole in finish) */
-    shipped(g, k_target[t].dir, from, sizeof from);
+    shipped(k_target[t].dir, from, sizeof from);
     if (!rb_is_dir(from))
         return fail(c, "the builder is missing a part of itself; download it again, and unzip all of it. Missing:", from);
     if (t == RB_IOS)
-        ios_app(g, c->root, to, sizeof to);
+        ios_app(c->root, to, sizeof to);
     else
         snprintf(to, sizeof to, "%s", c->root);
     if (!rb_copy_tree(from, to))
@@ -349,25 +339,67 @@ static int stage(ctx *c)
     return 1;
 }
 
-/* the ROM's data as the game uses it */
+/* one file's part of the game's data; `rom` and `american`: the American ROM and its part, once there */
+static uint8_t *convert_file(ctx *c, int file, uint8_t **rom, const uint8_t *american, size_t *n)
+{
+    char why[512] = "", md5[33];
+    const char *path = c->job->file[file];
+    rb_check ck;
+    size_t size = 0;
+    uint8_t *part, *given = load_file(path, file, &ck, &size);
+    if (!given) {
+        rb_err(c->err, c->errlen, "%s: %s", path, ck.note);
+        return NULL;
+    }
+    if (file == RB_PATCH)
+        part = som_art(*rom, american, (const char *)given, size, n, why, sizeof why);
+    else
+        part = som_convert(given, file == RB_ROM_JP, n, why, sizeof why, NULL);
+    if (file == RB_ROM_US)
+        *rom = given;
+    else
+        free(given);
+    if (!part) {
+        fail(c, "converting the game's data failed:", why);
+        return NULL;
+    }
+    md5_of(part, *n, md5);
+    if (strcmp(md5, k_file[file].data_md5)) {
+        free(part);
+        fail(c, "the converted data is not what it should be, MD5", md5);
+        return NULL;
+    }
+    return part;
+}
+
+/* what the player provides, as the game uses it: the parts one behind the other, the American one first */
 static int convert(ctx *c)
 {
-    int g = c->job->game;
-    char why[512] = "", md5[33];
-    rb_check ck;
-    uint8_t *rom = load_rom(c->job->rom, g, &ck);
-    if (!rom) {
-        rb_err(c->err, c->errlen, "%s: %s", c->job->rom, ck.note);
-        return 0;
+    uint8_t *rom = NULL;
+    int f, ok = 1;
+    for (f = 0; ok && f < RB_FILES; f++) {
+        size_t n = 0;
+        uint8_t *part, *more;
+        if (f != RB_ROM_US && (!c->job->file[f] || !c->job->file[f][0]))
+            continue;
+        if (!(ok = step(c, 0.30 + 0.15 * f, f == RB_PATCH ? "Converting the pictures and maps from the patch"
+                                            : f == RB_ROM_JP ? "Converting the Japanese texts from the ROM"
+                                            : "Converting the game's data from the ROM")))
+            break;
+        part = convert_file(c, f, &rom, c->data, &n);
+        more = part ? realloc(c->data, c->data_n + n) : NULL;
+        if (more) {
+            memcpy(more + c->data_n, part, n);
+            c->data = more;
+            c->data_n += n;
+        } else if (part) {
+            rb_err(c->err, c->errlen, "out of memory");
+        }
+        ok = more != NULL;
+        free(part);
     }
-    c->data = som_convert(rom, g == RB_JP, &c->data_n, why, sizeof why, NULL);
     free(rom);
-    if (!c->data)
-        return fail(c, "converting the game's data failed:", why);
-    md5_of(c->data, c->data_n, md5);
-    if (strcmp(md5, k_game[g].data_md5))
-        return fail(c, "the converted data is not what it should be, MD5", md5);
-    return 1;
+    return ok;
 }
 
 static int android(ctx *c, const char *staged)
@@ -377,7 +409,7 @@ static int android(ctx *c, const char *staged)
     rb_asset add[2] = { { APK_MARKER, ver, sizeof ver - 1 }, { "assets/" PACK, NULL, 0 } };
     add[1].data = c->data;
     add[1].n = c->data_n;
-    shipped(c->job->game, k_target[RB_ANDROID].dir, from, sizeof from);
+    shipped(k_target[RB_ANDROID].dir, from, sizeof from);
     if (!rb_exists(from))
         return fail(c, "the builder is missing a part of itself; download it again, and unzip all of it. Missing:", from);
     return rb_apk_make(from, add, 2, staged, c->err, c->errlen);
@@ -402,12 +434,12 @@ static int apple(ctx *c, const char *staged)
         const char *argv[] = { "/usr/bin/codesign", "--force", "--sign", "-", c->root, NULL };
         return step(c, 0.92, "Signing the app") && run_tool(c, argv, "signing the app");
     }
-    ios_app(c->job->game, c->root, app, sizeof app);
-    if (rb_ios_signing(c->job->game, who, sizeof who)) {
+    ios_app(c->root, app, sizeof app);
+    if (rb_ios_signing(who, sizeof who)) {
         size_t k;
         if (!step(c, 0.90, "Signing the app with your Xcode signing"))
             return 0;
-        if (!ios_sign(c->job->game, "sign", app, out, sizeof out)) {
+        if (!ios_sign("sign", app, out, sizeof out)) {
             k = strlen(out);
             rb_err(c->err, c->errlen, "signing the app with \"%s\" failed; check your certificate in Xcode. %s", who,
                    k > 500 ? out + k - 500 : out);
@@ -457,7 +489,7 @@ static int place(ctx *c, const char *staged)
 static int finish(ctx *c)
 {
     char dir[2048], to[2048], staged[2048];
-    int g = c->job->game, t = c->job->target;
+    int t = c->job->target;
     int file = t == RB_IOS || t == RB_ANDROID;              /* the build is one file, made in the folder */
     if (file)
         rb_join(staged, sizeof staged, c->root, t == RB_IOS ? "game.ipa" : "game.apk");
@@ -467,7 +499,7 @@ static int finish(ctx *c)
         if (!step(c, 0.85, "Packing and signing the .apk") || !android(c, staged))
             return 0;
     } else {
-        data_dir(g, t, c->root, dir, sizeof dir);
+        data_dir(t, c->root, dir, sizeof dir);
         rb_join(to, sizeof to, dir, PACK);
         if (!rb_write_file(to, c->data, c->data_n))
             return fail(c, "cannot write (is the disk full?)", to);
@@ -489,7 +521,6 @@ static int finish(ctx *c)
 int rb_build(const rb_job *job, rb_progress cb, void *cctx, volatile int *cancel, char *err, size_t errlen)
 {
     ctx c;
-    char say[128];
     int ok;
     memset(&c, 0, sizeof c);
     c.job = job;
@@ -501,9 +532,8 @@ int rb_build(const rb_job *job, rb_progress cb, void *cctx, volatile int *cancel
     if (err && errlen)
         err[0] = 0;
     rb_output_path(job, c.out, sizeof c.out);
-    snprintf(say, sizeof say, "Converting %s's data from the ROM", k_game[job->game].name);
     ok = step(&c, 0.02, "Copying the game") && stage(&c) &&
-         step(&c, 0.30, say) && convert(&c) &&
+         convert(&c) &&
          step(&c, 0.80, "Putting the data in") && finish(&c);
     free(c.data);
     if (!ok) {

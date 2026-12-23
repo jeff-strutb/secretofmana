@@ -41,9 +41,11 @@ typedef struct SavedGame {
     u8 place;                                   /* number of the place's name: event flags $FD and $FE */
     u8 number;                                  /* the save's own, 1 to 99, which goes on with every save in any slot */
     u8 mana;                                    /* how many of the eight Mana Seeds have the value 1 */
+    bool plus;                                  /* a "New Game +" */
 } SavedGame;
 /* Read from the good copy. Never NULL: of a slot that is not good it is what lies there, as the original would show it. */
 const SavedGame *save_slot(int slot);
+const u8 *save_armour(int slot, int hero);      /* what he wears there: helmet, body, arms */
 static inline bool save_hero_there(int slot, int hero) { return save_slot(slot)->members[hero].in_party; }
 
 /* ---- saving, loading, a new game ---- */

@@ -35,7 +35,9 @@ typedef enum AnimationCommand {
     ANIMATION_EVENT = 0x2D,             /* u16: the event's number */
     ANIMATION_SET_LINE = 0x2F,          /* u16: a->screen_y, for one with LOOK_OWN_LINE */
     ANIMATION_SHIFT_PICTURE = 0x31,     /* s8 across and down: the picture moved against its place */
-    ANIMATION_ADD_ACTOR_AS = 0x33       /* u16 animation, u16 look (LOOK_ bits) and a place */
+    ANIMATION_ADD_ACTOR_AS = 0x33,      /* u16 animation, u16 look (LOOK_ bits) and a place */
+    ANIMATION_PULL_HEROES = 0x35,       /* this and the next only in a "New Game +" (plus/bosses.h) */
+    ANIMATION_WATERSPOUT = 0x37
 } AnimationCommand;
 
 /* Carries out one command; `at` is what belongs to it. Where the animation goes on. */

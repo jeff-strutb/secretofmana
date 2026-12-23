@@ -36,33 +36,19 @@ def read_rows(name):
         return list(csv.DictReader(file))
 
 
-def plain_code(text, jp, where):
-    """C without comments, and with the lines that are for this version."""
-    text = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text, flags=re.DOTALL)
-    lines, shown = [], []
-    for line in text.split('\n'):
-        order = re.sub(r'\s+', ' ', line.strip()).replace('# ', '#')
-        if order in ('#if JP', '#if !JP'):
-            shown.append(jp == (order == '#if JP'))
-        elif order == '#else' and shown:
-            shown[-1] = not shown[-1]
-        elif order == '#endif' and shown:
-            shown.pop()
-        elif all(shown):
-            lines.append(line)
-    if shown:
-        raise Stop('%s: an #if without its #endif' % where)
-    return '\n'.join(lines)
+def plain_code(text):
+    """C without comments."""
+    return re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text, flags=re.DOTALL)
 
 
-def read_fields(jp):
+def read_fields():
     """The fields of DataTables in their order, each with the type it points to and how many of them make one entry:
     1 for `const u8 *a, *b`, 32 for `const u8 (*a)[4][8]`."""
     body = re.search(r'typedef struct DataTables\s*\{(.*?)\}\s*DataTables\s*;', read_source('data', 'tables.h'), re.DOTALL)
     if body is None:
         raise Stop('tables.h: DataTables is not there')
     fields = {}
-    for line in plain_code(body.group(1), jp, 'tables.h').split(';'):
+    for line in plain_code(body.group(1)).split(';'):
         line = line.strip()
         if not line:
             continue
@@ -78,8 +64,8 @@ def read_fields(jp):
     return fields
 
 
-def read_sets(jp):
-    names = re.findall(r'DATA_SET\(\s*(\w+)\s*\)', plain_code(read_source('data', 'sets.inc'), jp, 'sets.inc'))
+def read_sets():
+    names = re.findall(r'DATA_SET\(\s*(\w+)\s*\)', plain_code(read_source('data', 'sets.inc')))
     if len(set(names)) != len(names) or len(names) >= MOST_SETS:
         raise Stop('sets.inc: a set is there twice, or there are too many')
     return names
@@ -94,13 +80,13 @@ def read_enum(name):
     return [value.strip() for value in values.split(',') if value.strip()][:-1]     # the last one is their count
 
 
-def read_routine_names(jp):
+def read_routine_names():
     """All routines the data can name; the number of each is its place here and one."""
     names = []
     folder = os.path.join(SOURCE, 'actor')
     for file in sorted(os.listdir(folder)):
         if re.fullmatch(r'routines_.*\.inc', file):
-            code = plain_code(read_source('actor', file), jp, file)
+            code = plain_code(read_source('actor', file))
             names += re.findall(r'\b(?:ROUTINE|TEST|CHOICE)\(\s*(\w+)\s*\)', code)
     twice = sorted({name for name in names if names.count(name) > 1})
     if twice:
@@ -158,8 +144,7 @@ def read_routines(version, names):
 
 
 def write_version(version):
-    jp = version == 'jp'
-    fields, sets, names = read_fields(jp), read_sets(jp), read_routine_names(jp)
+    fields, sets, names = read_fields(), read_sets(), read_routine_names()
     tables, links, tile_sets = read_tables(version), read_links(version), read_enum('TileSet')
     routines = read_routines(version, names)
     named = tables.keys() | links.keys()

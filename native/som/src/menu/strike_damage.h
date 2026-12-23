@@ -13,6 +13,7 @@ typedef struct Blow {
     u16 defence;
     u8 hit_percent, evade_percent;
     u8 element_factor;                  /* what the elements make of it, in halves: 1, 2 or 4 */
+    bool harms;                         /* something of it was left */
     u8 wall;                            /* what the wall around the one struck takes off */
 } Blow;
 

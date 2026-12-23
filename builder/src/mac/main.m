@@ -1,21 +1,20 @@
 /* main.m: the builder's macOS front end (AppKit).
  *
- *   1 which game: Secret of Mana (USA) or Seiken Densetsu 2 (Japan)
- *   2 what to build for: the Mac, the iPhone and iPad (signed with the player's own Xcode
+ *   1 what to build for: the Mac, the iPhone and iPad (signed with the player's own Xcode
  *     signing when this Mac has it, else an unsigned .ipa), or Android
- *   3 the player's ROM of that game, checked by MD5, and the folder to build into; only a ROM that
- *     matches is built from
- *   4 the build (core/build.c), with progress
- *   5 the result: the app, .ipa or .apk and what to do with it, or the error that stopped it
+ *   2 the player's ROM of the game, the two files that add to it, each checked by MD5, and the folder
+ *     to build into; only files that match are built from
+ *   3 the build (core/build.c), with progress
+ *   4 the result: the app, .ipa or .apk and what to do with it, or the error that stopped it
  *
- * Arguments fill in the choices:
- *   --game us|jp  --target mac|ios|android  --rom FILE  --dest DIR
+ * Arguments fill in the choices, --rom once for each file:
+ *   --target mac|ios|android  --rom FILE  --dest DIR
  * With --cli first it builds without a window (core/cli.c). RB_SNAPSHOT=DIR goes through the
  * pages by itself, with no window on the screen, and writes each to DIR as a PNG. */
 #import <Cocoa/Cocoa.h>
 #include "rb.h"
 
-void rb_host_games(char *path, size_t n)
+void rb_host_game(char *path, size_t n)
 {
     @autoreleasepool {
         snprintf(path, n, "%s", [NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"payload"].fileSystemRepresentation);
@@ -24,15 +23,13 @@ void rb_host_games(char *path, size_t n)
 
 @interface Builder : NSObject <NSApplicationDelegate, NSWindowDelegate>
 @property (strong) NSWindow *window;
-@property int game, target;
-@property (copy) NSString *signing;           /* the iPhone build's signing for the game, nil: unsigned */
+@property int target;
+@property (copy) NSString *signing;           /* the iPhone build's signing, nil: unsigned */
 @property (copy) NSString *dest;              /* nil: the target's own (Applications, or the Desktop for a file) */
-@property (copy) NSString *rom;
-@property int checking;                       /* a ROM is being read */
-@property BOOL checked;                       /* what it said is in _check */
+@property int checking;                       /* files are being read */
 @property BOOL building;
 @property (strong) NSArray<NSButton *> *radios;
-@property (strong) NSTextField *destLabel, *romLabel, *status;
+@property (strong) NSTextField *destLabel, *status;
 @property (strong) NSButton *buildButton, *defaultButton;
 @property (strong) NSProgressIndicator *bar;
 @end
@@ -88,7 +85,10 @@ static void progress_cb(void *ctx, double f, const char *s)
 }
 
 @implementation Builder {
-    rb_check _check;
+    NSString *_file[RB_FILES];                /* nil: not chosen */
+    rb_check _check[RB_FILES];
+    BOOL _reading[RB_FILES], _checked[RB_FILES];    /* the check is under way; what it said is in _check */
+    NSTextField *_fileLabel[RB_FILES];
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)n
@@ -103,21 +103,20 @@ static void progress_cb(void *ctx, double f, const char *s)
     self.target = RB_MACOS;
     for (NSUInteger i = 1; i + 1 < a.count; i++) {
         NSString *k = a[i], *v = a[i + 1];
-        if ([k isEqualToString:@"--game"]) self.game = MAX(0, rb_game_arg(v.UTF8String));
-        else if ([k isEqualToString:@"--target"]) self.target = MAX(0, rb_target_arg(v.UTF8String));
+        if ([k isEqualToString:@"--target"]) self.target = MAX(0, rb_target_arg(v.UTF8String));
         else if ([k isEqualToString:@"--dest"]) self.dest = v;
-        else if ([k isEqualToString:@"--rom"]) self.rom = v;
+        else if ([k isEqualToString:@"--rom"]) _file[MAX(RB_ROM_US, rb_file_of(v.fileSystemRepresentation))] = v;
         else continue;
         i++;
     }
-    self.window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 620, 470)
+    self.window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 620, 560)
                                               styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable
                                                 backing:NSBackingStoreBuffered defer:NO];
     self.window.title = @RB_PRODUCT;
     self.window.delegate = self;
     self.window.releasedWhenClosed = NO;
     [self.window center];
-    [self showGame:nil];
+    [self showTarget:nil];
     if (g_snapshots)
         return;
     [self.window makeKeyAndOrderFront:nil];
@@ -182,7 +181,7 @@ static void progress_cb(void *ctx, double f, const char *s)
         NSView *v = self.window.contentView;
         NSRect r = v.bounds;
         NSButton *next = self.defaultButton;
-        if (self.checking) {                                /* (the ROM's line is to come) */
+        if (self.checking) {                                /* (a file's line is to come) */
             [self snapshot];
             return;
         }
@@ -201,7 +200,7 @@ static void progress_cb(void *ctx, double f, const char *s)
         if (self.building)
             return;
         if (next.action == @selector(play:) || next.action == @selector(reveal:) || [next.title isEqualToString:@"Back"] ||
-            !next.enabled || (next.action == @selector(build:) && !self->_check.ok))
+            !next.enabled || (next.action == @selector(build:) && !self->_check[RB_ROM_US].ok))
             exit(0);
         [next performClick:nil];
     });
@@ -243,42 +242,17 @@ static NSTextField *note(NSString *s)
     return t;
 }
 
-/* ---- 1: which game ------------------------------------------------------------------------------ */
-- (void)showGame:(id)s
-{
-    static const int tags[RB_GAMES] = { RB_US, RB_JP };
-    NSMutableArray<NSView *> *v = [NSMutableArray arrayWithArray:@[
-        label(@RB_PRODUCT, 20, YES),
-        label(@"This makes a native build of Secret of Mana, or of Seiken Densetsu 2, from your own copy of it: for this Mac, for the iPhone and iPad, or for "
-              @"Android. Choose the game.", 13, NO) ]];
-    [v addObjectsFromArray:[self radios:@[ @(rb_game_name(RB_US)), @(rb_game_name(RB_JP)) ]
-                                  notes:@[ note(@(rb_game_what(RB_US))), note(@(rb_game_what(RB_JP))) ]
-                                   tags:tags chosen:self.game action:@selector(pickGame:)]];
-    [self setPage:v spacing:16 buttons:@[ [self button:@"Continue" action:@selector(showTarget:)] ]];
-}
-
-- (void)pickGame:(NSButton *)b
-{
-    if (self.game != (int)b.tag) {                          /* its ROM is another */
-        self.game = (int)b.tag;
-        self.rom = nil;
-        self.checked = NO;
-    }
-    [self picked:b];
-}
-
-/* ---- 2: what to build for ------------------------------------------------------------------------ */
+/* ---- 1: what to build for ------------------------------------------------------------------------ */
 - (void)showTarget:(id)s
 {
     int t[RB_TARGETS], n = rb_targets(t);
     NSMutableArray<NSString *> *names = [NSMutableArray new];
     NSMutableArray<NSView *> *notes = [NSMutableArray new], *v = [NSMutableArray arrayWithArray:@[
-        label([NSString stringWithFormat:@"Build %s", rb_game_name(self.game)], 20, YES),
-        label(@"Choose what to build it for.", 13, NO) ]];
+        label(@RB_PRODUCT, 20, YES), label(@(rb_what()), 13, NO) ]];
     char d[512];
-    self.signing = rb_ios_signing(self.game, d, sizeof d) ? @(d) : nil;
+    self.signing = rb_ios_signing(d, sizeof d) ? @(d) : nil;
     for (int i = 0; i < n; i++) {
-        NSString *what = @(rb_target_what(self.game, t[i]));
+        NSString *what = @(rb_target_what(t[i]));
         [names addObject:@(rb_target_name(t[i]))];
         if (t[i] == RB_IOS && self.signing)
             what = [what stringByAppendingFormat:@" Signed with your Xcode signing (%@), ready to install.", self.signing];
@@ -294,8 +268,7 @@ static NSTextField *note(NSString *s)
         }
     }
     [v addObjectsFromArray:[self radios:names notes:notes tags:t chosen:self.target action:@selector(pickTarget:)]];
-    [self setPage:v spacing:16 buttons:@[ [self button:@"Back" action:@selector(showGame:)],
-                                          [self button:@"Continue" action:@selector(showRom:)] ]];
+    [self setPage:v spacing:16 buttons:@[ [self button:@"Continue" action:@selector(showFiles:)] ]];
 }
 
 - (void)pickTarget:(NSButton *)b
@@ -304,70 +277,83 @@ static NSTextField *note(NSString *s)
     [self picked:b];
 }
 
-/* ---- 3: the player's ROM, and where to -------------------------------------------------------------- */
-- (void)showRom:(id)s
+/* ---- 2: the player's files, and where to ------------------------------------------------------------- */
+- (void)showFiles:(id)s
 {
-    self.romLabel = mono(@"No file chosen");
+    NSMutableArray<NSView *> *v = [NSMutableArray arrayWithArray:@[
+        label(@"Your copy of the game", 20, YES), label(@(rb_files_what()), 13, NO) ]];
     self.destLabel = mono(self.destination);
     self.buildButton = [self button:@"Build" action:@selector(build:)];
-    NSView *rom = vstack(@[
-        hstack(@[ label([NSString stringWithFormat:@"%s: cartridge ROM", rb_rom_name(self.game)], 13, YES),
-                  [self button:@"Choose..." action:@selector(chooseRom:)] ]),
-        mono([NSString stringWithFormat:@"Expected MD5    %s", rb_rom_md5(self.game)]), self.romLabel ], 4);
-    NSView *dest = vstack(@[ label([NSString stringWithFormat:@"Build %s into:", rb_output_name(self.game, self.target)], 13, YES),
-                             hstack(@[ self.destLabel, [self button:@"Choose..." action:@selector(chooseDest:)] ]) ], 4);
-    [self showCheck];
-    if (self.rom && !self.checked && !self.checking)        /* (named on the command line) */
-        [self check:self.rom];
-    [self setPage:@[ label(@"Your copy of the game", 20, YES), label(@(rb_rom_what()), 13, NO), rom, dest ] spacing:18
-          buttons:@[ [self button:@"Back" action:@selector(showTarget:)], self.buildButton ]];
-}
-
-- (void)showCheck
-{
-    self.buildButton.enabled = self.rom && self.checked && _check.ok;
-    if (!self.rom)
-        return;
-    if (!self.checked) {
-        self.romLabel.stringValue = [NSString stringWithFormat:@"%@: checking...", self.rom.lastPathComponent];
-        self.romLabel.textColor = NSColor.secondaryLabelColor;
-        return;
+    for (int f = 0; f < RB_FILES; f++) {
+        NSButton *choose = [self button:@"Choose..." action:@selector(chooseFile:)];
+        choose.tag = f;
+        _fileLabel[f] = mono(@"");
+        _fileLabel[f].maximumNumberOfLines = 0;
+        _fileLabel[f].lineBreakMode = NSLineBreakByWordWrapping;
+        [_fileLabel[f].widthAnchor constraintLessThanOrEqualToConstant:560].active = YES;
+        [v addObject:vstack(@[ hstack(@[ label(@(rb_file_title(f)), 13, YES), choose ]), note(@(rb_file_adds(f))), _fileLabel[f] ], 3)];
     }
-    self.romLabel.maximumNumberOfLines = 0;
-    self.romLabel.stringValue = [NSString stringWithFormat:@"%@\nYour file's MD5 %s  %@%s%s", self.rom.lastPathComponent, _check.md5,
-                                 _check.ok ? @"✓ matches" : @"✗ does not match", _check.note[0] ? "\n" : "", _check.note];
-    self.romLabel.textColor = _check.ok ? NSColor.systemGreenColor : NSColor.systemRedColor;
+    [v addObject:vstack(@[ label([NSString stringWithFormat:@"Build %s into:", rb_output_name(self.target)], 13, YES),
+                           hstack(@[ self.destLabel, [self button:@"Choose..." action:@selector(chooseDest:)] ]) ], 4)];
+    [self showChecks];
+    for (int f = 0; f < RB_FILES; f++)    /* (named on the command line) */
+        if (_file[f] && !_checked[f] && !_reading[f])
+            [self check:_file[f] as:f];
+    [self setPage:v spacing:16 buttons:@[ [self button:@"Back" action:@selector(showTarget:)], self.buildButton ]];
 }
 
-- (void)check:(NSString *)path
+/* each file's line, from its check; one that adds to the game and does not match is left out of the build */
+- (void)showChecks
 {
-    int game = self.game;
-    self.rom = path;
-    self.checked = NO;
+    self.buildButton.enabled = !self.checking && _file[RB_ROM_US] && _check[RB_ROM_US].ok;
+    for (int f = 0; f < RB_FILES; f++) {
+        char t[1024];
+        _fileLabel[f].textColor = NSColor.secondaryLabelColor;
+        if (!_file[f]) {
+            _fileLabel[f].stringValue = [NSString stringWithFormat:@"Expected MD5 %s", rb_file_md5(f)];
+        } else if (!_checked[f]) {
+            _fileLabel[f].stringValue = [NSString stringWithFormat:@"%@: checking...", _file[f].lastPathComponent];
+        } else {
+            rb_check_text(f, _file[f].lastPathComponent.UTF8String, &_check[f], t, sizeof t);
+            _fileLabel[f].stringValue = @(t);
+            _fileLabel[f].textColor = _check[f].ok ? NSColor.systemGreenColor : NSColor.systemRedColor;
+        }
+    }
+}
+
+- (void)check:(NSString *)path as:(int)f
+{
+    _file[f] = path;
+    _checked[f] = NO;
+    _reading[f] = YES;
+    memset(&_check[f], 0, sizeof _check[f]);
     self.checking++;
-    [self showCheck];
+    [self showChecks];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         rb_check c;
-        rb_check_rom(path.fileSystemRepresentation, game, &c);
+        rb_check_file(path.fileSystemRepresentation, f, &c);
         dispatch_async(dispatch_get_main_queue(), ^{
             self.checking--;
-            if (game != self.game || ![path isEqualToString:self.rom])
-                return;                                     /* another was chosen since */
-            self->_check = c;
-            self.checked = YES;
-            [self showCheck];
+            if ([path isEqualToString:self->_file[f]]) {    /* (else another was chosen since) */
+                self->_check[f] = c;
+                self->_checked[f] = YES;
+                self->_reading[f] = NO;
+            }
+            [self showChecks];
         });
     });
 }
 
-- (void)chooseRom:(id)s
+- (void)chooseFile:(NSButton *)b
 {
     NSOpenPanel *p = [NSOpenPanel openPanel];
+    int f = (int)b.tag;
     p.canChooseFiles = YES;
     p.canChooseDirectories = NO;
+    p.message = [NSString stringWithFormat:@"Choose %s", rb_file_title(f)];
     [p beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
         if (r == NSModalResponseOK)
-            [self check:p.URL.path];
+            [self check:p.URL.path as:f];
     }];
 }
 
@@ -387,13 +373,12 @@ static NSTextField *note(NSString *s)
     }];
 }
 
-/* ---- 4: the build ------------------------------------------------------------------------------ */
+/* ---- 3: the build ------------------------------------------------------------------------------ */
 - (void)build:(id)s
 {
     rb_job job = { 0 };
     char out[2048];
     int ours = 0;
-    job.game = self.game;
     job.target = self.target;
     job.dest_dir = self.destination.fileSystemRepresentation;
     if (!rb_output_exists(&job, &ours)) {
@@ -403,13 +388,13 @@ static NSTextField *note(NSString *s)
     NSAlert *a = [NSAlert new];
     rb_output_path(&job, out, sizeof out);
     if (!ours) {
-        a.messageText = [NSString stringWithFormat:@"%s already exists", rb_output_name(self.game, self.target)];
+        a.messageText = [NSString stringWithFormat:@"%s already exists", rb_output_name(self.target)];
         a.informativeText = [NSString stringWithFormat:@"%@ was not made by " RB_PRODUCT ", so it will not be replaced. Move it "
                                                        @"away or choose another folder.", @(out)];
         [a beginSheetModalForWindow:self.window completionHandler:nil];
         return;
     }
-    a.messageText = [NSString stringWithFormat:@"Replace %s?", rb_output_name(self.game, self.target)];
+    a.messageText = [NSString stringWithFormat:@"Replace %s?", rb_output_name(self.target)];
     a.informativeText = [NSString stringWithFormat:@"An earlier build is at %@. %s", @(out), rb_saves_kept(self.target)];
     [a addButtonWithTitle:@"Replace"];
     [a addButtonWithTitle:@"Cancel"];
@@ -421,8 +406,11 @@ static NSTextField *note(NSString *s)
 
 - (void)startBuild
 {
-    int game = self.game, target = self.target;
-    NSString *dest = self.destination, *rom = self.rom;
+    int target = self.target;
+    NSString *dest = self.destination;
+    NSMutableArray<NSString *> *files = [NSMutableArray new];
+    for (int f = 0; f < RB_FILES; f++)
+        [files addObject:_file[f] && _check[f].ok ? _file[f] : @""];
     self.bar = [NSProgressIndicator new];
     self.bar.indeterminate = NO;
     self.bar.minValue = 0;
@@ -431,15 +419,15 @@ static NSTextField *note(NSString *s)
     self.status = label(@"Starting", 13, NO);
     g_cancel = 0;
     self.building = YES;
-    [self setPage:@[ label([NSString stringWithFormat:@"Building %s for %s", rb_game_name(game), rb_target_name(target)], 20, YES),
+    [self setPage:@[ label([NSString stringWithFormat:@"Building " RB_GAME " for %s", rb_target_name(target)], 20, YES),
                      self.bar, self.status ] spacing:14 buttons:@[ [self button:@"Cancel" action:@selector(cancelBuild:)] ]];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         rb_job job = { 0 };
         char err[1024] = "", out[2048];
-        job.game = game;
         job.target = target;
         job.dest_dir = dest.fileSystemRepresentation;
-        job.rom = rom.fileSystemRepresentation;
+        for (int f = 0; f < RB_FILES; f++)
+            job.file[f] = files[f].length ? files[f].fileSystemRepresentation : NULL;
         int ok = rb_build(&job, progress_cb, (__bridge void *)self, &g_cancel, err, sizeof err);
         rb_output_path(&job, out, sizeof out);
         NSString *e = @(err), *o = @(out);
@@ -457,17 +445,17 @@ static NSTextField *note(NSString *s)
     self.status.stringValue = @"Stopping...";
 }
 
-/* ---- 5: the result ------------------------------------------------------------------------------ */
+/* ---- 4: the result ------------------------------------------------------------------------------ */
 - (void)showResult:(int)ok error:(NSString *)err output:(NSString *)out
 {
-    NSButton *back = [self button:@"Back" action:@selector(showRom:)], *quit = [self button:@"Quit" action:@selector(terminate:)];
+    NSButton *back = [self button:@"Back" action:@selector(showFiles:)], *quit = [self button:@"Quit" action:@selector(terminate:)];
     if (ok) {
         char how[4096];
         NSButton *show = [self button:@"Show in Finder" action:@selector(reveal:)], *play = [self button:@"Open the Game" action:@selector(play:)];
         show.identifier = play.identifier = out;
-        rb_ready_text(self.game, self.target, self.signing != nil, how, sizeof how);
+        rb_ready_text(self.target, self.signing != nil, how, sizeof how);
         quit.title = @"Done";
-        [self setPage:@[ label([NSString stringWithFormat:@"%s is ready", rb_game_name(self.game)], 20, YES),
+        [self setPage:@[ label(@RB_GAME " is ready", 20, YES),
                          label(@"The build is complete. It carries everything it needs: the ROM is not needed to play.", 13, NO),
                          mono(out), label(@(how), 13, NO) ] spacing:14
               buttons:self.target == RB_MACOS ? @[ quit, show, play ] : @[ quit, show ]];
@@ -481,7 +469,7 @@ static NSTextField *note(NSString *s)
     NSImageView *icon = [NSImageView imageViewWithImage:[NSImage imageNamed:NSImageNameCaution]];
     NSTextField *msg = label([NSString stringWithFormat:@"Error: %@", err], 13, NO);
     NSMutableArray<NSView *> *v = [NSMutableArray arrayWithArray:@[
-        hstack(@[ icon, label([NSString stringWithFormat:@"%s could not be built", rb_game_name(self.game)], 20, YES) ]), msg ]];
+        hstack(@[ icon, label(@RB_GAME " could not be built", 20, YES) ]), msg ]];
     msg.textColor = NSColor.systemRedColor;
     [icon.widthAnchor constraintEqualToConstant:40].active = YES;
     [icon.heightAnchor constraintEqualToConstant:40].active = YES;

@@ -22,7 +22,7 @@ static bool can_go(int player)
 {
     const Actor *hero = PlayerHero(player);
 
-    return touch_scene() == SCENE_MAP && (hero == NULL || (hero->deed == DEED_NONE && hero->effect == EFFECT_NONE));
+    return touch_scene(player) == SCENE_MAP && (hero == NULL || (hero->deed == DEED_NONE && hero->effect == EFFECT_NONE));
 }
 
 static void go(int player)

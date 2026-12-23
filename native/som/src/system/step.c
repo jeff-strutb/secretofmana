@@ -14,10 +14,13 @@
 #include "menu/text.h"
 #include "menu/text_choice.h"
 #include "menu/text_start.h"
+#include "plus/plus.h"
+#include "plus/plus_data.h"
 #include "sprite/transfer_queue.h"
 #include "sprite/unpacker.h"
 #include "system/flow.h"
 #include "system/frame.h"
+#include "system/language.h"
 #include "system/state.h"
 #include "title/title.h"
 
@@ -139,6 +142,24 @@ void game_to_title(void)
     BootTitleFirst();
 }
 
+static bool on_title(void) { return running == NULL || running == TitleProgramIntro || running == MenuTitleChoice; }
+
+/* Nothing of a game is on the screen there, so it need not wait for anything. */
+void game_follow_language(void)
+{
+    if (!on_title())
+        return;
+    if (language_wanted() == language_of_game()) {
+        language_show();
+        return;
+    }
+    language_turn(language_wanted());
+    if (running == MenuTitleChoice)
+        flow_leave_for(MenuTitleChoice);
+    else if (running != NULL)
+        game_to_title();
+}
+
 /* ---- a step ---- */
 
 void game_begin(void)
@@ -149,7 +170,7 @@ void game_begin(void)
 
 int game_guide(void)
 {
-    switch (touch_scene()) {
+    switch (touch_scene(0)) {
     case SCENE_RING:
         return ring.player;
     case SCENE_MENU:
@@ -180,6 +201,11 @@ bool game_step(const Turn *turn, bool in_net)
         return false;
     view.x = turn->seats.view_x;
     view.y = turn->seats.view_y;
+    if (in_net)
+        plus_switches_follow(turn->seats.switches);
+    plus_data_update();
+    if (!on_title())
+        language_update(turn->seats.in_japanese);
     tell(turn);
     if (!is_played(running)) {
         run_parts();

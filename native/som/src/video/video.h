@@ -36,7 +36,7 @@ bool video_shows_map(void);     /* it is SCREEN_MAP */
 typedef enum TileSet {
     TILES_MAP, TILES_TEXT, TILES_SPRITES, TILES_EFFECT, TILES_MENU, TILES_MENU_BACK, TILES_MENU_SPRITES,
     TILES_FLIGHT, TILES_GROUND, TILES_WORLD,
-    TILES_TITLE_1, TILES_TITLE_2, TILES_TITLE_3, TILES_TITLE_GROUND, TILE_SETS
+    TILES_TITLE_1, TILES_TITLE_2, TILES_TITLE_3, TILES_TITLE_GROUND, TILES_STATUS, TILE_SETS
 } TileSet;
 typedef enum TileMap {
     MAP_LAYER_1, MAP_LAYER_2, MAP_TEXT, MAP_LOGO, MAP_MENU, MAP_MENU_BACK, MAP_FLIGHT_1, MAP_FLIGHT_2, MAP_GROUND, MAP_WORLD,
@@ -49,7 +49,7 @@ typedef enum TileMap {
    are dots, a byte each.
    Tiles: TILES_MAP 896, TILES_TEXT 512, TILES_SPRITES 512, and as many each for the sprites of the menus
    (TILES_MENU_SPRITES) and of the spell effects (TILES_EFFECT), TILES_MENU 1024, TILES_MENU_BACK 32, TILES_FLIGHT 128,
-   TILES_WORLD 1024, the grounds 256, those of the title 512 each.
+   TILES_WORLD 1024, the grounds 256, those of the title 512 each. TILES_STATUS is for video_status alone.
    Maps, in tiles: 64 by 32 for MAP_LAYER_1, MAP_LAYER_2 and MAP_TITLE_3; 128 by 64 for MAP_FLIGHT_1 and MAP_FLIGHT_2; 128 by 128 for the
    two grounds; 104 by 92 for MAP_WIDE_1 and MAP_WIDE_2; 32 by 32 for the others. MAP_LOGO takes the place of MAP_TEXT while
    video_logo(true) holds.
@@ -83,14 +83,29 @@ void video_send(ScreenPlace to, const void *what, int count);      /* count tile
 
 /* colours, 15 bits each: 0 to 127 the layers', 128 to 255 the sprites' */
 void video_colours(int first, int count, const u16 *colours);
+/* The colour of the shadows, the sprites whose tile is one of the first picture.shadow_tiles. The original gives them the first colour of
+   the boy's palette, so that they change with him when he is poisoned or gets his strength back. */
+void video_shadow_colour(u16 colour);
+
+/* Pictures of our own for the status line of a "New Game +" (plus/status_line.h): dots that are numbers of colours, which are apart from
+   all others and are not moved with them. Colour 0 is see-through. */
+enum { STATUS_PICTURES = 3, STATUS_ACROSS = 80, STATUS_DOWN = 24, STATUS_COLOURS = 16 };
+void video_status(int picture_number, const u8 dots[STATUS_DOWN][STATUS_ACROSS]);
+void video_status_colours(const u16 colours[STATUS_COLOURS]);
 
 /* ---- the sprites ---- */
+enum {
+    SPRITE_COMMON,              /* its tile is one of TILES_SPRITES */
+    SPRITE_GREY,                /* the same, without colour */
+    SPRITE_EFFECT,              /* a spell effect's: one of TILES_EFFECT */
+    SPRITE_STATUS               /* a picture of video_status, whose number is all of its look; it is in front of everything */
+};
 typedef struct Sprite {
     s16 x;
     s16 y;                      /* SPRITE_OFF: not shown */
     u16 look;                   /* tile in bits 0 to 8, palette 9 to 11, priority 12 and 13, turned over across 14, down 15 */
     bool large;
-    bool effect;                /* a spell effect's: its tile is one of TILES_EFFECT, not of TILES_SPRITES */
+    u8 from;                    /* SPRITE_COMMON and so on */
 } Sprite;
 enum { SPRITES = 128, SPRITE_OFF = 0x7FE0 };
 void video_sprites(const Sprite sprites[SPRITES]);
@@ -131,6 +146,7 @@ typedef struct Picture {
     u16 fixed_colour;
     struct { s16 a, b, c, d, centre_x, centre_y, x, y; u8 outside; bool flip_x, flip_y; } ground;
                                 /* outside its map the ground 0 begins again, 1 is not there, 2 is all of its tile 0 */
+    u8 shadow_tiles;            /* 0 on every screen but a map's */
     u8 ground_ends;             /* SCREEN_TURNED_MAP: the first line below the ground */
     struct { bool on; s16 from_x, from_y, at_x, at_y; } wide[2];
                                 /* for the first two layers of a map in a larger view: MAP_WIDE_1 or MAP_WIDE_2 is shown in place of the

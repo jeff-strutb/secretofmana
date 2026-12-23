@@ -19,5 +19,6 @@ void EnemyBurstMake(Actor *a);          /* enemy_burst.c: the enemy's picture go
 /* Starts an event at the end of a fight, in both versions: the American one also marks the first player who leads a
    hero in g.player_hero_bits, the Japanese one (EventDoorStart at the callers) does not. */
 void EnemyStartEvent(int event);
+bool EnemyEndWaits(Actor *a, int event_frame);
 
 #endif

@@ -2,6 +2,7 @@
 #include "engine/event_orders.h"
 
 #include "engine/map_screen.h"
+#include "engine/object_animate.h"
 #include "menu/bag_add.h"
 #include "menu/ring_menu.h"
 #include "menu/status_money.h"
@@ -37,6 +38,9 @@ static EventGoes trade(Trade what, int shop, int order_bytes)
         return EVENT_STAYS;
     }
     ScreenAfterRing();
+    if (what == TRADE_FORGE && g.map_has_fights) {
+        ObjectLoadPartyLooks();                         /* the weapon in hand may be another one now */
+    }
     step_end(&step);
     return EVENT_RESTS;
 }

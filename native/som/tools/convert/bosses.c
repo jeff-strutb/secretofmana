@@ -1,8 +1,6 @@
-/* bosses.c: the tables the bosses pick their moves and attacks from, the pictures of the wall's eyes that have a picture beside them,
-   and the places where the second arm of the boss from the ground lands by a mistake of the original. */
+/* bosses.c: the tables the bosses pick their moves and attacks from, and the pictures of the wall's eyes that have a picture beside them.
+   */
 #include "convert.h"
-
-#include <stdlib.h>
 
 #define SCRIPT_BANK ((Place)0xC20000)           /* the entries lie here, whichever bank the table is in */
 
@@ -35,35 +33,6 @@ static const char *const script_tables[] = {
 /* A 0 in these means that the boss has no script for the direction (EnemyPhantomChooseMove). */
 static const char *const tables_with_gaps[] = { "phantom_other_moves", "phantom_other_moves_turned" };
 
-/* In a map of 128 squares of 16 dots, or so near that it can be seen or reach there. */
-static bool on_a_map(int place) { return place >= -256 && place < 2048 + 256; }
-
-/* The boss reads the second arm's place at 8 times a wrong variant behind the first variant's place for that arm: the
-   upper eight buttons of the first player, 32 KB further on when the second player holds R. All but two entries are
-   not places. What matters of those that lie outside every map is only whether they are above it, as the arm then turns
-   round by chance; they become one of two places far off. */
-static void wrong_arm_places(const Source *rom, Part *table)
-{
-    const Place first = VER(0xC24643, 0xC24666) + 4;
-
-    for (int shoulder_button = 0; shoulder_button <= 0x8000; shoulder_button += 0x8000) {
-        for (int buttons = 0; buttons < 256; buttons++) {
-            int x = s16_at(rom, first + shoulder_button + buttons * 8), y = s16_at(rom, first + shoulder_button + buttons * 8 + 2);
-            Bytes place = { 0 };
-
-            if (!on_a_map(x) || !on_a_map(y)) {
-                bool above = y < 0 && -y / 2 >= abs(x);
-
-                x = above ? 0 : -0x4000;
-                y = above ? -0x4000 : 0;
-            }
-            put16(&place, (unsigned)x);
-            put16(&place, (unsigned)y);
-            table_add(table, place.data, place.count);
-        }
-    }
-}
-
 void walk_bosses(const Source *rom)
 {
     /* The original compares the lower 16 bits of a picture's address alone. The banks are those the eyes' animations read these
@@ -86,5 +55,4 @@ void walk_bosses(const Source *rom)
             link_to(table, at, near_to(VER(banks_us, banks_jp)[i], u16_at(rom, at)), "ACTOR_PICTURES", 2);
         }
     }
-    wrong_arm_places(rom, out_table("rooted_wrong_arm_places", 2));
 }

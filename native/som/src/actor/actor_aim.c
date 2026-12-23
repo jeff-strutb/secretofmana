@@ -2,6 +2,7 @@
 #include "actor/actor_aim.h"
 
 #include "actor/actor_math.h"
+#include "plus/plus.h"
 #include "sprite/script_run.h"
 
 static bool is_in_play(const Actor *hero) { return hero->state == 1 && !(hero->condition & AILMENT_DEAD); }
@@ -132,5 +133,5 @@ void ActorSpeedStraightAtHero(Actor *a, int speed)
  */
 void ActorSetAttackWait(Actor *a)
 {
-    a->boss.pause = (u16)((u16)(100 - a->agility) >> 1);
+    a->boss.pause = (u16)((u16)(100 - a->agility) >> (plus(PLUS_FASTER_BOSSES) ? 2 : 1));
 }

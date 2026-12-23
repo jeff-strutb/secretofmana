@@ -13,10 +13,12 @@
 #include "menu/touch_help.h"
 #include "menu/window_edit.h"
 #include "video/video.h"
+#include "system/language.h"
 
 enum { IN_FRONT = 0x2000 };                     /* of a tile word */
 enum { ROW = 32 };                              /* cells of g.menu_tilemap */
-enum { TILES_A_LETTER = JP ? 4 : 2, LINE_TILES = LINE_LETTERS * TILES_A_LETTER };
+#define TILES_A_LETTER (japanese ? 4 : 2)
+enum { LINE_TILES = 64 };                       /* in both: 16 letters of four tiles, or 32 of two */
 enum { FIRST_LABEL_TILE = 0x50 };
 
 /* Four dots, each of them twice. */
@@ -91,7 +93,7 @@ static void letters_to_tiles(const LetterRows letters[LINE_LETTERS], u8 tiles[LI
         int cell = tile / CELL_TILES;
         bool lower = tile % CELL_TILES >= 2, right = tile % 2 == 1;
 
-        if (JP)
+        if (japanese)
             make_tile(letters[cell], right ? 0 : 8, lower, tiles[tile]);
         else
             make_tile(letters[cell * 2 + right], 0, lower, tiles[tile]);
@@ -231,13 +233,13 @@ static void place_labels(const u8 *at)
  */
 static void hide_magic_label(void)
 {
-    enum { CELL = JP ? 0x35 : 0x34, CELLS = JP ? 9 : 10, BLANK = 0x1414 };
-
     const bool on_skills = g.menu_screen == MENU_SCREEN_WEAPON_SKILL || g.menu_screen == MENU_SCREEN_MAGIC_SKILL;
+    const int LONGER = !japanese && g.menu_screen == MENU_SCREEN_MAGIC_SKILL;           /* the other label, by a cell in front */
+    const int CELL = japanese ? 0x35 : 0x34, CELLS = japanese ? 9 : 10, BLANK = 0x1414;
 
     if (!(on_skills && told_flag(g.menu_pad, TOLD_BY_TOUCH)) && (g.menu_screen != MENU_SCREEN_WEAPON_SKILL || g.menu_character != 0))
         return;
-    for (int cell = CELL; cell < CELL + CELLS; cell++) {
+    for (int cell = CELL - LONGER; cell < CELL + CELLS; cell++) {
         g.menu_tilemap[cell] = BLANK;
         g.menu_tilemap[cell + ROW] = BLANK;
     }
@@ -273,7 +275,7 @@ void MenuDrawScreen(void)
 {
     int tile = make_labels();
 
-    if (JP && g.menu_screen == MENU_SCREEN_NAME_ENTRY)
+    if (japanese && g.menu_screen == MENU_SCREEN_NAME_ENTRY)
         g.menu_letter_grid = true;
     make_help(tile);
     if (g.menu_files_wanted) {
@@ -288,7 +290,7 @@ void MenuDrawScreen(void)
  */
 void TextMakeMemberName(void)
 {
-    enum { FIRST_TILE = JP ? 0x68 : 0x6C, TILES = 24 };
+    const int FIRST_TILE = japanese ? 0x68 : 0x6C, TILES = 24;
     static KEEP u8 name[] = { TEXT_PERSON_NAME, 0, 0 };
 
     name[1] = g.menu_character;

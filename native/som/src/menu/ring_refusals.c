@@ -1,5 +1,6 @@
 /* ring_refusals.c: what cannot be chosen: the entries of a ring that are shown grey, and bags with nothing in them. */
 #include "menu/ring_list.h"
+#include "plus/spells.h"
 
 /*
  * @routine D9:FC90 RingAreBagsEmpty
@@ -57,7 +58,7 @@ static void refuse_settings(u16 condition)
     int entry = 0;
 
     for (int setting = 0; setting < SETTINGS; setting++) {
-        if (setting == SETTING_CONTROLLERS && ring.no_controller_edit)
+        if (!RingHasSetting(setting))
             continue;
         if (data.setting_refusal_ailments[setting] & condition)
             ring.list[entry].refused = true;
@@ -145,7 +146,8 @@ void RingMarkRefused(void)
         refuse_all();
     else if (ring.kind >= RING_HELMETS)
         return;
-    else if ((ring.kind == RING_MAGIC && is_busy_with_magic()) || (data.ring_refusal_ailments[ring.kind] & condition))
+    else if ((ring.kind == RING_MAGIC && (is_busy_with_magic() || plus_spell_waits(RingHero())))
+        || (data.ring_refusal_ailments[ring.kind] & condition))
         refuse_for_state(condition);
     else if (ring.kind == RING_WEAPONS)
         refuse_weapons();

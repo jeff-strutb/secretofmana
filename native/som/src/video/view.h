@@ -35,6 +35,16 @@ static inline u8 view_side_of(int x)
     return (u8)(x < 0 ? 0 : x > 255 ? 255 : x);
 }
 
+/* The side a sound comes from, in steps of 16 up to 240. It is never 0, which stands for no side, and beside the screen it is its edge. */
+static inline u8 view_sound_side(int x)
+{
+    enum { LEFT = 0x10, RIGHT = 0xF0, MIDDLE = 128 };
+
+    if (x < 0 || x > 255)
+        return x < 0 ? LEFT : RIGHT;
+    return (u8)((x & 0xF0) + (x < MIDDLE ? LEFT : 0));
+}
+
 /* A place that the original keeps as a byte, so that one past an edge begins at the other side; in a larger view it can be seen there. */
 static inline int view_byte_across(int x) { return view.x == 0 ? (u8)x : x; }
 static inline int view_byte_down(int y) { return view.y == 0 ? (u8)y : y; }

@@ -12,9 +12,11 @@ void ScreenColoursStep(void);           /* one frame of it: call while g.colour_
 /* For a menu that opens meanwhile: exchanges the moved colours with the plain ones, if a movement is on; a second call
    changes them back. */
 void ScreenColoursExchange(void);
+u16 ScreenShadowColour(void);           /* of the shadows under the objects, moved with the others */
 
 /* ---- the sprites' colours, kept over a menu: kept_tables.c ---- */
 void ScreenSpriteColoursKeep(void);
+void ScreenSpriteColoursKeepSome(int first, int count);       /* those that have changed since */
 void ScreenSpriteColoursBack(void);
 
 /* ---- rows of a map's colours: map_colour_motion.c ---- */

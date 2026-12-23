@@ -34,7 +34,7 @@ bool EnemyTwoPartGetAngry(Actor *a)
     if (a->hit_points_most / 2 < a->hit_points)
         return false;
     a->boss.mode = ENEMY_ANGRY;
-    set_whole(&a->boss.altitude, JP && a->boss.variant != 0 ? 40 : 32);
+    set_whole(&a->boss.altitude, 32);
     return true;
 }
 

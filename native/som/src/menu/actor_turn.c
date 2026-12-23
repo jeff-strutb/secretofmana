@@ -8,6 +8,7 @@
 #include "menu/actor_timers.h"
 #include "menu/actor_values.h"
 #include "menu/strike_rules.h"
+#include "plus/plus.h"
 #include "sprite/script_run.h"
 
 enum {
@@ -87,7 +88,8 @@ static ActorNews take_changes(Actor *who, u16 ailments)
 static u16 StatusActorNewConditions(Actor *who, u8 *walk_on_mark)
 {
     if (who->changes & (CHANGED_KIND | CHANGED_LOOK)) {
-        who->weapon_magic_left = 0;
+        if (!plus(PLUS_PERSISTENT_SABER_BUFFS))
+            who->weapon_magic_left = 0;
         StatusActorUpdate(who);
         *walk_on_mark = MARK_OF_LIMITS;
     }
@@ -122,11 +124,6 @@ static void StatusActorTellSprites(Actor *who, u8 *walk_on_mark)
         return;
     }
     who->marks &= (u8)~MARK_TELL_SCRIPT;
-#if JP
-    if (who->script_depth >= 11) {
-        return;
-    }
-#endif
     *walk_on_mark = who->script_depth + 1 < SCRIPT_RETURNS ? MARK_OF_SCRIPT : 0;
     ActorScriptInterrupt(who, (who->marks & MARK_HERO) ? SCRIPT_HERO_AILING : SCRIPT_ENEMY_AILING);
 }

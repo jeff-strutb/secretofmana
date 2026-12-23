@@ -8,8 +8,10 @@
 #include "menu/menu_transfer.h"
 #include "menu/name_entry.h"
 #include "menu/skill_screens.h"
+#include "plus/plus.h"
 #include "sprite/script_run.h"
 #include "system/state.h"
+#include "system/language.h"
 
 enum { MAP_COLUMNS = 32, TILES_A_LETTER = 4 };
 
@@ -26,7 +28,7 @@ static void put_letter(int cell, int tile)
  */
 static void MenuDrawChargeLevels(int level)
 {
-    enum { FIRST_CELL = JP ? 218 : 221, FIRST_TILE = JP ? 0x2100 : 0x2180 };
+    const int FIRST_CELL = japanese ? 218 : 221, FIRST_TILE = japanese ? 0x2100 : 0x2180;
 
     g.menu_choice_count = (u8)(level + 1);
     for (int i = 0; i < g.menu_choice_count; i++)
@@ -70,7 +72,7 @@ void MenuSetupActionGrid(void)
  */
 void MenuPlaceChargeCursor(void)
 {
-    enum { COLUMN = JP ? 0xC8 : 0xE3, FIRST_LINE = 0x30, LINES_APART = 16 };
+    const int COLUMN = japanese ? 0xC8 : 0xE3, FIRST_LINE = 0x30, LINES_APART = 16;
 
     NameEntryPlaceFrame(COLUMN, FIRST_LINE + g.menu_choice * LINES_APART);
 }
@@ -89,6 +91,10 @@ void MenuStoreActionGrid(void)
     g.member_fighting_ways[member] = (g.member_fighting_ways[member] & KEPT) | data.action_grid_ways[square];
     g.action_grid_chosen[member] = data.action_grid_numbers[square];
     g.hero_charge_wanted[member] = g.menu_choice;
+    if (plus(PLUS_SPELLS_CANCEL_CHARGING)) {
+        g.actors[member].charge_step = 0;
+        g.actors[member].charge_level = 0;
+    }
     ActorScriptStart(&g.actors[member], (u8)(FIRST_HERO_KIND + member));
 }
 
@@ -99,7 +105,7 @@ void MenuStoreActionGrid(void)
  */
 static void MenuShowHelpLine(int first_tile, int letters)
 {
-    enum { FIRST_CELL = JP ? 45 : 33 };
+    const int FIRST_CELL = japanese ? 45 : 33;
     int cell = FIRST_CELL;
 
     for (int i = 0; i < letters; i++, cell++)
@@ -115,7 +121,7 @@ static void MenuShowHelpLine(int first_tile, int letters)
  */
 void MenuShowGridHelp(void)
 {
-    MenuShowHelpLine(JP ? 0x2088 : 0x2090, JP ? 15 : 29);
+    MenuShowHelpLine(japanese ? 0x2088 : 0x2090, japanese ? 15 : 29);
 }
 
 /*
@@ -124,5 +130,5 @@ void MenuShowGridHelp(void)
  */
 void MenuShowChargeHelp(void)
 {
-    MenuShowHelpLine(JP ? 0x20C8 : 0x2108, JP ? 14 : 29);
+    MenuShowHelpLine(japanese ? 0x20C8 : 0x2108, japanese ? 14 : 29);
 }

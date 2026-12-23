@@ -161,69 +161,15 @@ static bool lay_out_hero_blow(const Actor *a, const Actor *hero, Blow *blow)
 }
 
 /*
- * The byte in which the original notes that a guard has stopped a blow. It means the character's has_hit, but takes the
- * difference of the two heights for his number: at 0 it is the boy's whoever strikes, at 1 the girl's, at 2 the sprite child's,
- * at 3 to 11 that of an actor behind them. Above that it is a byte 512 further on in memory for each dot: these are the
- * ones that are something in this game too, of which the tiles of what the six foremost objects hold matter most, as they
- * go from 32 to 79. NULL: the rest was scratch, another screen's, or in a form of its own; it counts as unmarked and stays so.
- * From 128 dots on, which only two on different planes reach, the bytes come round again from the boy's.
- */
-static u8 *guard_marks(u16 apart)
-{
-    enum { FIRST_TILES = 32, PAST_TILES = 80, PARTS_AN_OBJECT = 8, ONCE_ROUND = 128 };
-
-    if (apart >= ONCE_ROUND && apart < 2 * ONCE_ROUND)
-        apart -= ONCE_ROUND;
-    if (apart < ACTORS)
-        return &g.actors[apart].has_hit;
-    if (apart >= FIRST_TILES && apart < PAST_TILES) {
-        int part = apart - FIRST_TILES;
-
-        return (u8 *)ObjectTile(&g.actors[part / PARTS_AN_OBJECT], part % PARTS_AN_OBJECT * 16 + 2) + 26;
-    }
-    switch (apart) {
-    case 12:
-    case 13:
-    case 14:
-        return (u8 *)&g.actors[HEROES + 4 * (apart - 12)].boss.pieces.piece[22].x;
-    case 19:
-        return (u8 *)&g.screen_palettes[45];
-    case 20:
-        return (u8 *)&g.sprites[22].look;
-    case 24:
-        return &g.colour_end_count;
-    case 94:
-        return (u8 *)&g.window_map[45];
-    case 95:
-        return (u8 *)&g.window_map[301];
-    case 96:
-        return (u8 *)&g.window_map[557];
-    case 97:
-        return (u8 *)&g.saved_map;
-    case 111:
-        return (u8 *)&g.moved_palettes[45];
-    case 127:
-        return (u8 *)&g.map_colours[45];
-    }
-    return NULL;
-}
-
-/*
  * @routine C2:062D EnemyGuardStopsBlow
  * WHAT IT DOES: Tells whether an enemy's guard stops the blow of a character, and lets it ring once.
- * HOW: The mark is kept in the wrong place, see guard_marks. The player notices: while an enemy is as high as the characters
- * and the boy's blow has hit it, the blows of the other two do not count.
+ * HOW: The original kept the mark in a wrong place, which went by how far apart in height the two were.
  */
-static bool guard_stops(const Actor *a, const Struck *struck, const Blow *blow, u16 apart)
+static bool guard_stops(const Actor *a, Actor *hero, const Struck *struck, const Blow *blow)
 {
-    u8 *marks = guard_marks(apart);
-
-    if (marks != NULL && (*marks & enemy_bit(a)))
-        return true;
     if (!blow_meets(&struck->guard, &blow->box))
         return false;
-    if (marks != NULL)
-        *marks |= enemy_bit(a);
+    hero->has_hit |= enemy_bit(a);
     SoundPlayEffect(0, false, 0);
     return true;
 }
@@ -245,7 +191,7 @@ static Actor *find_striker(const Actor *a)
         u16 apart;
 
         if (lay_out_hero_blow(a, hero, &blow) && !out_of_height(a, hero, struck.height, blow.height, &apart)
-            && !guard_stops(a, &struck, &blow, apart) && blow_meets(&struck.body, &blow.box))
+            && !guard_stops(a, hero, &struck, &blow) && blow_meets(&struck.body, &blow.box))
             return hero;
     }
     return NULL;

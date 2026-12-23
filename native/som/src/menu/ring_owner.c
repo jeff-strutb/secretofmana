@@ -132,7 +132,10 @@ int RingEntryNumber(void)
 
 int RingSetting(void)
 {
-    int number = RingEntryNumber();
+    int shown = RingEntryNumber();
+    int setting = 0;
 
-    return ring.no_controller_edit && number >= SETTING_CONTROLLERS ? number + 1 : number;
+    while (setting < SETTINGS - 1 && (!RingHasSetting(setting) || shown-- > 0))
+        setting++;
+    return setting;
 }

@@ -1,6 +1,7 @@
 /* The band of lines in the middle of the intro's screen in which the scenery and the flyers show. */
 #include "title/intro.h"
 
+#include "data/data.h"
 #include "video/video.h"
 
 enum { OPEN = 64 };             /* the band's height during the prologue */
@@ -34,7 +35,7 @@ Progress TitleIntroBandOpen(TitleThread *t)
     static KEEP_HERE int height;
 
     if (step_at(&step) == BEGIN) {
-        picture.scroll[0].y = JP ? 0x3F : 0x2F;
+        picture.scroll[0].y = data_full_title() ? 0x3F : 0x2F;
         title_intro.text = TitleThreadStart(t, &title_prologue_plan);
         height = 2;
         TitleIntroBandSet(height);
@@ -57,7 +58,7 @@ Progress TitleIntroBandOpen(TitleThread *t)
 Progress TitleIntroScroll(TitleThread *t)
 {
     enum { MOVE, REST };
-    enum { LAST_PLACE = JP ? -8 : -16 };
+    const int LAST_PLACE = data_full_title() ? -8 : -16;
     static KEEP_HERE Step step;
 
     for (;;) {
@@ -81,7 +82,7 @@ Progress TitleIntroScroll(TitleThread *t)
 Progress TitleIntroBandWiden(TitleThread *t)
 {
     enum { BEGIN, WIDEN, REST };
-    enum { FIRST_LINE = JP ? 8 : 16 };
+    const int FIRST_LINE = data_full_title() ? 8 : 16;
     static KEEP_HERE Step step;
     static KEEP_HERE int height;
 

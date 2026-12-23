@@ -6,10 +6,21 @@
 
 enum { FLYER_SPRITES = 64 };            /* the first half of the sprites is the flyer's */
 
+/* In a "New Game +" the body turns when the head has moved to that side, and not before, which would stretch the neck. */
+static FlightView view_by_head(void)
+{
+    enum { LEFT_BELOW = 0x7B, RIGHT_FROM = 0x85 };
+    const u8 head = flight.places[PART_FIRST];
+
+    return head < LEFT_BELOW ? VIEW_TURNS_LEFT : head >= RIGHT_FROM ? VIEW_TURNS_RIGHT : VIEW_AHEAD;
+}
+
 FlightView FlightCreatureView(void)
 {
-    if (flight.from_front)
+    if (FlightSeenFromFront())
         return VIEW_FROM_FRONT;
+    if (plus(PLUS_ENHANCED_WORLD_MAP) && !g.flight_from_above)
+        return view_by_head();
     switch (flight.turn) {
     case TURN_LEFT: return VIEW_TURNS_LEFT;
     case TURN_RIGHT: return VIEW_TURNS_RIGHT;
@@ -125,7 +136,7 @@ static void draw_second(FlightView view)
  */
 static void draw_third(FlightView view)
 {
-    int number = g.pads_held[0] & (BUTTON_UP | BUTTON_DOWN) ? FlightWingPicture() : 1;
+    int number = FlightGoHeld() != 0 ? FlightWingPicture() : 1;
     draw_part(PART_THIRD, FlightPartPictureOf(data.creature_third_part_views[view], number), -16, -16);
 }
 
@@ -158,7 +169,7 @@ static void move_parts(void)
         flight.places[part] = (u8)(flight.places[part] + away);
     }
 
-    int pace = g.pads_held[0] & (BUTTON_UP | BUTTON_DOWN) ? 4 : 6;
+    int pace = FlightGoHeld() != 0 ? 4 : 6;
     if ((g.frame_counter & 0xFF) % pace != 0)
         return;
     flight.swings[PART_FIRST] = (flight.swings[PART_FIRST] + 1) % SWINGS;

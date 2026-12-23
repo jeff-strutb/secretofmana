@@ -11,6 +11,7 @@
 #include "engine/effect_pictures.h"
 #include "engine/objects.h"
 #include "engine/screen_fades.h"
+#include "plus/art.h"
 #include "video/view.h"
 
 enum {
@@ -67,7 +68,7 @@ static void few_colours(Actor *a, u8 row)
  */
 u8 ObjectSoundSide(const Actor *a)
 {
-    u8 side = view_side_of(a->screen_x) & 0xF0;
+    u8 side = view_sound_side(a->screen_x);
 
     g.object_sound_side = side | side >> 4;
     return g.object_sound_side;
@@ -115,7 +116,6 @@ static void glow_part(Actor *a, u8 order, u8 set, bool *nobody_on_screen)
 {
     a->part_cycle = glow(order, set);
     *nobody_on_screen = set < 0x80 && a->part_cycle.last >= 0x80;
-    a->colour_pace = 0;
     EffectColoursLoad(a, set);
 }
 
@@ -185,9 +185,11 @@ static void ObjectDoShortOrder(Actor *a, u8 order, bool *nobody_on_screen)
     case 0x88:                                          /* it is seen again, and does not flicker */
         a->look_flags &= 0x0F;
         break;
-    case 0x89:                                          /* the object is gone */
-        a->state = ACTOR_FREE;
-        a->asleep = false;
+    case 0x89:                                          /* the object is gone; a hero stays */
+        if (!actor_is_hero(a)) {
+            a->state = ACTOR_FREE;
+            a->asleep = false;
+        }
         break;
     case 0x8A:                                          /* the shaking of the screen */
         g.screen_shake = 0;
@@ -356,13 +358,15 @@ static const u8 *ObjectOrderMiddle(Actor *a, const u8 *at)
  */
 static const u8 *ObjectOrderLong(Actor *a, const u8 *at, bool *nobody_on_screen)
 {
+    enum { SOUND_BLADE = 0x08, SOUND_WHIP = 0x24 };         /* a flail does not crack */
+
     *nobody_on_screen = false;
     if (at[0] == 0xF8) {
         a->speed_y = speed_of_byte(at[1]);
         a->speed_x = way_forward(a, speed_of_byte(at[2]));
         a->rise = (s8)at[3];
     } else if (at[0] == 0xF9) {
-        sound_send(0x02, at[1], at[2], ObjectSoundSide(a));
+        sound_send(0x02, at[1] == SOUND_WHIP && plus_second_look(a) ? SOUND_BLADE : at[1], at[2], ObjectSoundSide(a));
         return at + 3;
     }
     return at + 4;

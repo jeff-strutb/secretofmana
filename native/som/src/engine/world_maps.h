@@ -4,10 +4,10 @@
 
 #include "system/flow.h"
 
-/* The world as a globe, and flat when the player asks for it, until he leaves it with B. It has taken the whole screen:
-   a flight sets everything up again after it. */
-Progress MapGlobeShow(void);
 typedef enum WorldMap { NO_WORLD_MAP, WORLD_MAP_GLOBE, WORLD_MAP_FLAT } WorldMap;
+/* The world as a globe or flat, first the one named here, then the other when the player asks for it, until he leaves it with B. It has
+   taken the whole screen: a flight sets everything up again after it. */
+Progress MapGlobeShow(WorldMap first);
 WorldMap WorldMapShown(void);
 
 /* ---- between the two maps ---- */

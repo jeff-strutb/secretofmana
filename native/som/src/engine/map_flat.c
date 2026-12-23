@@ -7,6 +7,7 @@
 #include "engine/map_run.h"
 #include "engine/pads.h"
 #include "input/controls.h"
+#include "plus/world.h"
 #include "system/state.h"
 #include "video/video.h"
 
@@ -44,7 +45,7 @@ static u8 mix_dot(const u8 *upper, const u8 *under)
     int red = 0, green = 0, blue = 0;
 
     for (int i = 0; i < 4; i++) {
-        u8 colour = data.field_colours[kinds[i]];
+        u8 colour = data.field_colours[plus_usual_field(kinds[i])];
         red += colour & 0x07;
         green += colour & 0x38;
         blue += colour >> 6;
@@ -58,20 +59,18 @@ static u8 mix_dot(const u8 *upper, const u8 *under)
  */
 static void draw_tiles(int first_tile, int row, int column, int count)
 {
-    for (int i = 0; i < count; i++) {
-        u8 dots[TILE_LINES][TILE_LINES];
+    u8 dots[ROW_TILES][TILE_LINES][TILE_LINES];
 
-        for (int line = 0; line < TILE_LINES; line++) {
-            int world_row = row * FIELDS_A_TILE + line * FIELDS_A_DOT;
-            int field = (column + i) * FIELDS_A_TILE;
-            const u8 *upper = WorldRow(world_row) + field;
-            const u8 *under = WorldRow(world_row + 1) + field;
+    for (int line = 0; line < TILE_LINES; line++) {
+        u8 rooms[2][WORLD_FIELDS];
+        int world_row = row * FIELDS_A_TILE + line * FIELDS_A_DOT;
+        const u8 *upper = WorldRow(world_row, rooms[0]) + column * FIELDS_A_TILE;
+        const u8 *under = WorldRow(world_row + 1, rooms[1]) + column * FIELDS_A_TILE;
 
-            for (int dot = 0; dot < TILE_LINES; dot++)
-                dots[line][dot] = mix_dot(&upper[dot * FIELDS_A_DOT], &under[dot * FIELDS_A_DOT]);
-        }
-        video_ground_tiles(TILES_WORLD, first_tile + i, dots, 1);
+        for (int dot = 0; dot < count * TILE_LINES; dot++)
+            dots[dot / TILE_LINES][line][dot % TILE_LINES] = mix_dot(&upper[dot * FIELDS_A_DOT], &under[dot * FIELDS_A_DOT]);
     }
+    video_ground_tiles(TILES_WORLD, first_tile, dots, count);
 }
 
 /*
@@ -145,6 +144,11 @@ void FlatMapSetUp(void)
     flat.piece = 0;
     flat.wait = FIRST_PIECE_FRAMES;
     picture.brightness = 0;
+    if (plus(PLUS_ENHANCED_WORLD_MAP)) {        /* which has the whole of it drawn beforehand */
+        for (int row = 0; row < ROWS_KEPT; row++)
+            draw_tiles(row * ROW_TILES, row, 0, ROW_TILES);
+        flat.state = DRAWN;
+    }
 }
 
 /*
@@ -179,7 +183,8 @@ static void draw_on(void)
 
 /*
  * @routine C0:AC95 MapFlatSteer
- * WHAT IT DOES: Reads the pad for the flat map: L asks for the globe, B leaves, the directions move the marker.
+ * WHAT IT DOES: Reads the pad for the flat map: L, in a "New Game +" Select too, asks for the globe, B leaves, the directions move the
+ * marker.
  * HOW: The marker goes 4 fields a frame and round the world's edge. Going up past row $80, or down over the edge to row 0,
  * the upper piece is brought back; going down to row $180, or up over the edge, the lower one. The two buttons count in every
  * frame; the original reads the pad only once the whole map is drawn.
@@ -189,8 +194,9 @@ static WorldMapEnd look_at_buttons(void)
     FlightReadPads();
     if (flow_leaving())
         return WORLD_MAP_GOES_ON;
-    if (g.pads_pressed[0] & BUTTON_L) {
-        g.pads_pressed[0] &= (u16)~BUTTON_L;
+    const u16 other = plus(PLUS_ENHANCED_WORLD_MAP) ? BUTTON_L | BUTTON_SELECT : BUTTON_L;
+    if (g.pads_pressed[0] & other) {
+        g.pads_pressed[0] &= (u16)~other;
         return WORLD_MAP_OTHER;
     }
     if (g.pads_pressed[0] & BUTTON_B) {
@@ -238,6 +244,8 @@ WorldMapEnd FlatMapFrame(void)
 
     if (end != WORLD_MAP_GOES_ON || flow_leaving())
         return end;
+    if (flat.state != DRAWS)
+        brighten();
     switch (flat.state) {
     case DRAWS:
         draw_on();

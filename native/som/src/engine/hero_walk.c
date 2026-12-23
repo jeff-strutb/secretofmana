@@ -5,18 +5,46 @@
 #include "engine/object_life.h"
 #include "engine/objects.h"
 #include "engine/views.h"
+#include "plus/plus.h"
+#include "video/view.h"
 
 enum {
     HERO_WIDTH = 12,
-    /* the middle of the screen, outside which the picture has to scroll */
-    LEFT_EDGE = 0x38, RIGHT_EDGE = 0xC8, TOP_EDGE = 0x48, BOTTOM_EDGE = 0xB0,
     HELD_BY_SPELL = 0x40, HELD_BY_EVENT = 0x80         /* g.hold_marks */
 };
+
+/* A part of the screen, from its first dots across and down to those behind the last. */
+typedef struct Middle { s16 left, right, top, bottom; } Middle;
+
+/* The middle of the screen, outside which the picture has to scroll. */
+static const Middle middle = { 0x38, 0xC8, 0x48, 0xB0 };
+
+/* The same in a "New Game +": smaller, so that more is seen of what lies ahead, or hardly anything. */
+static const Middle *scrolls_outside(void)
+{
+    static const Middle sooner = { 0x5B, 0xA3, 0x61, 0x94 }, at_once = { 0x7F, 0x81, 0x7B, 0x7D };
+
+    return plus(PLUS_CENTERED_CAMERA) ? &at_once : plus(PLUS_SCROLL_HACK) ? &sooner : &middle;
+}
+
+/* Where a hero has to stay: in the middle, or in a "New Game +" just in sight. */
+static Middle stays_inside(void)
+{
+    if (!plus(PLUS_WALK_TO_EDGES_OF_SCREEN))
+        return middle;
+    return (Middle){ (s16)(0x09 - view.x), (s16)(0xF7 + view.x), (s16)(0x20 - view.y), (s16)(0xC2 + view.y) };
+}
 
 /* How far a place on the map is from the edge of the picture. */
 static int place_on_screen(int at, int camera, int map_size)
 {
-    return at < camera ? at - camera + map_size : at - camera;
+    enum { NEAR = 128 };
+    int seen = at < camera ? at - camera + map_size : at - camera;
+
+    /* Who may walk to the edges can be a little before the first dot as well. */
+    if (plus(PLUS_WALK_TO_EDGES_OF_SCREEN) && seen >= SCREEN_ACROSS + view.x && seen >= map_size - NEAR - view.x)
+        seen -= map_size;
+    return seen;
 }
 
 /* Whether a step that ends at `at` leads out of the middle of the screen, on the side it goes to. */
@@ -34,7 +62,7 @@ static bool leaves_middle(int at, int step, int camera, int map_size, int low, i
 static bool ObjectWalkWouldScrollAcross(const ObjectStep *step)
 {
     int at = place_after(step->from_x, step->across, g.map_wrap_width);
-    return leaves_middle(at, step->across, step->camera_x, g.map_wrap_width, LEFT_EDGE, RIGHT_EDGE);
+    return leaves_middle(at, step->across, step->camera_x, g.map_wrap_width, stays_inside().left, stays_inside().right);
 }
 
 /*
@@ -45,7 +73,13 @@ static bool ObjectWalkWouldScrollAcross(const ObjectStep *step)
 static bool ObjectWalkWouldScrollDown(const ObjectStep *step)
 {
     int at = place_after(step->from_y, step->down, g.map_wrap_height);
-    return leaves_middle(at, step->down, step->camera_y, g.map_wrap_height, TOP_EDGE, BOTTOM_EDGE);
+    return leaves_middle(at, step->down, step->camera_y, g.map_wrap_height, stays_inside().top, stays_inside().bottom);
+}
+
+/* "New Game +": whom no player leads does not hold the picture. He is fetched when he is out of sight. */
+static bool has_no_say(const Actor *hero)
+{
+    return plus(PLUS_CPUS_DONT_BLOCK_SCREEN) && hero->player == 0 && hero->player_waits == 0;
 }
 
 /* Takes a part of a step back when the scrolling it makes would bring a hero, who stands at `place`, out of the middle of the
@@ -72,10 +106,10 @@ static bool ObjectWalkHoldAcross(ObjectStep *step)
     s8 scroll = step->across;
 
     for (Actor *hero = &g.actors[0]; actor_is_hero(hero); hero++) {
-        if (hero == step->a || !ViewsTogether(hero, step->a))
+        if (hero == step->a || has_no_say(hero) || !ViewsTogether(hero, step->a))
             continue;
         s8 part = scroll;
-        pushed = hold_back(hero, pushed, &part, hero->x, step->camera_x, g.map_wrap_width, LEFT_EDGE, RIGHT_EDGE);
+        pushed = hold_back(hero, pushed, &part, hero->x, step->camera_x, g.map_wrap_width, stays_inside().left, stays_inside().right);
         if (part == 0)
             step->across = 0;
     }
@@ -93,10 +127,10 @@ static bool ObjectWalkHoldDown(ObjectStep *step)
     s8 scroll = step->down;
 
     for (Actor *hero = &g.actors[0]; actor_is_hero(hero); hero++) {
-        if (hero == step->a || !ViewsTogether(hero, step->a))
+        if (hero == step->a || has_no_say(hero) || !ViewsTogether(hero, step->a))
             continue;
         s8 part = scroll;
-        pushed = hold_back(hero, pushed, &part, hero->y, step->camera_y, g.map_wrap_height, TOP_EDGE, BOTTOM_EDGE);
+        pushed = hold_back(hero, pushed, &part, hero->y, step->camera_y, g.map_wrap_height, stays_inside().top, stays_inside().bottom);
         if (part == 0)
             step->down = 0;
     }
@@ -218,18 +252,40 @@ bool ObjectWalkTryGround(ObjectStep *step)
     return true;
 }
 
+/* "New Game +": whether the picture may go along with a hero's step now that all of it may be walked on: only with one whom a player
+   leads, and as long as it takes nobody else who has a say out of sight. */
+static bool may_scroll(const Actor *hero, int step, bool down)
+{
+    if (hero->player == 0 && hero->player_waits == 0)
+        return false;
+    for (const Actor *other = &g.actors[0]; actor_is_hero(other); other++) {
+        if (other == hero || !actor_in_play(other) || has_no_say(other))
+            continue;
+        int seen = down ? other->screen_y : other->screen_x;
+        if (step > 0 ? seen < (down ? stays_inside().top : stays_inside().left)
+            : seen >= (down ? stays_inside().bottom : stays_inside().right))
+            return false;
+    }
+    return true;
+}
+
+static int dot_further(s8 part) { return part < 0 ? part - 1 : part + 1; }
+
 /*
  * @routine C0:D890 ObjectWalkTakeStep
  * WHAT IT DOES: Carries out a step: the object's place, plane and ground change, and for a hero it is worked out how far the
  * picture has to scroll.
  * HOW: On a tile between two planes a follower takes the plane of the hero the others go by. What the ground does is noted when
- * it is new. The step is the scrolling, unless the hero is still in the middle of the screen. For an object that is no
- * hero the scrolling across is taken back and that down is left as it is.
+ * it is new. The step is the scrolling, unless the hero is still in the middle of the screen. An object that is no hero does not
+ * scroll, and in the last fight nobody does.
  */
 void ObjectWalkTakeStep(const ObjectStep *step)
 {
+    enum { FIRST_PERSON_KIND = 0x80, MAP_LAST_FIGHT = 0x0FD };
     Actor *a = step->a;
     bool hero = actor_is_hero(a);
+    const bool scrolls = hero && g.map_number != MAP_LAST_FIGHT;
+    bool faster = plus(PLUS_QUICKER_ENEMIES) && g.map_has_fights && a->kind < FIRST_PERSON_KIND;
 
     a->plane = step->plane;
     if (hero && (step->plane & PLANE_CROSSING) && a->player == 0) {
@@ -243,16 +299,20 @@ void ObjectWalkTakeStep(const ObjectStep *step)
         a->ground_event = step->ground->other;
     }
 
-    g.scroll_step_x = step->across;
-    if (step->across != 0) {
-        a->x = place_after(a->x, step->across, g.map_wrap_width);
-        if (!hero || !leaves_middle(a->x, step->across, step->camera_x, g.map_wrap_width, LEFT_EDGE, RIGHT_EDGE))
+    s8 across = ObjectHeldFast(a) ? 0 : step->across, down = ObjectHeldFast(a) ? 0 : step->down;
+    g.scroll_step_x = across;
+    if (across != 0) {
+        a->x = place_after(a->x, faster ? dot_further(across) : across, g.map_wrap_width);
+        if (!scrolls || !leaves_middle(a->x, across, step->camera_x, g.map_wrap_width, scrolls_outside()->left, scrolls_outside()->right)
+            || (hero && plus(PLUS_WALK_TO_EDGES_OF_SCREEN) && !may_scroll(a, across, false)))
             g.scroll_step_x = 0;
     }
-    g.scroll_step_y = step->down;
-    if (step->down != 0) {
-        a->y = place_after(a->y, step->down, g.map_wrap_height);
-        if (hero && !leaves_middle(a->y, step->down, step->camera_y, g.map_wrap_height, TOP_EDGE, BOTTOM_EDGE))
+    g.scroll_step_y = down;
+    if (down != 0) {
+        a->y = place_after(a->y, faster ? dot_further(down) : down, g.map_wrap_height);
+        if (!scrolls || !leaves_middle(a->y, down, step->camera_y, g.map_wrap_height, scrolls_outside()->top, scrolls_outside()->bottom))
+            g.scroll_step_y = 0;
+        if (hero && plus(PLUS_WALK_TO_EDGES_OF_SCREEN) && !may_scroll(a, down, true))
             g.scroll_step_y = 0;
     }
 }

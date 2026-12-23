@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "data/data.h"
+#include "menu/ring.h"
 #include "menu/window_background.h"
 #include "pause/letters.h"
 #include "system/state.h"
@@ -23,6 +24,13 @@ u32 canvas_colour(u16 bgr)
         whole = whole << 8 | value << 3 | value >> 2;
     }
     return whole;
+}
+
+u32 canvas_grey(u32 colour)
+{
+    u32 light = ((colour >> 16 & 0xFF) * 77 + (colour >> 8 & 0xFF) * 150 + (colour & 0xFF) * 29) >> 8;
+
+    return (colour & 0xFF000000) | (light * 3 / 4) * 0x010101;
 }
 
 void canvas_clear(Canvas *c) { memset(c, 0, sizeof *c); }
@@ -148,10 +156,22 @@ void canvas_corners(Canvas *c, Area round)
     put_tile(c, right, bottom, tile, FLIP_X, colours);
 }
 
+void canvas_page(Canvas *c, Area window, const char *heading)
+{
+    enum { LINE = 16, RULE = 18, GREY = 0x4210 };
+
+    canvas_window(c, window, false, true);
+    canvas_text_centred(c, heading, (Area){ window.x, window.y + WINDOW_CELL, window.w, LINE }, INK_YELLOW);
+    for (int x = window.x + 2 * WINDOW_CELL; x < window.x + window.w - 2 * WINDOW_CELL; x++) {
+        canvas_dot(c, x, window.y + WINDOW_CELL + RULE, canvas_colour(GREY));
+        canvas_dot(c, x, window.y + WINDOW_CELL + RULE + 1, canvas_colour(0));
+    }
+}
+
 /* ---- the heroes ---- */
 
 /* A sprite's tile of 16 colours, with the colours from 1 on. */
-static void put_sprite_tile(Canvas *c, int x, int y, const u8 tile[32], u16 flips, const u16le *colours)
+void canvas_sprite_tile(Canvas *c, int x, int y, const u8 tile[32], u16 flips, const u16le *colours)
 {
     enum { UPPER_PLANES = 16 };
 
@@ -181,8 +201,53 @@ void canvas_hero(Canvas *c, int hero, int x, int y)
         for (int i = 0; i < (hero == THIRD_HERO ? THIRD_ROWS_USED : FIGURE_TILES); i++) {
             int tile = (looks[i] & TILE) - FIRST_TILE - hero * FIGURE_TILES;
 
-            put_sprite_tile(c, x + i % ACROSS * ROWS, y + i / ACROSS * ROWS, tiles[hero][tile & (FIGURE_TILES - 1)], looks[i], colours);
+            canvas_sprite_tile(c, x + i % ACROSS * ROWS, y + i / ACROSS * ROWS, tiles[hero][tile & (FIGURE_TILES - 1)], looks[i], colours);
         }
+    }
+}
+
+/* ---- the pictures of the ring and of the line with the points: two tiles by two, the upper ones first ---- */
+
+enum { PICTURE = 16 };
+
+static void put_colour(Canvas *c, int x, int y, u16 colour, bool grey)
+{
+    const u32 dot = canvas_colour(colour);
+
+    canvas_dot(c, x, y, grey ? canvas_grey(dot) : dot);
+}
+
+/* Three planes, whose colour 7 is clear. Of the spells that have two pictures the first. */
+void canvas_icon(Canvas *c, int number, int x, int y, bool grey)
+{
+    enum { TILE_BYTES = 24, CLEAR = 7, COLOURS = 5, TILES = 4, TWO_PICTURES = 0x80 };
+    const RingIcon icon = data.ring_icons[number];
+    const int first = (number < ICONS_ELEMENTS ? icon.picture & ~TWO_PICTURES : icon.picture) * TILES;
+    const u16le *colours = &data.ring_icon_colors[icon.colours * COLOURS];
+
+    for (int i = 0; i < PICTURE * PICTURE; i++) {
+        const int across = i % PICTURE, down = i / PICTURE, bit = ROWS - 1 - across % ROWS;
+        const u8 *planes = &data.ring_icon_pictures[(first + down / ROWS * 2 + across / ROWS) * TILE_BYTES + down % ROWS * 3];
+        const int colour = (planes[0] >> bit & 1) | (planes[1] >> bit & 1) << 1 | (planes[2] >> bit & 1) << 2;
+
+        if (colour != CLEAR)
+            put_colour(c, x + across, y + down, colours[colour], grey);
+    }
+}
+
+/* Four planes, the first two of a tile's eight lines before the other two. */
+void canvas_face(Canvas *c, const u8 *tiles, const u16 colours[15], int x, int y, bool grey)
+{
+    enum { TILE_BYTES = 32, OTHER_PLANES = 16 };
+
+    for (int i = 0; i < PICTURE * PICTURE; i++) {
+        const int across = i % PICTURE, down = i / PICTURE, bit = ROWS - 1 - across % ROWS;
+        const u8 *planes = &tiles[(down / ROWS * 2 + across / ROWS) * TILE_BYTES + down % ROWS * 2];
+        const int colour = (planes[0] >> bit & 1) | (planes[1] >> bit & 1) << 1 | (planes[OTHER_PLANES] >> bit & 1) << 2
+            | (planes[OTHER_PLANES + 1] >> bit & 1) << 3;
+
+        if (colour != 0)
+            put_colour(c, x + across, y + down, colours[colour - 1], grey);
     }
 }
 
@@ -223,7 +288,7 @@ static void put_text(Canvas *c, const char *s, int column, int y, int right, Ink
     enum { ABOVE = 2, GREY = 0 * 3 + 2, YELLOW = 5 * 3 + 2 };   /* of data.menu_colors */
     const u32 colours[] = {
         [INK_WHITE] = canvas_colour(0x7FFF), [INK_GREY] = canvas_colour(data.menu_colors[GREY]),
-        [INK_YELLOW] = canvas_colour(data.menu_colors[YELLOW])
+        [INK_YELLOW] = canvas_colour(data.menu_colors[YELLOW]), [INK_BLUE] = canvas_colour(0x7ECC)
     };
     u16 rows[LETTER_DOWN];
 
@@ -304,11 +369,10 @@ static int scale_across(int scale) { return (scale * 7 + 11) / 12; }
 
 bool sheet_fits(const Sheet *s) { return s->scale == scale_for_window(); }
 
-void sheet_take(Sheet *s, const Canvas *c)
+/* The upper left part of a canvas, as large as the window asks for. */
+static void take_image(nshvc_image *image, const Canvas *c, int w, int h, int scale)
 {
-    int scale = scale_for_window(), across = scale_across(scale);
-    int width = SCREEN_ACROSS * 2 * across, height = SCREEN_DOWN * scale;
-    nshvc_image *image = &s->images[scale - 1];
+    int across = scale_across(scale), width = w * 2 * across, height = h * scale;
     u32 *dots = malloc((size_t)width * (size_t)height * sizeof *dots);
 
     if (dots == NULL)
@@ -326,7 +390,35 @@ void sheet_take(Sheet *s, const Canvas *c)
         *image = nshvc_image_create((u32)width, (u32)height, NSHVC_IMAGE_RGBA);
     nshvc_image_write(*image, dots);
     free(dots);
-    s->scale = scale;
+}
+
+void sheet_take(Sheet *s, const Canvas *c)
+{
+    s->scale = scale_for_window();
+    take_image(&s->images[s->scale - 1], c, SCREEN_ACROSS, SCREEN_DOWN, s->scale);
+}
+
+bool patch_fits(const Patch *p) { return p->scale == scale_for_window(); }
+
+void patch_take(Patch *p, const Canvas *c, int w, int h)
+{
+    p->scale = scale_for_window();
+    p->w = w;
+    p->h = h;
+    take_image(&p->images[p->scale - 1], c, w, h, p->scale);
+}
+
+void patch_lay(const Patch *s, u32 overlay, int x, int y)
+{
+    InWindow p;
+
+    if (s->scale == 0 || !screen_in_window(&p))
+        return;
+
+    float left = p.x + (float)x * p.across, top = p.y + (float)y * p.down;
+    float right = left + (float)s->w * p.across, bottom = top + (float)s->h * p.down;
+
+    nshvc_overlay_set(overlay, s->images[s->scale - 1], (const float[6]){ left, top, right, top, left, bottom }, 1);
 }
 
 void sheet_lay(const Sheet *s, u32 overlay)

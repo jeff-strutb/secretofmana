@@ -36,6 +36,14 @@ EventGoes EventOrderForgetDoor(const u8 *order)
     return EVENT_RESTS;
 }
 
+/* Event order $3E, which the original does not have: the door to come back to is the one of the two bytes behind it, the high one first. */
+EventGoes EventOrderSetKeptDoor(const u8 *order)
+{
+    g.door_kept = (u16)(order[1] << 8 | order[2]);
+    EventPass(3);
+    return EVENT_RESTS;
+}
+
 /*
  * @routine C1:EAB4 EventOrderKeptDoor
  * WHAT IT DOES: Event order $0D: through the door that was kept.

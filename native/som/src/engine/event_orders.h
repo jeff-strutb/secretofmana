@@ -21,11 +21,14 @@ EventGoes EventOrderAnimateFree(const u8 *order);
 EventGoes EventOrderWalk(const u8 *order);
 EventGoes EventOrderShowHealth(const u8 *order);
 EventGoes EventOrderSetValue(const u8 *order);
+EventGoes EventOrderTurn(const u8 *order);
 EventGoes EventOrderSetFrame(const u8 *order);
 
 /* event_doors.c */
 EventGoes EventOrderKeepDoor(const u8 *order);
 EventGoes EventOrderForgetDoor(const u8 *order);
+EventGoes EventOrderSetKeptDoor(const u8 *order);
+EventGoes EventOrderIfWeaponMissing(const u8 *order);
 EventGoes EventOrderKeptDoor(const u8 *order);
 EventGoes EventOrderDoor(const u8 *order);
 EventGoes EventOrderPlaceAndEnd(const u8 *order);

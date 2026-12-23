@@ -16,6 +16,8 @@ TouchSize touch_size(TouchPiece piece)
         [TOUCH_PERSON] = { SMALL, 20 }, [TOUCH_ACT] = { LARGE, LARGE }, [TOUCH_BACK] = { 40, WINDOW }, [TOUCH_RUN] = { WINDOW, LABELLED },
         [TOUCH_RING] = { WINDOW, LABELLED }, [TOUCH_JOIN] = { LARGE, WINDOW }, [TOUCH_PAUSE] = { SMALL, SMALL }, [TOUCH_ALL] = { LARGE, WINDOW },
         [TOUCH_DONE] = { LARGE, WINDOW }, [TOUCH_ERASE] = { LARGE, WINDOW }, [TOUCH_SWITCH] = { LARGE, WINDOW }, [TOUCH_MAP] = { LARGE, WINDOW },
+        [TOUCH_QUICK] = { WINDOW, LABELLED }, [TOUCH_BAG] = { WINDOW, LABELLED }, [TOUCH_SET_SECOND] = { 40, WINDOW },
+        [TOUCH_STATUS] = { LARGE, WINDOW }, [TOUCH_PANEL] = { 112, 88 },
         [TOUCH_RISE] = { LARGE, LABELLED }, [TOUCH_SINK] = { LARGE, LABELLED }
     };
 
@@ -71,8 +73,24 @@ static void place_on_map(TouchLayout *l, const Free *f)
     l->piece[TOUCH_BACK] = from_corner(l, f, TOUCH_BACK, LARGE + GAP + 40 / 2, WINDOW / 2);
     l->piece[TOUCH_RING] = from_corner(l, f, TOUCH_RING, BESIDE, LABELLED + GAP + LABELLED / 2);
     l->piece[TOUCH_KEEP_FACING] = from_corner(l, f, TOUCH_KEEP_FACING, LARGE / 2, LARGE + GAP + WINDOW / 2);
+    l->piece[TOUCH_SECOND] = l->piece[TOUCH_KEEP_FACING];
+    l->piece[TOUCH_QUICK] = from_corner(l, f, TOUCH_QUICK, BESIDE, 2 * (LABELLED + GAP) + LABELLED / 2);
+    l->piece[TOUCH_SET_SECOND] = from_corner(l, f, TOUCH_SET_SECOND, LARGE + GAP + 40 / 2, WINDOW + GAP + WINDOW / 2);
     l->piece[TOUCH_ALLY] = place(l, TOUCH_ALLY, f->left + (float)(WINDOW / 2 * l->across), upper);
     l->piece[TOUCH_OTHER_ALLY] = place(l, TOUCH_OTHER_ALLY, f->left + (float)((WINDOW + GAP + WINDOW / 2) * l->across), upper);
+}
+
+/* Back in the corner, the panel over it, and beside that whose spells they are, or the items. */
+static void place_in_quick(TouchLayout *l, const Free *f)
+{
+    enum { PANEL_WIDE = 112, PANEL_HIGH = 88, OVER = WINDOW + GAP, BESIDE = PANEL_WIDE + GAP + WINDOW / 2 };
+
+    l->piece[TOUCH_BACK] = from_corner(l, f, TOUCH_BACK, 40 / 2, WINDOW / 2);
+    l->piece[TOUCH_ALL] = from_corner(l, f, TOUCH_ALL, LARGE / 2, OVER + WINDOW / 2);
+    l->piece[TOUCH_PANEL] = from_corner(l, f, TOUCH_PANEL, PANEL_WIDE / 2, OVER + PANEL_HIGH / 2);
+    l->piece[TOUCH_BAG] = from_corner(l, f, TOUCH_BAG, BESIDE, LABELLED / 2);
+    l->piece[TOUCH_OTHER_ALLY] = from_corner(l, f, TOUCH_OTHER_ALLY, BESIDE, LABELLED + GAP + WINDOW / 2);
+    l->piece[TOUCH_ALLY] = from_corner(l, f, TOUCH_ALLY, BESIDE, LABELLED + GAP + OVER + WINDOW / 2);
 }
 
 /* Over what chooses and goes back: the rings above and below, and all targets. The heroes one under the other, clear of the caption. */
@@ -97,6 +115,7 @@ static void place_in_menu(TouchLayout *l, const Free *f)
     l->piece[TOUCH_ERASE] = from_corner(l, f, TOUCH_ERASE, LARGE / 2, FIRST);
     l->piece[TOUCH_DONE] = from_corner(l, f, TOUCH_DONE, LARGE / 2, FIRST + STEP);
     l->piece[TOUCH_SWITCH] = from_corner(l, f, TOUCH_SWITCH, LARGE / 2, FIRST + STEP);
+    l->piece[TOUCH_STATUS] = from_corner(l, f, TOUCH_STATUS, LARGE / 2, FIRST + 2 * STEP);
     l->piece[TOUCH_ALLY] = place(l, TOUCH_ALLY, left, low - (float)(STEP * l->down));
     l->piece[TOUCH_OTHER_ALLY] = place(l, TOUCH_OTHER_ALLY, left, low);
 }
@@ -160,6 +179,8 @@ TouchLayout touch_layout(const TouchOffers *o)
     place_on_map(&l, &f);
     if (o->scene == SCENE_RING)
         place_in_ring(&l, &f);
+    if (o->scene == SCENE_QUICK)
+        place_in_quick(&l, &f);
     if (o->scene == SCENE_FLIGHT)
         place_in_flight(&l, &f);
     else if (!on_map)

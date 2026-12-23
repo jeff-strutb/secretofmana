@@ -18,19 +18,16 @@ enum { EVENT_FIGHT_OVER = 0x7F8 };
 /*
  * @routine C2:0C11 EnemyStartEvent
  * @routine C2:0C1B EnemyMarkFirstPlayer
- * WHAT IT DOES: Starts an event at the end of a fight. The American version first marks the first of the three players who
- * has a character.
+ * WHAT IT DOES: Starts an event at the end of a fight, in the place of one that still runs, and first marks all players who have a
+ * character.
  */
 void EnemyStartEvent(int event)
 {
-#if !JP
     for (int player = 0; player < COUNT(g.player_hero_bits); player++) {
-        if (g.player_hero_bits[player] != 0) {
+        if (g.player_hero_bits[player] != 0)
             g.player_hero_bits[player] |= 0x80;
-            break;
-        }
     }
-#endif
+    g.event_state = EVENT_NONE;
     EventStart((u16)event);
 }
 
@@ -102,6 +99,15 @@ void ActorTurnRowColours(Actor *a)
         EffectColoursTurn(a->boss.palettes[i], 2, SET_COLOURS - 1);
 }
 
+/* The end of a boss stops at the frame that has an event, as long as another one runs. */
+bool EnemyEndWaits(Actor *a, int event_frame)
+{
+    if (a->boss.frames != event_frame || g.event_state == EVENT_NONE)
+        return false;
+    a->boss.frames--;
+    return true;
+}
+
 /*
  * @routine C2:0B8B EnemyDefeatSparks
  * WHAT IT DOES: Second state of a beaten big enemy: blasts break out all over it, one every fourth frame, while its colours go
@@ -109,7 +115,11 @@ void ActorTurnRowColours(Actor *a)
  */
 bool EnemyDefeatSparks(Actor *a)
 {
-    if (a->boss.frames == 24) {
+    enum { EVENT_FRAME = 24 };
+
+    if (EnemyEndWaits(a, EVENT_FRAME))
+        return false;
+    if (a->boss.frames == EVENT_FRAME) {
         EnemyStartEvent(EVENT_FIGHT_OVER);
         StatusEnemyBeaten(a);
     }

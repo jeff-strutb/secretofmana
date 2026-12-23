@@ -13,19 +13,20 @@
 #include "menu/status_random.h"
 #include "menu/text.h"
 #include "sprite/script_run.h"
+#include "system/language.h"
 
 enum {
     LINE_PLACES = 12,
     LINE_LETTERS = 29,
-    TIME_NORMAL = JP ? 0x40 : 0x60,
     TIME_SHORT = 0x30,
-    DIGIT_ZERO = JP ? 0x80 : 0xB5,
     LETTER_SPACE = 0xFF,                    /* SD2 */
     DIGIT_PAGE = 0x60,                      /* SD2: one letter of page 1 follows */
-    OUT_OF = JP ? 0xF8 : 0xC1,              /* the stroke between a number and its most */
     FIRST_HERO_NAME = 0x80,
     NAMELESS = 0x83                         /* who has this name or a higher one gets no messages */
 };
+#define TIME_NORMAL (japanese ? 0x40 : 0x60)
+#define DIGIT_ZERO (japanese ? 0x80 : 0xB5)
+#define OUT_OF (japanese ? 0xF8 : 0xC1)         /* the stroke between a number and its most */
 
 typedef struct Line {
     u8 time;                                /* how long it stays when no other waits; 0: the place is empty */
@@ -88,7 +89,7 @@ static void put_name(Line *line, const Actor *who)
 
 static void put_digit(Line *line, int digit)
 {
-    if (JP)
+    if (japanese)
         put(line, DIGIT_PAGE);
     put(line, (u8)(DIGIT_ZERO + digit));
 }
@@ -101,10 +102,6 @@ static void put_digit(Line *line, int digit)
  */
 static void put_two_digits(Line *line, u8 number)
 {
-    enum { TOO_MUCH = 138 };
-
-    if (number >= TOO_MUCH)
-        number = 0;
     if (number >= 10)
         put_digit(line, number / 10);
     put_digit(line, number % 10);
@@ -113,17 +110,13 @@ static void put_two_digits(Line *line, u8 number)
 /*
  * @routine C0:5C6C TextPutNumber
  * WHAT IT DOES: Puts a number of up to five digits into a line, without leading zeros.
- * HOW: The original took the powers of ten away as long as the rest, as a number with a sign, stayed positive. That comes out
- * right up to 42767; anything above shows as 0.
  */
 static void put_number(Line *line, u16 number)
 {
-    enum { TOO_MUCH = 42768, DIGITS = 5 };
+    enum { DIGITS = 5 };
     u8 digits[DIGITS];
     int count = 0;
 
-    if (number >= TOO_MUCH)
-        number = 0;
     do {
         digits[count++] = number % 10;
         number /= 10;
@@ -133,6 +126,8 @@ static void put_number(Line *line, u16 number)
 }
 
 /* ---- the queue ---- */
+
+bool TextQueueEmpty(void) { return queue.count == 0 && queue.wait == 0; }
 
 static Line *begin_line(int place)
 {
@@ -217,7 +212,7 @@ void TextBurstWiped(void)
    American texts are longer: four of them ran over the notes behind the text, of whom the line is about and what he had. */
 static bool still_holds(const Line *line)
 {
-    if (!JP && line->ailment == AILMENT_BALLOON) {
+    if (!japanese && line->ailment == AILMENT_BALLOON) {
         /* Not his own ailments were looked at but two bytes of the next actor's record: on which side of him the third hero
            is, and who has struck him. */
         const Actor *next = line->who + 1;
@@ -229,7 +224,7 @@ static bool still_holds(const Line *line)
             found |= 0x80;
         return (line->condition & found) != 0;
     }
-    if (!JP && line->ailment == AILMENT_DEAD) {
+    if (!japanese && line->ailment == AILMENT_DEAD) {
         /* What he had was written over too, by the last two letters; the ailments were looked for in the two fields. */
         enum { LETTERS = 0xC892 };
         const u8 *fields = &g.map_second_fields[REAPER_ROW][REAPER_COLUMN];
@@ -472,7 +467,7 @@ void TextSayGetsWhacked(const Actor *who)
 /*
  * @routine C0:599D TextSayAnalyzed
  * WHAT IT DOES: What the analyzing spell tells: hit points and magic points, now and at most, an enemy's experience and money,
- * and which spirits he fears, the highest bit first.
+ * and which spirits he fears and does not resist as well, the highest bit first.
  */
 void TextSayAnalyzed(const Actor *who)
 {
@@ -487,9 +482,9 @@ void TextSayAnalyzed(const Actor *who)
 
     line = add_last_short();
     put_text(line, TEXT_MP);
-    put_two_digits(line, who->magic_points);
+    put_number(line, who->magic_points);
     put(line, OUT_OF);
-    put_two_digits(line, who->magic_points_most);
+    put_number(line, who->magic_points_most);
 
     if (!(who->marks & MARK_HERO)) {
         line = add_last_short();
@@ -502,7 +497,7 @@ void TextSayAnalyzed(const Actor *who)
     }
 
     for (int i = 7; i >= 0; i--) {
-        if (who->weak_elements & (1 << i)) {
+        if (who->weak_elements & ~who->resisted_elements & (1 << i)) {
             line = add_last_short();
             put_name(line, who);
             put_fixed(line, data_at(SET_BATTLE_TEXTS, data.weak_element_texts[i]));
@@ -530,7 +525,7 @@ void TextSayAilments(Actor *who, u16 begun)
             line->condition = who->condition;
             line->who = who;
             put_fixed(line, data_at(SET_BATTLE_TEXTS, data.ailment_texts[i]));
-            if (!JP && (line->ailment & (AILMENT_ASLEEP | AILMENT_OTHER_SHAPE))) {
+            if (!japanese && (line->ailment & (AILMENT_ASLEEP | AILMENT_OTHER_SHAPE))) {
                 /* The text reached the note of what he had, without a 0 between, and was read on into it: who falls asleep
                    while he is confused gets a letter behind "'s unconscious!". Below 0x50 the text ends. */
                 put(line, (u8)line->condition);
@@ -552,7 +547,7 @@ void TextSaySpellCast(const Actor *caster, int level)
     put(line, TEXT_SPELL_NAME);
     put(line, caster->spell);
     put_text(line, TEXT_LEVEL_OF_SPELL);
-    if (JP)
+    if (japanese)
         line->text[line->length - 4] = LETTER_SPACE;
     put_two_digits(line, (u8)level);
 }

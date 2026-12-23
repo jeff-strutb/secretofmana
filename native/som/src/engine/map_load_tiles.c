@@ -172,6 +172,7 @@ static void load_shadows(void)
         video_tiles(TILES_SPRITES, i, upper, 1);
         video_tiles(TILES_SPRITES, ROW_OF_TILES + i, lower, 1);
     }
+    picture.shadow_tiles = SHADOWS;
 }
 
 /*

@@ -8,6 +8,7 @@
 #include "menu/ring_open.h"
 #include "menu/shop.h"
 #include "menu/text.h"
+#include "system/language.h"
 
 /*
  * @routine D0:D9F6 ShopMarkWearers
@@ -97,21 +98,21 @@ static u8 *write_level(u8 *to)
     bool refused = ring.list[ring.entry].refused;
     int level = g.pack[PACK_WEAPONS + ForgeFindWeapon()].thing + 1;
 
-#if JP
-    *to++ = TEXT_COLUMN;
-    *to++ = 0x08;
-    *to++ = 0x68;
-    *to++ = 0xFF;
-    *to++ = refused ? 0x85 : 0x60;
-    *to++ = (u8)(refused ? 0x85 : level | 0x80);
-#else
+    if (japanese) {
+        *to++ = TEXT_COLUMN;
+        *to++ = 0x08;
+        *to++ = 0x68;
+        *to++ = 0xFF;
+        *to++ = refused ? 0x85 : 0x60;
+        *to++ = (u8)(refused ? 0x85 : level | 0x80);
+        return to;
+    }
     *to++ = TEXT_COLUMN_WIDE;
     *to++ = 0x10;
     *to++ = 0xD0;
     *to++ = (u8)(refused ? 0xBF : level + 0xB5);
     *to++ = refused ? 0xBF : 0x80;
     *to++ = refused ? 0xBF : 0x80;
-#endif
     return to;
 }
 
@@ -126,22 +127,20 @@ void ShopRingWritePrice(u8 *to)
 
     if (smith)
         to = write_level(to);
-    *to++ = JP ? TEXT_COLUMN : TEXT_COLUMN_WIDE;
-    *to++ = JP ? (smith ? 0x0B : 0x09) : 0x15;
+    *to++ = japanese ? TEXT_COLUMN : TEXT_COLUMN_WIDE;
+    *to++ = japanese ? (smith ? 0x0B : 0x09) : 0x15;
 
     int price = ShopRingPrice();
     if (price != SHOP_NO_PRICE) {
         to = ShopRingWriteNumber(to, price);
-#if JP
-        if (!smith) {
+        if (!japanese) {
+            *to++ = 0xA1;
+            *to++ = 0xAA;
+        } else if (!smith) {
             *to++ = 0x61;
             *to++ = 0xB2;
             *to++ = 0x91;
         }
-#else
-        *to++ = 0xA1;
-        *to++ = 0xAA;
-#endif
     }
     *to = 0;
 }

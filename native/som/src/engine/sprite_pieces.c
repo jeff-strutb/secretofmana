@@ -3,6 +3,7 @@
 #include "engine/object_draw.h"
 
 #include "engine/objects.h"
+#include "plus/feedback.h"
 
 enum { PICTURE_WIDTH = 0x100, PICTURE_HEIGHT = 0xE0 };
 
@@ -28,7 +29,7 @@ void SpritePutPieces(const Piece *pieces, int count, int x, int y)
         s->x = across;
         s->look = piece_look(pieces[i]);
         s->large = false;
-        s->effect = false;
+        s->from = SPRITE_COMMON;
         g.sprite_next++;
     }
 }
@@ -177,7 +178,7 @@ void SpritePutShadow(const Actor *a)
 {
     enum { OTHER_HALF = TURNED_ACROSS << 8, PALETTES_SWAPPED = 0x0800 };
 
-    if (a->hidden != 0 || event_hides_shadow(a) || (a->look_flags & OBJECT_HIDDEN) || !a->has_shadow)
+    if (a->hidden != 0 || event_hides_shadow(a) || (a->look_flags & OBJECT_HIDDEN) || !a->has_shadow || plus_no_shadow(a))
         return;
 
     u16 look = (u16)(((a->priority != 0 ? a->priority << 4 : a->body_tile >> 8) & 0x30) << 8);

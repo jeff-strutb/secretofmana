@@ -8,6 +8,7 @@
 #include "input/told.h"
 #include "nshvc/nshvc.h"
 #include "pause/canvas.h"
+#include "plus/plus.h"
 
 enum { FINGERS = 10 };
 
@@ -15,6 +16,7 @@ enum { FINGERS = 10 };
 typedef enum Role {
     ROLE_NONE, ROLE_STICK, ROLE_ONE,
     ROLE_GOES_ON,                       /* anywhere: a text goes on, the title is left */
+    ROLE_BLOCKS,                        /* on the hero himself: he holds his weapon up */
     ROLE_PICTURE                        /* on what the picture shows */
 } Role;
 typedef struct Finger {
@@ -43,6 +45,7 @@ static KEEP_HERE float picture_x, picture_y;    /* where that one landed, in win
 /* in this update */
 static KEEP_HERE bool lifted;
 static KEEP_HERE u32 landed_on;
+static KEEP_HERE float on_piece_x, on_piece_y;  /* where on the last of those, from 0 to 1 */
 static KEEP_HERE int wished;
 static KEEP_HERE Actor *wished_hero;            /* NULL: nothing is wished */
 
@@ -51,6 +54,12 @@ static KEEP_HERE Actor *wished_hero;            /* NULL: nothing is wished */
 TouchFinger touch_finger(void) { return on_picture; }
 bool touch_lifted(void) { return lifted; }
 u32 touch_landed_on(void) { return landed_on; }
+
+void touch_landed_where(float *x, float *y)
+{
+    *x = on_piece_x < 0 ? 0 : on_piece_x > 1 ? 1 : on_piece_x;
+    *y = on_piece_y < 0 ? 0 : on_piece_y > 1 ? 1 : on_piece_y;
+}
 
 bool touch_wish(TouchWish *w)
 {
@@ -104,6 +113,9 @@ bool touch_presses(TouchPiece piece)
     return touch_holds(piece) > 0;
 }
 
+/* The menus ask what was touched, and nothing of it is a button. */
+static bool takes_pieces(TouchScene scene) { return scene == SCENE_RING || scene == SCENE_MENU || scene == SCENE_QUICK; }
+
 /* Each does what it says, wherever the player has put that in the game's own controller screen. */
 static u16 button_of(const TouchOffers *o, TouchPiece piece)
 {
@@ -112,9 +124,15 @@ static u16 button_of(const TouchOffers *o, TouchPiece piece)
         [TOUCH_RUN] = BUTTON_A, [TOUCH_KEEP_FACING] = BUTTON_L, [TOUCH_JOIN] = BUTTON_START, [TOUCH_RISE] = BUTTON_A, [TOUCH_SINK] = BUTTON_B,
         [TOUCH_MAP] = BUTTON_START
     };
-    const u16 button = piece == TOUCH_BACK ? o->back : piece == TOUCH_SWITCH ? o->other : piece < TOUCH_PIECES ? buttons[piece] : 0;
+    /* there A flies on, and Start has the flat map */
+    const bool plus_flight = o->scene == SCENE_FLIGHT && plus(PLUS_ENHANCED_WORLD_MAP);
+    const u16 button = plus_flight && piece == TOUCH_RISE ? BUTTON_X
+        : plus_flight && piece == TOUCH_MAP ? BUTTON_SELECT
+        : piece == TOUCH_BACK ? o->back
+        : piece == TOUCH_SWITCH ? o->other
+        : piece < TOUCH_PIECES ? buttons[piece] : 0;
 
-    if (button == 0 || o->scene == SCENE_RING || o->scene == SCENE_MENU)
+    if (button == 0 || takes_pieces(o->scene))
         return 0;
     return pad_button_for(player_here(), button);
 }
@@ -164,6 +182,20 @@ static bool on_person(const TouchOffers *o, const TouchLayout *l, float x, float
     return touch_offered(o, TOUCH_PERSON) && fabsf(x - bubble->x) < HALF_WIDE * l->point && y > bubble->y
         && y < bubble->y + bubble->h + HIGH * l->point;
 }
+
+/* "New Game +": on the hero the player leads, who blocks as long as he is held. */
+static bool on_own_hero(const TouchOffers *o, float x, float y)
+{
+    enum { NEAR = 16 };                         /* dots */
+    int at_x, at_y;
+
+    if (o->scene != SCENE_MAP || o->hero == NULL || !g.map_has_fights || !plus(PLUS_MANUAL_BLOCK))
+        return false;
+    place_on_screen(x, y, &at_x, &at_y);
+    return hypotf((float)(at_x - o->hero->screen_x), (float)(at_y - (o->hero->screen_y - o->hero->lift - NEAR))) < NEAR;
+}
+
+static u16 button_to_block(void) { return pad_button_for(0, plus(PLUS_REVERSE_L_AND_R_HOTKEYS) ? BUTTON_L : BUTTON_R); }
 
 /* ---- the stick ---- */
 
@@ -228,11 +260,14 @@ static bool may_steer(const TouchOffers *o, float x)
 }
 
 /* On a control the menus take, or whose hero is told when the finger is lifted. */
-static void land_on_piece(const TouchOffers *o, Finger *f)
+static void land_on_piece(const TouchOffers *o, const TouchPlace *at, Finger *f, float x, float y)
 {
     f->role = ROLE_ONE;
-    if (o->scene == SCENE_RING || o->scene == SCENE_MENU)
+    if (takes_pieces(o->scene) || f->piece == TOUCH_SECOND || f->piece == TOUCH_QUICK) {
         landed_on |= 1u << f->piece;
+        on_piece_x = (x - at->x) / at->w / 2 + 0.5f;
+        on_piece_y = (y - at->y) / at->h / 2 + 0.5f;
+    }
     else if (f->piece == TOUCH_RING)
         touch_wish_for(WISH_RING, o->hero);
     else if (f->piece == TOUCH_ALLY || f->piece == TOUCH_OTHER_ALLY)
@@ -262,13 +297,15 @@ static void land(const TouchOffers *o, const TouchLayout *l, Finger *f, float x,
         return;
     }
     if (f->piece != TOUCH_PIECES) {
-        land_on_piece(o, f);
+        land_on_piece(o, &l->piece[f->piece], f, x, y);
+    } else if (on_own_hero(o, x, y)) {
+        f->role = ROLE_BLOCKS;
     } else if (may_steer(o, x)) {
         f->role = ROLE_STICK;
         put_stick(l, x, y);
     } else if (o->scene == SCENE_TITLE || (o->scene == SCENE_EVENT && !o->asks)) {
         f->role = ROLE_GOES_ON;
-    } else if ((o->scene == SCENE_EVENT || o->scene == SCENE_RING || o->scene == SCENE_MENU) && finger_as(ROLE_PICTURE) == NULL) {
+    } else if ((o->scene == SCENE_EVENT || takes_pieces(o->scene)) && finger_as(ROLE_PICTURE) == NULL) {
         land_on_picture(f, x, y);
     }
 }
@@ -331,7 +368,7 @@ static void hold(const TouchOffers *o, const TouchLayout *l, Finger *f, float x,
     }
     if (f->role == ROLE_PICTURE)
         move_on_picture(l, x, y);
-    f->held = f->role == ROLE_GOES_ON ? button_to_go_on(o) : button_of(o, f->piece);
+    f->held = f->role == ROLE_GOES_ON ? button_to_go_on(o) : f->role == ROLE_BLOCKS ? button_to_block() : button_of(o, f->piece);
     if (f->scene != o->scene || (o->asks && !f->asked) || (f->piece == TOUCH_SWITCH && f->other != o->other))
         f->held = 0;
     if (f->piece == TOUCH_ACT && touch_offered(o, TOUCH_KEEP_FACING) && outside(l, TOUCH_KEEP_FACING, x, y) == 0)

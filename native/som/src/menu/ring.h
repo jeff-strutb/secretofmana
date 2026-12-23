@@ -68,6 +68,7 @@ typedef struct RingTargets {
     Actor *who[3];                      /* the heroes or the enemies, NULL for one who cannot be a target */
     int count;
     bool all_allowed;
+    bool at_enemies;                    /* they are the enemies */
     int chosen;                         /* 0 to 2, or RING_ALL_TARGETS */
 } RingTargets;
 
@@ -94,6 +95,7 @@ typedef struct Ring {
     int count;                          /* of entries */
     int entry;                          /* the place of the one at the top */
     bool no_controller_edit;            /* the ring of settings was made without it */
+    bool no_action_grid;                /* and without this one */
     int turned;                         /* how far the list was turned when the ring opened */
     int smith_entry;                    /* the entry the smith's ring opens at */
 
@@ -156,7 +158,8 @@ enum {
 /* the items the menu itself knows */
 enum {
     ITEM_CANDY = 0, ITEM_CHOCOLATE, ITEM_ROYAL_JAM, ITEM_FAERIE_WALNUT, ITEM_MEDICAL_HERB, ITEM_CUP_OF_WISHES, ITEM_MAGIC_ROPE,
-    ITEM_FLAMMIE_DRUM, ITEM_MOOGLE_BELT, ITEM_MIDGE_MALLET, ITEM_BARREL
+    ITEM_FLAMMIE_DRUM, ITEM_MOOGLE_BELT, ITEM_MIDGE_MALLET, ITEM_BARREL,
+    ITEM_UNUSED_NUT             /* the game never gives it; the "New Game +" does (faerie coconut, stardust herb) */
 };
 
 #endif

@@ -30,6 +30,9 @@ typedef enum TouchPiece {
     TOUCH_DONE, TOUCH_ERASE,            /* a menu that fills the screen: what was set counts; the last letter goes */
     TOUCH_SWITCH,                       /* the other skills, the other map, the other view */
     TOUCH_RISE, TOUCH_SINK, TOUCH_MAP,  /* in a flight */
+    TOUCH_SECOND, TOUCH_SET_SECOND,     /* "New Game +": to the hero's second weapon; the one at the top of the ring becomes that */
+    TOUCH_STATUS,                       /* there too: from the skills to the status */
+    TOUCH_QUICK, TOUCH_BAG, TOUCH_PANEL,        /* there too: the quick menu, in it the items, and what it has */
     TOUCH_PAUSE, TOUCH_STICK, TOUCH_KNOB,
     TOUCH_PIECES
 } TouchPiece;
@@ -57,7 +60,8 @@ typedef struct TouchFinger {
 } TouchFinger;
 TouchFinger touch_finger(void);
 bool touch_lifted(void);                /* it was lifted in this update */
-u32 touch_landed_on(void);              /* a bit for each control the menus take that one has landed on in this update */
+u32 touch_landed_on(void);              /* a bit for each control the menus take that one has landed on in this update, */
+void touch_landed_where(float *x, float *y);    /* and where on the last of them, from 0 to 1 */
 /* What the touch screen asked for in this update that no button asks for: the ring of a certain hero, or to lead him. */
 typedef struct TouchWish { int wish; Actor *hero; } TouchWish;      /* a Wish of engine/players.h */
 bool touch_wish(TouchWish *w);          /* false: nothing */
@@ -77,13 +81,14 @@ enum { TOUCH_DEVICE = 0 };
 typedef enum TouchScene {
     SCENE_NONE,                         /* the game goes by itself */
     SCENE_TITLE, SCENE_MAP, SCENE_EVENT, SCENE_FLIGHT, SCENE_WORLD,     /* the controls hold buttons */
-    SCENE_RING, SCENE_MENU              /* the menu takes what was touched: told.h */
+    SCENE_RING, SCENE_MENU, SCENE_QUICK,        /* the menu takes what was touched: told.h */
+    SCENES
 } TouchScene;
 
 typedef struct TouchOffers {
     TouchScene scene;
-    u32 there;                          /* a bit for each piece */
-    u32 ready;                          /* of those: what the game would do at once */
+    u64 there;                          /* a bit for each piece */
+    u64 ready;                          /* of those: what the game would do at once */
     Actor *hero;                        /* whom the player leads on a map, whose ring or status is shown, or NULL */
     Actor *ally[2];
     const Actor *person;                /* whom he can talk to, or NULL */
@@ -92,7 +97,7 @@ typedef struct TouchOffers {
     u16 back, other;                    /* the buttons for TOUCH_BACK and TOUCH_SWITCH here */
 } TouchOffers;
 TouchOffers touch_offers(void);         /* for the player of this machine */
-TouchScene touch_scene(void);
+TouchScene touch_scene(int player);     /* by the game's state alone, the same on every machine; players differ only in who has a quick menu open */
 /* The heroes in play besides `shown`, a number: the first and the second of them, as TOUCH_ALLY and TOUCH_OTHER_ALLY show them; -1: none. */
 int touch_other_hero(int shown, int which);
 static inline bool touch_offered(const TouchOffers *o, TouchPiece piece) { return o->there >> piece & 1; }

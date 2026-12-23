@@ -17,14 +17,18 @@
 #include "menu/save_screen.h"
 #include "menu/text_choice.h"
 #include "system/state.h"
+#include "system/language.h"
 
 enum { HELP_NAME = 3, SOUND_REFUSED = 3, SOUND_NAME_DONE = 7 };
 enum { MAP_COLUMNS = 32, GRID_ROW = 9, GRID_COLUMN = 3, NAME_ROW = 3, NAME_COLUMN = 9 };
-enum { NAME_LETTERS = 6, FIRST_LETTER_TILE = JP ? 0x2050 : 0x2058, TILES_A_LETTER = 4 };
+enum { NAME_LETTERS = 6, TILES_A_LETTER = 4 };
+#define FIRST_LETTER_TILE (japanese ? 0x2050 : 0x2058)
 
-/* Where the frame can stand, in dots; one letter is 8 wide, a line 16 high. The American version has one line. */
-enum { FRAME_LEFT = JP ? 0x10 : 0x13, FRAME_FAR_RIGHT = JP ? 0xD8 : 0xDB, FRAME_RIGHT_END = 0xE0 };
-enum { FRAME_TOP = JP ? 0x48 : 0x60, FRAME_BOTTOM = 0xC8, FRAME_BOTTOM_END = 0xD0 };
+/* Where the frame can stand, in dots; one letter is 8 wide, a line 16 high. The English table has one line. */
+#define FRAME_LEFT (japanese ? 0x10 : 0x13)
+#define FRAME_FAR_RIGHT (japanese ? 0xD8 : 0xDB)
+#define FRAME_TOP (japanese ? 0x48 : 0x60)
+enum { FRAME_RIGHT_END = 0xE0, FRAME_BOTTOM = 0xC8, FRAME_BOTTOM_END = 0xD0 };
 enum { GRID_X = 0x10, GRID_Y = 0x48, COLUMN_DOTS = 8, LINE_DOTS = 16 };
 
 /* g.menu_pad_wait: the pads are looked at when it has counted up to 4 */
@@ -63,8 +67,7 @@ void NameEntryPlaceFrame(int x, int y)
     g.menu_sprites_changed = true;
 }
 
-#if JP
-/* Puts one letter of the table on the map. */
+/* Puts one letter of the Japanese table on the map. */
 static void lay_letter(int row, int column)
 {
     g.menu_tilemap[row * MAP_COLUMNS + column] = g.menu_next_tile;
@@ -97,7 +100,6 @@ static void lay_letters(void)
         lay_letter(GRID_ROW + LINES * 2, GRID_COLUMN - 1 + n);
     MenuSendTileMap();
 }
-#endif
 
 /*
  * @routine C7:5000 NameEntryOpen
@@ -115,9 +117,8 @@ void NameEntryOpen(void)
     g.menu_frame_x = FRAME_LEFT;
     g.menu_frame_y = FRAME_TOP;
     NameEntryPlaceFrame(g.menu_frame_x, g.menu_frame_y);
-#if JP
-    lay_letters();
-#endif
+    if (japanese)
+        lay_letters();
     MenuSendSprites();
     MenuFinishOpen();
     typed.length = 0;
@@ -125,11 +126,10 @@ void NameEntryOpen(void)
 
 /* ---- the name ---- */
 
-#if JP
-/* The code of a letter of the table, behind its page if it has one: the codes that go into the name, one or two.
+/* The code of a letter of the Japanese table, behind its page if it has one: the codes that go into the name, one or two.
    The table is packed: a byte below $7E is a count of letters that follow and have a page, $7F is skipped, any other byte
    is a letter by itself. */
-static int put_letter_codes(u8 *to, int letter)
+static int put_kana_codes(u8 *to, int letter)
 {
     enum { SKIPPED = 0x7F, FIRST_SINGLE = 0x7E, PAGE = 0x60 };
     const u8 *at = data.name_letters_packed;
@@ -156,14 +156,15 @@ static int put_letter_codes(u8 *to, int letter)
         }
     }
 }
-#else
-/* The table has two codes for each letter of the screen, the letter's and a blank. */
+
+/* The English table has two codes for each letter of the screen, the letter's and a blank. */
 static int put_letter_codes(u8 *to, int letter)
 {
+    if (japanese)
+        return put_kana_codes(to, letter);
     to[0] = data.name_letter_table[letter * 2];
     return 1;
 }
-#endif
 
 /*
  * @routine C7:507F NameEntryStoreName
@@ -259,7 +260,7 @@ bool MenuNameFrameTo(int x, int y)
     if (!nearest(x - MIDDLE_X - FRAME_LEFT, COLUMN_DOTS, (FRAME_FAR_RIGHT - FRAME_LEFT) / COLUMN_DOTS, &column))
         return false;
     y -= MIDDLE_Y + FRAME_TOP;
-    if (JP ? !nearest(y, LINE_DOTS, (FRAME_BOTTOM - FRAME_TOP) / LINE_DOTS, &line) : y < -ABOVE || y > BELOW)
+    if (japanese ? !nearest(y, LINE_DOTS, (FRAME_BOTTOM - FRAME_TOP) / LINE_DOTS, &line) : y < -ABOVE || y > BELOW)
         return false;
     column = FRAME_LEFT + column * COLUMN_DOTS;
     line = FRAME_TOP + line * LINE_DOTS;
@@ -383,7 +384,7 @@ void MenuNameObeyTyping(void)
             add_letter();
         } else if (key >= 'A' && key <= 'Z') {
             g.menu_frame_x = (u8)(FRAME_LEFT + (key - 'A') * COLUMN_DOTS);
-            g.menu_frame_y = JP ? FRAME_BOTTOM : FRAME_TOP;
+            g.menu_frame_y = japanese ? FRAME_BOTTOM : FRAME_TOP;
             NameEntryPlaceFrame(g.menu_frame_x, g.menu_frame_y);
             add_letter();
         }
@@ -437,7 +438,6 @@ void MenuNameRight(void)
     frame_to_column(x >= FRAME_RIGHT_END ? FRAME_LEFT : x);
 }
 
-#if JP
 /*
  * @routine_jp C0:35CC MenuNameFrameToLine
  * WHAT IT DOES: Puts the frame on a line and plays the cursor's sound.
@@ -450,9 +450,13 @@ static void frame_to_line(int y)
 }
 
 /* C0:3210 again, which goes up in the Japanese version.
-   WHAT IT DOES: Up: the frame goes one line up, from the first round to the last. */
+   WHAT IT DOES: Up: the frame goes one line up, from the first round to the last. The English table has a single line. */
 void MenuNameUp(void)
 {
+    if (!japanese) {
+        MenuNameNoButton();
+        return;
+    }
     int y = g.menu_frame_y - LINE_DOTS;
 
     pause_first_repeat();
@@ -465,12 +469,15 @@ void MenuNameUp(void)
  */
 void MenuNameDown(void)
 {
+    if (!japanese) {
+        MenuNameNoButton();
+        return;
+    }
     int y = g.menu_frame_y + LINE_DOTS;
 
     pause_first_repeat();
     frame_to_line(y >= FRAME_BOTTOM_END ? FRAME_TOP : y);
 }
-#endif
 
 /*
  * @routine C0:3244 MenuNameNoButton

@@ -18,6 +18,7 @@
 #include "menu/text_choice.h"
 #include "menu/window.h"
 #include "system/state.h"
+#include "system/language.h"
 
 enum { HELP_CONTROLLER = 7, MAP_COLUMNS = 32 };
 enum { ROUND_Y, ROUND_X, ROUND_B, ROUND_A, ROUND_BUTTONS, NO_BUTTON = ROUND_BUTTONS };
@@ -41,7 +42,7 @@ static KEEP int button_taken;           /* the round button that was held first;
  */
 static void draw_orders(void)
 {
-    enum { INSIDE = MAP_COLUMNS + 1, CELLS = JP ? 9 : 7, PALETTE_BITS = 0x1C00 };
+    const int INSIDE = MAP_COLUMNS + 1, CELLS = japanese ? 9 : 7, PALETTE_BITS = 0x1C00;
 
     for (int button = 0; button < ROUND_BUTTONS; button++) {
         u16 *cell = &g.menu_tilemap[g.choice_windows[button].cell + INSIDE];

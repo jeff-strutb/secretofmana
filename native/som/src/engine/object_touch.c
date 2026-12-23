@@ -4,6 +4,7 @@
 #include "engine/object_life.h"
 #include "engine/objects.h"
 #include "engine/weapon_touch.h"
+#include "plus/plus.h"
 
 /* Gaps between two bodies, in dots. */
 enum { GAP_MOST = 128, GAP_NEAR = 24, GAP_BESIDE = 8, GAP_TOUCH = 3 };
@@ -111,6 +112,12 @@ static bool weapon_meets(const Meeting *m, Box weapon, Box box, bool hero_strike
                                              m->gap.hero_above == hero_strikes);
 }
 
+/* "New Game +": a hero whom nothing strikes: he has just been struck, is healed, or strikes his charged blow. */
+bool ObjectRecovers(const Actor *a)
+{
+    return actor_is_hero(a) && (a->deed & (DEED_POSE | DEED_STRIKES_CHARGED)) && !(a->condition & AILMENT_ASLEEP);
+}
+
 /*
  * @routine C1:D14A ObjectStrike
  * WHAT IT DOES: Finds out whether a hero's weapon hits an enemy or the enemy's hits him, and whether it meets the other's weapon or second
@@ -137,7 +144,7 @@ static void ObjectStrike(const Meeting *m)
             hero->has_hit |= enemy_guard;
         }
     }
-    if (has_box(enemy->strike_box)) {
+    if (has_box(enemy->strike_box) && !(plus(PLUS_NO_DAMAGE_WHILE_RECOVERING) && ObjectRecovers(hero))) {
         if (!(enemy->has_hit & hero_body) && weapon_meets(m, enemy->strike_box, hero->body_box, false)) {
             hero->hit_by |= (u8)(1 << (actor_number(enemy) - HEROES));
             enemy->has_hit |= hero_body;

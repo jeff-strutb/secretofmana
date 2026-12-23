@@ -3,6 +3,7 @@
 #include "menu/actor_timers.h"
 #include "menu/actor_values.h"
 #include "menu/battle_messages.h"
+#include "plus/plus.h"
 
 /* The spell ends everything at once: at level 8, or from level 4 up with a single target. */
 static bool ends_everything(const SpellWork *w)
@@ -112,7 +113,9 @@ void MagicTakeOff(SpellWork *w)
     }
 
     if (target->wall_count == 0)
-        target->shields &= ~SHIELD_SPELL_WALL;
+        target->shields &= plus(PLUS_COMPREHENSIVE_DISPEL) ? ~(SHIELD_SPELL_WALL | SHIELD_BARRIER) : ~SHIELD_SPELL_WALL;
+    if (plus(PLUS_COMPREHENSIVE_DISPEL))
+        target->sure_criticals = 0;
     if (target->weapon_magic_left == 0)
         StatusActorUpdate(target);
     if (target->shields & SHIELD_SPELL_WALL)

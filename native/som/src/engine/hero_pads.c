@@ -5,6 +5,8 @@
 #include "engine/players.h"
 #include "engine/weapon_charge.h"
 #include "input/controls.h"
+#include "plus/plus.h"
+#include "plus/running.h"
 
 /*
  * @routine C0:B710 ObjectSteerHero
@@ -27,13 +29,16 @@ void ObjectSteerHero(Actor *hero, u16 held)
     if (held & BUTTON_A) {
         hero->runs = true;
         hero->buttons = buttons;
-        if (hero->animation == RUNNING)
+        if (hero->animation == RUNNING) {
+            if (plus(PLUS_RUN_FREELY))
+                plus_turn_running(hero, held);
             return;
+        }
         stops = hero->may_run;
     } else {
         stops = hero->runs;
     }
-    if (stops)
+    if (stops && !plus(PLUS_TURBO_MODE))
         hero->recharge = (u8)((u8)(100 - hero->agility) / 2 + 50);
     hero->runs = false;
     hero->buttons = buttons;
@@ -163,7 +168,10 @@ void ObjectTalkOrStrike(Actor *hero)
 {
     Actor *object;
 
-    PartyChangeBackAll();
+    if (plus_barrel_hinders(hero))
+        return;
+    if (!plus(PLUS_REMOVE_BARRELS_ON_RUN))
+        PartyChangeBackAll();
     object = ObjectInReach(hero);
     if (object == NULL) {
         if (g.map_has_fights)

@@ -15,6 +15,8 @@
 #include "menu/ring_wait.h"
 #include "menu/shop.h"
 #include "menu/text.h"
+#include "plus/plus.h"
+#include "plus/spells.h"
 #include "sprite/script_run.h"
 
 /*
@@ -67,7 +69,7 @@ static void note_target(u8 targets)
  * WHAT IT DOES: Takes one of an item out of the pack. The last one gone, those behind it move up, and the ring of items
  * goes back by an entry. The original can add one as well, which nobody asks of it.
  */
-static void take_one(int slot)
+void PackTakeOne(int slot)
 {
     PackPlace *items = &g.pack[PACK_ITEMS];
 
@@ -106,11 +108,12 @@ static Progress use_rope_or_drum(int item)
     return step_end(&step);
 }
 
-/* For whom an item is. */
-static TargetUse use_of_item(int item)
+TargetUse TargetUseOfItem(int item)
 {
-    if (item == ITEM_MEDICAL_HERB)
+    if (item == ITEM_MEDICAL_HERB && !plus(PLUS_MAGICAL_HERB))
         return FOR_THE_AILING;
+    if (plus(PLUS_BOY_DISLIKES_NUTS) && (item == ITEM_FAERIE_WALNUT || (item == ITEM_UNUSED_NUT && plus(PLUS_FAERIE_COCONUT))))
+        return FOR_CASTERS;
     return item == ITEM_CUP_OF_WISHES ? FOR_THE_FALLEN : FOR_THE_LIVING;
 }
 
@@ -121,7 +124,7 @@ static void give_item(int item)
     note_target(0);
     StatusItemUse(item, ring.targets.who[ring.targets.chosen]);
     if (item != ITEM_MOOGLE_BELT && item != ITEM_MIDGE_MALLET)
-        take_one(ring.items_left_at);
+        PackTakeOne(ring.items_left_at);
 }
 
 /*
@@ -145,7 +148,7 @@ static Progress use_item(void)
         if (item == ITEM_MAGIC_ROPE || item == ITEM_FLAMMIE_DRUM) {
             step_to(&step, ROPE_OR_DRUM);
         } else {
-            if (!RingListTargets(0, use_of_item(item)))
+            if (!RingListTargets(0, TargetUseOfItem(item)))
                 return refuse();
             step_to(&step, CHOOSE);
         }
@@ -179,27 +182,29 @@ bool RingCheckMagicPoints(int cost)
 {
     const Actor *hero = RingHero();
 
-    return (hero->effect == 0 || hero->effect == EFFECT_NUMBER) && hero->magic_points >= cost;
+    return (hero->effect == 0 || hero->effect == EFFECT_NUMBER) && hero->magic_points >= cost && !plus_spell_waits(hero);
 }
+
+TargetUse TargetUseOfSpell(int spell) { return spell == MagicReviver() ? FOR_THE_FALLEN : FOR_THE_LIVING; }
 
 /*
  * @routine C0:731F RingWriteSpellOrder
  * WHAT IT DOES: Writes down for the hero which spell he casts and at whom.
  */
-static void write_spell_order(int spell)
+void SpellOrderWrite(Actor *hero, int spell, int spirit, const RingTargets *targets)
 {
-    Actor *hero = RingHero();
     int count = 0;
 
     hero->spell = (u8)spell;
-    hero->spell_spirit = (u8)RingMagicElement();
+    hero->spell_spirit = (u8)spirit;
+    hero->spell_quick = false;
     for (int i = 0; i < 3; i++)
         hero->spell_targets[i] = 0;
     for (int i = 0; i < 3; i++) {
-        bool meant = ring.targets.chosen == RING_ALL_TARGETS || ring.targets.chosen == i;
+        bool meant = targets->chosen == RING_ALL_TARGETS || targets->chosen == i;
 
-        if (meant && ring.targets.who[i] != NULL)
-            hero->spell_targets[count++] = (u8)(actor_number(ring.targets.who[i]) + 1);
+        if (meant && targets->who[i] != NULL)
+            hero->spell_targets[count++] = (u8)(actor_number(targets->who[i]) + 1);
     }
     hero->spell_target_count = (u8)count;
 }
@@ -209,8 +214,8 @@ static void cast_at_chosen(int spell)
 {
     RingSoundAccept();
     g.menu_action_what = (u8)ring.hero;
-    note_target(data.spells[spell].targets);
-    write_spell_order(spell);
+    note_target(ring.targets.at_enemies ? TARGET_ENEMIES : data.spells[spell].targets & TARGET_ALL);
+    SpellOrderWrite(RingHero(), spell, RingMagicElement(), &ring.targets);
     MagicSpellCast(RingHero());
 }
 
@@ -234,7 +239,7 @@ static Progress cast_spell(void)
             RingClearResult();
             return DONE;
         }
-        if (RingListTargets(data.spells[spell].targets, spell == SPELL_REVIVER ? FOR_THE_FALLEN : FOR_THE_LIVING)) {
+        if (RingListTargets(data.spells[spell].targets, TargetUseOfSpell(spell))) {
             step_to(&step, CHOOSE);
         } else {
             RingSoundRefuse();

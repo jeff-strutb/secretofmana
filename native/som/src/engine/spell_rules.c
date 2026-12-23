@@ -6,6 +6,8 @@
 #include "menu/battle_messages.h"
 #include "menu/status_random.h"
 #include "menu/strike_damage.h"
+#include "plus/plus.h"
+#include "plus/spells.h"
 
 enum {
     REST = 16,                          /* turns in which nothing is worked in */
@@ -25,6 +27,16 @@ static const SpellRule spell_rules[SPELLS] = {
     MagicAilment, MagicHarmPlain, MagicManaFirst, MagicRevive, MagicWall, MagicManaSecond,
     MagicHarmByHalf, MagicHarmPlain, MagicTakeOff, MagicSaberLight, MagicHarmPlain, MagicBarrier
 };
+
+static SpellRule rule_of(int spell)
+{
+    SpellRule other = plus_spell_rule(spell);
+
+    return other != NULL ? other : spell_rules[spell];
+}
+
+int MagicTakerOff(void) { return plus(PLUS_BLACK_HEX_REPLACES_EVIL_GATE) ? 0x0D : SPELL_TAKES_MAGIC_OFF; }
+int MagicReviver(void) { return plus(PLUS_HERBAL_BOOST_REPLACES_MOON_ENERGY) ? 0x1D : 0x21; }
 
 /* The first target pays for the spell. */
 static void pay(Actor *caster, const Spell *spell)
@@ -53,7 +65,7 @@ static bool can_be_touched(const Actor *target, const Actor *caster)
 {
     if (caster->condition & AILMENT_DEAD)
         return false;
-    return (target->marks & MARK_WAITS_FOR_SPELL) || caster->spell == SPELL_REVIVER || target->kind == KIND_OPENED_CHEST
+    return (target->marks & MARK_WAITS_FOR_SPELL) || caster->spell == MagicReviver() || target->kind == KIND_OPENED_CHEST
         || !(target->condition & AILMENT_DEAD);
 }
 
@@ -112,7 +124,7 @@ void MagicSpellWorks(Actor *caster, Actor *target)
     if (caster->spell_target_count == 0)
         return;
     u8 magic_before = target->magic;
-    spell_rules[caster->spell](&w);
+    rule_of(caster->spell)(&w);
     TextSayStrengthChanges(target, target->magic & ~magic_before);
 }
 
@@ -173,6 +185,8 @@ void MagicStrength(SpellWork *w)
     w->strength = value;
     g.rules_strength = value;
     w->effect_time = (u8)(value >> 2);
+    if (plus(PLUS_EXTEND_BUFF_TIME))
+        w->effect_time = w->effect_time < 170 ? w->effect_time + w->effect_time / 2 : 0xFF;
 }
 
 /*
@@ -184,12 +198,12 @@ void MagicStrength(SpellWork *w)
 void MagicDefence(SpellWork *w, const Actor *who)
 {
     if (StatusRandomBelow(PERCENT_ROLL) < who->magic_evade_percent) {
-        w->defence = who->magic_defence + StatusRandomBelow((u8)(who->magic_defence >> 4));
+        w->defence = plus_stat_defence(who) + StatusRandomBelow((u8)(who->magic_defence >> 4));
         if (w->defence > MOST)
             w->defence = MOST;
         return;
     }
-    w->defence = StatusPercentOf(who->magic_defence + who->magic_defence / 4, who->magic_evade_percent);
+    w->defence = StatusPercentOf(plus_stat_defence(who) + who->magic_defence / 4, who->magic_evade_percent);
 }
 
 /*

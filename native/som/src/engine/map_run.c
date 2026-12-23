@@ -25,6 +25,7 @@
 #include "engine/views.h"
 #include "input/controls.h"
 #include "mode7/flammie.h"
+#include "plus/companions.h"
 #include "system/frame.h"
 #include "system/state.h"
 
@@ -166,7 +167,7 @@ static Progress show_creature(void)
 static bool leave_goes_on(void)
 {
     if (g.leave_state & LEAVING_FOR_FLIGHT) {
-        if (!(g.screen_effects & SCREEN_FADES)) {
+        if (!(g.screen_effects & SCREEN_FADES) && !EventBeforeFlight()) {
             bool by_itself = g.leave_state & LEAVING_FOR_SHOW;
 
             g.screen_effects = 0;
@@ -286,6 +287,7 @@ static FrameResult MapRunFrame(void)
         if (flow_leaving())
             return MAP_OVER;
         PlayerSteerHeroes();
+        plus_fetch_companions();
         ObjectWalkParty();
         step_to(&step, LEAVING);
     }

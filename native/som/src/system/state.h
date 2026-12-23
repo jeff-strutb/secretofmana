@@ -174,6 +174,8 @@ typedef struct Missile {
     u8 arc;                            /* place on its arc, from 128 on it sinks */
     u8 time_step;                      /* added to time and arc each frame; on the way back its speed */
     Piece piece;                       /* its sprite, or the first of its two */
+    bool rains;                        /* "New Game +": an arrow that comes down from above */
+    bool quick;                        /* the same: it turns round at the first hit */
 } Missile;
 enum { ACTOR_MISSILES = 3 };
 
@@ -534,6 +536,12 @@ struct Actor {
     bool follows;                      /* a hero whose script stands still because he only follows */
     u8 script_depth;                   /* how many returns its script has stacked, 15 at most */
     const u8 *script_returns[16];      /* where they lead */
+    /* a "New Game +" alone (plus/strikes.c, plus/blocking.c, engine/weapon_charge.c) */
+    u8 strike_shown;                   /* 0, or one more than the PlusScript he strikes with now (that for facing up) */
+    bool blocks;                       /* he holds his weapon against blows */
+    u8 block_lasts;                    /* frames for which he still does when the button is let go */
+    u8 block_left;                     /* frames until holding on tires him */
+    u8 charge_skips;                   /* which frames the charge of a middle level leaves out: 2 the next one */
     /* from here to `boss` the part of the fighting rules, which StatusRecordClear() empties as a whole: nothing else may
        stand among these fields */
     u8 spell;                          /* number of the spell it casts */
@@ -601,6 +609,11 @@ struct Actor {
     u8 defence_magic_time;             /* in an actor's record: time left of the magic on its defence */
     u16 wall_points;                   /* in an actor's record: damage the wall around it can still take */
     u8 wall_strength;                  /* in an actor's record: what the wall around it takes off a blow */
+    u16 barrier_ailments;              /* what they get from it: AILMENT_ bits */
+    u8 fire_barrier;                   /* "New Game +": how many who strike it the barrier of fire around it still burns; 0: the
+                                          barrier is one that takes damage */
+    u8 spell_wait;                     /* "New Game +": in a hero's record: frames until he can cast again */
+    bool spell_quick;                  /* his spell was chosen without the ring: he waits less */
     u8 weapon_skills[WEAPON_KINDS];    /* a hero's skill level with each kind of weapon, 0 to 8; an enemy has one
                                           level, in the first (the original kept two in a byte) */
     u8 magic_skills[SPIRITS];          /* a hero's skill level with each spirit, 0 to 8; an enemy has one level, in
@@ -614,6 +627,8 @@ struct Actor {
     u8 chest_kind;                     /* in an enemy's record: which look its chest has, 0 to 15 */
     u8 drop_number;                    /* in a chest's record: which of data.drops it holds, the number of the enemy
                                           that left it; the original kept it in the place of chest_kind */
+    u8 chest_thing;                    /* "New Game +": in a chest's record: the thing it kept because the pack had no room for it, 0 for
+                                          none */
     u8 chest_chance;                   /* in an enemy's record: chance in 64 of leaving a chest; bit 6 always */
     u8 chest_effect;                   /* in an enemy's record: what the chest does, plus 1; 0 leaves it to chance */
     u8 weapon_skill_points[WEAPON_KINDS]; /* in a character's record: points towards the next skill level with each

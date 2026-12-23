@@ -6,18 +6,19 @@
 
 #include "data/data.h"
 #include "input/bindings.h"
+#include "menu/hero_names.h"
 #include "pause/letters.h"
+#include "system/language.h"
 
-#define SAYS(american, japanese) (JP ? (japanese) : (american))
+#define SAYS(in_english, in_japanese) (japanese ? (in_japanese) : (in_english))
 
 enum { LINE = 16, ONE_LINE = LINE + 2 * WINDOW_CELL };
-enum { LEFT = 8, WIDE = SCREEN_ACROSS - 2 * LEFT, TOP = 8, TITLE_WIDE = 80, BACK_WIDE = 56 };
+enum { HIGH = 208, BACK_WIDE = 72 };           /* it hides the windows of the menu behind it */
 enum { ROWS = 4, ROW = 2 * LINE };              /* games in sight, two lines each */
 enum { NOTHING = -1 };
 
-static const Area title_window = { (SCREEN_ACROSS - TITLE_WIDE) / 2, TOP, TITLE_WIDE, ONE_LINE };
-static const Area list_window = { LEFT, TOP + ONE_LINE, WIDE, ROWS * ROW + 2 * WINDOW_CELL };
-static const Area back_window = { (SCREEN_ACROSS - BACK_WIDE) / 2, TOP + ONE_LINE + ROWS * ROW + 2 * WINDOW_CELL, BACK_WIDE, ONE_LINE };
+static const Area page_window = { 0, 0, SCREEN_ACROSS, HIGH };
+static const Area back_window = { (SCREEN_ACROSS - BACK_WIDE) / 2, HIGH - WINDOW_CELL - ONE_LINE, BACK_WIDE, ONE_LINE };
 
 static bool lists(SessionState state, int count) { return state == SESSION_SEARCHES && count > 0; }
 
@@ -26,7 +27,7 @@ static int first_shown(int chosen) { return chosen < GAMES_BACK && chosen >= ROW
 
 static Area row_box(int row)
 {
-    return (Area){ list_window.x + WINDOW_CELL, list_window.y + WINDOW_CELL + row * ROW, list_window.w - 2 * WINDOW_CELL, ROW };
+    return (Area){ page_window.x + WINDOW_CELL, page_window.y + WINDOW_CELL + PAGE_HEAD + row * ROW, page_window.w - 2 * WINDOW_CELL, ROW };
 }
 
 static bool is_in(Area a, int x, int y) { return x >= a.x && x < a.x + a.w && y >= a.y && y < a.y + a.h; }
@@ -54,6 +55,13 @@ int games_beside(int chosen, u16 direction)
     return chosen;
 }
 
+/* The host can play in the other language. */
+static void turn_names(HostedGame *game)
+{
+    for (int hero = 0; hero < HEROES && game->in_japanese != japanese; hero++)
+        HeroNameTurn(game->shown.members[hero].name, game->shown.members[hero].name, japanese);
+}
+
 void games_look(GamesLook *look, int chosen)
 {
     look->state = session_state();
@@ -64,6 +72,7 @@ void games_look(GamesLook *look, int chosen)
     for (int i = 0; i < look->count; i++) {
         look->games[i].fits = search_found(i)->fits;
         memcpy(&look->games[i].game, &search_found(i)->game, sizeof look->games[i].game);
+        turn_names(&look->games[i].game);
     }
 }
 
@@ -77,7 +86,8 @@ static void put_to_the_right(Canvas *c, const char *text, Area line, Ink ink)
 /* Who is in the party; at the right how many of its places for others are taken. Below that where they are, and how far. */
 static void put_game(Canvas *c, const struct ShownGame *shown, Area row)
 {
-    enum { ASIDE = 8, APART = 8, NAME_MOST = 24, PLACES = 64, LEVEL_AT = JP ? 40 : 32, TAKEN_AT = JP ? 60 : 32 };
+    enum { ASIDE = 8, APART = 8, NAME_MOST = 24, PLACES = 64 };
+    const int LEVEL_AT = shown->game.shown.plus ? 80 : japanese ? 40 : 32, TAKEN_AT = japanese ? 60 : 32;
     const SavedGame *game = &shown->game.shown;
     Area line = { row.x + ASIDE, row.y, row.w - 2 * ASIDE, LINE };
     char text[NAME_MOST * 3 + 1];
@@ -99,20 +109,20 @@ static void put_game(Canvas *c, const struct ShownGame *shown, Area row)
     line.y += LINE;
     letters_of_game(data_at(SET_PLACE_NAMES, data.place_name_pointers[game->place % PLACES]), NAME_MOST, text, sizeof text);
     canvas_text(c, text, line.x, line.y, line.x + line.w - LEVEL_AT, INK_GREY);
-    snprintf(text, sizeof text, "L %d", game->members[0].level + 1);
+    snprintf(text, sizeof text, "%sL %d", !game->plus ? "" : SAYS("GAME +  ", "ゲーム+  "), game->members[0].level + 1);
     put_to_the_right(c, text, line, INK_GREY);
 }
 
 enum { SAYING_LINES = 3 };
 
-static const char *const reasons[][SAYING_LINES] = {
-    [WHY_FULL] = { SAYS("THIS GAME HAS NO FREE PLACE.", "このゲームはいっぱいです") },
-    [WHY_OTHER_GAME] = { SAYS("THIS GAME IS ANOTHER VERSION.", "ちがうバージョンのゲームです"),
-                         SAYS("BOTH NEED THE SAME ONE.", "おなじバージョンがひつようです") },
-    [WHY_CLOSED] = { SAYS("THE HOST HAS ENDED THE GAME.", "ホストがゲームをおわりました") },
-    [WHY_LOST] = { SAYS("THE HOST DOES NOT ANSWER ANY MORE.", "ホストからへんじがありません") },
-    [WHY_NO_NETWORK] = { SAYS("THERE IS NO NETWORK HERE NOW.", "ネットワークがありません") },
-    [WHY_APART] = { SAYS("THE TWO GAMES DID NOT STAY THE SAME.", "ゲームがあわなくなりました") }
+static const char *const reasons[][SAYING_LINES][2] = {             /* English and Japanese */
+    [WHY_FULL] = { { "THIS GAME HAS NO FREE PLACE.", "このゲームはいっぱいです" } },
+    [WHY_OTHER_GAME] = { { "THIS GAME IS ANOTHER VERSION.", "ちがうバージョンのゲームです" },
+                         { "BOTH NEED THE SAME ONE.", "おなじバージョンがひつようです" } },
+    [WHY_CLOSED] = { { "THE HOST HAS ENDED THE GAME.", "ホストがゲームをおわりました" } },
+    [WHY_LOST] = { { "THE HOST DOES NOT ANSWER ANY MORE.", "ホストからへんじがありません" } },
+    [WHY_NO_NETWORK] = { { "THERE IS NO NETWORK HERE NOW.", "ネットワークがありません" } },
+    [WHY_APART] = { { "THE TWO GAMES DID NOT STAY THE SAME.", "ゲームがあわなくなりました" } }
 };
 
 static void say(const GamesLook *look, const char *lines[SAYING_LINES], char *room, size_t size)
@@ -120,11 +130,11 @@ static void say(const GamesLook *look, const char *lines[SAYING_LINES], char *ro
     switch (look->state) {
     case SESSION_OFF:
         for (int i = 0; i < SAYING_LINES; i++)
-            lines[i] = reasons[look->why][i];
+            lines[i] = reasons[look->why][i][japanese];
         break;
     case SESSION_SEARCHES:
         lines[0] = SAYS("LOOKING FOR GAMES ON THIS NETWORK...", "ネットワークのゲームをさがしています‥");
-        lines[1] = SAYS("WHOEVER HAS ONE CHOOSES “HOST” IN THE PAUSE MENU,", "ポーズメニューの「ホスト」で");
+        lines[1] = SAYS("WHOEVER HAS ONE CHOOSES “HOST GAME” IN THE PAUSE MENU,", "ポーズメニューの「ホスト」で");
         lines[2] = SAYS("AND THE OTHERS CAN JOIN IT FROM HERE.", "ほかのひとがさんかできます");
         break;
     case SESSION_JOINS:
@@ -151,7 +161,7 @@ static void put_saying(Canvas *c, const GamesLook *look)
     while (count < SAYING_LINES && lines[count] != NULL)
         count++;
     for (int i = 0; i < count; i++)
-        canvas_text_centred(c, lines[i], (Area){ list_window.x, list_window.y + (list_window.h - count * LINE) / 2 + i * LINE, list_window.w, LINE },
+        canvas_text_centred(c, lines[i], (Area){ page_window.x, page_window.y + WINDOW_CELL + PAGE_HEAD + (ROWS * ROW - count * LINE) / 2 + i * LINE, page_window.w, LINE },
                             i == 0 ? INK_WHITE : INK_GREY);
 }
 
@@ -160,9 +170,7 @@ void games_draw(Canvas *c, const GamesLook *look)
     const int first = first_shown(look->chosen);
 
     canvas_clear(c);
-    canvas_window(c, title_window, false, true);
-    canvas_text_centred(c, SAYS("JOIN GAME", "ゲームにさんか"), (Area){ title_window.x, title_window.y + WINDOW_CELL, title_window.w, LINE }, INK_WHITE);
-    canvas_window(c, list_window, false, true);
+    canvas_page(c, page_window, SAYS("JOIN GAME", "ゲームにさんか"));
     if (!lists(look->state, look->count))
         put_saying(c, look);
     for (int row = 0; row < ROWS && first + row < look->count; row++) {

@@ -16,7 +16,4 @@ typedef enum TouchSign {
 /* With its middle there. Grey: it can do nothing now. */
 void touch_sign(Canvas *c, TouchSign sign, int x, int y, bool grey);
 
-/* A colour without its colour. */
-u32 touch_grey(u32 colour);
-
 #endif

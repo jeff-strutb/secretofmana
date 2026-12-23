@@ -17,6 +17,7 @@ typedef enum FigurePlace { FIGURE_NAMING = 0, FIGURE_SAVE = 4, FIGURE_STATUS = 8
 void MenuDrawFigure(FigurePlace place, int hero);   /* 0 to 2; on the action grid's screen at the square chosen */
 void MenuShowMember(void);              /* g.menu_member, at the naming place or, on the action grid's screen, on its square */
 void MenuLoadSpriteGraphics(void);      /* the figures' tiles and colours; on the status screen the Mana Seeds' too */
+void MenuColoursOfSaved(int slot);      /* and those of the heroes in a saved game */
 void SaveShowParty(int slot);           /* the heroes in the saved game of that slot, 0 to 3; none if it has no good copy */
 
 #endif

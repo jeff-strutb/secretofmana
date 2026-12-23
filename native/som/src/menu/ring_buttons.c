@@ -3,11 +3,15 @@
 
 #include "audio/orders.h"
 #include "input/controls.h"
+#include "input/told.h"
 #include "menu/ring_exchange.h"
 #include "menu/ring_list.h"
 #include "menu/ring_open.h"
 #include "menu/ring_touch.h"
 #include "menu/ring_wait.h"
+#include "menu/shop.h"
+#include "plus/plus.h"
+#include "plus/second_weapon.h"
 
 /* the buttons of a ring menu */
 enum { CHOOSE = BUTTON_B, BACK = BUTTON_Y, NEXT_MEMBER = BUTTON_X };
@@ -298,10 +302,8 @@ static WayBack way_back(void)
  * @routine C0:67A8 RingButtons
  * WHAT IT DOES: The two buttons every ring menu has: one goes back a step, the other chooses the entry at the top.
  * HOW: Going back undoes, in this order, a first pick, a ring opened by a choice, another hero's menu; with none of these
- * the menu closes. A button held since the menu opened does not count until it was let go. Afterwards the button that
- * chooses is looked at as well.
- * Original: so with both pressed at once the menu flies out, and the entry at the top is chosen all the same, since the pad
- * is not read while the ring closes.
+ * the menu closes. A button held since the menu opened does not count until it was let go. With both pressed at once only
+ * the one that goes back counts.
  */
 RingResult RingButtons(void)
 {
@@ -324,6 +326,7 @@ RingResult RingButtons(void)
     if (step_at(&step) == GO_BACK) {
         if (back() == WAITING)
             return RING_WAITING;
+        ring.pad &= (u8)~CHOOSE;
         step_to(&step, CHOOSE_ENTRY);
     }
 
@@ -348,6 +351,19 @@ static bool to_other_member(void)
     return true;
 }
 
+/* "New Game +": the button for strafing, or a finger, makes the weapon at the top the second one of the hero shown. */
+static void note_second_weapon(void)
+{
+    const u16 strafe = plus(PLUS_REVERSE_L_AND_R_HOTKEYS) ? BUTTON_L : BUTTON_R;
+
+    if (!plus(PLUS_EQUIP_2ND_WEAPON) || ring.kind != RING_WEAPONS || !(ring.pad & strafe || told_piece(ring.player, TOUCH_SET_SECOND)))
+        return;
+    if (plus_second_weapon(RingHero()) == ForgeFindWeapon())
+        return;
+    plus_set_second_weapon(RingHero(), (u8)ForgeFindWeapon());
+    RingSoundAccept();
+}
+
 /*
  * @routine C0:6775 RingButtonsMember
  * WHAT IT DOES: The buttons in a hero's menu: one goes on to the next hero's, the others are as in every menu. The button
@@ -360,6 +376,8 @@ RingResult RingButtonsMember(void)
 
     if (step_at(&step) == LOOK) {
         step_to(&step, OTHERS);
+        if (ring.motion == RING_AT_REST)
+            note_second_weapon();
         if (ring.motion == RING_AT_REST && to_other_member()) {
             RingRecallRing();
             RingMakePlain();

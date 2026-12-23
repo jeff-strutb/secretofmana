@@ -3,6 +3,7 @@
 
 #include "menu/menu_text.h"
 #include "system/kept.h"
+#include "system/language.h"
 
 /*
  * @routine C7:538F TextPutCode
@@ -50,12 +51,12 @@ void TextPutLineEnd(MenuText *text)
 void TextPutColumn(MenuText *text, int column)
 {
     TextPutCode(text, MENU_CODE_COLUMN);
-    TextPutCode(text, (u8)(JP ? column : column * 2));
+    TextPutCode(text, (u8)(japanese ? column : column * 2));
 }
 
 static void put_digit(MenuText *text, int digit)
 {
-    if (JP)
+    if (japanese)
         TextPutCode(text, MENU_CODE_DIGIT_PAGE);
     TextPutCode(text, (u8)(MENU_CODE_ZERO + digit));
 }

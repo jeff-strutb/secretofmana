@@ -61,7 +61,6 @@ random_first_bytes,u8,55,C2308B,C23068
 shadow_animations,u16,8,C23172,C2314F
 dot_bits,u8,8,C23C70,C23C4D
 rooted_arm_places,u16,8,C24643,C24666
-rooted_wrong_arm_places,made,1024,,
 rooted_spells,u16,3,C2485F,C24882
 rooted_places,u16,56,C249F3,C24A16
 arm_puff_pictures,u16,7,C24DAB,C24DCF

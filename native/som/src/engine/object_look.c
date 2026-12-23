@@ -4,6 +4,8 @@
 
 #include "engine/effect_pictures.h"
 #include "engine/object_tiles.h"
+#include "plus/art.h"
+#include "plus/plus.h"
 
 enum { WEAPON_SHAPES = 8 };
 
@@ -30,12 +32,16 @@ void ObjectSetShape(Actor *a)
     if (a->colours == 0) {
         a->colours = weapon->colours;
     }
+    if (plus(PLUS_SPELLS_CANCEL_CHARGING)) {
+        a->charge_step = 0;
+        a->charge_level = 0;
+    }
     a->shape = weapon->type;
     a->shot_shape = weapon->second_shape;
 
     u8 look = held_shape(a);
 
-    a->held_list = (const u16le *)data_at(SET_HELD_FRAMES, data.shape_held_table[look].frames);
+    a->held_list = plus_look_frames(a, (const u16le *)data_at(SET_HELD_FRAMES, data.shape_held_table[look].frames));
     if (!actor_is_hero(a)) {
         a->frame_list = a->second_in_hand ? a->frame_list_second : a->frame_list_first;
         return;
@@ -58,7 +64,8 @@ void ObjectLoadLook(Actor *a)
     a->held_pieces = 0;
     a->new_frame = 0;
     ObjectSetShape(a);
-    ObjectTilesUnpack(a, 0, data_item(SET_HELD_TILES, data.shape_held_table[held_shape(a)].tile, PACKED_TILE), TILES);
+    ObjectTilesUnpack(a, 0, data_item(SET_HELD_TILES, (u32)plus_look_tile(a, data.shape_held_table[held_shape(a)].tile),
+        PACKED_TILE), TILES);
     EffectColoursOfWeapon(a);
 }
 

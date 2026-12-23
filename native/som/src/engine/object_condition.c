@@ -7,6 +7,7 @@
 #include "engine/party.h"
 #include "engine/party_icons.h"
 #include "engine/players.h"
+#include "plus/plus.h"
 #include "sprite/script_run.h"
 
 /* With one of these nobody leads a hero. */
@@ -14,13 +15,16 @@ enum { AILMENTS_HELPLESS = AILMENT_FROZEN | AILMENT_PETRIFIED | AILMENT_BALLOON 
 
 /*
  * @routine C1:94EA ObjectClearAction
- * WHAT IT DOES: Breaks off everything an actor does: movement, animation, blow, spell and the script's order.
+ * WHAT IT DOES: Breaks off everything an actor does: movement, animation, blow, spell and the script's order. One who sleeps keeps his
+ * deed and its animation.
  */
 void ObjectClearAction(Actor *a)
 {
     ObjectBringToRest(a);
-    a->deed = DEED_NONE;
-    a->animation = 0;
+    if (!(a->condition & AILMENT_ASLEEP)) {
+        a->deed = DEED_NONE;
+        a->animation = 0;
+    }
     a->held_pieces = 0;
     a->effect = EFFECT_NONE;
     a->missiles_fly = false;
@@ -116,7 +120,8 @@ void ObjectConditionChanged(Actor *a, u8 changes, u16 ailments)
         ObjectSetShape(a);
     }
     if (changes & CHANGED_LOOK) {
-        a->colours = 0;
+        if (!plus(PLUS_PERSISTENT_SABER_BUFFS) || a->weapon_magic_left == 0)
+            a->colours = 0;
         ObjectClearAction(a);
         ObjectLoadLook(a);
     }

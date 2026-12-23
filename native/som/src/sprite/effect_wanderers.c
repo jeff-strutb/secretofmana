@@ -114,7 +114,7 @@ static void change_winds(void)
  */
 static void send(Wanderer *wanderer)
 {
-    enum { ABOVE = -16, PICTURES = 4, FIRST_TILE = 0x0144 };
+    enum { ABOVE = -16, PICTURES = 4, FIRST_TILE = DOTS_FIRST_TILE };
     int number;
 
     wanderer->y = (ABOVE - view.y) * 256;

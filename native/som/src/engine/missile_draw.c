@@ -1,6 +1,8 @@
 /* missile_draw.c: thrown and shot weapons on the screen. */
 #include "engine/missiles.h"
 
+#include "plus/plus.h"
+
 /*
  * @routine C2:C4C9 WeaponMissileOnScreen
  * WHAT IT DOES: Works out where on the screen a missile is.
@@ -21,7 +23,7 @@ ScreenSpot WeaponMissileOnScreen(const Missile *m)
  * WHAT IT DOES: Gives a spinning missile its picture for this moment.
  * HOW: Four pictures in 16 frames out of two tiles: the first, the second upside down, the first turned over across, the second.
  */
-static void WeaponMissileSpin(Piece *piece)
+static void WeaponMissileSpin(Piece *piece, int kind)
 {
     int moment = g.frame_counter >> 2 & 3;
 
@@ -29,6 +31,11 @@ static void WeaponMissileSpin(Piece *piece)
     piece->look &= (u8)~(TURNED_ACROSS | TURNED_DOWN);
     if (moment & 1)
         piece->tile += 2;
+    if (plus(PLUS_POLISHED_WEAPONS)) {          /* half a turn between the first two and the others; what is round is not turned */
+        if ((moment == 1 || moment == 2) && kind == MISSILE_COMES_BACK)
+            piece->look |= TURNED_ACROSS | TURNED_DOWN;
+        return;
+    }
     if (moment == 1)
         piece->look |= TURNED_DOWN;
     if (moment == 2)
@@ -71,7 +78,7 @@ static void WeaponMissileDraw(Missile *m)
         return;
     }
     if (m->kind >= MISSILE_COMES_BACK && m->lies_time == 0 && (g.frame_counter & 3) == 0)
-        WeaponMissileSpin(&m->piece);
+        WeaponMissileSpin(&m->piece, m->kind);
     ScreenSpot at = WeaponMissileOnScreen(m);
     SpritePutPieces(&m->piece, 1, at.x, at.y);
 }

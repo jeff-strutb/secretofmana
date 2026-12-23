@@ -9,7 +9,9 @@
 #include "engine/objects.h"
 #include "engine/party_health.h"
 #include "engine/spells.h"
+#include "menu/actor_acts.h"
 #include "menu/actor_turn.h"
+#include "plus/plus.h"
 
 /*
  * @routine C1:80BA ObjectTurnBefell
@@ -31,7 +33,8 @@ void ObjectTurnBefell(Actor *a, bool by_event)
     case NEWS_ACT:
         a->animation = news.act | COMMON_LIST;
         ObjectDropAttack(a);
-        a->deed = DEED_POSE;
+        a->deed = news.act == ACT_HERO_TURNS_AWAY ? DEED_TURNS_AWAY : DEED_POSE;
+        a->strike_shown = 0;
         a->speed_x = 0;
         a->speed_y = 0;
         a->animated = ANIMATE_ANEW;
@@ -115,6 +118,8 @@ static void end_number(Actor *a)
 static void move_number(Actor *a)
 {
     enum { REST_TIME = 0xFF, REST_STEP = 7, CLOSE_UP = 0x38 };
+    enum { SHORT_REST_TIME = 0x7F, LONG_REST_STEP = 14 };
+    const u8 rest_step = plus(PLUS_QUICK_NUMBERS) ? LONG_REST_STEP : REST_STEP;
 
     if (a->number_swing.time_left == 0) {
         a->number_swing.phase += a->number_swing.pace;
@@ -127,15 +132,15 @@ static void move_number(Actor *a)
             EffectNumberColours(a);
             return;
         }
-        a->number_swing.time_left = REST_TIME;
+        a->number_swing.time_left = plus(PLUS_QUICK_NUMBERS) ? SHORT_REST_TIME : REST_TIME;
     }
 
-    if (a->number_swing.time_left < REST_STEP) {
-        a->number_swing.time_left -= REST_STEP;
+    if (a->number_swing.time_left < rest_step) {
+        a->number_swing.time_left -= rest_step;
         end_number(a);
         return;
     }
-    a->number_swing.time_left -= REST_STEP;
+    a->number_swing.time_left -= rest_step;
     if (a->number_swing.time_left < CLOSE_UP) {
         close_up_digits(a);
     }

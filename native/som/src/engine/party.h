@@ -7,8 +7,11 @@
 void ObjectUpdateParty(void);                           /* the heroes' counters and followers, then ObjectUpdateOthers() */
 
 /* The barrel (AILMENT_BARREL) is taken off every hero in play who can be given his look back. Also WeaponRestoreParty. */
+void PartyChangeBack(Actor *hero);       /* takes the barrel off him, if nothing worse ails him */
 void PartyChangeBackAll(void);
 void PartyClearCharge(Actor *a);                        /* his charge and his next deed, and a hero's gauge at rest */
+
+void PartyGaugeAtRest(Actor *a);                        /* only his gauge, unless his weapon still recharges */
 
 /* All three stand still. False, and nothing done: an effect is on one of them. */
 bool PartyHalt(void);

@@ -317,9 +317,6 @@ Progress RingShopBuy(bool upper_palettes, Actor *keeper, int shop)
 /*
  * @routine C0:663E RingShopSell
  * WHAT IT DOES: The ring menu of a shop where the party sells. If the bags hold nothing it only closes again.
- * HOW: Original: the bags are looked at before the menu's kind is set, so what counts as nothing goes by the menu that was
- * open last: after a character's only the armour, after buying or the smith they are never empty. And when it closes at
- * once, the characters' rings are put back to where they were before an earlier menu.
  */
 Progress RingShopSell(bool upper_palettes, Actor *keeper)
 {
@@ -329,11 +326,11 @@ Progress RingShopSell(bool upper_palettes, Actor *keeper)
     if (step_at(&step) == BEGIN) {
         RingStart(upper_palettes);
         ring.keeper = keeper;
+        ring.menu = RING_MENU_SELL;
         if (RingAreBagsEmpty()) {
-            RingShopClose();
+            RingClose();
             return step_end(&step);
         }
-        ring.menu = RING_MENU_SELL;
         step_to(&step, RUN);
     }
     return RingShopRun() == WAITING ? WAITING : step_end(&step);

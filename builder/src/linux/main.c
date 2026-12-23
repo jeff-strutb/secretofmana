@@ -1,19 +1,18 @@
 /* main.c: the builder's Linux front end (GTK 3), on a desktop or a Steam Deck in its desktop mode.
  *
- *   1 which game: Secret of Mana (USA) or Seiken Densetsu 2 (Japan)
- *   2 what to build for: Linux or Android
- *   3 the player's ROM of that game, checked by MD5, and the folder to build into; only a ROM that
- *     matches is built from
- *   4 the build (core/build.c), with progress
- *   5 the result: the game's folder (its install.sh puts it among the desktop's applications,
+ *   1 what to build for: Linux or Android
+ *   2 the player's ROM of the game, the two files that add to it, each checked by MD5, and the folder
+ *     to build into; only files that match are built from
+ *   3 the build (core/build.c), with progress
+ *   4 the result: the game's folder (its install.sh puts it among the desktop's applications,
  *     where Steam's Add a Non-Steam Game finds it) or the .apk and what to do with it, or the
  *     error that stopped it
  *
- * The games are plain files in the games folder: in the AppImage, usr/share/secret-of-mana-builder/games
- * beside usr/bin; else games/ beside the builder.
+ * The game is plain files in the game folder: in the AppImage, usr/share/secret-of-mana-builder/game
+ * beside usr/bin; else game/ beside the builder.
  *
- * Arguments fill in the choices, and --build starts the build:
- *   --game us|jp  --target linux|android  --rom FILE  --dest DIR  --build
+ * Arguments fill in the choices, --rom once for each file, and --build starts the build:
+ *   --target linux|android  --rom FILE  --dest DIR  --build
  * With --cli first it builds without a window (core/cli.c): over SSH, say. RB_SNAPSHOT=DIR goes
  * through the pages by itself, off the screen, and writes each to DIR as a PNG. */
 #include <gtk/gtk.h>
@@ -23,29 +22,29 @@
 #include <unistd.h>
 #include "rb.h"
 
-enum { P_GAME = 1, P_TARGET, P_ROM, P_BUILD, P_RESULT };
+enum { P_TARGET = 1, P_FILES, P_BUILD, P_RESULT };
 
-static GtkWidget *s_win, *s_page_box, *s_bar, *s_status, *s_build, *s_cancel_btn, *s_romtext;
-static int s_page, s_game, s_target = RB_LINUX;
+static GtkWidget *s_win, *s_page_box, *s_bar, *s_status, *s_build, *s_cancel_btn, *s_filetext[RB_FILES];
+static int s_page, s_target = RB_LINUX;
 static char s_dest[4096];                   /* chosen; empty: the target's own (dest_dir) */
-static char s_rom[4096];
-static int s_check_state;                   /* of s_rom: 0 not checked, 1 being read, 2 s_check has it */
-static rb_check s_check;
+static char s_file[RB_FILES][4096];         /* empty: not chosen */
+static int s_check_state[RB_FILES];         /* of each: 0 not checked, 1 being read, 2 s_check has it */
+static rb_check s_check[RB_FILES];
 static volatile int s_cancel;
 static char s_err[1024], s_out[4096];
 static int s_result;
 static const char *s_snapshots;             /* RB_SNAPSHOT */
 
-void rb_host_games(char *path, size_t n)
+void rb_host_game(char *path, size_t n)
 {
     char here[2048], *s;
     ssize_t k = readlink("/proc/self/exe", here, sizeof here - 1);
     here[k > 0 ? k : 0] = 0;
     if ((s = strrchr(here, '/')) != NULL)
         *s = 0;
-    snprintf(path, n, "%s/../share/secret-of-mana-builder/games", here);
+    snprintf(path, n, "%s/../share/secret-of-mana-builder/game", here);
     if (!g_file_test(path, G_FILE_TEST_IS_DIR))
-        snprintf(path, n, "%s/games", here);
+        snprintf(path, n, "%s/game", here);
 }
 
 /* where the build goes: the player's choice, else ~/Games for a game, the desktop for an .apk */
@@ -73,7 +72,8 @@ static void clear_page(int page)
     s_page_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_container_set_border_width(GTK_CONTAINER(s_page_box), 24);
     gtk_container_add(GTK_CONTAINER(s_win), s_page_box);
-    s_bar = s_status = s_build = s_cancel_btn = s_romtext = NULL;
+    s_bar = s_status = s_build = s_cancel_btn = NULL;
+    memset(s_filetext, 0, sizeof s_filetext);
 }
 
 static GtkWidget *label(const char *markup, int wrap)
@@ -145,28 +145,19 @@ static void show_page(void)
 }
 
 /* ---- pages --------------------------------------------------------------------------------- */
-static void page_game(void);
 static void page_target(void);
-static void page_rom(void);
+static void page_files(void);
 static void build(void);
-static void start_check(void);
+static void start_check(int f);
 
-static void on_next(void)
-{
-    if (s_page == P_GAME)
-        page_target();
-    else
-        page_rom();
-}
+static void on_next(void) { page_files(); }
 
 static void on_back(void)
 {
     if (s_page == P_RESULT)
-        page_rom();
-    else if (s_page == P_ROM)
-        page_target();
+        page_files();
     else
-        page_game();
+        page_target();
 }
 
 /* choices, each with a line on it */
@@ -183,63 +174,37 @@ static void choice(GtkWidget **group, const char *name, const char *what, int on
     gtk_widget_set_margin_start(d, 26);
 }
 
-static void on_game(GtkToggleButton *b, gpointer g)
-{
-    if (!gtk_toggle_button_get_active(b) || s_game == GPOINTER_TO_INT(g))
-        return;
-    s_game = GPOINTER_TO_INT(g);
-    s_rom[0] = 0;                           /* its ROM is another */
-    s_check_state = 0;
-}
-
 static void on_target(GtkToggleButton *b, gpointer t)
 {
     if (gtk_toggle_button_get_active(b))
         s_target = GPOINTER_TO_INT(t);
 }
 
-static void page_game(void)
+static void page_target(void)
 {
     GtkWidget *group = NULL;
-    int g;
-    clear_page(P_GAME);
+    int tg[RB_TARGETS], n = rb_targets(tg), i;
+    clear_page(P_TARGET);
     title(RB_PRODUCT);
-    text("This makes a native build of Secret of Mana, or of Seiken Densetsu 2, from your own copy of it: for Linux, or for Android. Choose the game.");
-    for (g = 0; g < RB_GAMES; g++)
-        choice(&group, rb_game_name(g), rb_game_what(g), g == s_game, G_CALLBACK(on_game), g);
+    text(rb_what());
+    for (i = 0; i < n; i++)
+        choice(&group, rb_target_name(tg[i]), rb_target_what(tg[i]), tg[i] == s_target, G_CALLBACK(on_target), tg[i]);
     button(buttons(), "_Continue", G_CALLBACK(on_next), 1);
     show_page();
 }
 
-static void page_target(void)
-{
-    GtkWidget *group = NULL, *r;
-    char t[128];
-    int tg[RB_TARGETS], n = rb_targets(tg), i;
-    clear_page(P_TARGET);
-    snprintf(t, sizeof t, "Build %s", rb_game_name(s_game));
-    title(t);
-    text("Choose what to build it for.");
-    for (i = 0; i < n; i++)
-        choice(&group, rb_target_name(tg[i]), rb_target_what(s_game, tg[i]), tg[i] == s_target, G_CALLBACK(on_target), tg[i]);
-    r = buttons();
-    button(r, "_Continue", G_CALLBACK(on_next), 1);
-    button(r, "_Back", G_CALLBACK(on_back), 0);
-    show_page();
-}
-
-/* a chooser: a folder, or a ROM */
+/* a chooser: a folder, or a file */
 static int pick(int folder, char *out, size_t n)
 {
-    static const char *const pats[] = { "*.sfc", "*.smc", "*.SFC", "*.SMC" };
-    GtkFileChooserNative *d = gtk_file_chooser_native_new(folder ? "Choose a folder" : "Choose a ROM", GTK_WINDOW(s_win),
+    static const char *const pats[] = { "*.sfc", "*.smc", "*.zps", "*.SFC", "*.SMC", "*.ZPS" };
+    GtkFileChooserNative *d = gtk_file_chooser_native_new(folder ? "Choose a folder" : "Choose a file", GTK_WINDOW(s_win),
                                                           folder ? GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER
                                                                  : GTK_FILE_CHOOSER_ACTION_OPEN, "_Choose", "_Cancel");
     int ok = 0;
     size_t i;
     if (!folder) {
         GtkFileFilter *f = gtk_file_filter_new(), *all = gtk_file_filter_new();
-        gtk_file_filter_set_name(f, "Super NES ROM (.sfc, .smc)");
+        gtk_file_filter_set_name(f, "Super NES ROM or patch (.sfc, .smc, .zps)");
         for (i = 0; i < G_N_ELEMENTS(pats); i++)
             gtk_file_filter_add_pattern(f, pats[i]);
         gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(d), f);
@@ -261,68 +226,87 @@ static int pick(int folder, char *out, size_t n)
     return ok;
 }
 
-static void on_rom(void)
+static void on_file(GtkButton *b, gpointer f)
 {
-    if (pick(0, s_rom, sizeof s_rom))
-        start_check();
+    (void)b;
+    if (pick(0, s_file[GPOINTER_TO_INT(f)], sizeof s_file[0]))
+        start_check(GPOINTER_TO_INT(f));
 }
 
 static void on_dest(void)
 {
     if (pick(1, s_dest, sizeof s_dest))
-        page_rom();
+        page_files();
 }
 
-/* the ROM's line, from its check */
-static void show_check(void)
+static int checking(void)
 {
-    char *m;
+    int f, n = 0;
+    for (f = 0; f < RB_FILES; f++)
+        n += s_check_state[f] == 1;
+    return n;
+}
+
+static int fits(int f) { return s_file[f][0] && s_check_state[f] == 2 && s_check[f].ok; }
+
+/* each file's line, from its check; one that adds to the game and does not match is left out of the build */
+static void show_checks(void)
+{
+    int f;
     if (s_build)
-        gtk_widget_set_sensitive(s_build, s_rom[0] && s_check_state == 2 && s_check.ok);
-    if (!s_romtext || !s_rom[0])
-        return;
-    if (s_check_state != 2)
-        m = g_markup_printf_escaped("<tt>%s: checking...</tt>", base(s_rom));
-    else
-        m = g_markup_printf_escaped("<tt>%s\nYour file's MD5 %s  </tt><span foreground='%s'>%s</span>%s%s", base(s_rom),
-                                    s_check.md5, s_check.ok ? "#2e9e4f" : "#e0443e",
-                                    s_check.ok ? "✓ matches" : "✗ does not match", s_check.note[0] ? "\n" : "", s_check.note);
-    gtk_label_set_markup(GTK_LABEL(s_romtext), m);
-    g_free(m);
+        gtk_widget_set_sensitive(s_build, !checking() && fits(RB_ROM_US));
+    for (f = 0; f < RB_FILES; f++) {
+        char t[1024], *m;
+        if (!s_filetext[f])
+            continue;
+        if (!s_file[f][0]) {
+            m = g_markup_printf_escaped("<tt>Expected MD5 %s</tt>", rb_file_md5(f));
+        } else if (s_check_state[f] != 2) {
+            m = g_markup_printf_escaped("<tt>%s: checking...</tt>", base(s_file[f]));
+        } else {
+            rb_check_text(f, base(s_file[f]), &s_check[f], t, sizeof t);
+            m = g_markup_printf_escaped("<span foreground='%s'>%s</span>", s_check[f].ok ? "#2e9e4f" : "#e0443e", t);
+        }
+        gtk_label_set_markup(GTK_LABEL(s_filetext[f]), m);
+        g_free(m);
+    }
 }
 
 /* a bold line with a Choose button at its end */
-static void chooser(const char *s, GCallback cb)
+static void chooser(const char *s, GCallback cb, int tag)
 {
     GtkWidget *h = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8), *b = gtk_button_new_with_label("Choose...");
     gtk_box_pack_start(GTK_BOX(h), styled("<b>%s</b>", s, 0), TRUE, TRUE, 0);
-    g_signal_connect(b, "clicked", cb, NULL);
+    g_signal_connect(b, "clicked", cb, GINT_TO_POINTER(tag));
     gtk_box_pack_end(GTK_BOX(h), b, FALSE, FALSE, 0);
-    gtk_widget_set_margin_top(h, 14);
+    gtk_widget_set_margin_top(h, 8);
     put(h);
 }
 
-static void page_rom(void)
+static void page_files(void)
 {
     char t[256];
     GtkWidget *r;
-    clear_page(P_ROM);
+    int f;
+    clear_page(P_FILES);
+    gtk_box_set_spacing(GTK_BOX(s_page_box), 6);
     title("Your copy of the game");
-    text(rb_rom_what());
-    snprintf(t, sizeof t, "%s: cartridge ROM", rb_rom_name(s_game));
-    chooser(t, G_CALLBACK(on_rom));
-    snprintf(t, sizeof t, "Expected MD5    %s", rb_rom_md5(s_game));
-    put(styled("<tt>%s</tt>", t, 0));
-    s_romtext = put(label("<tt>No file chosen</tt>", 1));
-    snprintf(t, sizeof t, "Build %s into:", rb_output_name(s_game, s_target));
-    chooser(t, G_CALLBACK(on_dest));
+    text(rb_files_what());
+    for (f = 0; f < RB_FILES; f++) {
+        chooser(rb_file_title(f), G_CALLBACK(on_file), f);
+        text(rb_file_adds(f));
+        s_filetext[f] = put(label("", 1));
+    }
+    snprintf(t, sizeof t, "Build %s into:", rb_output_name(s_target));
+    chooser(t, G_CALLBACK(on_dest), 0);
     put(path_label(dest_dir()));
     r = buttons();
     s_build = button(r, "_Build", G_CALLBACK(build), 1);
     button(r, "_Back", G_CALLBACK(on_back), 0);
-    if (s_rom[0] && s_check_state == 0)     /* (named on the command line) */
-        start_check();
-    show_check();
+    for (f = 0; f < RB_FILES; f++)
+        if (s_file[f][0] && s_check_state[f] == 0)          /* (named on the command line) */
+            start_check(f);
+    show_checks();
     show_page();
 }
 
@@ -339,7 +323,7 @@ static void page_build(void)
 {
     char t[256];
     clear_page(P_BUILD);
-    snprintf(t, sizeof t, "Building %s for %s", rb_game_name(s_game), rb_target_name(s_target));
+    snprintf(t, sizeof t, "Building " RB_GAME " for %s", rb_target_name(s_target));
     title(t);
     s_bar = put(gtk_progress_bar_new());
     gtk_widget_set_margin_top(s_bar, 20);
@@ -373,7 +357,6 @@ static void on_play(void)
 {
     char exe[4096], *argv[] = { exe, NULL }, **env = clean_env();
     rb_job job = { 0 };
-    job.game = s_game;
     job.target = s_target;
     job.dest_dir = dest_dir();
     rb_program_path(&job, exe, sizeof exe);
@@ -390,8 +373,8 @@ static void on_add_apps(GtkButton *b)
     int ok = g_spawn_sync(s_out, argv, NULL, G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL,
                           &st, NULL) && st == 0;
     GtkWidget *m = gtk_message_dialog_new(GTK_WINDOW(s_win), GTK_DIALOG_MODAL, ok ? GTK_MESSAGE_INFO : GTK_MESSAGE_ERROR,
-                                          GTK_BUTTONS_OK, ok ? "%s is in your applications" : "Could not add %s to your applications",
-                                          rb_game_name(s_game));
+                                          GTK_BUTTONS_OK, ok ? RB_GAME " is in your applications"
+                                                             : "Could not add " RB_GAME " to your applications");
     if (ok)
         gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(m), "%s",
             "Find it in your desktop's menu. In Steam: Games > Add a Non-Steam Game to My Library, then tick it.");
@@ -409,11 +392,10 @@ static void page_result(void)
     char t[8192];
     clear_page(P_RESULT);
     if (s_result) {
-        snprintf(t, sizeof t, "%s is ready", rb_game_name(s_game));
-        title(t);
+        title(RB_GAME " is ready");
         text("The build is complete. It carries everything it needs: the ROM is not needed to play.");
         put(path_label(s_out));
-        rb_ready_text(s_game, s_target, 0, t, sizeof t);
+        rb_ready_text(s_target, 0, t, sizeof t);
         text(t);
         r = buttons();
         if (s_target == RB_ANDROID) {
@@ -428,8 +410,7 @@ static void page_result(void)
         if (s_cancel) {
             title("The build was cancelled");
         } else {
-            snprintf(t, sizeof t, "%s could not be built", rb_game_name(s_game));
-            title(t);
+            title(RB_GAME " could not be built");
             put(styled("<span foreground='#e0443e'>Error: %s</span>", s_err, 1));
         }
         text("Nothing was left behind in the folder.");
@@ -447,32 +428,32 @@ static gboolean snapshot(gpointer p)
     char path[4096];
     GdkPixbuf *pb;
     (void)p;
-    if (s_page == P_ROM && s_check_state == 1)
-        return G_SOURCE_CONTINUE;           /* (its line is to come) */
+    if (s_page == P_FILES && checking())
+        return G_SOURCE_CONTINUE;           /* (a file's line is to come) */
     if ((pb = gtk_offscreen_window_get_pixbuf(GTK_OFFSCREEN_WINDOW(s_win))) != NULL) {
         snprintf(path, sizeof path, "%s/page%02d.png", s_snapshots, ++n);
         gdk_pixbuf_save(pb, path, "png", NULL, NULL);
         g_object_unref(pb);
     }
-    if (s_page == P_GAME || s_page == P_TARGET)
+    if (s_page == P_TARGET)
         on_next();
-    else if (s_page == P_ROM && s_check_state == 2 && s_check.ok)
+    else if (s_page == P_FILES && fits(RB_ROM_US))
         build();
     else if (s_page != P_BUILD)
         on_done();
     return G_SOURCE_REMOVE;
 }
 
-/* ---- the ROM's check ----------------------------------------------------------------------------- */
-typedef struct check_job { int game; char path[4096]; rb_check c; } check_job;
+/* ---- the files' checks --------------------------------------------------------------------------- */
+typedef struct check_job { int file; char path[4096]; rb_check c; } check_job;
 
 static gboolean checked(gpointer p)
 {
     check_job *j = (check_job *)p;
-    if (j->game == s_game && !strcmp(j->path, s_rom)) {     /* (else another was chosen since) */
-        s_check = j->c;
-        s_check_state = 2;
-        show_check();
+    if (!strcmp(j->path, s_file[j->file])) {                /* (else another was chosen since) */
+        s_check[j->file] = j->c;
+        s_check_state[j->file] = 2;
+        show_checks();
     }
     g_free(j);
     return G_SOURCE_REMOVE;
@@ -481,18 +462,18 @@ static gboolean checked(gpointer p)
 static gpointer check_thread(gpointer p)
 {
     check_job *j = (check_job *)p;
-    rb_check_rom(j->path, j->game, &j->c);
+    rb_check_file(j->path, j->file, &j->c);
     g_idle_add(checked, j);
     return NULL;
 }
 
-static void start_check(void)
+static void start_check(int f)
 {
     check_job *j = g_new0(check_job, 1);
-    j->game = s_game;
-    strcpy(j->path, s_rom);
-    s_check_state = 1;
-    show_check();
+    j->file = f;
+    strcpy(j->path, s_file[f]);
+    s_check_state[f] = 1;
+    show_checks();
     g_thread_unref(g_thread_new("check", check_thread, j));
 }
 
@@ -540,12 +521,13 @@ static gpointer build_thread(gpointer p)
 {
     rb_job job = { 0 };
     char dest[4096];
+    int f;
     (void)p;
     snprintf(dest, sizeof dest, "%s", dest_dir());
-    job.game = s_game;
     job.target = s_target;
     job.dest_dir = dest;
-    job.rom = s_rom;
+    for (f = 0; f < RB_FILES; f++)
+        job.file[f] = fits(f) ? s_file[f] : NULL;
     s_result = rb_build(&job, progress, NULL, &s_cancel, s_err, sizeof s_err);
     rb_output_path(&job, s_out, sizeof s_out);
     g_idle_add(built, NULL);
@@ -572,7 +554,6 @@ static void build(void)
     rb_job job = { 0 };
     char msg[8192], out[4096];
     int ours = 0;
-    job.game = s_game;
     job.target = s_target;
     job.dest_dir = dest_dir();
     if (rb_output_exists(&job, &ours)) {
@@ -603,16 +584,18 @@ static gboolean on_close(void)
 
 int main(int argc, char **argv)
 {
-    int i, go = 0;
+    int i, f, go = 0;
     if (argc > 1 && !strcmp(argv[1], "--cli"))
         return rb_cli(argc, argv);
     for (i = 1; i < argc; i++) {
         const char *k = argv[i], *v = i + 1 < argc ? argv[i + 1] : "";
         if (!strcmp(k, "--build")) { go = 1; continue; }
-        if (!strcmp(k, "--game")) s_game = MAX(0, rb_game_arg(v));
-        else if (!strcmp(k, "--target")) s_target = rb_target_arg(v) < 0 ? RB_LINUX : rb_target_arg(v);
+        if (!strcmp(k, "--target")) s_target = rb_target_arg(v) < 0 ? RB_LINUX : rb_target_arg(v);
         else if (!strcmp(k, "--dest")) snprintf(s_dest, sizeof s_dest, "%s", v);
-        else if (!strcmp(k, "--rom")) snprintf(s_rom, sizeof s_rom, "%s", v);
+        else if (!strcmp(k, "--rom")) {
+            f = MAX(RB_ROM_US, rb_file_of(v));
+            snprintf(s_file[f], sizeof s_file[f], "%s", v);
+        }
         else continue;
         i++;
     }
@@ -624,22 +607,25 @@ int main(int argc, char **argv)
     }
     s_win = s_snapshots ? gtk_offscreen_window_new() : gtk_window_new(GTK_WINDOW_TOPLEVEL);
     if (s_snapshots) {
-        gtk_widget_set_size_request(s_win, 640, 500);
+        gtk_widget_set_size_request(s_win, 640, 560);
     } else {
         gtk_window_set_title(GTK_WINDOW(s_win), RB_PRODUCT);
         gtk_window_set_icon_name(GTK_WINDOW(s_win), "secret-of-mana-builder");
-        gtk_window_set_default_size(GTK_WINDOW(s_win), 640, 500);
+        gtk_window_set_default_size(GTK_WINDOW(s_win), 640, 560);
         gtk_window_set_position(GTK_WINDOW(s_win), GTK_WIN_POS_CENTER);
     }
     g_signal_connect(s_win, "delete-event", G_CALLBACK(on_close), NULL);
     g_signal_connect(s_win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
-    if (go && s_rom[0]) {                   /* (the check here: the build asks what it said) */
-        rb_check_rom(s_rom, s_game, &s_check);
-        s_check_state = 2;
-        page_rom();
+    for (f = 0; go && f < RB_FILES; f++)    /* (the checks here: the build asks what they said) */
+        if (s_file[f][0]) {
+            rb_check_file(s_file[f], f, &s_check[f]);
+            s_check_state[f] = 2;
+        }
+    if (go && fits(RB_ROM_US)) {
+        page_files();
         build();
     } else {
-        page_game();
+        page_target();
     }
     gtk_main();
     return 0;

@@ -15,24 +15,61 @@ static void turn_heading(FlightTurn turn, int steps)
     flight.turn = turn;
 }
 
+u16 FlightTurnHeld(void)
+{
+    const u16 held = g.pads_held[0];
+    bool left = held & BUTTON_LEFT, right = held & BUTTON_RIGHT;
+
+    if (plus(PLUS_ENHANCED_WORLD_MAP)) {        /* the shoulders turn too */
+        left |= (held & BUTTON_L) != 0;
+        right |= (held & BUTTON_R) != 0;
+        if (left && right)
+            return 0;
+    }
+    return right ? BUTTON_RIGHT : left ? BUTTON_LEFT : 0;
+}
+
+u16 FlightGoHeld(void)
+{
+    const u16 held = g.pads_held[0] & (BUTTON_UP | BUTTON_DOWN);
+
+    if (held == 0 && plus(PLUS_ENHANCED_WORLD_MAP) && g.pads_held[0] & BUTTON_A)        /* on, whichever way it goes */
+        return flight.from_front ? BUTTON_DOWN : BUTTON_UP;
+    return held;
+}
+
+/* A rises, or X in a "New Game +", where A flies; B sinks. */
+static FlightClimb climb_held(void)
+{
+    const u16 held = g.pads_held[0];
+
+    if (plus(PLUS_ENHANCED_WORLD_MAP)) {
+        if (held & BUTTON_X)
+            return held & BUTTON_B ? CLIMB_NONE : CLIMB_RISES;
+    } else if (held & BUTTON_A) {
+        return CLIMB_RISES;
+    }
+    return held & BUTTON_B ? CLIMB_SINKS : CLIMB_NONE;
+}
+
 /*
  * @routine C0:83E7 FlightTurnByPad
  * WHAT IT DOES: Turns the flight with left and right, and lets the turn run out for a while after the button is let
  * go. Seen from above nothing runs out.
- * HOW: 4 steps a frame, 2 while the flight goes backwards. After the button is let go the turn goes on by 2 steps now and
- * then, further and further apart, until the bit to wait for falls out.
+ * HOW: 4 steps a frame, 2 while the flight goes backwards, but in a "New Game +". After the button is let go the turn goes on by 2 steps
+ * now and then, further and further apart, until the bit to wait for falls out.
  */
 void FlightTurnByPad(void)
 {
     enum { STEPS = 4, STEPS_SLOW = 2, WAIT_FIRST = 1, WAIT_LAST = 16 };
 
-    u16 held = g.pads_held[0] & (BUTTON_LEFT | BUTTON_RIGHT);
+    u16 held = FlightTurnHeld();
     if (held != 0) {
         flight.turn_way = held & BUTTON_RIGHT ? TURN_RIGHT : TURN_LEFT;
         flight.turn_count = 0;
         if (flight.turn_wait == 0)
             flight.turn_wait = WAIT_FIRST;
-        turn_heading(flight.turn_way, flight.from_front ? STEPS_SLOW : STEPS);
+        turn_heading(flight.turn_way, flight.from_front && !plus(PLUS_ENHANCED_WORLD_MAP) ? STEPS_SLOW : STEPS);
         return;
     }
     flight.turn = TURN_NONE;
@@ -51,9 +88,9 @@ static FlightClimb climb_wanted(int *speed)
 {
     enum { WAIT_FIRST = 1, WAIT_LAST = 32 };
 
-    u16 held = g.pads_held[0];
-    if (held & (BUTTON_A | BUTTON_B)) {
-        flight.climb_way = held & BUTTON_A ? CLIMB_RISES : CLIMB_SINKS;
+    const FlightClimb held = climb_held();
+    if (held != CLIMB_NONE) {
+        flight.climb_way = held;
         flight.climb_count = 0;
         flight.climb_wait = WAIT_FIRST;
         return flight.climb_way;
@@ -66,6 +103,17 @@ static FlightClimb climb_wanted(int *speed)
     flight.climb_wait = flight.climb_wait == WAIT_LAST ? 0 : (u8)(flight.climb_wait << 1);
     --*speed;
     return flight.climb_way;
+}
+
+/* The original counts climbing out of the view from above as a press of R, which takes the player into it when he has changed the view
+   himself in between. In a "New Game +" it only ever leaves it. */
+static void rise_out_of_above(void)
+{
+    if (g.flight_fade != VIEW_STAYS)
+        return;
+    if (g.flight_from_above)
+        FlightDarkenView();
+    flight.sunk_to_above = false;
 }
 
 /*
@@ -82,7 +130,7 @@ void FlightClimbOrSink(void)
     enum { SLOW_BELOW = 0x30, SKIPS_BELOW = 0x20, SLANTED_FROM = 0x32, TOO_HIGH = 0xE0, ABOVE_BELOW = 0x2B, LANDS_BELOW = 0x10 };
 
     int speed = g.flight_height < SLOW_BELOW ? 1 : 2;
-    if (!(g.pads_held[0] & BUTTON_A) && g.flight_height < SKIPS_BELOW) {
+    if (climb_held() != CLIMB_RISES && g.flight_height < SKIPS_BELOW) {
         int skipped = (3 - (g.flight_height >> 2 & 3)) | 1;
         if (skipped & g.frame_counter)
             return;
@@ -97,8 +145,12 @@ void FlightClimbOrSink(void)
         if (g.flight_height < SLANTED_FROM)
             return;
         if (g.flight_height < TOO_HIGH) {
+            if (plus(PLUS_ENHANCED_WORLD_MAP) && flight.sunk_to_above) {
+                rise_out_of_above();
+                return;
+            }
             if (flight.sunk_to_above)
-                g.pads_pressed[0] |= BUTTON_R;
+                FlightPressView();
             flight.sunk_to_above = false;
             return;
         }
@@ -179,14 +231,14 @@ FlightStep FlightSplitSpeed(u8 slowness)
  * @routine C0:869B FlightSetSpeed
  * WHAT IT DOES: Makes the flight faster while up or down is held and slower when it is let go; gives the step.
  * HOW: The divisor goes down by 3 a frame to the best for the direction, and up by 4 a frame until the flight stands.
- * With the other direction held it brakes by 8 a frame, and turns round only when it stands; the creature's parts then
- * go to other places.
+ * In a "New Game +" both directions are as fast. With the other direction held it brakes by 8 a frame, and turns round only when it
+ * stands; the creature's parts then go to other places.
  */
 static FlightStep set_speed(void)
 {
     enum { BEST_FORWARDS = 0x24, BEST_BACKWARDS = 0x80, FASTER = 3, SLOWER = 4, BRAKES = 8 };
 
-    u16 held = g.pads_held[0] & (BUTTON_UP | BUTTON_DOWN);
+    u16 held = FlightGoHeld();
     if (held == 0) {
         if (flight.slowness >= FLIGHT_STANDS - SLOWER + 1) {
             flight.slowness = FLIGHT_STANDS;
@@ -206,7 +258,7 @@ static FlightStep set_speed(void)
         FlightAimParts();
     }
 
-    int best = backwards ? BEST_BACKWARDS : BEST_FORWARDS;
+    int best = backwards && !plus(PLUS_ENHANCED_WORLD_MAP) ? BEST_BACKWARDS : BEST_FORWARDS;
     int faster = flight.slowness - FASTER;
     flight.slowness = (u8)(faster < best ? best : faster);
     return FlightSplitSpeed(flight.slowness);

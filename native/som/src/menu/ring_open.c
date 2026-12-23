@@ -5,6 +5,7 @@
 #include "engine/views.h"
 #include "menu/ring_exchange.h"
 #include "menu/ring_list.h"
+#include "video/view.h"
 
 enum { IN_FRONT = 0x3000, TURNED_ACROSS = 0x4000, TURNED_DOWN = 0x8000 };       /* bits of Sprite.look */
 enum { TILE_FRAME = 0x108, TILE_MARKS = 0x10A, TILE_ENTRIES = 0xE0 };
@@ -73,14 +74,20 @@ u16 RingMarkColours(int number)
 
 /*
  * @routine C0:7134 RingSetMiddle
- * WHAT IT DOES: Puts the ring's middle over somebody on the screen.
+ * WHAT IT DOES: Puts the ring's middle over somebody on the screen, but never so near an edge that the ring would leave it.
  */
 static void set_middle(const Actor *over, int higher)
 {
+    enum { LEFT = 0x08, RIGHT = 0xE8, TOP = 0x2C, BOTTOM = 0xD3 };
+
     if (actor_is_hero(over) && !ViewsTogether(over, g.led_hero))
         over = g.led_hero;                  /* he is not in the picture of the one who asked for his ring */
-    ring.middle_x = (s16)(over->screen_x - 8);
-    ring.middle_y = (s16)(over->screen_y - higher);
+
+    int x = over->screen_x - 8, y = over->screen_y - higher;
+    int left = LEFT - view.x, right = RIGHT + view.x, top = TOP - view.y, bottom = BOTTOM + view.y;
+
+    ring.middle_x = (s16)(x < left ? left : x > right ? right : x);
+    ring.middle_y = (s16)(y < top ? top : y > bottom ? bottom : y);
 }
 
 /*
@@ -124,7 +131,7 @@ static void set_frame_sprites(void)
     for (int corner = 0; corner < 4; corner++) {
         Sprite *s = &g.sprites[RING_FRAME_SPRITES + corner];
 
-        s->x = (ring.middle_x + (corner & 1 ? 8 : -8)) & 0xFF;      /* past an edge it comes in at the other, as there */
+        s->x = (s16)(ring.middle_x + (corner & 1 ? 8 : -8));
         s->y = RING_LINE_HIDDEN;
         s->look = look | turned[corner];
     }

@@ -12,7 +12,10 @@ Progress MenuOpenRing(Actor *opener, Actor *owner);
    the menu uses. Also ScreenKeepColoursFar. */
 void ScreenKeepColours(void);
 
-/* ---- between menu_call.c and menu_action_start.c ---- */
+/* ---- what was chosen begins ---- */
 void MenuActionStart(void);
+void MenuActionShowWeapon(Actor *hero);
+void MenuActionGiveItem(Actor *user, Actor *target, int item);
+void MenuActionBeatDrum(Actor *hero);
 
 #endif

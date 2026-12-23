@@ -6,8 +6,9 @@
 #include "actor/actor_math.h"
 #include "actor/actor_move.h"
 #include "actor/boss_scripts.h"
+#include "plus/plus.h"
 
-/* boss.mode is set by the scripts: 0 near the ground, 1 once it has risen. */
+/* boss.mode is set by the scripts: 0 near the ground, more once it has risen. */
 
 /*
  * @routine C2:6B1B EnemyGrabberStart
@@ -24,11 +25,14 @@ void EnemyGrabberStart(Actor *a)
 /*
  * @routine C2:6B33 EnemyGrabberChooseMove
  * WHAT IT DOES: Picks the boss's next move. Near the ground it rises one time in three, else it moves by the direction of the
- * nearest character; up in the air it is one of two scripts, the second one time in four.
+ * nearest character; up in the air it is one of two scripts, the second, which ends the flight, one time in four, or in a
+ * "New Game +" after a set number of deeds.
  */
 const u8 *EnemyGrabberChooseMove(Actor *a)
 {
     ActorLookAtNearestFour(a);
+    if (a->boss.mode != 0 && plus(PLUS_VAMPIRE_FORM_CHANGE))
+        return boss_script(data.grabber_scripts, --a->boss.mode != 0 ? GRABBER_HIGH : GRABBER_HIGH_SELDOM);
     if (a->boss.mode != 0)
         return boss_script(data.grabber_scripts, ActorRandom(3) != 0 ? GRABBER_HIGH : GRABBER_HIGH_SELDOM);
     if (ActorRandom(2) == 0)

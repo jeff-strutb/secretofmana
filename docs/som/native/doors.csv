@@ -17,7 +17,7 @@ RingDoorEventThird,RingForge(),menu/ring_menu.h
 RingDoorDirectAction,SaveBagAdd(),menu/bag_add.h
 StatusDoorRandom,StatusRandom(),menu/status_random.h
 StatusDoorPairHit,MagicSpellCast(),engine/spell_levels.h
-StatusDoorPairTouch,StatusSpellLand() (JP: StatusSpellStrikes()),menu/mana_magic.h (JP: engine/spell_landing.h)
+StatusDoorPairTouch,StatusSpellLand(),menu/mana_magic.h
 StatusDoorPartyClear,StatusPartyClear(),menu/party_records.h
 StatusDoorPairRelease,StatusChestSpring(),engine/chests.h
 StatusDoorMessage,TextSayEnemyAttack(),menu/battle_messages.h
@@ -72,14 +72,14 @@ StatusRandomBelowFar,StatusRandomBelow(),menu/status_random.h
 StatusRandomByteFar,StatusRandom(),menu/status_random.h
 StatusPlaySoundFar,StatusPlaySound(),menu/status_money.h
 EffectKind2OpenFar,EffectKind2Open(),menu/effect_two_pictures.h
-StatusFarSpellLand,StatusSpellLand() (JP: StatusSpellStrikes()),menu/mana_magic.h (JP: engine/spell_landing.h)
+StatusFarSpellLand,StatusSpellLand(),menu/mana_magic.h
 StatusFarSpellCast,MagicSpellCast(),engine/spell_levels.h
 StatusFarWeaponHit,MagicSpellReach(),engine/spell_levels.h
 StatusFarChestTouch,StatusChestOpen(),engine/chests.h
 StatusFarChestSpring,StatusChestSpring(),engine/chests.h
 StatusGateRandom,StatusRandom(),menu/status_random.h
 StatusGateSpellCast,MagicSpellCast(),engine/spell_levels.h
-StatusGateSpellLand,StatusSpellLand() (JP: StatusSpellStrikes()),menu/mana_magic.h (JP: engine/spell_landing.h)
+StatusGateSpellLand,StatusSpellLand(),menu/mana_magic.h
 StatusGatePartyClear,StatusPartyClear(),menu/party_records.h
 StatusGateChestSpring,StatusChestSpring(),engine/chests.h
 StatusGateMessage,TextSayEnemyAttack(),menu/battle_messages.h

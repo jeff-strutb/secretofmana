@@ -5,6 +5,10 @@
 #include "engine/ring_scroll.h"
 #include "engine/screen_fades.h"
 #include "input/controls.h"
+#include "plus/blocking.h"
+#include "plus/plus.h"
+#include "plus/quick.h"
+#include "plus/second_weapon.h"
 
 /* Tells whether a button was newly pressed, and forgets the press. */
 static bool take_press(int player, u16 button)
@@ -168,15 +172,25 @@ void PlayerSteerHeroes(void)
 {
     enum { ALL_HELD = 0x40, PARTY_HELD = 0x80 };        /* g.hold_marks */
 
+    plus_quick_step(g.event_flags[0] != 0 && !something_else_goes_on());
     if (!(g.hold_marks & ALL_HELD) && g.hold_marks & PARTY_HELD)
         return;
     if (g.hold_marks & ALL_HELD || g.leave_state != 0 || g.logo_stage != LOGO_OFF || g.screen_effects & SCREEN_FADES
         || g.map_arrival_kind & ARRIVAL_ENDS_MAP) {
-        for (int player = 0; player < PLAYERS; player++)
-            g.pads_held[player] = g.pads_pressed[player] = 0;
+        /* "New Game +": the press that makes a hero run waits while the picture changes. */
+        bool runs_on = plus(PLUS_RUN_AFTER_AREA_CHANGE) && !(g.hold_marks & ALL_HELD);
+
+        for (int player = 0; player < PLAYERS; player++) {
+            g.pads_held[player] = 0;
+            g.pads_pressed[player] &= runs_on ? BUTTON_A : 0;
+        }
         return;
     }
 
+    if (plus(PLUS_EQUIP_2ND_WEAPON) && !something_else_goes_on())
+        plus_swap_step();
+    if (plus(PLUS_MANUAL_BLOCK))
+        plus_blocking_step();
     ObjectActOnButtons();
     for (int player = 0; player < PLAYERS; player++) {
         Actor *hero = PlayerHero(player);

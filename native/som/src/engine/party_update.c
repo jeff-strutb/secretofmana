@@ -9,6 +9,24 @@
 #include "engine/screen_colours.h"
 #include "engine/views.h"
 #include "engine/weapon_charge.h"
+#include "plus/blocking.h"
+#include "plus/plus.h"
+#include "plus/spells.h"
+
+/* What is left of the recharging a frame later: a frame less. "New Game +": it goes twice as fast, once more under the spell that makes him
+   fast, at half the pace when he is tangled up, and not at all while he holds his weapon against blows. */
+static u8 recharge_left(const Actor *hero)
+{
+    int frames = 1;
+
+    if (plus(PLUS_MANUAL_BLOCK) && plus_blocking(hero))
+        frames = 0;
+    else if (plus(PLUS_SPEED_UP_FASTER_RECHARGE) && (hero->condition & AILMENT_TANGLED) && (g.frame_turn & 1))
+        frames = 0;
+    else
+        frames += plus(PLUS_DOUBLE_STAMINA_REGEN) + (plus(PLUS_SPEED_UP_FASTER_RECHARGE) && (hero->magic & MAGIC_EVADE_UP));
+    return hero->recharge > frames ? hero->recharge - frames : 0;
+}
 
 /*
  * @routine C0:EB36 ObjectUpdateHero
@@ -26,9 +44,11 @@ static void ObjectUpdateHero(Actor *hero)
     if (hero->missiles_fly)
         WeaponMissilesStep(hero);
     if (hero->recharge != 0 && !(hero->deed & (DEED_STRIKES | DEED_STRIKES_CHARGED))) {
-        hero->recharge--;
+        hero->recharge = recharge_left(hero);
         StatusRechargeStep(hero, hero->recharge);
     }
+    plus_spell_wait_step(hero);
+    plus_spirit_levels(hero);
     if (hero->palette_cycle.flags & CYCLE_RUNS)
         EffectCyclePalette(hero);
     if (hero->part_cycle.flags & CYCLE_RUNS)

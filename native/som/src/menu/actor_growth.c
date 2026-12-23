@@ -6,6 +6,7 @@
 #include "menu/actor_values.h"
 #include "menu/battle_messages.h"
 #include "menu/status_money.h"
+#include "plus/plus.h"
 
 enum {
     MOST_SKILL = 8,
@@ -68,7 +69,7 @@ static void StatusSkillGain(Actor *who, u8 gained)
  */
 void StatusSkillForAll(const Actor *enemy, Actor *winner)
 {
-    u8 points = (u8)(9 - winner->weapon_skill);
+    u8 points = (u8)((plus(PLUS_FASTER_WEAPON_GRINDING) ? 10 : 9) - winner->weapon_skill);
 
     if (enemy->level < winner->level) {
         points /= 2;
@@ -104,7 +105,8 @@ void StatusExperienceForAll(const Actor *enemy)
             StatusActorUpdate(who);
             TextSayLevelUp(who);
             StatusPlaySound(SOUND_LEVEL_UP);
-            who->hit_points = who->hit_points_most;
+            if (!plus(PLUS_NO_HEAL_AT_LEVEL_UP))
+                who->hit_points = who->hit_points_most;
             g.party_changed = true;
         }
     }

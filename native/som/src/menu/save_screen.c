@@ -15,14 +15,13 @@
 #include "menu/text_lines.h"
 #include "save/save.h"
 #include "system/state.h"
+#include "system/language.h"
 
-enum {
-    LETTER_G = 0xA1,                                /* American alone */
-    LETTER_H = JP ? 0xE1 : 0xA2,
-    LETTER_L = JP ? 0xE5 : 0xA6,
-    LETTER_M = JP ? 0xE6 : 0xA7,
-    LETTER_P = JP ? 0xE9 : 0xAA
-};
+enum { LETTER_G = 0xA1 };                           /* English alone */
+#define LETTER_H (japanese ? 0xE1 : 0xA2)
+#define LETTER_L (japanese ? 0xE5 : 0xA6)
+#define LETTER_M (japanese ? 0xE6 : 0xA7)
+#define LETTER_P (japanese ? 0xE9 : 0xAA)
 enum { HELP_START_LIST = 0, HELP_SLOT = 1, HELP_NONE = 0xFF };
 enum { MAP_COLUMNS = 32, MEMBER_LINES = 9 };
 
@@ -96,7 +95,7 @@ static void put_member_hp(MenuText *text, const SavedMember *who)
 {
     TextPutCode(text, LETTER_H);
     TextPutCode(text, LETTER_P);
-    if (JP)
+    if (japanese)
         TextPutBlank(text);
     else
         TextPutColumn(text, 6);
@@ -111,7 +110,7 @@ static void put_member_mp(MenuText *text, const SavedMember *who)
 {
     TextPutCode(text, LETTER_M);
     TextPutCode(text, LETTER_P);
-    if (JP) {
+    if (japanese) {
         TextPutTwoBlanks(text);
     } else {
         TextPutColumn(text, 6);
@@ -158,7 +157,7 @@ static void put_place(MenuText *text, int slot)
 
     if (!save_slot_good(slot))
         return;
-    if (!JP)
+    if (!japanese)
         TextPutBlank(text);
     /* no event gives the two flags a place above 31, and the table has 64 */
     letter = data_at(SET_PLACE_NAMES, data.place_name_pointers[save_slot(slot)->place]);
@@ -174,7 +173,7 @@ static void put_save_number(MenuText *text, int slot)
 {
     if (!save_slot_good(slot))
         return;
-    if (!JP)
+    if (!japanese)
         TextPutBlank(text);
     TextPutSmallNumber(text, save_slot(slot)->number);
 }
@@ -185,12 +184,12 @@ static void put_save_number(MenuText *text, int slot)
  */
 static void put_money(MenuText *text, int slot)
 {
-    if (!JP) {
+    if (!japanese) {
         for (int i = 0; i < 8; i++)
             TextPutBlank(text);
     }
     TextPutLongNumber(text, save_slot(slot)->money);
-    if (!JP)
+    if (!japanese)
         TextPutCode(text, LETTER_G);
 }
 
@@ -201,7 +200,7 @@ static void put_money(MenuText *text, int slot)
  */
 static void put_mana(MenuText *text, int slot)
 {
-    if (JP)
+    if (japanese)
         TextPutCode(text, MENU_CODE_DIGIT_PAGE);
     TextPutCode(text, (u8)(MENU_CODE_ZERO + save_slot(slot)->mana));
 }
@@ -276,7 +275,7 @@ static void draw_slot_hero(int slot)
     put_first_level(&text, slot);
     put_first_name(&text, slot);
     TextPutLineEnd(&text);
-    if (!JP) {
+    if (!japanese) {
         TextPutTwoBlanks(&text);
         TextPutBlank(&text);
     }
@@ -293,7 +292,7 @@ static void draw_slot_place(int slot)
     TextPutColumn(&text, 5);
     put_place(&text, slot);
     TextPutLineEnd(&text);
-    if (JP) {
+    if (japanese) {
         TextPutColumn(&text, 4);
     } else {
         TextPutColumn(&text, 3);
@@ -329,7 +328,7 @@ static void draw_list_screen(u8 help)
 
 /*
  * @routine C7:5229 SaveOpenStartList
- * WHAT IT DOES: Opens the choice between a new game and a saved one. It stands on the last when there is a good
+ * WHAT IT DOES: Opens the choice between the new games and a saved one. It stands on the last when there is a good
  * slot, else on the first, and the slot last used is forgotten.
  */
 void SaveOpenStartList(void)
@@ -392,7 +391,7 @@ void SaveOpenListAtStart(void)
  */
 static void lay_member_tiles(void)
 {
-    enum { ROW = 2, COLUMN = JP ? 5 : 7, CELLS = 12, FIRST_TILE = 0x2218 };
+    const int ROW = 2, COLUMN = japanese ? 5 : 7, CELLS = 12, FIRST_TILE = 0x2218;
     u16 tile = FIRST_TILE;
 
     for (int line = 0; line < MEMBER_LINES; line++) {
@@ -453,6 +452,7 @@ void SaveOpenSlot(void)
     MenuDrawScreen();
     lay_member_tiles();
     MenuLoadSpriteGraphics();
+    MenuColoursOfSaved(slot);
     draw_members(slot);
     if (save_slot_good(slot))
         draw_side_texts(slot);

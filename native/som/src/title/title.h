@@ -125,9 +125,7 @@ int TitlePaletteTake(int first);        /* the first free one of the eight from 
 void TitlePaletteLoad(int palette, int first, int count, const u16le *colours);  /* seen once it is sent */
 void TitlePaletteSend(int palette);                     /* all 16 */
 void TitlePaletteSendPart(int palette, int first, int count);
-#if JP
 void TitlePaletteTurnUp(int palette, int first, int last);   /* each colour to the next higher place, the last to the first */
-#endif
 
 /* ---- what has no counterpart here, and what takes its place ----
  * memory          a static struct, or one for each thread: `static Flyer flyers[TITLE_THREADS]`, by t->number

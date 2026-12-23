@@ -9,9 +9,10 @@
 #include "menu/ring_open.h"
 #include "menu/shop.h"
 #include "menu/text.h"
+#include "system/language.h"
 
 /* A number begins at a column of the line, which the two versions count in their own way. */
-enum { COLUMN = JP ? TEXT_COLUMN : TEXT_COLUMN_WIDE };
+#define COLUMN (japanese ? TEXT_COLUMN : TEXT_COLUMN_WIDE)
 
 static u8 *put(u8 *to, const u8 *bytes, int count)
 {
@@ -30,7 +31,7 @@ static u8 *put(u8 *to, const u8 *bytes, int count)
  */
 u8 *RingWriteDigit(u8 *to, int digit, bool *started)
 {
-    enum { BLANK = JP ? 0xFF : 0x80 };
+    const int BLANK = japanese ? 0xFF : 0x80;
 
     if (digit != 0)
         *started = true;
@@ -38,12 +39,12 @@ u8 *RingWriteDigit(u8 *to, int digit, bool *started)
         *to++ = BLANK;
         return to;
     }
-#if JP
-    *to++ = 0x60;
-    *to++ = (u8)(digit | 0x80);
-#else
-    *to++ = (u8)(digit + 0xB5);
-#endif
+    if (japanese) {
+        *to++ = 0x60;
+        *to++ = (u8)(digit | 0x80);
+    } else {
+        *to++ = (u8)(digit + 0xB5);
+    }
     return to;
 }
 
@@ -72,12 +73,8 @@ static u8 *RingWriteFirstNumber(u8 *to, int number)
 {
     to = RingWriteNumber(to, number);
     if (ring.kind == RING_MAGIC)
-        return PUT(to, JP ? 0xF8 : 0xC1);
-#if JP
-    return PUT(to, 0x68, 0xFF);
-#else
-    return PUT(to, 0xD0);
-#endif
+        return PUT(to, japanese ? 0xF8 : 0xC1);
+    return japanese ? PUT(to, 0x68, 0xFF) : PUT(to, 0xD0);
 }
 
 /*
@@ -105,15 +102,15 @@ static void RingCaptionItemCount(u8 *to)
         *to = 0;
         return;
     }
-#if JP
-    to = PUT(to, COLUMN, 0x0C);
-    to = RingWriteNumber(to, place->count);
-    to = PUT(to, 0x60, 0x92);
-#else
-    bool started = true;
-    to = PUT(to, COLUMN, 0x1A, 0xCD);
-    to = RingWriteDigit(to, place->count, &started);
-#endif
+    if (japanese) {
+        to = PUT(to, COLUMN, 0x0C);
+        to = RingWriteNumber(to, place->count);
+        to = PUT(to, 0x60, 0x92);
+    } else {
+        bool started = true;
+        to = PUT(to, COLUMN, 0x1A, 0xCD);
+        to = RingWriteDigit(to, place->count, &started);
+    }
     *to = 0;
 }
 
@@ -127,12 +124,12 @@ static void RingCaptionMagicPoints(u8 *to)
     const Actor *hero = &g.actors[ring.hero == GIRL ? GIRL : SPRITE_CHILD];
 
     if (ring.spells_open) {
-        to = PUT(to, COLUMN, JP ? 0x08 : 0x13);
+        to = PUT(to, COLUMN, japanese ? 0x08 : 0x13);
         to = RingWriteNumber(to, data.spells[RingChosenSpell()].cost);
     } else {
-        to = PUT(to, COLUMN, JP ? 0x0A : 0x15);
+        to = PUT(to, COLUMN, japanese ? 0x0A : 0x15);
     }
-    to = PUT(to, JP ? 0x68 : 0xA7, JP ? 0xFB : 0xAA);
+    to = PUT(to, japanese ? 0x68 : 0xA7, japanese ? 0xFB : 0xAA);
     to = RingWriteFirstNumber(to, hero->magic_points);
     RingWriteSecondNumber(to, hero->magic_points_most);
 }
@@ -148,7 +145,7 @@ static void RingCaptionAttack(u8 *to)
     Actor *hero = RingHero();
 
     StatusActorUpdate(hero);
-    to = PUT(to, COLUMN, JP ? 0x09 : 0x15);
+    to = PUT(to, COLUMN, japanese ? 0x09 : 0x15);
     to = RingWriteFirstNumber(to, hero->attack);
 
     u8 worn = hero->first_weapon;
@@ -169,17 +166,13 @@ static void RingCaptionDefense(u8 *to)
 {
     int thing = g.pack[RingGearPlaces(ring.kind).first_place + RingEntryPlace()].thing;
 
-    to = PUT(to, COLUMN, JP ? 0x09 : 0x15);
+    to = PUT(to, COLUMN, japanese ? 0x09 : 0x15);
     to = RingWriteFirstNumber(to, data.armour_data[RingHero()->armour[ring.kind - RING_HELMETS]].defence);
     if (GearMayWear(thing, ring.hero)) {
         RingWriteSecondNumber(to, data.armour_data[thing].defence);
         return;
     }
-#if JP
-    to = PUT(to, 0x85, 0x85);
-#else
-    to = PUT(to, 0xBF, 0xBF, 0xBF);
-#endif
+    to = japanese ? PUT(to, 0x85, 0x85) : PUT(to, 0xBF, 0xBF, 0xBF);
     *to = 0;
 }
 

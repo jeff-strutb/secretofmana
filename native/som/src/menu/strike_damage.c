@@ -3,6 +3,9 @@
 
 #include "menu/battle_messages.h"
 #include "menu/status_random.h"
+#include "plus/blows.h"
+#include "plus/plus.h"
+#include "plus/spells.h"
 
 enum {
     MOST_STRENGTH = 999,
@@ -26,6 +29,9 @@ static u16 strength_before_luck(const Blow *blow)
     const Actor *attacker = blow->attacker;
     u16 plain = (u16)((u8)(attacker->charge * 2 + 4) * attacker->attack / 4);
     u16 strength = plain;
+
+    if (plus(PLUS_BONUS_WEAPON_DAMAGE))
+        return attacker->condition & AILMENT_TINY ? 1 : at_most_999((u16)plus_blow_strength(blow, plain));
 
     if (attacker->magic & MAGIC_ATTACK_DOWN) {
         strength -= plain / 4;
@@ -86,14 +92,14 @@ void StatusDefenceRoll(Blow *blow)
     blow->defence = at_most_999(defence);
 }
 
-/* The strength of a blow while the weapon recharges: half, and of that as much as it has recharged. */
+/* The strength of a blow while the weapon recharges: half ("New Game +": all), and of that as much as it has recharged. */
 static u16 weakened_by_recharge(u16 strength, const Actor *attacker)
 {
     u8 full = (u8)(FULL_RECHARGE + (99 - attacker->agility) / 2);
     /* where more time is left than that, as after a change of agility, this wraps and the blow is strong */
     u8 done = (u8)(full - attacker->recharge);
 
-    return (u16)((u32)(strength / 2) * done / full);
+    return (u16)((u32)(plus(PLUS_FULL_PERCENTAGE_DAMAGE) ? strength : strength / 2) * done / full);
 }
 
 /*
@@ -135,7 +141,7 @@ void StatusCriticalRoll(Blow *blow)
  */
 void StatusWallAgainstBlow(Blow *blow)
 {
-    if (blow->struck->shields & SHIELD_BARRIER) {
+    if ((blow->struck->shields & SHIELD_BARRIER) && !plus_fire_barrier(blow->struck)) {
         blow->strength = blow->strength > blow->wall ? blow->strength - blow->wall : 0;
         blow->defence = 0;
     }

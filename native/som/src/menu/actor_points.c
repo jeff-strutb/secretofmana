@@ -5,12 +5,13 @@
 #include "menu/actor_acts.h"
 #include "menu/actor_death.h"
 #include "menu/actor_turn.h"
+#include "plus/feedback.h"
+#include "plus/spells.h"
 #include "video/view.h"
 
 enum {
     MOST_HIT_POINTS = 999,      /* given or taken at a time */
-    MOST_MAGIC_POINTS = 99,
-    SOUND_WALL = 0x2F           /* a blow on a wall */
+    MOST_MAGIC_POINTS = 99
 };
 
 static int lesser(int a, int b)
@@ -27,15 +28,13 @@ static int rest_of(int had, int less)
 /*
  * @routine C0:4157 StatusSoundOfBlow
  * WHAT IT DOES: Plays the sound of a blow from the side where the one struck stands.
- * HOW: The side is in steps of 16 dots of its place on the screen; at the left edge, where that would be 0, the sound is
- * told to go to the far left instead.
+ * HOW: The side is in steps of 16 dots of its place on the screen.
  */
-static void StatusSoundOfBlow(const Actor *who, u8 sound)
+void StatusSoundOfBlow(const Actor *who, u8 sound)
 {
-    enum { PLAY_EFFECT = 2, START_AGAIN = 0x0F, TO_FAR_LEFT = 0x01 };
-    u8 side = view_side_of(who->screen_x) & 0xF0;
+    enum { PLAY_EFFECT = 2, START_AGAIN = 0x0F };
 
-    sound_send(PLAY_EFFECT, sound, START_AGAIN, side != 0 ? side : TO_FAR_LEFT);
+    sound_send(PLAY_EFFECT, sound, START_AGAIN, view_sound_side(who->screen_x));
 }
 
 static void show_number(Actor *who, u16 number, u8 manner)
@@ -57,6 +56,7 @@ static void give_hit_points(Actor *who)
 /* Damage to an actor behind a wall: the wall takes it, and no number is shown. */
 static void wear_wall(Actor *who)
 {
+    plus_was_ghost(who);
     StatusSoundOfBlow(who, SOUND_WALL);
     who->wall_points = (u16)rest_of(who->wall_points, lesser(who->damage, MOST_HIT_POINTS));
     if (who->wall_points == 0) {
@@ -69,7 +69,8 @@ static void take_hit_points(Actor *who)
 {
     u16 taken = (u16)lesser(who->damage, MOST_HIT_POINTS);
 
-    StatusSoundOfBlow(who, who->blow_sound);
+    if (!plus_was_ghost(who))
+        StatusSoundOfBlow(who, who->blow_sound);
     who->hit_points = (u16)rest_of(who->hit_points, taken);
     if (who->hit_points == 0) {
         StatusActorDies(who);
@@ -115,7 +116,10 @@ void StatusPointsSettle(Actor *who)
     if (who->healing != 0) {
         give_hit_points(who);
     } else if (who->damage != 0) {
-        if ((who->shields & SHIELD_BARRIER) && who->attacker != ACTOR_NOBODY) {
+        if (who->attacker != ACTOR_NOBODY && plus_fire_barrier(who)) {
+            plus_fire_barrier_burns(who);
+            take_hit_points(who);
+        } else if ((who->shields & SHIELD_BARRIER) && who->attacker != ACTOR_NOBODY) {
             wear_wall(who);
         } else {
             take_hit_points(who);

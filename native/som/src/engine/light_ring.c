@@ -216,7 +216,7 @@ static bool move_spark(Spark *spark, Sprite *sprite)
     sprite->x = (s16)x;
     sprite->y = (s16)y;
     sprite->look = (u16)(spark->look << 8 | spark->tile);
-    sprite->effect = false;
+    sprite->from = SPRITE_COMMON;
     return true;
 }
 

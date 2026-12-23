@@ -16,7 +16,7 @@ KEEP FlightState flight;
 enum { SPIN_FRAMES = 64, SPIN_TURN = 16, CIRCLE = 1024 };
 
 /* What a pass, or its steering, ends with. */
-typedef enum PassEnd { PASS_GOES_ON, PASS_LEAVES, PASS_OPENS_MAP } PassEnd;
+typedef enum PassEnd { PASS_GOES_ON, PASS_LEAVES, PASS_OPENS_GLOBE, PASS_OPENS_FLAT_MAP } PassEnd;
 
 /*
  * @routine C0:8038 FlightStartFromMap
@@ -95,6 +95,11 @@ void FlightDarkenView(void)
     g.flight_fade_brightness = 14;
 }
 
+/* The buttons for the other view: the shoulders, which turn the flight in a "New Game +". */
+static u16 view_buttons(void) { return plus(PLUS_ENHANCED_WORLD_MAP) ? BUTTON_Y : BUTTON_L | BUTTON_R; }
+
+void FlightPressView(void) { g.pads_pressed[0] |= view_buttons(); }
+
 /*
  * @routine C0:87A2 FlightAskOtherView
  * WHAT IT DOES: Changes between the slanted view and the one from above, if that can be done now. Low over the ground
@@ -107,7 +112,7 @@ static void ask_other_view(void)
     if (g.flight_from_above && g.flight_height < LOW)
         return;
     if (g.flight_fade != VIEW_STAYS)
-        g.pads_pressed[0] |= BUTTON_R;
+        FlightPressView();
     else
         FlightDarkenView();
 }
@@ -124,7 +129,8 @@ static bool take_presses(u16 buttons)
  * @routine C0:83A8 FlightSteer
  * @routine C0:8779 FlightTakePresses
  * WHAT IT DOES: Moves the flight on by one frame, by itself or by the pad: the height, the heading and the place, then
- * L and R for the other view and Start for the map of the world. Nothing while the view spins or the hovering thing is entered.
+ * L and R for the other view and Start for the map of the world; in a "New Game +" Y for the view, Select for the world as a
+ * globe and Start for the flat map. Nothing while the view spins or the hovering thing is entered.
  */
 static PassEnd steer(void)
 {
@@ -140,11 +146,12 @@ static PassEnd steer(void)
     FlightClimbOrSink();
     FlightTurnByPad();
     FlightMove();
-    if (take_presses(BUTTON_L | BUTTON_R) && !flight.hover_in_sight)
+    if (take_presses(view_buttons()) && !flight.hover_in_sight)
         ask_other_view();
-    (void)take_presses(BUTTON_SELECT);
+    if (take_presses(BUTTON_SELECT) && plus(PLUS_ENHANCED_WORLD_MAP))
+        return PASS_OPENS_GLOBE;
     if (take_presses(BUTTON_START))
-        return PASS_OPENS_MAP;
+        return plus(PLUS_ENHANCED_WORLD_MAP) ? PASS_OPENS_FLAT_MAP : PASS_OPENS_GLOBE;
     FlightScrollGround();
     return PASS_GOES_ON;
 }
@@ -192,7 +199,7 @@ static void fade_view(void)
  * WHAT IT DOES: Goes on with the moving pictures of the ground, with the spin of a landing or a take-off, and starts the
  * sound of the hovering thing in the first frame of every 512.
  * HOW: The view turns by 16 a frame, one way or the other. A landing that is over enters the map; a take-off ends with a
- * press of L made up, which asks for the other view.
+ * press of the button for the other view made up.
  */
 static void each_frame(void)
 {
@@ -220,7 +227,7 @@ static void each_frame(void)
         if (--g.flight_spin_count != 0)
             break;
         g.flight_spin = SPIN_NONE;
-        g.pads_pressed[0] |= BUTTON_L;
+        FlightPressView();
         g.flight_heading = (g.flight_heading + CIRCLE - SPIN_TURN) % CIRCLE;
         break;
     case SPIN_NONE:
@@ -263,14 +270,19 @@ Progress FlightRun(void)
 {
     enum { BEGIN, DARK, PASSES, MAP_OF_WORLD };
     static KEEP Step step;
+    static KEEP WorldMap map;
 
     int at = step_at(&step);
-    if (at == PASSES && pass() == PASS_OPENS_MAP) {
-        at = MAP_OF_WORLD;
-        step_to(&step, MAP_OF_WORLD);
+    if (at == PASSES) {
+        PassEnd end = pass();
+        if (end == PASS_OPENS_GLOBE || end == PASS_OPENS_FLAT_MAP) {
+            map = end == PASS_OPENS_GLOBE ? WORLD_MAP_GLOBE : WORLD_MAP_FLAT;
+            at = MAP_OF_WORLD;
+            step_to(&step, MAP_OF_WORLD);
+        }
     }
     if (at == MAP_OF_WORLD) {
-        if (MapGlobeShow() == WAITING)
+        if (MapGlobeShow(map) == WAITING)
             return WAITING;
         FlightHoverPushAway();
         at = BEGIN;

@@ -2,6 +2,9 @@
    defence. */
 #include "menu/actor_fighting_values.h"
 
+#include "plus/blows.h"
+#include "plus/plus.h"
+
 enum {
     MOST_PERCENT = 99,
     TYPE_SWORD = 1,             /* Actor.weapon_type */
@@ -46,7 +49,7 @@ void StatusWeaponSkill(Actor *who)
     }
     g.mana_sword_strength = 0;
     if (StatusBothManaMagics() && who->weapon_type == TYPE_SWORD) {
-        who->weapon_elements = MANA_SWORD;
+        who->weapon_elements = plus(PLUS_BONUS_WEAPON_DAMAGE) ? 0 : MANA_SWORD;      /* there it would only make the sword weaker */
         g.mana_sword_strength = mana_sword_strength(who);
     }
 }
@@ -56,7 +59,7 @@ void StatusWeaponSkill(Actor *who)
  * WHAT IT DOES: Works out hit percentage and attack, and loads the weapon's ailments.
  * HOW: The hit percentage is the weapon's plus a quarter of the agility, the attack the weapon's plus the strength. The
  * ailments are loaded, and the elements of the blows cleared, only while no Mana Magic is at work and no magic lies on the
- * weapon.
+ * weapon. In a "New Game +" the magic outlasts a change of weapons, and what it does comes on top of the weapon's own.
  */
 void StatusAttackValues(Actor *who, const WeaponRecord *weapon)
 {
@@ -64,7 +67,11 @@ void StatusAttackValues(Actor *who, const WeaponRecord *weapon)
 
     who->hit_percent = hit < MOST_PERCENT ? hit : MOST_PERCENT;
     who->attack = (u8)(weapon->attack + who->strength);
-    if (g.mana_magic_timers[0] == 0 && g.mana_magic_timers[1] == 0 && who->weapon_magic_left == 0) {
+    if (plus(PLUS_PERSISTENT_SABER_BUFFS) && g.mana_magic_timers[0] == 0 && g.mana_magic_timers[1] == 0) {
+        if (who->weapon_magic_left == 0)
+            who->weapon_elements = 0;
+        who->weapon_ailments = weapon->ailments | plus_weapon_magic_ailments(who);
+    } else if (g.mana_magic_timers[0] == 0 && g.mana_magic_timers[1] == 0 && who->weapon_magic_left == 0) {
         who->weapon_elements = 0;
         who->weapon_ailments = weapon->ailments;
     }
@@ -82,11 +89,14 @@ void StatusCriticalChance(Actor *who, const WeaponRecord *weapon)
     who->critical = who->weapon_type >= TYPE_FIRST_SECOND_HALF ? chance / 2 : chance;
 }
 
-/* An actor is weak against the partners of the elements it resists; they stand in pairs of neighbouring bits. */
+/* An actor is weak against the partners of the elements it resists; they stand in pairs of neighbouring bits. The moon and the
+   tree are left out but in a "New Game +". */
 static void set_elements(Actor *who, u8 resisted)
 {
     who->resisted_elements = resisted;
-    who->weak_elements = (u8)((resisted << 1 & 0x2A) | (resisted >> 1 & 0x15));
+    const u8 second = plus(PLUS_LUNA_AND_DRYAD_WEAKNESSES) ? 0xAA : 0x2A, first = plus(PLUS_LUNA_AND_DRYAD_WEAKNESSES) ? 0x55 : 0x15;
+
+    who->weak_elements = (u8)((resisted << 1 & second) | (resisted >> 1 & first));
 }
 
 /*

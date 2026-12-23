@@ -1,6 +1,8 @@
 /* party_health.c: the status line at the foot of the screen, each hero's hit points in it, and what is behind them. */
 #include "engine/party_health.h"
 
+#include "plus/plus.h"
+#include "plus/status_line.h"
 #include "video/video.h"
 
 enum { MAP_WIDTH = 32 };
@@ -68,6 +70,10 @@ void ScreenHealthWrite(void)
 
         if (column == 0)
             continue;
+        if (plus_game()) {
+            plus_status_hit_points(i);
+            continue;
+        }
         ScreenHealthNumber(tiles, g.actors[i].hit_points, false);
         tiles[DIGITS] = TILE_SLASH;
         ScreenHealthNumber(&tiles[SECOND], g.actors[i].hit_points_most, true);

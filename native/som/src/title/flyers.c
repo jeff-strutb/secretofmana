@@ -1,6 +1,8 @@
 /* The intro's flyers: each is a thread that moves nine sprites over the scenery, right to left. */
 #include "title/intro.h"
 
+#include "data/data.h"
+
 typedef struct Flyer {
     s32 x, y;                   /* in 256ths of a dot */
     int speed_x, speed_y;       /* the same, a step */
@@ -45,8 +47,8 @@ static void TitleFlyerGiveSprites(const Flyer *f)
 /*
  * @routine E0:9808 TitleFlyerInit
  * WHAT IT DOES: Makes a flyer: takes its nine sprites and lets chance choose its place and speed.
- * HOW: The sprites are taken from the last to the first. It starts at the right edge, 64 lines from line 32 on (in Japan 96
- * from line 64 on), flies left by 2 to 4 dots a step and rises by up to half a dot.
+ * HOW: The sprites are taken from the last to the first. It starts at the right edge, 64 lines from line 32 on (over the
+ * whole picture 96 from line 64 on), flies left by 2 to 4 dots a step and rises by up to half a dot.
  */
 static void TitleFlyerInit(Flyer *f)
 {
@@ -67,7 +69,7 @@ static void TitleFlyerInit(Flyer *f)
     f->speed_y = (TitleRandomBelow(128) | 128) - 256;
     f->speed_x = TitleRandomBelow(256);
     f->speed_x += TitleRandomBelow(2) * 256 - 1024;
-    f->y = (TitleRandomBelow(JP ? 96 : 64) + (JP ? 64 : 32)) * 256;
+    f->y = (TitleRandomBelow(data_full_title() ? 96 : 64) + (data_full_title() ? 64 : 32)) * 256;
     f->x = RIGHT_EDGE * 256;
 }
 

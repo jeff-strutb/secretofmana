@@ -50,6 +50,8 @@ long side_get(const char *name, int i)
     exit(2);
 }
 
+void side_touch(int finger, const char *where) { (void)finger; (void)where; }
+
 void side_put(const char *name, int i, long value)
 {
     unsigned record = 0xE000 + 0x200 * (unsigned)i;
@@ -141,6 +143,7 @@ static int console_light(unsigned shown)
 /* The original has none. */
 void side_quick_save(const char *name) { (void)name; fprintf(stderr, "box: no quick save\n"); exit(2); }
 void side_quick_load(void) { side_quick_save(""); }
+void side_language(int japanese) { (void)japanese; }
 void side_quick_hold(int held) { (void)held; side_quick_save(""); }
 
 void side_shot(const char *name)

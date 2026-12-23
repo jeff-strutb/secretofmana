@@ -19,7 +19,6 @@ const u8 *WindowFindPattern(void);              /* the tiles of the background c
    The colours of the messages' window are the caller's. */
 void TextFillBackground(const LineTiles *text, LineTiles *filled);
 
-#if JP
 /* One letter as it is drawn: 14 dots wide on two columns of tiles, upper and lower tile of each. */
 typedef struct KanaTiles {
     u8 tile[2][2][16];
@@ -29,6 +28,5 @@ typedef struct KanaTiles {
    already. `edge` is the upper and the lower tile the last piece ended on, NULL for none; it counts only when `shown` is no
    multiple of four, as the piece then goes on inside a tile. */
 void TextJoinKana(const KanaTiles letters[16], int shown, const u8 edge[2][16], LineTiles *line);
-#endif
 
 #endif

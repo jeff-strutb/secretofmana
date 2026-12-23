@@ -409,6 +409,8 @@ void walk_actor_core(const Source *rom)
     static const Span pictures_us[] = { { 0xCABE58, 0xCAFF68 }, { 0xC7C500, 0xC7FA22 }, { 0xDBFCA0, 0xDBFF8A } };
     static const Span pictures_jp[] = { { 0xCA8058, 0xCAFEA4 }, { 0xDBFCA0, 0xDBFF8A } };
     const Span *lying = VER(pictures_us, pictures_jp);
+    /* two pictures of the vampire as a small bat, which none of its animations shows; a "New Game +" does */
+    enum { BAT_BYTES = 72 };
     Part *animations = out_set("ACTOR_ANIMATIONS", read_already), *pictures = out_set("ACTOR_PICTURES", picture);
 
     set_stretch(animations, VER(0xC1664E, 0xC168CE), VER(0xC17DEB, 0xC17FB0));
@@ -424,6 +426,7 @@ void walk_actor_core(const Source *rom)
         if (copied[in_cartridge(at)])
             set_add(pictures, bytes_at(rom, at, end - at), (size_t)(end - at), copy_place(at));
     }
+    set_add(pictures, bytes_at(rom, VER(0xCACF6E, 0xCACB70), BAT_BYTES), BAT_BYTES, NOWHERE);
     found = all_animations(rom, animations, scripts, copied);
     map_squares(rom, out_set("ACTOR_MAP_SQUARES", NULL), &found);
 

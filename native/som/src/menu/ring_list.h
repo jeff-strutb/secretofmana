@@ -17,7 +17,9 @@ typedef struct RingGear {
 } RingGear;
 RingGear RingGearPlaces(RingKind kind);
 
-enum { SETTINGS = 7, SETTING_CONTROLLERS = 5 };         /* the entries of the ring of settings, and Controller Edit among them */
+/* The entries of the ring of settings, and the two among them that can be missing. */
+enum { SETTINGS = 7, SETTING_ACTION_GRID = 4, SETTING_CONTROLLERS = 5 };
+bool RingHasSetting(int setting);       /* as the ring was made */
 
 /* The number of the thing at a place of the pack: a weapon's is WEAPON_FORMS times its kind and its form. */
 int RingThingNumber(int place);

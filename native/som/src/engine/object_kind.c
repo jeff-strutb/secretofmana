@@ -1,7 +1,11 @@
 /* object_kind.c: what an object takes from the map and from its kind: the ground under it, values, colours. */
+#include <string.h>
+
 #include "engine/object_animate.h"
 #include "engine/object_ground.h"
 #include "engine/object_walk.h"
+#include "plus/fashion.h"
+#include "plus/plus.h"
 
 /*
  * @routine C1:DF37 ObjectLookUpGround
@@ -54,22 +58,28 @@ void ObjectCopyKindValues(Actor *a)
  * @routine C1:E022 ObjectLoadColours
  * @routine C1:E01E ObjectLoadColoursFar
  * WHAT IT DOES: Loads the 15 colours of an object, those shown and the plain ones that are kept.
- * HOW: The set of colours has the number of the kind, and its colours stop moving. A poisoned hero has a set of his own instead.
+ * HOW: The set of colours has the number of the kind, and its colours stop moving. A poisoned hero has a set of his own instead; in a
+ * "New Game +" only his skin and hair are others.
  */
 void ObjectLoadColours(Actor *a)
 {
-    enum { POISONED_SET = 231, COLOURS = 15 };
+    enum { POISONED_SET = 231, COLOURS = 15, FIRST_HERO_KIND = 0x80 };
+    const bool dressed = actor_is_hero(a) && plus(PLUS_FUNCTIONAL_FASHION);
+    const bool poisoned = actor_is_hero(a) && (a->condition & AILMENT_POISONED);
+    u16 colours[COLOURS];
     int set = a->kind;
 
-    if (actor_is_hero(a) && (a->condition & AILMENT_POISONED)) {
+    if (poisoned && !dressed) {
         set = POISONED_SET + actor_number(a);
     } else {
         a->palette_cycle.flags = 0;
     }
-    for (int i = 0; i < COLOURS; i++) {
-        u16 colour = data.object_colour_sets[set * COLOURS + i];
-
-        g.sprite_palettes[a->colours_at + i] = colour;
-        g.sprite_palettes_plain[a->colours_at + i] = colour;
-    }
+    for (int i = 0; i < COLOURS; i++)
+        colours[i] = data.object_colour_sets[set * COLOURS + i];
+    if (dressed && a->kind >= FIRST_HERO_KIND && a->kind < FIRST_HERO_KIND + HEROES)
+        plus_dress(colours, a->kind - FIRST_HERO_KIND, a->armour);
+    if (dressed && poisoned)
+        plus_look_poisoned(colours, actor_number(a));
+    memcpy(&g.sprite_palettes[a->colours_at], colours, sizeof colours);
+    memcpy(&g.sprite_palettes_plain[a->colours_at], colours, sizeof colours);
 }

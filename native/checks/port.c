@@ -10,6 +10,7 @@
 #include "audio/sound.h"
 #include "data/data.h"
 #include "input/controls.h"
+#include "input/touch.h"
 #include "play.h"
 #include "engine/views.h"
 #include "engine/event_orders.h"
@@ -22,14 +23,36 @@
 #include "net/squeeze.h"
 #include "net/state.h"
 #include "net/steps.h"
+#include "engine/object_walk.h"
+#include "engine/spell_levels.h"
+#include "engine/spells.h"
+#include "menu/actor_values.h"
+#include "menu/bag_add.h"
+#include "menu/item_effect.h"
+#include "pause/canvas.h"
+#include "plus/plus.h"
+#include "plus/quick.h"
 #include "save/quick_save.h"
 #include "system/kept.h"
 #include "system/print.h"
+#include "system/language.h"
 #include "system/state.h"
 
 enum { QUICK_FILE_MOST = 8 << 20 };
 
 static unsigned now;
+
+/* The first field that a weapon of kind `kind` changes (engine/weapon_touch.c): its place in dots, 10000 for each across; -1: none. */
+static long field_that_changes(int kind)
+{
+    enum { CHANGES = 0xC0, FIELD = 16 };
+
+    for (int line = 0; line < g.map_wrap_height / FIELD; line++)
+        for (int column = 0; column < g.map_wrap_width / FIELD; column++)
+            if (ground_of_tile(0, g.map_fields[line][column])->edge == (CHANGES | kind))
+                return (column * FIELD + 8) * 10000L + line * FIELD + 8;
+    return -1;
+}
 
 long side_get(const char *name, int i)
 {
@@ -51,6 +74,23 @@ long side_get(const char *name, int i)
     if (!strcmp(name, "y")) return (u16)g.actors[i].y;
     if (!strcmp(name, "d")) return g.actors[i].facing;
     if (!strcmp(name, "hp")) return g.actors[i].hit_points;
+    if (!strcmp(name, "anim")) return g.actors[i].animation;
+    if (!strcmp(name, "deed")) return g.actors[i].deed;
+    if (!strcmp(name, "frame")) return g.actors[i].frame;
+    if (!strcmp(name, "kind")) return g.actors[i].kind;
+    if (!strcmp(name, "level")) return g.actors[i].level;
+    if (!strcmp(name, "near")) return g.actors[i].near_marks;
+    if (!strcmp(name, "type")) return g.actors[i].weapon_type;
+    if (!strcmp(name, "recharge")) return g.actors[i].recharge;
+    if (!strcmp(name, "charge")) return g.actors[i].charge_level * 100 + g.actors[i].charge_step;
+    if (!strcmp(name, "condition")) return g.actors[i].condition;
+    if (!strcmp(name, "mp")) return g.actors[i].magic_points;
+    if (!strcmp(name, "magic")) return g.actors[i].magic;
+    if (!strcmp(name, "shields")) return g.actors[i].shields;
+    if (!strcmp(name, "saber")) return g.actors[i].weapon_magic * 100 + g.actors[i].weapon_magic_left;
+    if (!strcmp(name, "wait")) return g.actors[i].spell_wait;
+    if (!strcmp(name, "pack")) return g.pack[i].thing * 100 + g.pack[i].count;
+    if (!strcmp(name, "changes")) return field_that_changes(i);
     if (!strcmp(name, "rnd")) return 0;
     if (!strcmp(name, "guests")) return session_guests();
     if (!strcmp(name, "found")) return session_state() == SESSION_SEARCHES ? search_count() : 0;
@@ -70,6 +110,10 @@ long side_get(const char *name, int i)
     if (!strcmp(name, "condition")) return g.actors[i].condition;
     if (!strcmp(name, "player")) return g.actors[i].player;
     if (!strcmp(name, "seat")) return player_here();
+    if (!strcmp(name, "plus")) return plus_game();
+    if (!strcmp(name, "switch")) return plus_switch_on(i);
+    if (!strcmp(name, "japanese")) return japanese;
+    if (!strcmp(name, "quick")) return plus_quick(i) != NULL ? plus_quick(i)->stage : 0;
     fprintf(stderr, "port: no value %s\n", name);
     exit(2);
 }
@@ -90,11 +134,42 @@ static void go_through(int number)
     g.map_arrival_kind = 0;
 }
 
+/* A spell, as from the ring: by whom, its number, at what level, and at which actor. */
+static void cast(Actor *caster, int spell, int level, int target)
+{
+    caster->spell = (u8)spell;
+    caster->spell_spirit = (u8)(spell / 6);
+    caster->spell_targets[0] = (u8)(target + 1);
+    caster->spell_targets[1] = caster->spell_targets[2] = 0;
+    caster->spell_target_count = 1;
+    if (MagicSpellCast(caster)) {
+        caster->spell_level = (u8)level;
+        MagicSpellGather(caster);
+    }
+}
+
+/* A part of the data as the game sees it now. */
+static void keep_part(int part)
+{
+    char path[1024];
+    u32 size;
+    const u8 *bytes = data_copy(false, part, &size);
+
+    snprintf(path, sizeof path, "%s/%d.part", getenv("CHECK_OUT"), part);
+    FILE *f = fopen(path, "wb");
+    fwrite(bytes, 1, size + (part < DATA_TABLES ? DATA_TABLE_ROOM : DATA_SET_ROOM), f);
+    fclose(f);
+}
+
 static void put(const char *name, int i, long value);
 
 /* The other machines of a network game get the state anew: nobody told them of this. */
 void side_put(const char *name, int i, long value)
 {
+    if (!strcmp(name, "switch")) {      /* as in the pause menu, which does tell them */
+        session_switch(i, value != 0);
+        return;
+    }
     put(name, i, value);
     if (steps_run())
         session_game_is_other();
@@ -109,11 +184,17 @@ static void put(const char *name, int i, long value)
     }
     if (!strcmp(name, "door")) { go_through((int)value); return; }
     if (!strcmp(name, "title")) { if (value) BootTitleFirst(); else BootTitleSecond(); return; }
+    if (!strcmp(name, "world")) {
+        g.world_x = (u16)(value % 1000 * 8);
+        g.world_y = (u16)(value / 1000 * 8);
+        return;
+    }
     if (!strcmp(name, "quit")) { EventEnd(); return; }
     if (!strcmp(name, "s")) g.actors[i].state = (u8)value;
     else if (!strcmp(name, "x")) g.actors[i].x = (s16)value;
     else if (!strcmp(name, "y")) g.actors[i].y = (s16)value;
     else if (!strcmp(name, "hp")) g.actors[i].hit_points = (u16)value;
+    else if (!strcmp(name, "condition")) g.actors[i].condition = (u16)value;
     else if (!strcmp(name, "mp")) g.actors[i].magic_points = (u8)value;
     else if (!strcmp(name, "level")) g.actors[i].level = (u8)value;
     else if (!strcmp(name, "spells")) memset(g.actors[i].spells_known, (int)value, sizeof g.actors[i].spells_known);
@@ -121,8 +202,26 @@ static void put(const char *name, int i, long value)
         memset(g.actors[i].weapon_skills, (int)value, sizeof g.actors[i].weapon_skills);
         memset(g.actors[i].magic_skills, (int)value, sizeof g.actors[i].magic_skills);
     }
+    else if (!strcmp(name, "weapon")) {
+        g.actors[i].weapon_in_hand = g.actors[i].first_weapon = (u8)value;
+        g.actors[i].changes |= CHANGED_LOOK;
+        StatusActorUpdate(&g.actors[i]);
+    }
+    else if (!strcmp(name, "cast")) cast(&g.actors[i], (int)value & 0xFF, (int)value >> 8 & 0xF, (int)value >> 12);
+    else if (!strcmp(name, "thing")) SaveBagAdd((int)value);
+    else if (!strcmp(name, "item")) StatusItemUse((int)value, &g.actors[i]);
+    else if (!strcmp(name, "chest")) {              /* it is beaten, and leaves a chest that holds what enemy `value` leaves */
+        g.actors[i].chest_chance = 0x40;
+        g.actors[i].name = (u8)value;
+        g.actors[i].damage = g.actors[i].hit_points;
+        g.actors[i].killer = 0;
+    }
+    else if (!strcmp(name, "part")) keep_part(i);
+    else if (!strcmp(name, "family")) g.actors[i].family = (u8)value;
+    else if (!strcmp(name, "blow")) g.actors[value].hit_by |= (u8)(1 << i % HEROES);
     else if (!strcmp(name, "leave")) g.leave_state = (u8)value;
     else if (!strcmp(name, "money")) g.party_money = (u32)value;
+    else if (!strcmp(name, "pack")) g.pack[i].count = (u8)value;
     else if (!strcmp(name, "flag")) g.event_flags[i] = (u8)value;
     else { fprintf(stderr, "port: cannot put %s\n", name); exit(2); }
 }
@@ -199,6 +298,7 @@ void side_quick_load(void)
     if (!quick_save_load()) { fprintf(stderr, "port: the quick save was not loaded\n"); exit(2); }
 }
 
+void side_language(int japanese) { language_want(japanese); }
 void side_quick_hold(int held) { sound_hold(held); }
 
 /* The state for another machine and back: every byte has to be there again. */
@@ -297,6 +397,49 @@ static void log_net(void)
     free(state);
 }
 
+static struct { bool down; char where[32]; } fingers[2];
+
+void side_touch(int finger, const char *where)
+{
+    fingers[finger].down = where != NULL;
+    if (where != NULL)
+        snprintf(fingers[finger].where, sizeof fingers[finger].where, "%s", where);
+}
+
+/* The fingers as the engine tells of them: a finger is where it landed until it is lifted, though the control may be gone by then. */
+static void read_fingers(void)
+{
+    static struct { bool down; float x, y; } landed[2];
+    nshvc_input in = { 0 };
+
+    for (int i = 0; i < 2; i++) {
+        float x = 50, y = 50;
+        int piece = 0;
+
+        if (fingers[i].down && !landed[i].down) {
+            if (sscanf(fingers[i].where, "at:%f:%f", &x, &y) == 2) {
+                place_in_window(x, y, &landed[i].x, &landed[i].y);
+            } else if (sscanf(fingers[i].where, "%d:%f:%f", &piece, &x, &y) >= 1) {
+                TouchOffers o = touch_offers();
+                TouchLayout l = touch_layout(&o);
+
+                if (!touch_offered(&o, piece))
+                    fprintf(stderr, "port: frame %ld: control %d is not there\n", play_frame, piece);
+                landed[i].x = l.piece[piece].x + (x - 50) / 50 * l.piece[piece].w;
+                landed[i].y = l.piece[piece].y + (y - 50) / 50 * l.piece[piece].h;
+            }
+        }
+        landed[i].down = fingers[i].down;
+        if (landed[i].down) {
+            in.touch[in.touches].id = i;
+            in.touch[in.touches].x = landed[i].x;
+            in.touch[in.touches++].y = landed[i].y;
+        }
+    }
+    touch_read(&in);
+    now |= touch_held();
+}
+
 /* When the game stops by a fault: who is on the map. */
 static void tell_actors(int signal_number)
 {
@@ -330,6 +473,7 @@ void controls_read(const struct nshvc_input *in)
     log_net();
     orders_end();
     now = play_step();
+    read_fingers();
 }
 
 u16 controls_held(int player) { return player == 0 ? (u16)now : 0; }

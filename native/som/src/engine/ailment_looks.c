@@ -3,11 +3,12 @@
 
 #include "menu/actor_values.h"
 #include "menu/status_random.h"
+#include "plus/plus.h"
 
 /* Kinds of body that ailments give. */
 enum {
     BODY_MOOGLE = 0x70, BODY_TINY_MOOGLE = 0x73, BODY_TINY = 0x76,      /* added to a hero's name: one for each hero */
-    BODY_SNOWMAN = 0x83,                                                /* an enemy's */
+    BODY_SNOWMAN = 0x83, BODY_SNOWMAN_IN_FIGHT = 0x54,                                                /* an enemy's */
     BODY_DEAD = 0xE4,                                                   /* and the hero's number */
     BODY_PETRIFIED = 0xEC, BODY_FROZEN = 0xEE                           /* a hero's; one more: a tiny one's */
 };
@@ -71,7 +72,7 @@ void StatusLookSetBody(Actor *a)
     } else if (a->condition & AILMENT_DEAD) {
         return;
     } else if (a->condition & AILMENT_FROZEN) {
-        body = BODY_SNOWMAN;
+        body = plus(PLUS_KILLABLE_SNOWMEN) ? BODY_SNOWMAN_IN_FIGHT : BODY_SNOWMAN;
     } else if (a->condition & AILMENT_OTHER_SHAPE) {
         a->kind = data.changed_enemy_shapes[StatusRandom() % OTHER_SHAPES];
         a->changes |= CHANGED_ALL;

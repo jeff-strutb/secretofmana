@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "menu/text_inside.h"
+#include "system/language.h"
 
 /* One tile column of a letter: 16 rows of two planes. */
 typedef u8 Column[2][16];
@@ -24,13 +25,13 @@ static void add_row_and_border(Column to, int row, int dots)
     add_dots(to, row + 1, 0, dots);
 }
 
-#if JP
+/* ---- Japanese ---- */
+
 /*
- * @routine C0:1664 TextDrawLine
  * @routine_jp C0:18E2 TextUnpackRows
  * WHAT IT DOES: Fetches the dots of the line's letters: 12 rows of 12 dots each, two rows packed in three bytes.
  */
-void TextLoadLetters(LetterRows letters[LINE_LETTERS])
+static void load_kana(LetterRows letters[LINE_LETTERS_MOST])
 {
     enum { PAGE_LETTERS = 128, FIRST_CODE = 0x80, FONT_LETTERS = 512, LETTER_BYTES = 18 };
 
@@ -67,24 +68,23 @@ static void draw_letter(const LetterRows letter, KanaTiles *to)
 }
 
 /* The piece of text goes on from the edge the last one ended on, when it begins inside a tile. */
-void TextDrawLine(void)
+static void draw_kana(void)
 {
-    LetterRows rows[LINE_LETTERS];
-    KanaTiles letters[LINE_LETTERS];
+    LetterRows rows[LINE_LETTERS_MOST];
+    KanaTiles letters[LINE_LETTERS_MOST];
 
-    TextLoadLetters(rows);
+    load_kana(rows);
     for (int i = 0; i < LINE_LETTERS; i++)
         draw_letter(rows[i], &letters[i]);
     TextJoinKana(letters, text.line_shown, text.state.edge_kept ? text.edge : NULL, &text.drawn);
     if (text.line_shown % 4 != 0)
         text.state.edge_kept = false;
 }
-#else
-/*
- * @routine C0:1664 TextDrawLine
- * WHAT IT DOES: Fetches the dots of the line's letters: 12 rows of 8 dots each.
- */
-void TextLoadLetters(LetterRows letters[LINE_LETTERS])
+
+/* ---- English ---- */
+
+/* The dots of the line's letters: 12 rows of 8 dots each. */
+static void load_latin(LetterRows letters[LINE_LETTERS_MOST])
 {
     enum { FIRST_CODE = 0x80, FONT_LETTERS = 83 };
 
@@ -93,8 +93,22 @@ void TextLoadLetters(LetterRows letters[LINE_LETTERS])
 
         if (letter < 0 || letter >= FONT_LETTERS)
             TextFail("the font has no letter", letter);
-        memcpy(letters[i], data_at(SET_FONT, (u16)(letter * FONT_ROWS)), FONT_ROWS);
+        const u8 *rows = data_at(SET_FONT, (u16)(letter * FONT_ROWS));
+        for (int row = 0; row < FONT_ROWS; row++)
+            letters[i][row] = rows[row];
     }
+}
+
+/*
+ * @routine C0:1664 TextDrawLine
+ * WHAT IT DOES: Fetches the dots of the line's letters.
+ */
+void TextLoadLetters(LetterRows letters[LINE_LETTERS_MOST])
+{
+    if (japanese)
+        load_kana(letters);
+    else
+        load_latin(letters);
 }
 
 /*
@@ -104,12 +118,12 @@ void TextLoadLetters(LetterRows letters[LINE_LETTERS])
  * HOW: The border is the first plane alone. A slip of the original is kept: the last dot of each row comes in at the right edge
  * of the next one's border, from letter to letter too.
  */
-void TextDrawLine(void)
+static void draw_latin(void)
 {
-    LetterRows letters[LINE_LETTERS];
+    LetterRows letters[LINE_LETTERS_MOST];
     int leaked = 0;
 
-    TextLoadLetters(letters);
+    load_latin(letters);
     memset(&text.drawn, 0, sizeof(text.drawn));
     for (int i = 0; i < LINE_COLUMNS; i++) {
         for (int row = 0; row < FONT_ROWS; row++) {
@@ -121,4 +135,11 @@ void TextDrawLine(void)
         }
     }
 }
-#endif
+
+void TextDrawLine(void)
+{
+    if (japanese)
+        draw_kana();
+    else
+        draw_latin();
+}

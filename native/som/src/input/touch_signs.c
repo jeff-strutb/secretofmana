@@ -128,13 +128,6 @@ static u16 colour_for(char letter)
     return colours[i].colour;
 }
 
-u32 touch_grey(u32 colour)
-{
-    u32 light = ((colour >> 16 & 0xFF) * 77 + (colour >> 8 & 0xFF) * 150 + (colour & 0xFF) * 29) >> 8;
-
-    return (colour & 0xFF000000) | (light * 3 / 4) * 0x010101;
-}
-
 void touch_sign(Canvas *c, TouchSign sign, int x, int y, bool grey)
 {
     const Drawing *d = &drawings[sign];
@@ -146,7 +139,7 @@ void touch_sign(Canvas *c, TouchSign sign, int x, int y, bool grey)
             u32 colour = canvas_colour(colour_for(d->row[row][column]));
 
             if (d->row[row][column] != '.')
-                canvas_dot(c, x - wide / 2 + column, y - d->rows / 2 + row, grey ? touch_grey(colour) : colour);
+                canvas_dot(c, x - wide / 2 + column, y - d->rows / 2 + row, grey ? canvas_grey(colour) : colour);
         }
     }
 }

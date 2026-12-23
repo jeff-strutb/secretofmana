@@ -5,6 +5,7 @@
 
 #include "data/data.h"
 #include "engine/flight_horizon.h"
+#include "plus/world.h"
 #include "system/state.h"
 #include "video/video.h"
 
@@ -21,9 +22,10 @@ static KEEP u8 fetched[GROUND_FIELDS][WORLD_FIELDS];
  * @routine C0:9A60 MapWorldUnpackFields
  * WHAT IT DOES: Gives one row of the world. The converter has unpacked them all.
  */
-const u8 *WorldRow(int row)
+const u8 *WorldRow(int row, u8 room[WORLD_FIELDS])
 {
-    return data_item(SET_WORLD_FIELDS, (u32)(row & (WORLD_FIELDS - 1)), WORLD_FIELDS);
+    row &= WORLD_FIELDS - 1;
+    return plus_world_row(row, data_item(SET_WORLD_FIELDS, (u32)row, WORLD_FIELDS), room);
 }
 
 /* The field at the edge of the ground's picture round a place, ahead of it or behind. */
@@ -45,9 +47,9 @@ static void fetch_row(void)
     int row = edge_field(g.world_y, g.flight_row_wanted);
     int first = edge_field(g.world_x, EDGE_BEHIND);
     int y = row % GROUND_FIELDS;
-    u8 fields[GROUND_FIELDS];
+    u8 fields[GROUND_FIELDS], room[WORLD_FIELDS];
 
-    memcpy(fetched[y], WorldRow(row), WORLD_FIELDS);
+    memcpy(fetched[y], WorldRow(row, room), WORLD_FIELDS);
     for (int i = 0; i < GROUND_FIELDS; i++) {
         int column = (first + i) % WORLD_FIELDS;
         fields[column % GROUND_FIELDS] = fetched[y][column];
@@ -72,6 +74,33 @@ static void fetch_column(void)
     g.flight_column_wanted = NO_EDGE;
 }
 
+/* Whether a row or a column of the world lies in the ground's picture round a place. */
+static bool in_picture(int line, u16 place)
+{
+    return ((line - edge_field(place, EDGE_BEHIND)) & (WORLD_FIELDS - 1)) < GROUND_FIELDS;
+}
+
+/* Turns the great tree of a "New Game +" to the side it is seen from. */
+static void turn_tree(void)
+{
+    static KEEP int shown;
+    const int look = plus_tree_look();
+
+    if (look == shown)
+        return;
+    shown = look;
+    for (int row = TREE_FIRST_ROW; look >= 0 && row < TREE_FIRST_ROW + TREE_FIELDS; row++) {
+        u8 room[WORLD_FIELDS];
+
+        if (!in_picture(row, g.world_y))
+            continue;
+        memcpy(fetched[row % GROUND_FIELDS], WorldRow(row, room), WORLD_FIELDS);
+        for (int column = TREE_FIRST_COLUMN; column < TREE_FIRST_COLUMN + TREE_FIELDS; column++)
+            if (in_picture(column, g.world_x))
+                video_map_tiles(MAP_GROUND, column % GROUND_FIELDS, row % GROUND_FIELDS, 1, 1, &fetched[row % GROUND_FIELDS][column]);
+    }
+}
+
 /*
  * @routine C0:983A FlightMapFetch
  * @routine C0:9840 FlightMapSend
@@ -84,6 +113,7 @@ void FlightMapFetch(void)
         fetch_row();
     if (g.flight_column_wanted != NO_EDGE)
         fetch_column();
+    turn_tree();
 }
 
 /*

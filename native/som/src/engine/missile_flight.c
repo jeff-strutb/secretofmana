@@ -6,18 +6,22 @@
 #include "engine/object_ground.h"
 #include "engine/object_walk.h"
 #include "engine/objects.h"
+#include "engine/weapon_touch.h"
+#include "plus/plus.h"
 
 enum {
     LIES_FOR = 8,                       /* frames where it struck */
+    LIES_FOR_IN_PLUS = 4,
     TIME_OUT = 0xFF,                    /* it has lost its speed */
     ARC_TOP = 0x80,                     /* from here on it sinks */
+    RAIN_HITS_FROM = 0x30,              /* height from which an arrow of a rain meets anybody */
     IN_REACH = 0x60, CAUGHT = 8         /* dots */
 };
 
 /* The missile has struck a wall or the ground: it lies there for a while, with its next picture. */
 static void come_down(Missile *m)
 {
-    m->lies_time = LIES_FOR;
+    m->lies_time = plus(PLUS_STRONG_AND_WEAK_ATTACKS) ? LIES_FOR_IN_PLUS : LIES_FOR;
     m->piece.tile += 2;
 }
 
@@ -41,14 +45,18 @@ static u8 mark_on_side(const Actor *a)
 /*
  * @routine C2:C5B4 WeaponMissileTouches
  * WHAT IT DOES: Tells whether a missile touches one object, and marks the object as hit by the owner.
- * HOW: The object must be in play, on the missile's layer and have a box. The boxes meet when twice the distance is less than the box and
- * the missile's own size together, 32 for the long kind and 16 for the others. Down it is a line more.
+ * HOW: The object must be in play and alive, on the missile's layer and have a box. The boxes meet when twice the distance is less than
+ * the box and the missile's own size together, 32 for the long kind and 16 for the others. Down it is a line more.
  */
 static bool WeaponMissileTouches(const Actor *owner, Actor *a, const Missile *m, ScreenSpot at)
 {
-    if (!actor_in_play(a) || ((a->plane & PLANE_SECOND) != 0) != m->second_layer)
+    if (!actor_in_play(a) || (a->condition & AILMENT_DEAD) || ((a->plane & PLANE_SECOND) != 0) != m->second_layer)
         return false;
     if (a->body_box.w == 0 && a->body_box.h == 0)
+        return false;
+    if (m->rains && m->height > RAIN_HITS_FROM)
+        return false;
+    if (plus(PLUS_NO_DAMAGE_WHILE_RECOVERING) && ObjectRecovers(a))
         return false;
 
     int size = m->kind == MISSILE_LONG ? 32 : 16;
@@ -146,9 +154,11 @@ static Met WeaponMissileMeet(Actor *owner, Missile *m)
 
     if (m->kind < MISSILE_COMES_BACK)
         return WeaponMissileFindHit(owner, m, at) ? MET_AND_STOPS : MET_NOBODY;
-    if (m->time != TIME_OUT) {
-        WeaponMissileFindHit(owner, m, at);
-        return MET_NOBODY;
+    if (m->time != TIME_OUT || plus(PLUS_STRONG_AND_WEAK_ATTACKS)) {   /* there it also strikes on its way back */
+        if (WeaponMissileFindHit(owner, m, at) && m->quick)
+            m->time = TIME_OUT;
+        if (m->time != TIME_OUT)
+            return MET_NOBODY;
     }
     if (WeaponMissileAwayFromOwner(owner, at))
         WeaponMissileReturn(owner, m, at);
@@ -192,6 +202,19 @@ static bool change_height(Missile *m, int *lines)
     return true;
 }
 
+/* One frame of an arrow of a rain: it falls down the screen, and the last stretch to the ground at once. */
+static void rain_down(Missile *m)
+{
+    enum { DOTS = 10 };
+
+    if (m->height < RAIN_HITS_FROM) {
+        come_down(m);
+        return;
+    }
+    m->height--;
+    m->y = place_after(m->y, DOTS, g.map_wrap_height);
+}
+
 /*
  * @routine C2:C26C WeaponMissileStep
  * WHAT IT DOES: One frame of one missile.
@@ -227,6 +250,10 @@ static void WeaponMissileStep(Actor *owner, Missile *m)
         return;
     }
 
+    if (m->rains) {
+        rain_down(m);
+        return;
+    }
     pass_time(m);
     int step = 8 - (data.quarter_sine[m->time] >> 5);
     int lines = 0;
@@ -266,7 +293,8 @@ void WeaponMissilesStep(Actor *owner)
     if (!any || (owner->effect & 0x80)) {
         owner->missiles_fly = false;
         owner->charge = 0;
-        owner->recharge = ((u8)(100 - owner->agility) >> 1) + 50;
+        if (!plus(PLUS_TURBO_MODE))
+            owner->recharge = ((u8)(100 - owner->agility) >> 1) + 50;
         return;
     }
     for (int i = 0; i < ACTOR_MISSILES; i++)

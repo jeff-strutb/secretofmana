@@ -49,12 +49,15 @@ static const SetForm set_forms[TILE_SETS] = {
     [TILES_TITLE_1] = { 832, 8, 4 },     /* the scenery: 12 lines of 64 tiles, in Japan 13 */
     [TILES_TITLE_2] = { 512, 4, 4 },
     [TILES_TITLE_3] = { 512, 2, 2 },
-    [TILES_TITLE_GROUND] = { 256, 8, 0 }
+    [TILES_TITLE_GROUND] = { 256, 8, 0 },
+    [TILES_STATUS] = { 144, 4, 0 }
 };
 static nshvc_tiles sets[TILE_SETS];
 
 /* Each set as it was given: the engine takes whole tiles, the game changes some by parts, and a quick save has them all. */
-enum { TILE_BYTES_ALL = 896 * 32 + 1024 * 16 + 3 * 512 * 32 + 1024 * 16 + 32 * 32 + 128 * 32 + 256 * 64 + 1024 * 64 + 832 * 32 + 512 * 32 + 256 * 64 };
+enum { TILE_BYTES_ALL = 896 * 32 + 1024 * 16 + 3 * 512 * 32 + 1024 * 16 + 32 * 32 + 128 * 32 + 256 * 64 + 1024 * 64
+    + 832 * 32 + 512 * 32 + 256 * 64
+    + 144 * 64 };
 static KEEP u8 tile_bytes_given[TILE_BYTES_ALL];
 static u8 *tiles_given[TILE_SETS];      /* where each one begins in them */
 
@@ -158,7 +161,7 @@ void video_tile_rows(TileSet set, int tile, int row, const void *pairs, int rows
 void video_ground_tiles(TileSet set, int first, const void *dots, int count)
 {
     check_tiles(set, first, count);
-    if (set_forms[set].bits != 8)
+    if (set_forms[set].bits != 8 && set_forms[set].planes != 0)
         stop("tile set %d does not take a byte a dot", (int)set);
     if (set_forms[set].planes == 0)     /* the title's scenery comes in both forms: there the dots are not kept */
         memmove(tiles_given[set] + (size_t)first * TILE_DOTS, dots, (size_t)count * TILE_DOTS);
@@ -362,6 +365,52 @@ void video_colours(int first, int count, const u16 *colours)
         nshvc_palette_write((u32)first, (u32)count, colours);
 }
 
+enum { SHADOW_PALETTE = 8 };            /* the first of the sprites' palettes behind the original's */
+static KEEP u16 shadow_colour;
+
+void video_shadow_colour(u16 colour)
+{
+    enum { FIRST_BEHIND = COLOURS + 1 };
+
+    shadow_colour = colour;
+    nshvc_palette_write(FIRST_BEHIND, 1, &shadow_colour);
+}
+
+/* ---- the status line of a "New Game +" ---- */
+
+enum { STATUS_PALETTE = SHADOW_PALETTE + 1, SPRITE_TILE_ROW = 16 };     /* tiles from one row of a sprite to the next */
+static KEEP u16 status_colours[STATUS_COLOURS];
+
+void video_status_colours(const u16 colours[STATUS_COLOURS])
+{
+    memmove(status_colours, colours, sizeof status_colours);
+    nshvc_palette_write(COLOURS + STATUS_COLOURS, STATUS_COLOURS, status_colours);
+}
+
+static int status_tile(int number) { return number * STATUS_DOWN / TILE_LINES * SPRITE_TILE_ROW; }
+
+void video_status(int picture_number, const u8 dots[STATUS_DOWN][STATUS_ACROSS])
+{
+    for (int row = 0; row < STATUS_DOWN / TILE_LINES; row++) {
+        u8 tiles[STATUS_ACROSS / TILE_LINES][TILE_DOTS];
+
+        for (int i = 0; i < TILE_LINES * STATUS_ACROSS; i++)
+            tiles[i % STATUS_ACROSS / TILE_LINES][i / STATUS_ACROSS * TILE_LINES + i % TILE_LINES] =
+                dots[row * TILE_LINES + i / STATUS_ACROSS][i % STATUS_ACROSS];
+        video_ground_tiles(TILES_STATUS, status_tile(picture_number) + row * SPRITE_TILE_ROW, tiles, COUNT(tiles));
+    }
+}
+
+static nshvc_sprite status_sprite(const Sprite *s)
+{
+    enum { FRONT = 3 };
+
+    return (nshvc_sprite){
+        .x = s->x + view.x, .y = s->y + view.y, .width = STATUS_ACROSS / TILE_LINES, .height = STATUS_DOWN / TILE_LINES,
+        .tiles = sets[TILES_STATUS], .tile = (u16)status_tile(s->look), .palette = STATUS_PALETTE, .priority = FRONT
+    };
+}
+
 static KEEP Sprite sprites[SPRITES];
 
 void video_sprites(const Sprite shown[SPRITES])
@@ -419,6 +468,7 @@ void video_screen(Screen s)
     picture.small_sprite = screen_forms[s].small_sprite;
     picture.large_sprite = screen_forms[s].large_sprite;
     picture.ground_ends = GROUND_LINES;
+    picture.shadow_tiles = 0;
     memset(picture.scroll, 0, sizeof picture.scroll);
     picture.ground.x = 0;
     picture.ground.y = 0;
@@ -575,6 +625,8 @@ void video_show_all(void)
         show_rows((TileMap)map, 0, 0, map_forms[map].width, map_forms[map].height);
     video_text_sides(0, TEXT_ROWS, text_sides);
     video_colours(0, COLOURS, colours_given);
+    video_shadow_colour(shadow_colour);
+    video_status_colours(status_colours);
 }
 
 /* ---- a picture of a state that was put in place (video.h) ---- */
@@ -779,28 +831,53 @@ static void draw_ground(const ScreenForm *form)
     nshvc_mode7_set(&ground);
 }
 
+/* The sprites' palettes once more, as light as they are and grey. */
+enum { GREY_PALETTE = STATUS_PALETTE + 1, SPRITE_COLOURS = COLOURS / 2 };
+static void write_greys(void)
+{
+    enum { PART = 31, GREEN_AT = 5, BLUE_AT = 10 };
+    u16 greys[SPRITE_COLOURS];
+
+    for (int i = 0; i < SPRITE_COLOURS; i++) {
+        const u16 colour = colours_given[SPRITE_COLOURS + i];
+        const int light = (3 * (colour & PART) + 6 * (colour >> GREEN_AT & PART) + (colour >> BLUE_AT & PART)) / 10;
+
+        greys[i] = (u16)(light | light << GREEN_AT | light << BLUE_AT);
+    }
+    nshvc_palette_write(SPRITE_COLOURS + GREY_PALETTE * STATUS_COLOURS, SPRITE_COLOURS, greys);
+}
+
 static void draw_sprites(const ScreenForm *form)
 {
     enum { TILE = 0x01FF, PALETTE_AT = 9, PRIORITY_AT = 12, ACROSS = 0x4000, DOWN = 0x8000 };
     nshvc_sprite list[SPRITES];
     int count = 0;
+    bool greys = false;
 
     for (int i = 0; i < SPRITES; i++) {
         const Sprite *s = &sprites[i];
         u8 size = s->large ? picture.large_sprite : picture.small_sprite;
+        bool shadow = s->from != SPRITE_EFFECT && (s->look & TILE) < picture.shadow_tiles;
 
         if (s->y == SPRITE_OFF)
             continue;
+        if (s->from == SPRITE_STATUS) {
+            list[count++] = status_sprite(s);
+            continue;
+        }
+        greys = greys || s->from == SPRITE_GREY;
         list[count++] = (nshvc_sprite){
             .x = s->x + view.x, .y = s->y + view.y, .width = size, .height = size,
-            .tiles = sets[s->effect ? TILES_EFFECT : form->sprite_set],
+            .tiles = sets[s->from == SPRITE_EFFECT ? TILES_EFFECT : form->sprite_set],
             .tile = s->look & TILE,
-            .palette = s->look >> PALETTE_AT & 7,
+            .palette = shadow ? SHADOW_PALETTE : (u32)(s->look >> PALETTE_AT & 7) + (s->from == SPRITE_GREY ? GREY_PALETTE : 0),
             .priority = s->look >> PRIORITY_AT & 3,
             .hflip = (s->look & ACROSS) != 0,
             .vflip = (s->look & DOWN) != 0
         };
     }
+    if (greys)
+        write_greys();
     nshvc_sprites_set(list, (u32)count, 0);
     nshvc_sprites_show((picture.main & SHOW_SPRITES) != 0, (picture.sub & SHOW_SPRITES) != 0);
 }

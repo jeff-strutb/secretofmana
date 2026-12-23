@@ -46,6 +46,7 @@ void MagicSaberFire(SpellWork *w);
 void MagicSaberWind(SpellWork *w);
 void MagicSaberLight(SpellWork *w);
 void MagicSaberMoon(SpellWork *w);
+void MagicSaberShade(SpellWork *w);                     /* "New Game +" */
 void MagicSpeedUp(SpellWork *w);
 void MagicDefenceUp(SpellWork *w);
 void MagicHeal(SpellWork *w);

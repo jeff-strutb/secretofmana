@@ -1,32 +1,44 @@
 /* panel.c: the pause menu's layout and its picture. */
 #include "pause/panel.h"
+#include "system/language.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
 /* The menu speaks the language of the game. */
-#define SAYS(american, japanese) (JP ? (japanese) : (american))
+#define SAYS(in_english, in_japanese) (japanese ? (in_japanese) : (in_english))
 
 /* What each button does where most of the game is played, on a map; the menus of the game and the flight use them alike. */
-static const struct { u16 button; const char *name; } controls[BUTTONS] = {
-    { BUTTON_UP, SAYS("MOVE UP", "上へ動く") },
-    { BUTTON_DOWN, SAYS("MOVE DOWN", "下へ動く") },
-    { BUTTON_LEFT, SAYS("MOVE LEFT", "左へ動く") },
-    { BUTTON_RIGHT, SAYS("MOVE RIGHT", "右へ動く") },
-    { BUTTON_B, SAYS("ATTACK/TALK", "攻撃/話す") },
-    { BUTTON_A, SAYS("RUN", "ダッシュ") },
-    { BUTTON_Y, SAYS("RING MENU/BACK", "リング/戻る") },
-    { BUTTON_X, SAYS("ALLY RING MENU", "仲間のリング") },
-    { BUTTON_SELECT, SAYS("SWITCH HERO", "キャラ切りかえ") },
-    { BUTTON_START, SAYS("JOIN/LEAVE/MAP", "出入り/マップ") },
-    { BUTTON_L, SAYS("STRAFE/PREV", "向きそのまま/前") },
-    { BUTTON_R, SAYS("STRAFE/NEXT", "向きそのまま/次") }
+static const struct { u16 button; const char *name, *in_japanese; } controls[BUTTONS] = {
+    { BUTTON_UP, "MOVE UP", "上へ動く" },
+    { BUTTON_DOWN, "MOVE DOWN", "下へ動く" },
+    { BUTTON_LEFT, "MOVE LEFT", "左へ動く" },
+    { BUTTON_RIGHT, "MOVE RIGHT", "右へ動く" },
+    { BUTTON_B, "ATTACK/TALK", "攻撃/話す" },
+    { BUTTON_A, "RUN", "ダッシュ" },
+    { BUTTON_Y, "RING MENU/BACK", "リング/戻る" },
+    { BUTTON_X, "ALLY RING MENU", "仲間のリング" },
+    { BUTTON_SELECT, "SWITCH HERO", "キャラ切りかえ" },
+    { BUTTON_START, "JOIN/LEAVE/MAP", "出入り/マップ" },
+    { BUTTON_L, "STRAFE/PREV", "向きそのまま/前" },
+    { BUTTON_R, "STRAFE/NEXT", "向きそのまま/次" }
 };
 
 u16 control_button(int item) { return controls[item].button; }
-const char *control_name(int item) { return controls[item].name; }
+const char *control_name(int item) { return SAYS(controls[item].name, controls[item].in_japanese); }
 
-static const char *button_text(int item, const PanelLook *look)
+/* ---- the lists ---- */
+
+enum { LISTS = 4, LIST_ITEMS = 4, COLUMNS = 2 };
+
+static const struct List { const char *name, *in_japanese; int column; int items[LIST_ITEMS]; } lists[LISTS] = {      /* 0 ends one */
+    { "GAME", "ゲーム", 0, { ITEM_RESUME, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD } },
+    { "LEAVE", "やめる", 0, { ITEM_LEAVE, ITEM_TITLE, ITEM_QUIT } },
+    { "SETTINGS", "せってい", 1, { ITEM_LANGUAGE, ITEM_FULL_SCREEN, ITEM_CONTROLS, ITEM_PLUS } },
+    { "PLAY TOGETHER", "いっしょにあそぶ", 1, { ITEM_HOST, ITEM_WATCH } }
+};
+
+static const char *item_name(int item)
 {
     switch (item) {
     case ITEM_RESUME:
@@ -35,94 +47,133 @@ static const char *button_text(int item, const PanelLook *look)
         return SAYS("QUICK SAVE", "クイックセーブ");
     case ITEM_QUICK_LOAD:
         return SAYS("QUICK LOAD", "クイックロード");
+    case ITEM_LEAVE:
+        return SAYS("LEAVE GAME", "ゲームをぬける");
+    case ITEM_TITLE:
+        return SAYS("QUIT TO TITLE", "タイトルへ");
+    case ITEM_QUIT:
+        return SAYS("QUIT GAME", "ゲームを終わる");
+    case ITEM_LANGUAGE:
+        return SAYS("LANGUAGE", "ことば");
+    case ITEM_FULL_SCREEN:
+        return SAYS("FULL SCREEN", "フルスクリーン");
+    case ITEM_CONTROLS:
+        return SAYS("CONTROLS", "ボタン");
+    case ITEM_PLUS:
+        return SAYS("NEW GAME +", "ニューゲーム+");
+    case ITEM_HOST:
+        return SAYS("HOST GAME", "ホスト");
+    case ITEM_WATCH:
+        return SAYS("WATCH ONLY", "みるだけ");
     case ITEM_DEFAULTS:
         return SAYS("DEFAULTS", "ボタン戻す");
+    default:
+        return SAYS("BACK", "戻る");
+    }
+}
+
+/* What stands at the right of an item: what it is set to, that it leads to a page, or that it wants to be chosen again. */
+static const char *item_now(int item, const PanelLook *look)
+{
+    switch (item) {
+    case ITEM_LANGUAGE:
+        return SAYS("ENGLISH", "にほんご");
     case ITEM_FULL_SCREEN:
-        return look->full_screen ? SAYS("FULL SCREEN ON", "フルスクリーンON") : SAYS("FULL SCREEN OFF", "フルスクリーンOFF");
-    case ITEM_WATCH:
-        return SAYS("WATCH", "みるだけ");
-    case ITEM_LEAVE:
-        return look->asked_again == item ? SAYS("REALLY?", "本当に?") : SAYS("LEAVE GAME", "ゲームをぬける");
+        return look->full_screen ? "ON" : "OFF";
     case ITEM_HOST:
         if (look->asked_again == item)
-            return look->guests ? SAYS("KICK ALL?", "本当に?") : SAYS("REALLY?", "本当に?");
-        return look->hosting ? SAYS("HOST: ON", "ホストON") : SAYS("HOST: OFF", "ホストOFF");
+            return look->guests ? SAYS("KICK ALL?", "本当に?") : SAYS("SURE?", "本当に?");
+        return look->hosting ? "ON" : "OFF";
+    case ITEM_CONTROLS: case ITEM_PLUS:
+        return SAYS("...", "‥");
     default:
-        if (look->asked_again == item)
-            return SAYS("REALLY QUIT?", "本当に?");
-        return item == ITEM_TITLE ? SAYS("QUIT TO TITLE", "タイトルへ戻る") : SAYS("QUIT GAME", "ゲームを終わる");
+        return look->asked_again == item ? SAYS("SURE?", "本当に?") : "";
     }
 }
 
 /* ---- the layout, in dots of the original's screen ---- */
 
 enum { LINE = 16, ONE_LINE = LINE + 2 * WINDOW_CELL };          /* a line of letters, and a window with one */
-enum { LEFT = 8, WIDE = SCREEN_ACROSS - 2 * LEFT, TOP = 8 };
-enum { CONTROLS_TOP = TOP + ONE_LINE, CONTROLS_HIGH = CONTROLS_A_COLUMN * LINE + 2 * WINDOW_CELL };
-enum { BUTTONS_TOP = CONTROLS_TOP + CONTROLS_HIGH, BUTTON_ROWS = 2, BUTTON_GAP = 0 };
-enum { PLAYER_WIDE = JP ? 64 : 56, TITLE_WIDE = JP ? 40 : 56 };
-enum { ALONE_TOP = (SCREEN_DOWN - (1 + BUTTON_ROWS) * ONE_LINE) / 2 };         /* the title over the buttons, without controls */
-
-static const Area control_window = { LEFT, CONTROLS_TOP, WIDE, CONTROLS_HIGH };
-static const Area prompt_window = { LEFT, BUTTONS_TOP + (BUTTON_ROWS * ONE_LINE - 48) / 2, WIDE, PROMPT_LINES * LINE + 2 * WINDOW_CELL };
+enum { ROW = 20, LIST_NAME = 16, APART = 8, INWARDS = 8 };      /* a line that a finger finds, a list's name, the room between two lists */
+enum { LEFT = 8, WIDE = SCREEN_ACROSS - 2 * LEFT, COLUMN_WIDE = (WIDE - 2 * WINDOW_CELL) / COLUMNS, TOP = 8 };
+enum { BUTTON_WIDE = 72, PROMPT_HIGH = PROMPT_LINES * LINE + 2 * WINDOW_CELL };
 
 static bool is_there(int item, u32 items_there) { return items_there >> item & 1; }
 static bool is_control(int item) { return item < BUTTONS; }
-static bool is_player(int item) { return item >= ITEM_PLAYER_1 && item < ITEMS; }
-static bool has_controls(u32 items_there) { return is_there(0, items_there); }
+static bool is_player(int item) { return item >= ITEM_PLAYER_1; }
+static bool on_controls(u32 items_there) { return is_there(0, items_there); }
 
-static bool is_on_top(int item, u32 items_there) { return is_player(item) || (item == ITEM_HOST && has_controls(items_there)); }
-static bool is_button(int item, u32 items_there) { return is_there(item, items_there) && !is_control(item) && !is_on_top(item, items_there); }
-
-static int button_row(int item) { return item >= ITEM_FULL_SCREEN && item != ITEM_HOST; }
-
-static Area title_box(u32 items_there)
+static int list_rows(const struct List *l, u32 items_there)
 {
-    if (has_controls(items_there))
-        return (Area){ LEFT, TOP, TITLE_WIDE, ONE_LINE };
-    return (Area){ (SCREEN_ACROSS - TITLE_WIDE) / 2, ALONE_TOP, TITLE_WIDE, ONE_LINE };
+    int rows = 0;
+
+    for (int i = 0; i < LIST_ITEMS; i++)
+        rows += l->items[i] != 0 && is_there(l->items[i], items_there);
+    return rows;
 }
 
-/* As wide as its text, whole cells of it. */
-static int button_wide(int item)
+/* From the top of the column to the list, or to the end of the column when the list is NULL. */
+static int down_to_list(int column, const struct List *to, u32 items_there)
 {
-    enum { AIR = JP ? 0 : 8 };
-    static const PanelLook plain = { .asked_again = -1 };       /* no other text of a button is longer */
-    int text = text_width(button_text(item, &plain)) + AIR;
+    int down = 0;
 
-    return (text + WINDOW_CELL - 1) / WINDOW_CELL * WINDOW_CELL + 2 * WINDOW_CELL;
+    for (const struct List *l = lists; l < lists + LISTS && l != to; l++)
+        if (l->column == column && list_rows(l, items_there) > 0)
+            down += (down > 0 && to == NULL ? APART : 0) + LIST_NAME + list_rows(l, items_there) * ROW + (to != NULL ? APART : 0);
+    return down;
 }
 
-static Area button_box(int item, u32 items_there)
+static Area page_window(u32 items_there)
 {
-    int before = 0, all = -BUTTON_GAP, top = has_controls(items_there) ? BUTTONS_TOP : ALONE_TOP + ONE_LINE;
+    if (on_controls(items_there)) {
+        const int players = items_there >> ITEM_PLAYER_1 != 0 ? WINDOW_CELL * 3 : 0;
 
-    for (int other = ITEM_RESUME; other < ITEM_PLAYER_1; other++) {
-        if (!is_button(other, items_there) || button_row(other) != button_row(item))
-            continue;
-        if (other < item)
-            before += button_wide(other) + BUTTON_GAP;
-        all += button_wide(other) + BUTTON_GAP;
+        return (Area){ LEFT, TOP, WIDE, 2 * WINDOW_CELL + PAGE_HEAD + players + CONTROLS_A_COLUMN * LINE };
     }
-    return (Area){ (SCREEN_ACROSS - all) / 2 + before, top + button_row(item) * ONE_LINE, button_wide(item), ONE_LINE };
+
+    const int one = down_to_list(0, NULL, items_there), other = down_to_list(1, NULL, items_there);
+    const int wide = other > 0 ? WIDE : COLUMN_WIDE + 2 * WINDOW_CELL;
+    const int high = (2 * WINDOW_CELL + PAGE_HEAD + (one > other ? one : other) + 2 * WINDOW_CELL - 1) / (2 * WINDOW_CELL) * (2 * WINDOW_CELL);
+
+    return (Area){ (SCREEN_ACROSS - wide) / 2, (SCREEN_DOWN - high) / 2, wide, high };
+}
+
+static Area list_name_box(const struct List *l, u32 items_there)
+{
+    const Area page = page_window(items_there);
+
+    return (Area){ page.x + WINDOW_CELL + l->column * COLUMN_WIDE, page.y + WINDOW_CELL + PAGE_HEAD + down_to_list(l->column, l, items_there),
+                   COLUMN_WIDE, LIST_NAME };
+}
+
+static Area list_item_box(int item, u32 items_there)
+{
+    for (const struct List *l = lists; l < lists + LISTS; l++) {
+        Area box = list_name_box(l, items_there);
+
+        box = (Area){ box.x + INWARDS, box.y + LIST_NAME, box.w - INWARDS, ROW };
+        for (int i = 0; i < LIST_ITEMS && l->items[i] != 0; i++) {
+            if (l->items[i] == item)
+                return box;
+            box.y += is_there(l->items[i], items_there) ? ROW : 0;
+        }
+    }
+    return (Area){ 0, 0, 0, 0 };
 }
 
 static Area item_box(int item, u32 items_there)
 {
-    enum { COLUMN_WIDE = 112, FIRST = LEFT + WINDOW_CELL };
+    const Area page = page_window(items_there);
+    const int inside = page.x + WINDOW_CELL, bottom = page.y + page.h;
 
     if (is_control(item))
-        return (Area){
-            item < CONTROLS_A_COLUMN ? FIRST : SCREEN_ACROSS - FIRST - COLUMN_WIDE,
-            CONTROLS_TOP + WINDOW_CELL + item % CONTROLS_A_COLUMN * LINE, COLUMN_WIDE, LINE
-        };
-    if (item == ITEM_HOST && has_controls(items_there) && is_there(ITEM_PLAYER_3, items_there))
-        return title_box(items_there);
-    if (item == ITEM_HOST && has_controls(items_there))
-        item = ITEM_PLAYER_3;
+        return (Area){ inside + item / CONTROLS_A_COLUMN * COLUMN_WIDE, bottom - WINDOW_CELL - (CONTROLS_A_COLUMN - item % CONTROLS_A_COLUMN) * LINE,
+                       COLUMN_WIDE, LINE };
     if (is_player(item))
-        return (Area){ LEFT + WIDE - (ITEMS - item) * PLAYER_WIDE, TOP, PLAYER_WIDE, ONE_LINE };
-    return button_box(item, items_there);
+        return (Area){ inside + (item - ITEM_PLAYER_1) * BUTTON_WIDE, page.y + WINDOW_CELL + PAGE_HEAD, BUTTON_WIDE, ROW };
+    if (item == ITEM_DEFAULTS || item == ITEM_BACK)
+        return (Area){ SCREEN_ACROSS / 2 - (item == ITEM_DEFAULTS ? BUTTON_WIDE : 0), bottom, BUTTON_WIDE, ONE_LINE };
+    return list_item_box(item, items_there);
 }
 
 int item_at(int x, int y, u32 items_there)
@@ -138,178 +189,153 @@ int item_at(int x, int y, u32 items_there)
 
 /* ---- from item to item ---- */
 
-/* The button of a row whose middle is nearest; -1 when the row has none. */
-static int button_near(int row, int middle, u32 items_there)
+/* The next one that is there of those from `first` to `last`, coming round at the end. */
+static int along(int item, int step, int first, int last, u32 items_there)
 {
-    int nearest = -1;
-    int least = 0;
+    const int all = last - first + 1;
 
-    for (int item = ITEM_RESUME; item < ITEM_PLAYER_1; item++) {
-        if (!is_button(item, items_there) || button_row(item) != row)
-            continue;
+    do
+        item = first + (item - first + step + all) % all;
+    while (!is_there(item, items_there));
+    return item;
+}
 
-        Area box = item_box(item, items_there);
-        int away = abs(box.x + box.w / 2 - middle);
+/* The items of a column follow each other in their numbers. */
+static int item_beside_in_lists(int item, int step, bool sideways, u32 items_there)
+{
+    const bool in_first = item < ITEM_LANGUAGE;
+    const Area from = item_box(item, items_there);
+    int nearest = item, least = SCREEN_DOWN;
 
-        if (nearest < 0 || away < least) {
-            nearest = item;
+    if (!sideways)
+        return in_first ? along(item, step, ITEM_RESUME, ITEM_QUIT, items_there) : along(item, step, ITEM_LANGUAGE, ITEM_WATCH, items_there);
+    for (int other = ITEM_RESUME; other <= ITEM_WATCH; other++) {
+        const int away = abs(item_box(other, items_there).y - from.y);
+
+        if (is_there(other, items_there) && (other < ITEM_LANGUAGE) != in_first && away < least) {
+            nearest = other;
             least = away;
         }
     }
     return nearest;
 }
 
-/* The next one of its row, coming round at the end. */
-static int button_along(int item, int step, u32 items_there)
-{
-    enum { ALL = ITEM_PLAYER_1 - ITEM_RESUME };
-    int row = button_row(item);
-
-    do
-        item = ITEM_RESUME + (item - ITEM_RESUME + step + ALL) % ALL;
-    while (!is_button(item, items_there) || button_row(item) != row);
-    return item;
-}
-
-/* The next one of the top row. */
-static int top_along(int item, int step, u32 items_there)
-{
-    enum { ALL = ITEMS - ITEM_HOST };
-
-    do
-        item = ITEM_HOST + (item - ITEM_HOST + step + ALL) % ALL;
-    while (!is_there(item, items_there));
-    return item;
-}
-
 int item_beside(int item, u16 direction, u32 items_there, int player)
 {
-    int step = direction == BUTTON_LEFT || direction == BUTTON_UP ? -1 : 1;
-    bool sideways = direction == BUTTON_LEFT || direction == BUTTON_RIGHT;
+    const int step = direction == BUTTON_LEFT || direction == BUTTON_UP ? -1 : 1;
+    const bool sideways = direction == BUTTON_LEFT || direction == BUTTON_RIGHT;
+    const int players = items_there >> ITEM_PLAYER_1 != 0 ? ITEM_PLAYER_1 + player : -1;
 
-    if (is_on_top(item, items_there)) {
+    if (!on_controls(items_there))
+        return item_beside_in_lists(item, step, sideways, items_there);
+    if (is_player(item)) {
         if (sideways)
-            return top_along(item, step, items_there);
-        return step < 0 ? item : item == ITEM_PLAYER_3 || item == ITEM_HOST ? CONTROLS_A_COLUMN : 0;
+            return along(item, step, ITEM_PLAYER_1, ITEM_PLAYER_3, items_there);
+        return step < 0 ? ITEM_BACK : 0;
     }
     if (is_control(item)) {
-        int row = item % CONTROLS_A_COLUMN + step;
+        const int row = item % CONTROLS_A_COLUMN + step, below = item < CONTROLS_A_COLUMN ? ITEM_DEFAULTS : ITEM_BACK;
 
         if (sideways)
             return (item + CONTROLS_A_COLUMN) % BUTTONS;
-        if (row < 0)
-            return ITEM_PLAYER_1 + player;
-        return row < CONTROLS_A_COLUMN ? item + step : button_near(0, item < CONTROLS_A_COLUMN ? 0 : SCREEN_ACROSS, items_there);
+        if (row < 0 && players >= 0)
+            return players;
+        return row < 0 || row >= CONTROLS_A_COLUMN ? below : item + step;
     }
     if (sideways)
-        return button_along(item, step, items_there);
-
-    Area box = item_box(item, items_there);
-    int middle = box.x + box.w / 2;
-    int row = button_row(item) + step;
-
-    if (row < 0 && !has_controls(items_there))
-        return item;
-    if (row < 0)
-        return middle < SCREEN_ACROSS / 2 ? CONTROLS_A_COLUMN - 1 : BUTTONS - 1;
-
-    int next = row < BUTTON_ROWS ? button_near(row, middle, items_there) : -1;
-
-    return next < 0 ? item : next;
+        return item == ITEM_BACK ? ITEM_DEFAULTS : ITEM_BACK;
+    if (step > 0 && players >= 0)
+        return players;
+    return (item == ITEM_BACK ? CONTROLS_A_COLUMN : 0) + (step < 0 ? CONTROLS_A_COLUMN - 1 : 0);
 }
 
 /* ---- the picture ---- */
 
-/* While the menu opens, its windows grow from the middle up and down, as a talk's does. */
-static void draw_window(Canvas *c, Area window, int opening, bool lit, bool full)
-{
-    int high = 2 * WINDOW_CELL + opening * 2 * WINDOW_CELL;
-
-    if (high < window.h) {
-        window.y += (window.h - high) / 2;
-        window.h = high;
-    }
-    canvas_window(c, window, lit, full);
-}
-
-static bool is_open(const PanelLook *look) { return look->opening >= PANEL_OPEN; }
-
 static Area line_in(Area window) { return (Area){ window.x, window.y + WINDOW_CELL, window.w, LINE }; }
 
-/* What a control does, and at the right what it is bound to. */
-static void draw_control(Canvas *c, int item, const PanelLook *look)
+/* A name, and at the right what belongs to it. */
+static void draw_row(Canvas *c, Area row, const char *name, const char *now, bool chosen)
 {
-    enum { ASIDE = 8, APART = 4 };
-    Area row = item_box(item, look->items_there);
-    const char *name = controls[item].name;
-    const char *bound_to = item == look->awaiting ? SAYS("...", "‥") : look->bound_to[item];
-    int right = row.x + row.w - ASIDE;
-    int from = right - text_width(bound_to), least = row.x + ASIDE + text_width(name) + APART;
+    enum { ASIDE = 8, BETWEEN = 4 };
+    const int y = row.y + (row.h - LINE) / 2, right = row.x + row.w - ASIDE;
+    const int from = right - text_width(now), least = row.x + ASIDE + text_width(name) + BETWEEN;
 
-    canvas_text(c, name, row.x + ASIDE, row.y, right, INK_WHITE);
-    canvas_text(c, bound_to, from > least ? from : least, row.y, right, INK_YELLOW);
-    if (item == look->chosen)
+    canvas_text(c, name, row.x + ASIDE, y, right, INK_WHITE);
+    canvas_text(c, now, from > least ? from : least, y, right, INK_YELLOW);
+    if (chosen)
         canvas_corners(c, row);
+}
+
+static void draw_lists(Canvas *c, const PanelLook *look)
+{
+    for (const struct List *l = lists; l < lists + LISTS; l++) {
+        const Area name = list_name_box(l, look->items_there);
+
+        if (list_rows(l, look->items_there) == 0)
+            continue;
+        canvas_text(c, SAYS(l->name, l->in_japanese), name.x + WINDOW_CELL, name.y, name.x + name.w, INK_BLUE);
+        for (int i = 0; i < LIST_ITEMS && l->items[i] != 0; i++) {
+            const int item = l->items[i];
+
+            if (is_there(item, look->items_there))
+                draw_row(c, item_box(item, look->items_there), item_name(item), item_now(item, look), item == look->chosen);
+        }
+    }
 }
 
 static void draw_players(Canvas *c, const PanelLook *look)
 {
-    for (int player = 0; player < PLAYERS; player++) {
-        int item = ITEM_PLAYER_1 + player;
-        Area window = item_box(item, look->items_there);
-        bool shown = player == look->player;
+    for (int item = ITEM_PLAYER_1; item < ITEMS; item++) {
+        const Area box = item_box(item, look->items_there);
+        const int player = item - ITEM_PLAYER_1;
         char text[24];
 
         if (!is_there(item, look->items_there))
             continue;
         snprintf(text, sizeof text, SAYS("PLAYER %d", "プレイヤー%d"), player + 1);
-        draw_window(c, window, look->opening, item == look->chosen, shown);
-        if (is_open(look))
-            canvas_text_centred(c, text, line_in(window), shown ? INK_YELLOW : INK_WHITE);
+        canvas_text_centred(c, text, (Area){ box.x, box.y + (ROW - LINE) / 2, box.w, LINE }, player == look->player ? INK_YELLOW : INK_GREY);
+        if (item == look->chosen)
+            canvas_corners(c, box);
     }
 }
 
-static void draw_buttons(Canvas *c, const PanelLook *look)
+static void draw_controls(Canvas *c, const PanelLook *look)
 {
-    for (int item = ITEM_RESUME; item < ITEM_PLAYER_1; item++) {
-        Area window = item_box(item, look->items_there);
+    const Area page = page_window(look->items_there), prompt = { page.x, page.y + page.h, page.w, PROMPT_HIGH };
 
-        if (!is_there(item, look->items_there))
-            continue;
-        draw_window(c, window, look->opening, item == look->chosen, false);
-        if (is_open(look))
-            canvas_text_centred(c, button_text(item, look), line_in(window), INK_WHITE);
+    draw_players(c, look);
+    for (int item = 0; item < BUTTONS; item++)
+        draw_row(c, item_box(item, look->items_there), control_name(item), item == look->awaiting ? SAYS("...", "‥") : look->bound_to[item],
+                 item == look->chosen);
+    if (look->awaiting >= 0) {
+        canvas_window(c, prompt, false, true);
+        for (int i = 0; i < PROMPT_LINES; i++)
+            canvas_text_centred(c, look->prompt[i], (Area){ prompt.x, prompt.y + WINDOW_CELL + i * LINE, prompt.w, LINE }, INK_WHITE);
+        return;
+    }
+    for (int item = ITEM_DEFAULTS; item <= ITEM_BACK; item++) {
+        const Area button = item_box(item, look->items_there);
+
+        canvas_window(c, button, item == look->chosen, true);
+        canvas_text_centred(c, item_name(item), line_in(button), INK_WHITE);
     }
 }
 
-static void draw_prompt(Canvas *c, const PanelLook *look)
-{
-    Area line = line_in(prompt_window);
-
-    canvas_window(c, prompt_window, false, false);
-    for (int i = 0; i < PROMPT_LINES; i++, line.y += LINE)
-        canvas_text_centred(c, look->prompt[i], line, INK_WHITE);
-}
-
+/* While the menu opens, its window grows from the middle up and down, as a talk's does. */
 void panel_draw(Canvas *c, const PanelLook *look)
 {
-    const Area title = title_box(look->items_there);
-    const bool title_taken = is_there(ITEM_HOST, look->items_there) && item_box(ITEM_HOST, look->items_there).x == title.x;
+    const Area page = page_window(look->items_there);
 
     canvas_clear(c);
-    if (!title_taken) {
-        draw_window(c, title, look->opening, false, false);
-        if (is_open(look))
-            canvas_text_centred(c, SAYS("PAUSED", "ポーズ"), line_in(title), INK_WHITE);
+    if (look->opening < PANEL_OPEN) {
+        const int high = 2 * WINDOW_CELL + (page.h - 2 * WINDOW_CELL) * look->opening / PANEL_OPEN / (2 * WINDOW_CELL) * (2 * WINDOW_CELL);
+
+        canvas_window(c, (Area){ page.x, page.y + (page.h - high) / 2, page.w, high }, false, true);
+        return;
     }
-    if (has_controls(look->items_there)) {
-        draw_window(c, control_window, look->opening, false, false);
-        for (int item = 0; item < BUTTONS && is_open(look); item++)
-            draw_control(c, item, look);
-    }
-    draw_players(c, look);
-    if (look->awaiting >= 0)
-        draw_prompt(c, look);
+    canvas_page(c, page, on_controls(look->items_there) ? SAYS("CONTROLS", "ボタン") : SAYS("PAUSED", "ポーズ"));
+    if (on_controls(look->items_there))
+        draw_controls(c, look);
     else
-        draw_buttons(c, look);
+        draw_lists(c, look);
 }

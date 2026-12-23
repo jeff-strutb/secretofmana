@@ -5,6 +5,8 @@
 #include "engine/object_animate.h"
 #include "engine/object_draw.h"
 #include "engine/objects.h"
+#include "plus/fashion.h"
+#include "plus/plus.h"
 
 enum { ROUNDS = 4, ROOM_PIECES = 4 };
 
@@ -163,5 +165,7 @@ void FlightLoadHeroColours(void)
         u16 *to = &g.sprite_palettes[(FIRST_ROW + i) * ROW + 1];
         for (int colour = 0; colour < COLOURS; colour++)
             to[colour] = from[colour];
+        if (plus(PLUS_FUNCTIONAL_FASHION))
+            plus_dress(to, i, g.actors[i].armour);
     }
 }

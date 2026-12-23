@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Looks for variables of the game that can change and are not marked KEEP or KEEP_HERE (src/system/kept.h), and for pointers in those marked
-KEEP that no KEPT_LINK, KEPT_LINKS or KEPT_VIEWS names. On macOS, for both versions.
+KEEP that no KEPT_LINK, KEPT_LINKS or KEPT_VIEWS names. On macOS.
 
   check_kept.py                    each one is marked, or is in the list below, and each pointer named; exits 1 if not
   check_kept.py --at BYTE PROGRAM  which variable lies there: for what PROGRAM, a build for macOS, says when run with --ahead-check;
@@ -29,7 +29,11 @@ NOT_KEPT = [
     ('system/settings.c', None, "the real update's alone"),
     ('save/quick_save.c', None, "the real update's alone, and of this run"),
     ('save/save.c', {'written', 'write_later'}, 'the file, and what is still to go into it'),
-    ('data/data.c', None, 'read once'),
+    ('system/language.c', {'japanese', 'wanted'}, "what the player chose, and what follows from the game's own language, anew in every step"),
+    ('data/data.c', None, 'read once, and which of it is used is set anew in every step'),
+    ('plus/plus_data.c', None, "made anew in every step that finds it is another game's"),
+    ('plus/art.c', None, 'made with that data'),
+    ('plus/quick_draw.c', None, 'drawing'),
     ('system/main.c', {'begin.begun'}, "the real update's alone"),
     ('video/video.c', {'sets', 'maps', 'tiles_given'}, 'made once; video_open() has the tiles themselves kept'),
     ('video/video.c', {'frame'}, 'worked out anew for each picture'),
@@ -106,11 +110,11 @@ def is_named(pointer, source):
     return False
 
 
-def look_through(source, version, folder):
+def look_through(source, folder):
     """How many are kept in a file, and what is wrong with the others."""
     name = source.relative_to(SOURCES).as_posix()
-    made = pathlib.Path(folder) / f"{name.replace('/', '-')}.{version}.o"
-    subprocess.run(['cc', '-std=gnu11', '-O0', '-gdwarf-4', '-w', '-c', f'-DJP={version}', f'-I{SOURCES}', f'-I{ENGINE / "include"}', str(source),
+    made = pathlib.Path(folder) / f"{name.replace('/', '-')}.o"
+    subprocess.run(['cc', '-std=gnu11', '-O0', '-gdwarf-4', '-w', '-c', f'-I{SOURCES}', f'-I{ENGINE / "include"}', str(source),
                     '-o', str(made)], check=True)
     kept, forgotten = 0, []
     for _, section, variable in variables(made):
@@ -125,14 +129,14 @@ def look_through(source, version, folder):
 def check():
     kept, forgotten = 0, set()
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor() as pool:
-        jobs = [pool.submit(look_through, source, version, folder) for version in (0, 1) for source in sorted(SOURCES.rglob('*.c'))]
+        jobs = [pool.submit(look_through, source, folder) for source in sorted(SOURCES.rglob('*.c'))]
         for job in jobs:
             count, names = job.result()
             kept += count
             forgotten.update(names)
     for line in sorted(forgotten):
         print(line)
-    print(f'{kept} variables kept in the two versions, {len(forgotten)} forgotten')
+    print(f'{kept} variables kept, {len(forgotten)} forgotten')
     return 1 if forgotten or not kept else 0
 
 

@@ -6,9 +6,8 @@
 #define SOM_PAUSE_H
 
 #include "input/touch.h"
+#include "nshvc/nshvc.h"
 #include "system/types.h"
-
-struct nshvc_input;
 
 typedef enum PauseSays {
     PAUSE_GAME_RUNS,
@@ -17,13 +16,13 @@ typedef enum PauseSays {
 } PauseSays;
 
 /* In every update, after controls_read(). */
-PauseSays pause_update(const struct nshvc_input *in, bool on_title, bool on_map);
+PauseSays pause_update(const nshvc_input *in, bool on_title, bool on_map);
 bool pause_is_open(void);
 void pause_open_games(void);             /* the page of the games that can be joined (games.h); what it shows is session.h's */
 /* In every picture, after the game's own. */
 void pause_draw(void);
 
 /* What lies over the picture: the engine's numbers, the higher ones on top. */
-enum { OVERLAY_TOUCH, OVERLAY_NOTICE = OVERLAY_TOUCH + TOUCH_PIECES, OVERLAY_MENU };
+enum { OVERLAY_QUICK, OVERLAY_TOUCH = OVERLAY_QUICK + 12, OVERLAY_NOTICE = NSHVC_OVERLAYS - 2, OVERLAY_MENU };
 
 #endif

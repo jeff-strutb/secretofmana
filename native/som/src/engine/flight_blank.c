@@ -5,6 +5,7 @@
 #include "engine/flight_horizon.h"
 #include "engine/flight_load.h"
 #include "engine/flight_shows.h"
+#include "plus/world.h"
 
 enum { MODE_SKY = 1, MODE_GROUND = 7 };                 /* picture.mode */
 enum { MIDDLE_X = 128, MIDDLE_Y = 112, GROUND_DOTS = 1024 };
@@ -21,6 +22,7 @@ static void show_pictures(void)
     video_sprites(g.sprites);
     video_ground_tiles(TILES_GROUND, GROUND_TILES_MOVING + flight.moving_picture % PAIRS_ON_SCREEN * 2,
                        &g.flight_moving_pictures[flight.moving_picture * PAIR_DOTS], 2);
+    plus_move_ground();
     if (g.flight_kind & FLIGHT_CIRCLES)
         video_ground_tiles(TILES_GROUND, GROUND_TILES_SHOWN + flight.mist_picture,
                            &g.flight_ground_shown[flight.mist_picture * TILE_DOTS], 1);

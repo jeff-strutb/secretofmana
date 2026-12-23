@@ -4,6 +4,7 @@
 #include "data/data.h"
 #include "engine/object_tiles.h"
 #include "engine/spells.h"
+#include "plus/plus.h"
 
 enum { GATHER_TILES = 64, PICTURE_TILES = ROOM_TILES - 1 };
 
@@ -36,10 +37,17 @@ void EffectColoursOfEffect(Actor *a)
 
 /*
  * @routine C1:85E4 EffectColoursOfWeapon
- * WHAT IT DOES: Loads the colours of what the object holds.
+ * WHAT IT DOES: Loads the colours of what the object holds. What an ailment puts there has its own, whatever magic is on the weapon.
  */
 void EffectColoursOfWeapon(Actor *a)
 {
+    enum { FIRST_OF_AILMENTS = 0xEB };
+
+    if (plus(PLUS_PERSISTENT_SABER_BUFFS) && a->weapon_in_hand >= FIRST_OF_AILMENTS) {
+        a->part_cycle.flags = 0;
+        EffectColoursLoad(a, data.weapons[a->weapon_in_hand].colours);
+        return;
+    }
     EffectColoursLoad(a, a->colours);
 }
 
@@ -118,7 +126,13 @@ const EffectPicture *EffectSpellPicture(int spell, int level, bool on_several)
  */
 const SpellLook *EffectSpellLook(int spell, int level, bool on_several)
 {
+    enum { HOLDS_ALL_UP = 12, LAST_WITHOUT = 3 };
+    const SpellLook *looks = data.spells[spell].looks;
+
+    /* "New Game +": the fight goes on under a great spell too, so it has none of the shows for which everything stands still */
+    if (plus(PLUS_TURBO_MODE))
+        return looks[level / 2].flight_kind < HOLDS_ALL_UP ? &looks[level / 2] : &looks[LAST_WITHOUT];
     if (level == SPELL_LEVEL_MOST && on_several)
-        return &data.spells[spell].looks[5];
-    return &data.spells[spell].looks[level / 2];
+        return &looks[5];
+    return &looks[level / 2];
 }

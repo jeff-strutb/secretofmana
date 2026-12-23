@@ -23,10 +23,8 @@ void MenuNameSelect(void);                      /* Select: the same */
 void MenuNameDone(void);                        /* Start */
 void MenuNameLeft(void);
 void MenuNameRight(void);
-#if JP
-void MenuNameUp(void);                          /* the American screen has nothing for up and down */
+void MenuNameUp(void);                          /* the English table has nothing for up and down */
 void MenuNameDown(void);
-#endif
 void MenuNameNoButton(void);                    /* no button held */
 
 #endif

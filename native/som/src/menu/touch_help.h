@@ -8,7 +8,7 @@
    the buttons it names. It stays until the next is made. */
 const u8 *TouchHelp(int number);
 
-/* A text of ours as the game's menus have theirs, up to `most` bytes with its end. */
+/* Words in UTF-8 as a text of the game's own, up to `most` codes; a line end for each \n. */
 void MenuCodes(const char *s, u8 *codes, int most);
 
 #endif

@@ -2,13 +2,12 @@
 #include <string.h>
 
 #include "menu/text_inside.h"
+#include "plus/plus.h"
 #include "video/video.h"
 
 enum { STEP_SHRINK_ROWS, STEP_FLATTEN, STEP_SHRINK_SIDES, STEP_SQUARE, STEP_END };
 
 enum { NO_TILE = 0 };
-
-static bool has_no_frame(void) { return g.event_flags[FLAG_FRAMELESS_WINDOW_FLAG] != 0; }
 
 /*
  * @routine C0:0644 WindowClearRows
@@ -16,7 +15,7 @@ static bool has_no_frame(void) { return g.event_flags[FLAG_FRAMELESS_WINDOW_FLAG
  */
 static void clear_rows(void)
 {
-    u16 empty = has_no_frame() ? NO_TILE : TILE_INSIDE;
+    u16 empty = WindowHasNoFrame() ? NO_TILE : TILE_INSIDE;
 
     for (int i = 0; i < text.rows / 2; i++, text.row++) {
         for (int column = 0; column < text.columns; column++)
@@ -139,17 +138,17 @@ static void close_shrink_rows(void)
 
 /*
  * @routine C0:07E0 WindowCloseFlatten
- * WHAT IT DOES: The two rows that are left lose their ornaments. A window without a frame gives the skin its background back, and
- * is closed.
+ * WHAT IT DOES: The two rows that are left lose their ornaments, but not in a "New Game +". A window without a frame gives the skin its
+ * background back, and is closed.
  */
 static void close_flatten(void)
 {
-    if (has_no_frame()) {
+    if (WindowHasNoFrame()) {
         text.close_step = STEP_END;
         g.skin_backgrounds[g.window_skin] = text.pattern_kept;
         return;
     }
-    for (int i = 0; i < text.columns; i++) {
+    for (int i = 0; i < text.columns && !plus(PLUS_FANCY_TEXT_BOX_TRANSITIONS); i++) {
         WindowPutTile(text.top, text.left + i, TILE_CORNER);
         WindowPutTile(text.top + 1, text.left + i, TILE_CORNER | TILE_FLIP_Y);
     }
@@ -201,6 +200,7 @@ static void close_square(void)
 /*
  * @routine C0:08C3 WindowCloseEnd
  * WHAT IT DOES: The text goes on behind the order, without a window; after a choice at the word chosen.
+ * HOW: Original: when the money's window is closed the talk's counts as closed too, and one that is still there loses its colours.
  */
 void WindowCloseEnd(void)
 {
@@ -213,9 +213,11 @@ void WindowCloseEnd(void)
     text.order = 0;
     if (!g.text_status.answered)
         g.text_pointer++;
-    text.state.stopped = true;
     if (text.kind == WINDOW_MONEY)
         text.money_open = false;
+    else
+        text.talk_open = false;
+    text.state.stopped = !text.talk_open;
     TextGoBackToPlace();
 }
 

@@ -3,10 +3,12 @@
 
 #include "input/bindings.h"
 #include "nshvc/nshvc.h"
+#include "system/language.h"
 
-/* The file: its form's number, full screen, the keys, and each player's buttons, low byte first. Some have a byte more, which counts for
-   nothing now. One of another form or length, or with bindings that cannot stand, is left alone, and everything is as at first. */
-enum { FORM = 1, HEAD = 2, FILE_SIZE = HEAD + BUTTONS + PLAYERS * BUTTONS * 2, LONGER_SIZE = FILE_SIZE + 1 };
+/* The file: its form's number, full screen, the keys, each player's buttons, low byte first, a byte that counts for nothing now, and the
+   language, 1 for Japanese. Older ones end before one of the last two. One of another form or length, or with bindings that cannot stand,
+   is left alone, and everything is as at first. */
+enum { FORM = 1, HEAD = 2, OLD_SIZE = HEAD + BUTTONS + PLAYERS * BUTTONS * 2, FILE_SIZE = OLD_SIZE + 2 };
 static const char FILE_NAME[] = "options";
 
 static bool full_screen = true;
@@ -25,32 +27,34 @@ void settings_save(void)
             *to++ = (u8)(b->on_controller[player][i] >> 8);
         }
     }
+    file[FILE_SIZE - 1] = language_wanted();
     nshvc_save_write(FILE_NAME, file, sizeof file);
 }
 
-static void load(void)
+/* Returns the language. */
+static bool load(void)
 {
-    u8 file[LONGER_SIZE + 1];
+    u8 file[FILE_SIZE + 1];
     const u8 *from = file + HEAD;
     Bindings b;
     int size = (int)nshvc_save_read(FILE_NAME, file, sizeof file);
 
-    if ((size != FILE_SIZE && size != LONGER_SIZE) || file[0] != FORM)
-        return;
+    if (size < OLD_SIZE || size > FILE_SIZE || file[0] != FORM)
+        return false;
     for (int i = 0; i < BUTTONS; i++)
         b.keys[i] = *from++;
     for (int player = 0; player < PLAYERS; player++) {
         for (int i = 0; i < BUTTONS; i++, from += 2)
             b.on_controller[player][i] = (u16)(from[0] | from[1] << 8);
     }
-    if (!bindings_take(&b))
-        return;
-    full_screen = file[1] != 0;
+    if (bindings_take(&b))
+        full_screen = file[1] != 0;
+    return size == FILE_SIZE && file[FILE_SIZE - 1] == 1;
 }
 
 void settings_open(void)
 {
-    load();
+    language_open(load());
     if (full_screen_offered() && full_screen_on() != full_screen)
         nshvc_full_screen(full_screen);
 }

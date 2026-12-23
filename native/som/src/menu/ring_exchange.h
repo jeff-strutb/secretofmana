@@ -19,6 +19,8 @@ bool GearIsFixed(int thing);            /* it cannot be thrown away */
 int GearReadWorn(const Actor *hero, RingKind kind);             /* the number of what he wears; for a weapon the real one */
 void GearWriteWorn(Actor *hero, RingKind kind, int thing);
 void GearWorkOutAgain(Actor *hero);     /* his values after a change, the charge he goes for cut to his skill */
+/* outside of the menu: the party's weapon of this kind, which nobody has, in place of his own */
+void GearTakeWeapon(Actor *hero, int kind);
 
 /* After the menu: the icons of an exchange hop from one hero to the other, if there was one. */
 Progress RingSwapFly(void);

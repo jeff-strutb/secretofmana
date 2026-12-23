@@ -87,7 +87,7 @@ static void set_up_sprites(void)
         g.sprites[i].x = 255;
         g.sprites[i].y = SPRITE_OFF;
         g.sprites[i].large = i < CORNERS;
-        g.sprites[i].effect = false;
+        g.sprites[i].from = SPRITE_COMMON;
     }
     for (int i = 0; i < CORNERS; i++)
         g.sprites[i].look = (u16)(LOOK_CORNER | (i & 1 ? TURNED_ACROSS : 0) | (i & 2 ? TURNED_DOWN : 0));

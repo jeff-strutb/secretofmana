@@ -3,6 +3,7 @@
 
 #include "input/told.h"
 #include "menu/ring_buttons.h"
+#include "plus/plus.h"
 
 enum { SPELLS_SHOWN = 3, LAST_ELEMENT = 7 };
 enum { MAGIC_OF_SPRITE = 0x07, MAGIC_OF_GIRL = 0x38 };          /* bits of spells_known */
@@ -184,19 +185,26 @@ static int list_elements(void)
     return at;
 }
 
+bool RingHasSetting(int setting)
+{
+    return !(setting == SETTING_CONTROLLERS && ring.no_controller_edit) && !(setting == SETTING_ACTION_GRID && ring.no_action_grid);
+}
+
 /*
  * @routine D0:D1AE RingListSettings
- * WHAT IT DOES: Puts the seven settings on the list, without Controller Edit for a player who has no controls to set.
+ * WHAT IT DOES: Puts the seven settings on the list, without Controller Edit for a player who has no controls to set, and without the
+ * action grid while the companions fight by a script that does not ask for it.
  */
 static int list_settings(void)
 {
     int at = 0;
 
     ring.no_controller_edit = !told_flag(ring.player, TOLD_CAN_SET);
+    ring.no_action_grid = plus(PLUS_BETTER_CPU_ALLIES);
     for (int setting = 0; setting < SETTINGS; setting++) {
         if (setting == ring.settings_left_at)
             ring.turned = at;
-        if (setting != SETTING_CONTROLLERS || !ring.no_controller_edit)
+        if (RingHasSetting(setting))
             at = add(at, ICONS_SETTINGS + setting);
     }
     return at;

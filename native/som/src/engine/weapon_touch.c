@@ -3,6 +3,7 @@
 
 #include "engine/object_orders.h"
 #include "engine/object_walk.h"
+#include "plus/plus.h"
 
 /* TileGround.edge of a field on which a weapon does something */
 enum {
@@ -24,9 +25,14 @@ void ObjectAskSound(Actor *a, u8 sound)
 }
 
 /* Whether a weapon of this shape changes a field: kinds 0 to 7 want that very shape, 8 to 11 one out of a group, and the rest are
-   changed by none. */
+   changed by none. In a "New Game +" any weapon changes the first twelve but for what only the sword can, or if the player likes it so
+   only those of kind 8 besides its own. */
 static bool shape_fits(int kind, u8 shape)
 {
+    enum { SWORD = 1, WEAK = 8, KINDS = 12 };
+
+    if (plus(PLUS_ALL_WEAPONS_DESTROY_OBSTACLES) && (plus(PLUS_ONLY_WEAK_OBSTACLES) ? kind == WEAK : kind < KINDS && kind != SWORD))
+        return true;
     switch (kind) {
     case 8:
         return shape == 1 || shape == 2;

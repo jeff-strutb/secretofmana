@@ -11,11 +11,12 @@
 typedef struct Waiting {
     u8 lift;                            /* so many steps more, as the next */
     u8 piece[TOUCH_PIECES];
+    u8 on_x, on_y;                      /* where the last one landed on its control */
 } Waiting;
 
 static KEEP Telling told[PLAYERS];
 static KEEP Waiting waiting[PLAYERS];
-static KEEP int place_before;
+static KEEP int place_before[PLAYERS];
 static KEEP_HERE int here;
 
 int player_here(void) { return here; }
@@ -28,6 +29,7 @@ Telling telling_of_controls(int player, bool next)
     Telling t = { .held = controls_held(player) };
     TouchFinger f;
     TouchWish wish;
+    float on_x, on_y;
     char key;
 
     t.flags = (u8)((controls_connected(player) ? TOLD_THERE : 0) | (controls_can_be_set(player) ? TOLD_CAN_SET : 0)
@@ -43,6 +45,11 @@ Telling telling_of_controls(int player, bool next)
     t.x = (s16)f.x;
     t.y = (s16)f.y;
     t.landed = touch_landed_on();
+    if (t.landed != 0) {
+        touch_landed_where(&on_x, &on_y);
+        t.on_x = (u8)(on_x * 255);
+        t.on_y = (u8)(on_y * 255);
+    }
     if (touch_wish(&wish)) {
         t.wish = (u8)(wish.wish + 1);
         t.wish_hero = (u8)(actor_number(wish.hero) + 1);
@@ -56,31 +63,30 @@ Telling telling_held(Telling t)
 {
     t.flags &= (u8)~(TOLD_RETURNS | TOLD_LIFTED);
     t.landed = 0;
-    t.wish = t.wish_hero = t.typed = 0;
+    t.wish = t.wish_hero = t.typed = t.on_x = t.on_y = 0;
     return t;
 }
 
 bool telling_same(const Telling *one, const Telling *other) { return memcmp(one, other, sizeof *one) == 0; }
-_Static_assert(sizeof(Telling) == 20, "nothing lies between its fields");
+_Static_assert(sizeof(Telling) == 24, "nothing lies between its fields");
 
 /* ---- a step ---- */
 
 /* What nobody has taken is forgotten in time, or at once in another menu. */
 static void let_wait(void)
 {
-    const TouchScene scene = touch_scene();
-    const int place = scene == SCENE_MENU ? SCENE_MENU + 1 + g.menu_screen : (int)scene;
-
     for (int player = 0; player < PLAYERS; player++) {
+        const TouchScene scene = touch_scene(player);
+        const int place = scene == SCENE_MENU ? SCENES + g.menu_screen : (int)scene;
         Waiting *w = &waiting[player];
 
-        if (place != place_before)
+        if (place != place_before[player])
             memset(w, 0, sizeof *w);
         w->lift -= w->lift != 0;
         for (int i = 0; i < TOUCH_PIECES; i++)
             w->piece[i] -= w->piece[i] != 0;
+        place_before[player] = place;
     }
-    place_before = place;
 }
 
 void told_step(const Telling all[PLAYERS])
@@ -99,6 +105,10 @@ void told_step(const Telling all[PLAYERS])
         for (int i = 0; i < TOUCH_PIECES; i++)
             if (t->landed >> i & 1)
                 w->piece[i] = WAITS;
+        if (t->landed != 0) {
+            w->on_x = t->on_x;
+            w->on_y = t->on_y;
+        }
         if (t->wish != 0 && t->wish <= WISHES && t->wish_hero != 0 && t->wish_hero <= HEROES)
             PlayerWish(player, (Wish)(t->wish - 1), &g.actors[t->wish_hero - 1]);
         told[player] = *t;
@@ -151,4 +161,11 @@ bool told_piece(int player, TouchPiece piece)
 
     waiting[player].piece[piece] = 0;
     return landed_on_it;
+}
+
+bool told_piece_on(int player, TouchPiece piece, float *x, float *y)
+{
+    *x = (float)waiting[player].on_x / 255;
+    *y = (float)waiting[player].on_y / 255;
+    return told_piece(player, piece);
 }

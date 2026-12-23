@@ -9,7 +9,7 @@
  * WHAT IT DOES: Takes the barrel off a hero in play and loads his look again; not while something worse ails him. While he is
  * under an effect the look is left to that. What he was doing is broken off, unless he strikes.
  */
-static void PartyChangeBack(Actor *hero)
+void PartyChangeBack(Actor *hero)
 {
     enum { WORSE = AILMENT_DEAD | AILMENT_ON_FIRE | AILMENT_BALLOON };
 
@@ -36,19 +36,11 @@ void PartyChangeBackAll(void)
         PartyChangeBack(&g.actors[i]);
 }
 
-/*
- * @routine C2:B01E PartyClearCharge
- * WHAT IT DOES: Takes away an actor's charge and what it was about to do; a hero's gauge is set back too, unless his weapon
- * still recharges.
- */
-void PartyClearCharge(Actor *a)
+/* A hero's gauge without a charge, unless his weapon still recharges. */
+void PartyGaugeAtRest(Actor *a)
 {
     enum { TILE_NO_LEVEL = 0x17, TILE_SKILL = 0x28 };
 
-    a->charges_alone = false;
-    a->charge_step = 0;
-    a->charge_level = 0;
-    a->charge = 0;
     if (actor_number(a) >= HEROES || a->recharge != 0)
         return;
 
@@ -58,6 +50,20 @@ void PartyClearCharge(Actor *a)
     gauge->skill_tile = TILE_SKILL;
     for (int i = 0; i < COUNT(gauge->tiles); i++)
         gauge->tiles[i] = 0;
+}
+
+/*
+ * @routine C2:B01E PartyClearCharge
+ * WHAT IT DOES: Takes away an actor's charge and what it was about to do; a hero's gauge is set back too, unless his weapon
+ * still recharges.
+ */
+void PartyClearCharge(Actor *a)
+{
+    a->charges_alone = false;
+    a->charge_step = 0;
+    a->charge_level = 0;
+    a->charge = 0;
+    PartyGaugeAtRest(a);
 }
 
 /*

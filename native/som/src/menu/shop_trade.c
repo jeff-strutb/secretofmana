@@ -9,6 +9,8 @@
 #include "menu/ring_list.h"
 #include "menu/ring_open.h"
 #include "menu/ring_wait.h"
+#include "plus/fashion.h"
+#include "plus/plus.h"
 
 enum { GEAR_CODES = 0x7B, ITEM_CODES = 0xBA };          /* a shop's codes for armour and for items */
 
@@ -55,7 +57,7 @@ int ShopPriceForTrade(int listed)
 
     if (listed == SHOP_NO_PRICE)
         return listed;
-    if (ring.menu == RING_MENU_BUY && ring.keeper->kind == DEAR_KEEPER)
+    if (ring.menu == RING_MENU_BUY && ring.keeper->kind == DEAR_KEEPER && !plus(PLUS_NO_NEKO_PRICE_GOUGING))
         return (u16)(listed * 2);       /* original: a price has 16 bits, so from 32768 on twice as much would be less */
     if (ring.menu == RING_MENU_SELL)
         return listed / 3 * 2;
@@ -166,6 +168,7 @@ static void ShopTakeSold(int row, int place)
     } else if (sold->wearer != 0) {
         Actor *wearer = &g.actors[sold->wearer - 1];
         wearer->armour[ring.kind - RING_HELMETS] = NO_ARMOUR;
+        plus_dress_anew(wearer);
         StatusActorUpdate(wearer);
     }
     ring.trading = false;

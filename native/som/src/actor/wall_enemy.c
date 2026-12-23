@@ -8,15 +8,17 @@
 #include "actor/actor_move.h"
 #include "actor/magic_shows.h"
 #include "engine/spell_levels.h"
+#include "engine/spells.h"
 #include "menu/actor_values.h"
+#include "plus/plus.h"
 
 enum {
     ANIMATION_FALLS = 0x120, ANIMATION_STANDS = 0x121, ANIMATION_TURN = 0x12F,
     BODY_SIZE = 6,
     WEAPON = 0x2E,
-    SPELL_RESTORE = 0x21,               /* what the wall casts on a beaten eye to bring it back */
     GROUND = 0x118,                     /* the wall is down */
     HALF_A_DOT = 0x8000,
+    ANIMATION_SHUTS = 0x122, TOP = 0x60, GOES_UP = 0x8000, READY = 2,   /* only in a "New Game +": WallOwn.blind_turns */
     CRUSH_PUSH = 5
 };
 
@@ -34,7 +36,7 @@ static bool is_down(const Actor *a)
  */
 static void cast_on_eye(Actor *a, int eye)
 {
-    a->spell = SPELL_RESTORE;
+    a->spell = (u8)MagicReviver();       /* on a beaten eye, to bring it back */
     a->spell_target_count = 1;
     a->spell_spirit = 0;
     a->spell_targets[0] = (u8)(eye + 1);
@@ -89,6 +91,20 @@ static void attack(Actor *a)
     wall_own(a)->pulls_right = !wall_own(a)->pulls_right;       /* also when he was too far off */
 }
 
+/* "New Game +": on the third turn without its eyes it starts to fall, and each time it is up again it gets faster. */
+static void gets_ready_to_ram(Actor *a)
+{
+    WallOwn *own = wall_own(a);
+
+    if (own->blind_turns > READY)
+        return;
+    if (own->blind_turns == READY) {
+        a->boss.speed_y = a->boss.speed_y / 2 + HALF_A_DOT;
+        ActorSetAnimation(a, ANIMATION_FALLS);
+    }
+    own->blind_turns++;
+}
+
 /*
  * @routine C2:7CAB EnemyWallTurnFirstForm
  * WHAT IT DOES: The first form's own turn: looks after its eyes, and starts to fall on the third turn without any.
@@ -98,6 +114,10 @@ static void takes_turn_first_form(Actor *a)
     if (!both_eyes_down()) {
         look_after_eyes(a);
         ActorSetAnimation(a, ANIMATION_TURN);
+        return;
+    }
+    if (plus(PLUS_WALL_FACE_UNCRUSHABLE_BARRELS)) {
+        gets_ready_to_ram(a);
         return;
     }
     if (++wall_own(a)->blind_turns == 3) {
@@ -193,20 +213,57 @@ static void move_down(Actor *a)
         a->boss.place_y -= a->boss.speed_y;
 }
 
+/* Crushes the characters; one who hides in a barrel only in the original. */
+static void crushes(void)
+{
+    for (int i = 0; i < HEROES; i++)
+        if (!plus(PLUS_WALL_FACE_UNCRUSHABLE_BARRELS) || !(g.actors[i].condition & AILMENT_BARREL))
+            g.actors[i].hit_points = 0;
+}
+
+/* "New Game +": it goes down, up again and down again until somebody has beaten it. */
+static void rams(Actor *a)
+{
+    WallOwn *own = wall_own(a);
+    const s32 step = own->blind_turns & GOES_UP ? -a->boss.speed_y : a->boss.speed_y;
+
+    a->boss.place_y += step;
+    if (ActorTouchesWall(a) || touches_heroes(a)) {
+        a->boss.place_y -= step;
+        return;
+    }
+    const int at = (u16)whole(a->boss.place_y);
+
+    if (at < TOP) {
+        own->blind_turns = READY;
+        return;
+    }
+    if (at < GROUND)
+        return;
+    if (at > GROUND) {
+        a->boss.speed_y = a->boss.speed_y / 2 + (own->blind_turns & 1 ? HALF_A_DOT : 0);
+        own->blind_turns = (u16)(own->blind_turns / 2 | GOES_UP);
+        ActorSetAnimation(a, ANIMATION_SHUTS);
+    }
+    if (!is_down(a))
+        crushes();
+}
+
 /*
  * @routine C2:7DE7 EnemyWallFall
  * WHAT IT DOES: Moves the falling wall, and crushes all three characters when it is down.
  */
 static void falls(Actor *a)
 {
-    int i;
-
     if (a->boss.speed_y == 0)
         return;
+    if (plus(PLUS_WALL_FACE_UNCRUSHABLE_BARRELS)) {
+        rams(a);
+        return;
+    }
     move_down(a);
     if ((u16)whole(a->boss.place_y) >= GROUND && !is_down(a))
-        for (i = 0; i < HEROES; i++)
-            g.actors[i].hit_points = 0;
+        crushes();
 }
 
 /* A new eye: one hit point until its own values are loaded. */
@@ -302,16 +359,12 @@ static void acts(Actor *a)
 
 /*
  * @routine C2:7C22 EnemyWallEnd
- * WHAT IT DOES: The last of the wall's end. The common end has started its event already; it is started a second time here.
+ * WHAT IT DOES: The last of the wall's end.
  */
 static bool is_gone(Actor *a)
 {
     a->boss.speed_y = 0;
-    if (!EnemyDefeatVanish(a))
-        return false;
-    if (a->boss.end_event != 0)
-        EnemyStartEvent(a->boss.end_event);
-    return true;
+    return EnemyDefeatVanish(a);
 }
 
 /*

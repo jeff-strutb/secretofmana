@@ -37,6 +37,9 @@ static KEEP struct {
     int layer_width[LAYERS], layer_height[LAYERS];
     MapField drawn[LAYERS];             /* the size of a layer up to its last column and row that are not empty */
     bool joins_down[LAYERS];            /* a layer's first row goes on where its last one ends */
+    int plain_from[LAYERS];             /* from this row on it is one single tile, 0 if it is not */
+    bool goes_up[LAYERS][MAP_FIELDS];   /* the first rows show the same tile */
+    int blank[SIDES];                   /* lines at the map's edges that were left empty beside ground that goes on */
     Marks reached[LAYERS];              /* by plane: the heroes can get there */
     Marks entered;                      /* some door of the map leads to it */
     bool seen[WIDEST][WIDEST];          /* the original could show this place; AROUND is the map's first field */
@@ -928,8 +931,49 @@ static FieldSeen another(int column, int row)
     return (FieldSeen){ .shown = { field, field } };
 }
 
+/* A line of the map along a side, counted from the edge: nothing at all, or ground from end to end. */
+typedef enum LineSort { BLANK_LINE, FULL_LINE, OTHER_LINE } LineSort;
+
+static LineSort sort_of_line(Side side, int line)
+{
+    bool across = side == LEFT_SIDE || side == RIGHT_SIDE;
+    int length = across ? map.height : map.width, empty = 0, ground = 0;
+
+    for (int i = 0; i < length; i++) {
+        int column = side == LEFT_SIDE ? line : side == RIGHT_SIDE ? map.width - 1 - line : i;
+        int row = side == UPPER_SIDE ? line : side == LOWER_SIDE ? map.height - 1 - line : i;
+
+        empty += look_at(column, row) == look_at(map.empty.column, map.empty.row);
+        ground += !can_be_empty(look_at(column, row));
+    }
+    return empty == length ? BLANK_LINE : ground == length ? FULL_LINE : OTHER_LINE;
+}
+
+static void find_blank(void)
+{
+    for (int side = 0; side < SIDES; side++) {
+        int lines = side == LEFT_SIDE || side == RIGHT_SIDE ? map.width : map.height, count = 0;
+
+        while (map.has_empty && count < lines && sort_of_line((Side)side, count) == BLANK_LINE)
+            count++;
+        map.blank[side] = count > 0 && count < lines && sort_of_line((Side)side, count) == FULL_LINE ? count : 0;
+    }
+}
+
+static bool is_blank(int column, int row)
+{
+    return column < map.blank[LEFT_SIDE] || column >= map.width - map.blank[RIGHT_SIDE] || row < map.blank[UPPER_SIDE]
+           || row >= map.height - map.blank[LOWER_SIDE];
+}
+
 static FieldSeen find_field(int column, int row)
 {
+    if (is_blank(column, row)) {
+        FieldSeen blank = another(column, row);
+
+        blank.is_covered = true;
+        return blank;
+    }
     if (map.covers && !map.kept[row][column]) {
         FieldSeen covered = another(map.cover.column, map.cover.row);
         FieldSeen nothing = another(map.empty.column, map.empty.row);
@@ -1082,6 +1126,20 @@ static void end_rooms(Kinds *k, Side side)
     }
 }
 
+/* The castle's roof on the right goes on as the one on the left does, whose first four columns come again and again. Taken from what stands
+   side by side it would end in a wall, for the map has more walls than roofs. */
+static void put_roof(Kinds *k)
+{
+    enum { CASTLE = 21, COLUMNS = 4 };
+
+    if (g.map_number != CASTLE)
+        return;
+    for (int row = 0; row < map.height; row++) {
+        for (int i = 0; i < AROUND; i++)
+            k->shown.at[AROUND + row][AROUND + map.width + i] = k->shown.at[AROUND + row][AROUND + i % COLUMNS];
+    }
+}
+
 /* Puts down which kinds the map shows and where. */
 static void find_kinds(Kinds *k, int layers)
 {
@@ -1096,10 +1154,11 @@ static void find_kinds(Kinds *k, int layers)
         for (int column = 0; column < map.width; column++) {
             const FieldSeen *field = &map.fields[AROUND + row][AROUND + column];
 
-            if (map.covers || field->is_itself)
+            if ((map.covers && !is_blank(column, row)) || field->is_itself)
                 k->shown.at[AROUND + row][AROUND + column] = kind_of(k, field->shown[home]);
         }
     }
+    put_roof(k);
     if (map.covers) {
         put_beyond(k);
         if (!(layers >> home & 1))
@@ -1163,6 +1222,24 @@ static void find_beyond(int layers)
     }
 }
 
+/* Where a cut goes through the original's own picture, a tile of the same map that closes it. The view of the original's size keeps the cut. */
+static void mend_fields(void)
+{
+    static const struct { u16 map; u8 layer; MapField at, like; } mends[] = {
+        { 128, SECOND_LAYER, { 44, 46 }, { 48, 50 } },      /* the high grass under the trees gets an edge */
+        { 128, SECOND_LAYER, { 44, 47 }, { 47, 50 } },
+    };
+
+    for (size_t i = 0; i < sizeof mends / sizeof *mends; i++) {
+        FieldSeen *field = &map.fields[AROUND + mends[i].at.row][AROUND + mends[i].at.column];
+
+        if (g.map_number != mends[i].map)
+            continue;
+        field->shown[mends[i].layer] = mends[i].like;
+        field->is_covered = true;
+    }
+}
+
 /* The night of the prologue has a picture of its own round it. */
 static bool find_night(void)
 {
@@ -1186,6 +1263,7 @@ static void find_fields(void)
         return;
     find_seen_looks();
     find_kept();
+    find_blank();
     for (int row = 0; row < map.height; row++) {
         for (int column = 0; column < map.width; column++)
             map.fields[AROUND + row][AROUND + column] = find_field(column, row);
@@ -1196,6 +1274,7 @@ static void find_fields(void)
     } else {
         find_beyond(TOGETHER);
     }
+    mend_fields();
 }
 
 /* ---- all of it ---- */
@@ -1261,6 +1340,37 @@ static bool joins_down(int layer)
     return joined * PARTS >= width * MOST_PARTS;
 }
 
+/* Whether the layer's picture ends below in rows of one single tile. One that moves up or down by itself has no end. */
+static int plain_from(int layer)
+{
+    int width = map.layer_width[layer], row = map.layer_height[layer];
+
+    if (width == 0 || row == 0 || g.layer_motion[layer][DOWN].own != MOTION_NONE)
+        return 0;
+    int plain = tile_of(layer, 0, row - 1);
+    for (; row > 0; row--) {
+        for (int column = 0; column < width; column++) {
+            if (tile_of(layer, column, row - 1) != plain)
+                return row < map.layer_height[layer] ? row : 0;
+        }
+    }
+    return 0;
+}
+
+/* What stands in the first row and goes on upwards, as a pillar does: the rows below it show the same tile. */
+static void find_goes_up(int layer)
+{
+    enum { ROWS = 5 };
+
+    for (int column = 0; column < map.layer_width[layer]; column++) {
+        bool same = map.layer_height[layer] >= ROWS;
+
+        for (int row = 1; row < ROWS && same; row++)
+            same = tile_of(layer, column, row) == tile_of(layer, column, 0);
+        map.goes_up[layer][column] = same;
+    }
+}
+
 /* Which layer is the home, and whether the other one goes with it. Two of one size that lie on each other field for field are as one. */
 static void find_layers(void)
 {
@@ -1285,6 +1395,8 @@ static void find_layers(void)
     for (int layer = 0; layer < LAYERS; layer++) {
         map.drawn[layer] = find_drawn(layer);
         map.joins_down[layer] = joins_down(layer);
+        map.plain_from[layer] = plain_from(layer);
+        find_goes_up(layer);
     }
 }
 
@@ -1371,6 +1483,10 @@ bool MapRoomsHold(int layer) { return map.made && map.holds[layer] && (layer == 
 MapField MapRoomsDrawn(int layer) { return map.drawn[layer]; }
 
 bool MapRoomsJoinsDown(int layer) { return map.joins_down[layer]; }
+
+int MapRoomsPlainFrom(int layer) { return map.plain_from[layer]; }
+
+bool MapRoomsGoesUp(int layer, int column) { return map.goes_up[layer][column]; }
 
 void MapRoomsReach(bool second_plane, int column, int row)
 {

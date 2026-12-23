@@ -28,6 +28,12 @@ MapField MapRoomsDrawn(int layer);
 /* A layer's picture has no end: its first row goes on where its last one ends. A sky over a wood does not. */
 bool MapRoomsJoinsDown(int layer);
 
+/* A layer whose picture ends in rows of one single tile, as a sky does: the first of them, or 0. */
+int MapRoomsPlainFrom(int layer);
+
+/* What stands in the layer's first row at this column can go on upwards: the rows below it show the same, as with a pillar. */
+bool MapRoomsGoesUp(int layer, int column);
+
 void MapRoomsReach(bool second_plane, int column, int row);     /* a hero stands there */
 void MapRoomsSee(int column, int row);                          /* the screen's corner is in this field */
 

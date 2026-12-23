@@ -50,15 +50,19 @@ with clouds or nothing at all before it, and the two can have different sizes.
    ([map_beyond.c](../../../native/som/src/engine/map_beyond.c)). Which may stand side by side is learnt from the map: of all lines the one is
    taken whose fields are most often neighbours there, along the line and with the line before it. So a wood goes on as a wood and a river as a
    river. A closed room ends with its outline. Where the map maker filled an edge that was never seen with one single field, that is made anew
-   in the same way.
+   in the same way, and so are empty lines at an edge beside ground that goes from one end to the other.
 
 When a hero comes to a field that was not reached, or an event moves the camera to another part, that part is added. A first form
 of these rules was tried on the data of all 392 maps. As they are now ([map_rooms.c](../../../native/som/src/engine/map_rooms.c)) they were
-looked at on 391 maps at the shape of a phone, with the hero at each of the four edges, and at 4:3 the pictures behind 984 doors are the same
+looked at on 391 maps at the shape of a phone, with the hero at each of the four edges, and at 4:3 the pictures behind 1017 doors are the same
 to the dot as before.
 
 A layer that moves by itself, water or clouds, repeats as it always did. If its lower edge does not fit its upper one, as with a sky over a
-wood, its first and last rows go on above and below the original's screen instead.
+wood, its first and last rows go on above and below the original's screen instead. If its picture ends in rows of one single tile, a sky or the
+dark, there is more of that above and below, and only what is drawn as a pillar goes on upwards.
+
+Two maps have something of their own in the program. The roof on the right of the castle on map 21 goes on as the one on the left does. On map
+128 two tiles of high grass beside a cliff, cut off straight in the original, have an edge; at 4:3 they are as they were.
 
 The night scene of the prologue has rules of its own ([map_night.c](../../../native/som/src/engine/map_night.c)), for its picture ends in the
 middle of the map: the mountains go on every seven fields, the clouds every 21, with the one moon, and the grass and the river go on below.
@@ -95,7 +99,6 @@ the edge that is seen.
 - Hills and sky of the flight are 16 rows of tiles high. In a very tall window the sky above them is its highest row again.
 - A boss's own arena is as wide as its map; past it stands the map's border. Where the ground itself turns, it goes on as it does in the original.
 - Some cuts are the original's own, drawn so in its maps, and are seen at 4:3 too.
-- At the right tower of the castle on map 21 the ground beyond the edge ends in a straight cut.
 - On a map hardly larger than the view, an enemy can only wake at its far end, and that may be in sight.
 - The flight's ground is a map of 1024 dots that comes round. In the widest views its farthest lines, in the haze, show some of it twice.
 - The round of light is at most 510 dots wide, as in the original.

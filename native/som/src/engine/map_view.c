@@ -178,15 +178,33 @@ static int row_that_goes_on(int row, int screen_row, int height)
     return round_in(row, height);
 }
 
+/* The same for one whose picture ends in rows of a single tile, a sky or the dark: above and below there is more of that, but for what stands
+   in the first row and goes on upwards. */
+static int row_past_the_end(int layer, int column, int row, int screen_row, int height)
+{
+    int first = round_in(screen_row, height), below = row - screen_row;
+
+    if (first >= MapRoomsPlainFrom(layer) && first + SCREEN_FIELDS_DOWN > height)
+        first -= height;                /* it is the end that the screen shows above the first row */
+    int at = first + below;
+    if (at >= height)
+        return below < SCREEN_FIELDS_DOWN ? at - height : height - 1;
+    if (at >= 0)
+        return at;
+    return first >= 0 && MapRoomsGoesUp(layer, column) ? 0 : height - 1;
+}
+
 /* The same for a layer that moves by itself: it comes round. Beside the original's screen it does so where its picture ends. Above and below
-   the picture's first and last row go on, unless they fit together. */
+   the picture's first and last row go on, unless they fit together or it ends in one single tile. */
 static const TilePicture *field_that_comes_round(const MapLayer *layer, int column, int row, int screen_row, bool on_screen)
 {
     int number = layer_number(layer);
     MapField drawn_there = MapRoomsDrawn(number);
 
     if (!on_screen) {
-        if (!MapRoomsJoinsDown(number))
+        if (MapRoomsPlainFrom(number) > 0)
+            row = row_past_the_end(number, round_in(column, *layer->tiles_x), row, screen_row, *layer->tiles_y);
+        else if (!MapRoomsJoinsDown(number))
             row = row_that_goes_on(row, screen_row, *layer->tiles_y);
         if (drawn_there.column < *layer->tiles_x) {
             column = round_in(column, drawn_there.column);

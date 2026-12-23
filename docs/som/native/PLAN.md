@@ -23,6 +23,7 @@ forced: time spent sending to video memory, waiting for the sound program, unpac
 | `src/save/quick_save.h`, `src/system/state_links.c` | the quick save ([PAUSE.md](PAUSE.md)); the pointers of `g` for it |
 | `src/video/video.h` | the picture |
 | `src/audio/sound.h`, `src/input/controls.h` | sound orders, the players' buttons |
+| `src/input/touch.h` | the controls on a touch screen ([TOUCH.md](TOUCH.md)) |
 | `src/pause/`, `src/input/bindings.h`, `src/system/settings.h` | the pause menu ([PAUSE.md](PAUSE.md)), what the buttons are bound to, what is kept of it |
 | `docs/som/native/names.csv` | each work-RAM name of the reference, the native expression, a note, and the **owner** |
 | `docs/som/native/areas.csv` | each reference file and the part of the work it belongs to |

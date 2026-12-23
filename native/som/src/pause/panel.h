@@ -12,8 +12,8 @@ enum { CONTROLS_A_COLUMN = BUTTONS / 2 };
 
 /* What can be chosen. The first are the controls: the left column downwards, then the right one. */
 enum {
-    ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_DEFAULTS, ITEM_FULL_SCREEN, ITEM_TITLE, ITEM_QUIT, ITEM_PLAYER_1,
-    ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS
+    ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_DEFAULTS, ITEM_TOUCH, ITEM_FULL_SCREEN, ITEM_TITLE, ITEM_QUIT,
+    ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS
 };
 
 /* The BUTTON_ bit whose work in the game the row tells, and what it does. */
@@ -30,6 +30,8 @@ typedef struct PanelLook {
     int awaiting;                       /* the control that waits for its key or button, or -1 */
     int asked_again;                    /* the way out that wants to be chosen a second time, or -1 */
     bool full_screen;
+    bool console_buttons;               /* are on the touch screen */
+    bool tells_touch;                   /* the rows tell of the touch screen's own controls */
     int opening;                        /* updates since it opened, up to PANEL_OPEN */
     char bound_to[BUTTONS][24];
     char prompt[PROMPT_LINES][96];      /* while a control waits */

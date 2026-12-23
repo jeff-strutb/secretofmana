@@ -13,7 +13,7 @@
 enum { ROWS = 8, FLIP_X = 0x4000, FLIP_Y = 0x8000 };
 
 /* From the console's 15 bits. */
-static u32 colour_of(u16 bgr)
+u32 canvas_colour(u16 bgr)
 {
     u32 whole = 0xFF;
 
@@ -33,7 +33,7 @@ static void put_half(Canvas *c, int column, int y, u32 colour)
         c->dot[y][column] = colour;
 }
 
-static void put(Canvas *c, int x, int y, u32 colour)
+void canvas_dot(Canvas *c, int x, int y, u32 colour)
 {
     put_half(c, x * 2, y, colour);
     put_half(c, x * 2 + 1, y, colour);
@@ -52,7 +52,7 @@ static void put_tile(Canvas *c, int x, int y, const u8 tile[16], u16 flips, cons
             int dot = (planes[0] >> bit & 1) | (planes[1] >> bit & 1) << 1;
 
             if (dot != 0)
-                put(c, x + column, y + row, colours[dot - 1]);
+                canvas_dot(c, x + column, y + row, colours[dot - 1]);
         }
     }
 }
@@ -71,11 +71,11 @@ static void frame_colours(u32 colours[3], bool lit)
     const u16le *own = &data.window_palettes[data.skin_background_palette[g.window_skin] * 3];
 
     for (int i = 0; i < 3; i++)
-        colours[i] = colour_of(lit ? data.menu_colors[LIT * 3 + i] : own[i]);
+        colours[i] = canvas_colour(lit ? data.menu_colors[LIT * 3 + i] : own[i]);
 }
 
 /* The players' own; the skin's as the game has it until the game has set them, which it does behind the logos. */
-static u16 main_colour(void)
+u16 canvas_main_colour(void)
 {
     enum { MAIN_COLOUR = 1 };
 
@@ -89,13 +89,13 @@ static void put_inside(Canvas *c, Area window, bool full)
 {
     enum { INTO_FRAME = 1 };
     const u8 *pattern = WindowFindPattern();
-    const u32 colours[3] = { colour_of(0), colour_of(main_colour()), colour_of(0x7FFF) };
+    const u32 colours[3] = { canvas_colour(0), canvas_colour(canvas_main_colour()), canvas_colour(0x7FFF) };
     Area inside = { window.x + WINDOW_CELL, window.y + WINDOW_CELL, window.w - 2 * WINDOW_CELL, window.h - 2 * WINDOW_CELL };
 
     if (full)
         for (int y = inside.y - INTO_FRAME; y < inside.y + inside.h + INTO_FRAME; y++)
             for (int x = inside.x - INTO_FRAME; x < inside.x + inside.w + INTO_FRAME; x++)
-                put(c, x, y, colours[1]);
+                canvas_dot(c, x, y, colours[1]);
     else
         for (int y = 0; y < inside.h; y += ROWS)
             for (int x = 0; x < inside.w; x += ROWS)
@@ -141,7 +141,7 @@ void canvas_corners(Canvas *c, Area round)
     u32 colours[3];
 
     for (int i = 0; i < 3; i++)
-        colours[i] = colour_of(data.menu_colors[PALETTE * 3 + i]);
+        colours[i] = canvas_colour(data.menu_colors[PALETTE * 3 + i]);
     put_tile(c, round.x, round.y, tile, FLIP_Y, colours);
     put_tile(c, right, round.y, tile, FLIP_X | FLIP_Y, colours);
     put_tile(c, round.x, bottom, tile, 0, colours);
@@ -164,7 +164,7 @@ static void put_sprite_tile(Canvas *c, int x, int y, const u8 tile[32], u16 flip
                 | (planes[UPPER_PLANES + 1] >> bit & 1) << 3;
 
             if (dot != 0)
-                put(c, x + column, y + row, colour_of(colours[dot - 1]));
+                canvas_dot(c, x + column, y + row, canvas_colour(colours[dot - 1]));
         }
     }
 }
@@ -222,7 +222,8 @@ static void put_text(Canvas *c, const char *s, int column, int y, int right, Ink
 {
     enum { ABOVE = 2, GREY = 0 * 3 + 2, YELLOW = 5 * 3 + 2 };   /* of data.menu_colors */
     const u32 colours[] = {
-        [INK_WHITE] = colour_of(0x7FFF), [INK_GREY] = colour_of(data.menu_colors[GREY]), [INK_YELLOW] = colour_of(data.menu_colors[YELLOW])
+        [INK_WHITE] = canvas_colour(0x7FFF), [INK_GREY] = canvas_colour(data.menu_colors[GREY]),
+        [INK_YELLOW] = canvas_colour(data.menu_colors[YELLOW])
     };
     u16 rows[LETTER_DOWN];
 
@@ -231,7 +232,7 @@ static void put_text(Canvas *c, const char *s, int column, int y, int right, Ink
         int step;
 
         for (int x = column; letter_next(&at, rows, &step) && x + step <= right; x += step)
-            put_letter(c, rows, x, y + ABOVE, pass == 0, pass == 0 ? colour_of(0) : colours[ink]);
+            put_letter(c, rows, x, y + ABOVE, pass == 0, pass == 0 ? canvas_colour(0) : colours[ink]);
     }
 }
 
@@ -274,6 +275,17 @@ void place_on_screen(float x, float y, int *screen_x, int *screen_y)
         return;
     *screen_x = (int)floorf((x - p.x) / p.across);
     *screen_y = (int)floorf((y - p.y) / p.down);
+}
+
+bool place_in_window(float screen_x, float screen_y, float *x, float *y)
+{
+    InWindow p;
+
+    if (!screen_in_window(&p))
+        return false;
+    *x = p.x + screen_x * p.across;
+    *y = p.y + screen_y * p.down;
+    return true;
 }
 
 /* How often a dot is repeated downwards: until it is no smaller than in the window, so that the engine's smoothing takes less than a pixel

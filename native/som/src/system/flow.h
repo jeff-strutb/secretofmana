@@ -64,6 +64,7 @@ static inline void flow_loaded(void) { flow_rounds = flow_rounds > flow_round ? 
    said with flow_next() which one follows, whose first call comes in the same frame. */
 typedef Progress (*FlowPart)(void);
 void flow_next(FlowPart part);
+bool flow_runs(FlowPart part);          /* it is the running one */
 
 /* From anywhere, however deep: the running part ends here, all that is under way in it is thrown away, and `part` begins,
    with its first call in the same frame. For the places where the original set its stack back and jumped: MapRun,

@@ -4,12 +4,14 @@
 #include "input/bindings.h"
 #include "nshvc/nshvc.h"
 
-/* The file: its form's number, full screen, the keys, and each player's buttons, low byte first. One of another form or length, or with
+/* The file: its form's number, full screen, the keys, and each player's buttons, low byte first, and the touch screen's buttons, which an
+   older file does not have. One of another form or length, or with
    bindings that cannot stand, is left alone, and everything is as at first. */
-enum { FORM = 1, HEAD = 2, FILE_SIZE = HEAD + BUTTONS + PLAYERS * BUTTONS * 2 };
+enum { FORM = 1, HEAD = 2, OLDER_SIZE = HEAD + BUTTONS + PLAYERS * BUTTONS * 2, FILE_SIZE = OLDER_SIZE + 1 };
 static const char FILE_NAME[] = "options";
 
 static bool full_screen = true;
+static bool console_buttons;
 
 void settings_save(void)
 {
@@ -25,6 +27,7 @@ void settings_save(void)
             *to++ = (u8)(b->on_controller[player][i] >> 8);
         }
     }
+    *to = console_buttons;
     nshvc_save_write(FILE_NAME, file, sizeof file);
 }
 
@@ -33,8 +36,9 @@ static void load(void)
     u8 file[FILE_SIZE + 1];
     const u8 *from = file + HEAD;
     Bindings b;
+    int size = (int)nshvc_save_read(FILE_NAME, file, sizeof file);
 
-    if (nshvc_save_read(FILE_NAME, file, sizeof file) != FILE_SIZE || file[0] != FORM)
+    if ((size != FILE_SIZE && size != OLDER_SIZE) || file[0] != FORM)
         return;
     for (int i = 0; i < BUTTONS; i++)
         b.keys[i] = *from++;
@@ -42,8 +46,10 @@ static void load(void)
         for (int i = 0; i < BUTTONS; i++, from += 2)
             b.on_controller[player][i] = (u16)(from[0] | from[1] << 8);
     }
-    if (bindings_take(&b))
-        full_screen = file[1] != 0;
+    if (!bindings_take(&b))
+        return;
+    full_screen = file[1] != 0;
+    console_buttons = size == FILE_SIZE && *from != 0;
 }
 
 void settings_open(void)
@@ -71,4 +77,12 @@ void full_screen_update(void)
         full_screen = !full_screen;
         settings_save();
     }
+}
+
+bool console_buttons_on(void) { return console_buttons; }
+
+void console_buttons_set(bool on)
+{
+    console_buttons = on;
+    settings_save();
 }

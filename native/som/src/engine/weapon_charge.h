@@ -4,6 +4,8 @@
 
 #include "system/state.h"
 
+enum { CHARGE_STEPS = 0x2C };                           /* steps of the gauge to a level of the charge */
+
 void WeaponStrike(Actor *a);                            /* the plain blow, when he is free; the charge begins, unless he recharges */
 void WeaponStrikeCharged(Actor *a, bool target_known);  /* the charged one, when he is free */
 void WeaponCharge(Actor *hero);                         /* one frame with the button held, or of a hero whom no player leads */
@@ -11,6 +13,9 @@ void WeaponLetGo(Actor *hero);                          /* the button is not hel
 
 /* Where a hero's gauge has its colours: two entries, in the map's own palettes while a window is open. */
 u16 *gauge_colours(const Actor *hero);
+
+/* How much of the recharging is done, in hundredths, when `left` of it is to come. */
+int WeaponRechargeDone(const Actor *hero, u8 left);
 
 /* Shows how far the weapon has recharged: `left` is a->recharge, counted down already. At 0 it holds the full figure a while. */
 void StatusRechargeStep(Actor *hero, u8 left);

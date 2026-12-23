@@ -154,13 +154,21 @@ static void end_choice(void)
     text.order = TEXT_CLOSE_WINDOW;
 }
 
+enum { START, CHOOSE };                 /* text.choice_step; behind them the end */
+
+bool TextAwaitsAnswer(bool *goes_back)
+{
+    if (text.order != TEXT_CHOOSE || text.choice_step != CHOOSE)
+        return false;
+    *goes_back = data_u16(g.text_pointer) != 0;
+    return true;
+}
+
 /*
  * @routine C0:1A46 ChoiceRunStep
  */
 void ChoiceRunStep(void)
 {
-    enum { START, CHOOSE };
-
     if (text.choice_step == START)
         start_choice();
     else if (text.choice_step == CHOOSE)

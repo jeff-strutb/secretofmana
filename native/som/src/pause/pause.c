@@ -137,6 +137,12 @@ static Presses read_presses(const nshvc_input *in)
 
 /* ---- the items ---- */
 
+/* The player whose controls are shown has nothing to press: the buttons on the glass stay as they are. */
+static bool plays_by_touch_alone(void)
+{
+    return menu.player == 0 && touch_shown() && controls_controller(0) < 0 && !nshvc_display_info().keyboard;
+}
+
 static u32 items_there(void)
 {
     u32 there = (1u << ITEMS) - 1;
@@ -145,6 +151,7 @@ static u32 items_there(void)
         there &= ~((1u << ITEM_PLAYER_1) - (1u << ITEM_RESUME));
     if (!full_screen_offered())
         there &= ~(1u << ITEM_FULL_SCREEN);
+    there &= ~(1u << (menu.player == 0 && touch_shown() ? ITEM_DEFAULTS : ITEM_TOUCH));       /* they have one place */
     if (menu.on_title)
         there &= ~(1u << ITEM_TITLE | 1u << ITEM_QUICK_SAVE);
     if (quick_save_there() == QUICK_SAVE_NONE)
@@ -244,12 +251,6 @@ static PauseSays go_about_card(const Presses *now)
 
 /* ---- choosing ---- */
 
-/* The player whose controls are shown has nothing to press: the buttons on the glass stay as they are. */
-static bool plays_by_touch_alone(void)
-{
-    return menu.player == 0 && touch_shown() && controls_controller(0) < 0 && !nshvc_display_info().keyboard;
-}
-
 static PauseSays choose(int item)
 {
     if (item != menu.asked_again)
@@ -274,6 +275,9 @@ static PauseSays choose(int item)
         break;
     case ITEM_FULL_SCREEN:
         full_screen_set(!full_screen_on());
+        break;
+    case ITEM_TOUCH:
+        console_buttons_set(!console_buttons_on());
         break;
     case ITEM_TITLE:
         if (!chosen_twice(item))
@@ -440,6 +444,8 @@ static void look_at_panel(PanelLook *look)
     look->awaiting = menu.awaiting;
     look->asked_again = menu.asked_again;
     look->full_screen = full_screen_on();
+    look->console_buttons = console_buttons_on();
+    look->tells_touch = plays_by_touch_alone() && !console_buttons_on();
     look->opening = menu.opening;
     for (int item = 0; item < BUTTONS; item++) {
         if (menu.player == 0 && touch_shown())

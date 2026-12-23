@@ -119,6 +119,30 @@ static bool looks_at(const Actor *hero, const HeroGap *gap)
     }
 }
 
+/* An object of the one kind must look at the hero already; to any other the hero turns. */
+static bool stands_before(const Actor *hero, const Actor *object)
+{
+    if (object->event_by == EVENT_BY_SPEAKING_FACING)
+        return object->facing == facing_opposite(hero->facing);
+    return looks_at(hero, &object->gaps[actor_number(hero)]);
+}
+
+/* Goes through the objects from the last one down, fewer where there are enemies and fewer still with a boss. While an event runs nobody is
+   turned, and the search is over at the first who would be. */
+Actor *ObjectInReach(const Actor *hero)
+{
+    enum { LAST_WITH_FIGHTS = 5, LAST_WITH_BOSS = 4 };
+    int last = !g.map_has_fights ? ACTORS - 1 : g.boss_in_play ? LAST_WITH_BOSS : LAST_WITH_FIGHTS;
+
+    for (int i = last; i >= HEROES; i--) {
+        Actor *object = &g.actors[i];
+
+        if (within_reach(hero, object) && stands_before(hero, object))
+            return object->event_by != EVENT_BY_SPEAKING_FACING && g.event_state != EVENT_NONE ? NULL : object;
+    }
+    return NULL;
+}
+
 /* Both stand still and the event starts. */
 static void talk(Actor *hero, Actor *object)
 {
@@ -133,38 +157,24 @@ static void talk(Actor *hero, Actor *object)
  * @routine C0:B851 ObjectTalkOrStrike
  * WHAT IT DOES: A press of the B button: every hero who can has his own look back, and the hero talks to whom he faces, or strikes
  * where there are fights.
- * HOW: Goes through the objects from the last one down, fewer where there are enemies and fewer still with a boss. One turns to the
- * hero, unless it is of the kind that must look at him already. While another event runs nobody is turned, and the search is
- * over.
+ * HOW: Whom he talks to turns to him, unless it is of the kind that must look at him already.
  */
 void ObjectTalkOrStrike(Actor *hero)
 {
-    enum { LAST_WITH_FIGHTS = 5, LAST_WITH_BOSS = 4 };
-    int last = !g.map_has_fights ? ACTORS - 1 : g.boss_in_play ? LAST_WITH_BOSS : LAST_WITH_FIGHTS;
+    Actor *object;
 
     PartyChangeBackAll();
-
-    for (int i = last; i >= HEROES; i--) {
-        Actor *object = &g.actors[i];
-
-        if (!within_reach(hero, object))
-            continue;
-        if (object->event_by == EVENT_BY_SPEAKING_FACING) {
-            if (object->facing != facing_opposite(hero->facing))
-                continue;
-        } else {
-            if (!looks_at(hero, &object->gaps[actor_number(hero)]))
-                continue;
-            if (g.event_state != EVENT_NONE)
-                break;
-            object->stun = 0;
-            object->deed = DEED_NONE;
-            object->animation = 0;
-            object->facing = facing_opposite(hero->facing);
-        }
-        talk(hero, object);
+    object = ObjectInReach(hero);
+    if (object == NULL) {
+        if (g.map_has_fights)
+            WeaponStrike(hero);
         return;
     }
-    if (g.map_has_fights)
-        WeaponStrike(hero);
+    if (object->event_by != EVENT_BY_SPEAKING_FACING) {
+        object->stun = 0;
+        object->deed = DEED_NONE;
+        object->animation = 0;
+        object->facing = facing_opposite(hero->facing);
+    }
+    talk(hero, object);
 }

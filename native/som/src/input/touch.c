@@ -1,16 +1,11 @@
-/* touch.c: fingers as the first player's buttons. */
+/* touch.c: fingers as the first player's buttons, and as what no button asks for. */
 #include "input/touch.h"
 
 #include <math.h>
 
+#include "engine/pads.h"
+#include "engine/players.h"
 #include "nshvc/nshvc.h"
-
-/* A phone or tablet: the controls are there before anything has been touched. */
-#if defined(__ANDROID__) || (defined(__APPLE__) && defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__))
-enum { TOUCH_DEVICE = 1 };
-#else
-enum { TOUCH_DEVICE = 0 };
-#endif
 
 enum { FINGERS = 10 };
 
@@ -20,7 +15,10 @@ typedef struct Finger {
     s32 id;
     bool down;
     Role role;
-    u16 button;                         /* that it holds now; ROLE_FACE changes it as the finger slides */
+    TouchPiece piece;                   /* that it holds; ROLE_FACE changes it as the finger slides, TOUCH_PIECES: none */
+    u16 held;                           /* the buttons that comes to */
+    int updates;                        /* since it landed */
+    Actor *hero;                        /* whose portrait it is on; NULL once that has done something */
 } Finger;
 
 static KEEP_HERE Finger fingers[FINGERS];
@@ -31,96 +29,120 @@ static KEEP_HERE float stick_x, stick_y;     /* its middle, and how far the fing
 static KEEP_HERE float lean_x, lean_y;
 static KEEP_HERE u16 held;
 
-static const u16 button_of[TOUCH_PIECES] = {
-    [TOUCH_A] = BUTTON_A, [TOUCH_B] = BUTTON_B, [TOUCH_X] = BUTTON_X, [TOUCH_Y] = BUTTON_Y, [TOUCH_L] = BUTTON_L, [TOUCH_R] = BUTTON_R,
-    [TOUCH_SELECT] = BUTTON_SELECT, [TOUCH_START] = BUTTON_START
-};
+/* ---- what a finger holds ---- */
 
-/* ---- the places ---- */
-
-enum { STICK_HALF = 60, KNOB_HALF = 26, FACE_HALF = 28, FACE_APART = 48, SMALL_HIGH = 15, EDGE = 14 };
-
-static bool has_role(Role role)
+static const Finger *finger_as(Role role)
 {
     for (int i = 0; i < FINGERS; i++)
         if (fingers[i].down && fingers[i].role == role)
-            return true;
-    return false;
+            return &fingers[i];
+    return NULL;
 }
 
-/* A point is a 375th of the screen's shorter side, as on a small phone; on a tablet it is no more than the system's own by a third, so that
-   thumbs still reach. */
-static float point_size(const nshvc_display *d)
+bool touch_steers(float *middle_x, float *middle_y, float *over_x, float *over_y)
 {
-    float point = (float)(d->width < d->height ? d->width : d->height) / 375;
-
-    return TOUCH_DEVICE && d->scale > 0 ? fminf(point, d->scale * 1.35f) : point;
+    if (finger_as(ROLE_STICK) == NULL)
+        return false;
+    *middle_x = stick_x;
+    *middle_y = stick_y;
+    *over_x = lean_x;
+    *over_y = lean_y;
+    return true;
 }
 
-TouchLayout touch_layout(void)
+int touch_holds(TouchPiece piece)
 {
-    const nshvc_display d = nshvc_display_info();
-    const float p = point_size(&d);
-    const float left = d.safe_left + EDGE * p, right = (float)d.width - d.safe_right - EDGE * p;
-    const float top = d.safe_top + EDGE * p, bottom = (float)d.height - d.safe_bottom - EDGE * p;
-    const float face_x = right - (FACE_APART + FACE_HALF) * p, face_y = bottom - (FACE_APART + FACE_HALF) * p;
-    const float shoulder_y = face_y - (FACE_APART + FACE_HALF + 24) * p;
-    TouchLayout l = { .point = p };
+    int longest = 0;
 
-    l.piece[TOUCH_B] = (TouchPlace){ face_x, face_y + FACE_APART * p, FACE_HALF * p, FACE_HALF * p };
-    l.piece[TOUCH_A] = (TouchPlace){ face_x + FACE_APART * p, face_y, FACE_HALF * p, FACE_HALF * p };
-    l.piece[TOUCH_Y] = (TouchPlace){ face_x - FACE_APART * p, face_y, FACE_HALF * p, FACE_HALF * p };
-    l.piece[TOUCH_X] = (TouchPlace){ face_x, face_y - FACE_APART * p, FACE_HALF * p, FACE_HALF * p };
-    l.piece[TOUCH_L] = (TouchPlace){ left + 34 * p, shoulder_y, 34 * p, 17 * p };
-    l.piece[TOUCH_R] = (TouchPlace){ right - 34 * p, shoulder_y, 34 * p, 17 * p };
-    l.piece[TOUCH_SELECT] = (TouchPlace){ left + 34 * p, top + SMALL_HIGH * p, 34 * p, SMALL_HIGH * p };
-    l.piece[TOUCH_PAUSE] = (TouchPlace){ right - 17 * p, top + SMALL_HIGH * p, 17 * p, SMALL_HIGH * p };
-    l.piece[TOUCH_START] = (TouchPlace){ right - (34 + 12 + 30) * p, top + SMALL_HIGH * p, 30 * p, SMALL_HIGH * p };
-    l.piece[TOUCH_STICK] = (TouchPlace){ left + (STICK_HALF + 6) * p, bottom - (STICK_HALF + 6) * p, STICK_HALF * p, STICK_HALF * p };
-    if (has_role(ROLE_STICK)) {
-        l.piece[TOUCH_STICK].x = stick_x;
-        l.piece[TOUCH_STICK].y = stick_y;
-    }
-    l.piece[TOUCH_KNOB] = l.piece[TOUCH_STICK];
-    l.piece[TOUCH_KNOB].w = l.piece[TOUCH_KNOB].h = KNOB_HALF * p;
-    if (has_role(ROLE_STICK)) {
-        l.piece[TOUCH_KNOB].x += lean_x * p;
-        l.piece[TOUCH_KNOB].y += lean_y * p;
-    }
-    return l;
+    for (int i = 0; i < FINGERS; i++)
+        if (fingers[i].down && fingers[i].piece == piece && fingers[i].updates > longest)
+            longest = fingers[i].updates;
+    return longest;
 }
 
-/* ---- the fingers ---- */
-
-/* Near enough: a little round the button counts too. */
-static bool is_on(const TouchLayout *l, TouchPiece piece, float x, float y)
+bool touch_presses(TouchPiece piece)
 {
-    enum { ROUND = 10 };
+    if (piece == TOUCH_STICK || piece == TOUCH_KNOB)
+        return finger_as(ROLE_STICK) != NULL;
+    if (piece == TOUCH_KEEP_FACING)
+        return (held & pad_button_for(0, BUTTON_L)) != 0;
+    return touch_holds(piece) > 0;
+}
+
+/* The console's buttons are themselves; the others do what they say, wherever the player has put that in the game's own controller screen. */
+static u16 button_of(TouchPiece piece)
+{
+    static const u16 buttons[TOUCH_PIECES] = {
+        [TOUCH_A] = BUTTON_A, [TOUCH_B] = BUTTON_B, [TOUCH_X] = BUTTON_X, [TOUCH_Y] = BUTTON_Y, [TOUCH_L] = BUTTON_L, [TOUCH_R] = BUTTON_R,
+        [TOUCH_SELECT] = BUTTON_SELECT, [TOUCH_START] = BUTTON_START, [TOUCH_PERSON] = BUTTON_B, [TOUCH_ACT] = BUTTON_B,
+        [TOUCH_BACK] = BUTTON_Y, [TOUCH_RUN] = BUTTON_A, [TOUCH_KEEP_FACING] = BUTTON_L, [TOUCH_JOIN] = BUTTON_START
+    };
+
+    if (piece >= TOUCH_PIECES || buttons[piece] == 0)
+        return 0;
+    return piece <= TOUCH_START ? buttons[piece] : pad_button_for(0, buttons[piece]);
+}
+
+/* ---- where a finger is ---- */
+
+/* How far a place is outside of a piece, in points; 0 on it. */
+static float outside(const TouchLayout *l, TouchPiece piece, float x, float y)
+{
     const TouchPlace *at = &l->piece[piece];
 
-    return fabsf(x - at->x) <= at->w + ROUND * l->point && fabsf(y - at->y) <= at->h + ROUND * l->point;
+    return hypotf(fmaxf(fabsf(x - at->x) - at->w, 0), fmaxf(fabsf(y - at->y) - at->h, 0)) / l->point;
 }
 
-/* The nearest of the four buttons, from anywhere round them; 0 when it is far from all. */
-static u16 face_at(const TouchLayout *l, float x, float y)
+/* The nearest of the pieces that are there; a little round each counts too. */
+static TouchPiece piece_at(const TouchOffers *o, const TouchLayout *l, float x, float y)
+{
+    enum { ROUND = 10 };
+    TouchPiece nearest = TOUCH_PIECES;
+    float least = ROUND;
+
+    for (TouchPiece piece = TOUCH_A; piece <= TOUCH_PAUSE; piece++) {
+        float away = outside(l, piece, x, y);
+
+        if (touch_offered(o, piece) && away < least) {
+            least = away;
+            nearest = piece;
+        }
+    }
+    return nearest;
+}
+
+/* The bubble's own place and that of him below it. */
+static bool on_person(const TouchOffers *o, const TouchLayout *l, float x, float y)
+{
+    enum { HIGH = 40, HALF_WIDE = 28 };         /* points */
+    const TouchPlace *bubble = &l->piece[TOUCH_PERSON];
+
+    return touch_offered(o, TOUCH_PERSON) && fabsf(x - bubble->x) < HALF_WIDE * l->point && y > bubble->y
+        && y < bubble->y + bubble->h + HIGH * l->point;
+}
+
+/* The nearest of the four buttons, from anywhere round them; TOUCH_PIECES when it is far from all. */
+static TouchPiece face_at(const TouchLayout *l, float x, float y)
 {
     enum { REACH = 50 };
     float least = REACH * l->point;
-    u16 nearest = 0;
+    TouchPiece nearest = TOUCH_PIECES;
 
     for (TouchPiece piece = TOUCH_A; piece <= TOUCH_Y; piece++) {
         float away = hypotf(x - l->piece[piece].x, y - l->piece[piece].y);
 
         if (away < least) {
             least = away;
-            nearest = button_of[piece];
+            nearest = piece;
         }
     }
     return nearest;
 }
 
+/* ---- the stick ---- */
+
 /* The middle goes where the finger lands, but no further out than where the stick can be seen whole. */
-static void place_stick(const TouchLayout *l, float x, float y)
+static void put_stick(const TouchLayout *l, float x, float y)
 {
     const nshvc_display d = nshvc_display_info();
     const float half = STICK_HALF * l->point;
@@ -147,52 +169,112 @@ static void lean(float x, float y, float point)
     }
 }
 
-/* Eight ways, each an eighth of the circle. */
-static u16 stick_directions(void)
+/* One of the two axes takes part: from 22.5 degrees off the other on, and 5 degrees more or less, so that a thumb on the edge between two
+   of the eight ways does not flicker. */
+static bool takes_part(float own, float other, bool before)
 {
-    enum { REST = 14 };
-    const float x = fabsf(lean_x), y = fabsf(lean_y), aslant = 0.4142f;         /* the tangent of 22.5 degrees */
+    const float begins = 0.5206f, ends = 0.3153f;       /* the tangents of 27.5 and 17.5 degrees */
+
+    return own > other * (before ? ends : begins);
+}
+
+static u16 stick_directions(u16 before)
+{
+    enum { BEGINS = 14, ENDS = 10 };                    /* points from the middle */
+    const float x = fabsf(lean_x), y = fabsf(lean_y);
+    const u16 across = lean_x < 0 ? BUTTON_LEFT : BUTTON_RIGHT, down = lean_y < 0 ? BUTTON_UP : BUTTON_DOWN;
     u16 now = 0;
 
-    if (hypotf(x, y) < REST)
+    if (hypotf(x, y) < (float)(before != 0 ? ENDS : BEGINS))
         return 0;
-    if (x > y * aslant)
-        now |= lean_x < 0 ? BUTTON_LEFT : BUTTON_RIGHT;
-    if (y > x * aslant)
-        now |= lean_y < 0 ? BUTTON_UP : BUTTON_DOWN;
+    if (takes_part(x, y, before & across))
+        now |= across;
+    if (takes_part(y, x, before & down))
+        now |= down;
     return now;
 }
 
-static void land(const TouchLayout *l, Finger *f, float x, float y)
+/* ---- the fingers ---- */
+
+static void land(const TouchOffers *o, const TouchLayout *l, Finger *f, float x, float y)
 {
     landed = shown = true;
     landed_x = x;
     landed_y = y;
-    f->role = ROLE_NONE;
-    f->button = 0;
-    if (is_on(l, TOUCH_PAUSE, x, y)) {
+    f->piece = piece_at(o, l, x, y);
+    if (f->piece == TOUCH_PIECES && on_person(o, l, x, y))
+        f->piece = TOUCH_PERSON;
+    if (f->piece == TOUCH_PAUSE) {
         on_pause = true;
         return;
     }
-    for (TouchPiece piece = TOUCH_L; piece <= TOUCH_START; piece++) {
-        if (is_on(l, piece, x, y)) {
-            f->role = ROLE_ONE;
-            f->button = button_of[piece];
-            return;
-        }
-    }
-    if (face_at(l, x, y) != 0) {
+    if (touch_offered(o, TOUCH_A) && (f->piece <= TOUCH_Y || (f->piece == TOUCH_PIECES && face_at(l, x, y) != TOUCH_PIECES))) {
         f->role = ROLE_FACE;
-    } else if (x < (float)nshvc_display_info().width / 2 && !has_role(ROLE_STICK)) {
+    } else if (f->piece != TOUCH_PIECES) {
+        f->role = ROLE_ONE;
+        if (f->piece == TOUCH_RING)
+            PlayerWish(WISH_RING, o->hero);
+        else if (f->piece == TOUCH_ALLY || f->piece == TOUCH_OTHER_ALLY)
+            f->hero = o->ally[f->piece - TOUCH_ALLY];
+    } else if (x < (float)nshvc_display_info().width / 2 && finger_as(ROLE_STICK) == NULL) {
         f->role = ROLE_STICK;
-        place_stick(l, x, y);
+        put_stick(l, x, y);
     }
 }
 
-static const Finger *finger_with(s32 id)
+/* The hero can have left the party since, or another game been loaded. */
+static bool still_offered(const TouchOffers *o, const Finger *f)
+{
+    return f->hero != NULL && touch_offered(o, f->piece) && o->ally[f->piece - TOUCH_ALLY] == f->hero;
+}
+
+/* A portrait touched for a while: its hero is led. Lifted before that: his ring menu. */
+static void hold_portrait(const TouchOffers *o, Finger *f)
+{
+    enum { LONG = 24 };                         /* updates */
+
+    if (f->updates >= LONG && still_offered(o, f)) {
+        PlayerWish(WISH_LEAD, f->hero);
+        f->hero = NULL;
+    }
+}
+
+static void lift(const TouchOffers *o, Finger *f)
+{
+    f->down = false;
+    if (still_offered(o, f))
+        PlayerWish(WISH_RING, f->hero);
+}
+
+/* What the finger holds where it is now. */
+static void hold(const TouchOffers *o, const TouchLayout *l, Finger *f, float x, float y)
+{
+    f->updates++;
+    if (f->role == ROLE_STICK) {
+        lean(x, y, l->point);
+        f->held = stick_directions(f->held);
+        return;
+    }
+    if (f->role == ROLE_FACE)
+        f->piece = face_at(l, x, y);
+    f->held = button_of(f->piece);
+    if (f->piece == TOUCH_ACT && touch_offered(o, TOUCH_KEEP_FACING) && outside(l, TOUCH_KEEP_FACING, x, y) == 0)
+        f->held |= button_of(TOUCH_KEEP_FACING);
+    hold_portrait(o, f);
+}
+
+static Finger *finger_with(s32 id)
 {
     for (int i = 0; i < FINGERS; i++)
         if (fingers[i].down && fingers[i].id == id)
+            return &fingers[i];
+    return NULL;
+}
+
+static Finger *free_finger(void)
+{
+    for (int i = 0; i < FINGERS; i++)
+        if (!fingers[i].down)
             return &fingers[i];
     return NULL;
 }
@@ -207,36 +289,34 @@ static bool is_there(const nshvc_input *in, s32 id)
 
 void touch_read(const nshvc_input *in)
 {
+    TouchOffers o;
     TouchLayout l;
 
     held = 0;
     on_pause = landed = false;
-    for (int i = 0; i < FINGERS; i++)
-        fingers[i].down = fingers[i].down && is_there(in, fingers[i].id);
-    if (in->touches == 0 || nshvc_display_info().width <= 0)
+    if (nshvc_display_info().width <= 0)
         return;
-    l = touch_layout();
+    o = touch_offers();
+    for (int i = 0; i < FINGERS; i++)
+        if (fingers[i].down && !is_there(in, fingers[i].id))
+            lift(&o, &fingers[i]);
+    if (in->touches == 0)
+        return;
+    l = touch_layout(&o);
     for (int t = 0; t < in->touches; t++) {
         const float x = in->touch[t].x, y = in->touch[t].y;
-        Finger *f = (Finger *)finger_with(in->touch[t].id);
+        Finger *f = finger_with(in->touch[t].id);
 
-        for (int i = 0; i < FINGERS && f == NULL; i++) {
-            if (!fingers[i].down) {
-                f = &fingers[i];
-                f->id = in->touch[t].id;
-                land(&l, f, x, y);
-                f->down = true;
-            }
+        if (f == NULL) {
+            f = free_finger();
+            if (f == NULL)
+                continue;
+            *f = (Finger){ .id = in->touch[t].id, .piece = TOUCH_PIECES };
+            land(&o, &l, f, x, y);
+            f->down = true;
         }
-        if (f == NULL)
-            continue;
-        if (f->role == ROLE_FACE) {
-            f->button = face_at(&l, x, y);
-        } else if (f->role == ROLE_STICK) {
-            lean(x, y, l.point);
-            f->button = stick_directions();
-        }
-        held |= f->button;
+        hold(&o, &l, f, x, y);
+        held |= f->held;
     }
 }
 
@@ -253,11 +333,4 @@ bool touch_landed(float *x, float *y)
     *x = landed_x;
     *y = landed_y;
     return landed;
-}
-
-bool touch_presses(TouchPiece piece)
-{
-    if (piece == TOUCH_STICK || piece == TOUCH_KNOB)
-        return has_role(ROLE_STICK);
-    return (held & button_of[piece]) != 0;
 }

@@ -6,7 +6,7 @@
  * @routine C2:A9F4 ObjectHeroIsTaken
  * WHAT IT DOES: Tells if a player cannot take a hero: he has to be in play, led by nobody, and not kept from acting by an ailment.
  */
-static bool ObjectHeroIsTaken(const Actor *hero)
+bool ObjectHeroIsTaken(const Actor *hero)
 {
     return !actor_in_play(hero) || hero->player != 0 || hero->player_waits != 0 || (hero->condition & AILMENTS_OUT_OF_HAND) != 0;
 }

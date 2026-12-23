@@ -11,7 +11,6 @@
 
 enum { SHOWN_FOR = 3 * 60, NOT_IN_THE_FIRST = 2 * 60 };         /* updates: the controllers there from the start are no news */
 enum { TEXT_SIZE = 56 };
-#define SAYS_TOUCH (JP ? "タッチ" : "TOUCH SCREEN")
 
 static char lines[PLAYERS][TEXT_SIZE];
 static int updates, left;
@@ -20,10 +19,10 @@ static bool changed;
 static void line_of(int player, char *line)
 {
     int controller = controls_controller(player);
-    const char *name = controller >= 0 ? nshvc_controller_name((u32)controller) : touch_shown() ? SAYS_TOUCH : JP ? "キーボード" : "KEYBOARD";
+    const char *name = controller >= 0 ? nshvc_controller_name((u32)controller) : JP ? "キーボード" : "KEYBOARD";
 
     line[0] = 0;
-    if (controller >= 0 || player == 0)
+    if (controller >= 0 || (player == 0 && !touch_shown()))
         snprintf(line, TEXT_SIZE, JP ? "%d: %.32s" : "PLAYER %d: %.32s", player + 1, *name != 0 ? name : JP ? "コントローラー" : "CONTROLLER");
 }
 
@@ -42,7 +41,7 @@ void notice_update(void)
         strcpy(lines[player], line);
         changed = true;
         if (updates >= NOT_IN_THE_FIRST)
-            left = SHOWN_FOR;
+            left = player == 0 && line[0] == 0 ? 0 : SHOWN_FOR;     /* the controls on the glass tell of themselves */
     }
 }
 

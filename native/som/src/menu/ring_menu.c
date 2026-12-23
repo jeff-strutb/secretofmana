@@ -187,6 +187,18 @@ static RingResult RingRunMember(void)
     }
 }
 
+static KEEP Step open_now;              /* a Step, so that a new part of the game finds none open */
+
+bool RingIsOpen(void) { return step_at(&open_now) != 0; }
+
+static RingResult run_and_note(void)
+{
+    RingResult result = RingRunMember();
+
+    step_to(&open_now, result == RING_WAITING);
+    return result;
+}
+
 /*
  * @routine C0:6594 RingOpenMember
  * @routine C0:65D4 RingCloseReturn
@@ -220,7 +232,7 @@ Progress RingOpenMember(bool upper_palettes, Actor *owner, Actor *opener)
             break;
 
         case RUN:
-            switch (RingRunMember()) {
+            switch (run_and_note()) {
             case RING_WAITING:
                 return WAITING;
             case RING_LEFT:
@@ -274,7 +286,7 @@ static Progress RingShopRun(void)
         step_to(&step, RUN);
         break;
     }
-    if (RingRunMember() == RING_WAITING)
+    if (run_and_note() == RING_WAITING)
         return WAITING;
     RingShopClose();
     return step_end(&step);

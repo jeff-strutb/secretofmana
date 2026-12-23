@@ -25,8 +25,8 @@ static void show_number(HeroGauge *gauge, int number)
     gauge->tiles[4] = TILE_AFTER;
 }
 
-/* How much of the recharging is done, in hundredths; one frame counts as begun. */
-static int part_done(const Actor *hero, u8 left)
+/* One frame counts as begun. */
+int WeaponRechargeDone(const Actor *hero, u8 left)
 {
     u8 start = ((u8)(100 - hero->agility) >> 1) + 50;
     u8 done = (u8)(FULL + 1 - (u8)(left * FULL / start));
@@ -69,7 +69,7 @@ void StatusRechargeStep(Actor *hero, u8 left)
     if ((g.frame_counter & 3) != actor_number(hero))
         return;
 
-    show_number(gauge, part_done(hero, left));
+    show_number(gauge, WeaponRechargeDone(hero, left));
     u16 *shown = gauge_colours(hero);
     shown[0] = data.recharge_colours[0];
     shown[1] = data.recharge_colours[1];

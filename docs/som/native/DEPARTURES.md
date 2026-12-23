@@ -35,6 +35,12 @@ The console has none. Escape and a controller's menu button hold the game wherev
 of a controller; the menu button is Start only for a player who can join, and where a name is entered. The menu also has a quick
 save, which the console could not have either. The rules are in [PAUSE.md](PAUSE.md).
 
+## Played by touch
+
+On a touch screen the first player has controls that go by what the game does, in place of the console's buttons: one for each of his companions' ring
+menus and for leading them, and a sign over whom he can talk to. A wish for a ring menu or another hero waits until his hero is free. What the
+game then does is the console's. The rules are in [TOUCH.md](TOUCH.md).
+
 ## The rolling text of the title
 
 The original moves the prologue's text by a whole dot in every eighth frame, and stands a ninth at the end of each line. Here it moves by a part

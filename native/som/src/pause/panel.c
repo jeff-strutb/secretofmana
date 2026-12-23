@@ -23,6 +23,22 @@ static const struct { u16 button; const char *name; } controls[BUTTONS] = {
     { BUTTON_R, SAYS("STRAFE/NEXT", "向きそのまま/次") }
 };
 
+/* The same place tells one who plays with the touch screen's own controls how they do what. */
+static const struct { const char *name, *how; } on_glass[BUTTONS] = {
+    { SAYS("WALK", "動く"), SAYS("STICK", "スティック") },
+    { SAYS("RUN", "ダッシュ"), SAYS("HOLD DASH", "ダッシュを押す") },
+    { SAYS("ATTACK", "攻撃"), SAYS("WEAPON", "ぶき") },
+    { SAYS("CHARGE", "ためる"), SAYS("HOLD WEAPON", "ぶきを押す") },
+    { SAYS("STRAFE", "向きそのまま"), SAYS("THEN SLIDE ↑", "次に↑へ") },
+    { SAYS("TALK", "話す"), SAYS("BUBBLE", "ふきだし") },
+    { SAYS("RING MENU", "リング"), SAYS("MENU", "リング") },
+    { SAYS("ALLY MENU", "仲間のリング"), SAYS("TAP FACE", "かお") },
+    { SAYS("LEAD ALLY", "切りかえ"), SAYS("HOLD FACE", "かおを押す") },
+    { SAYS("JOIN", "入る"), SAYS("JOIN", "入る") },
+    { SAYS("ANSWER", "こたえ"), SAYS("STICK", "スティック") },
+    { SAYS("IN MENUS", "メニュー"), "A B X Y" }
+};
+
 u16 control_button(int item) { return controls[item].button; }
 const char *control_name(int item) { return controls[item].name; }
 
@@ -39,6 +55,8 @@ static const char *button_text(int item, const PanelLook *look)
         return SAYS("DEFAULTS", "ボタン戻す");
     case ITEM_FULL_SCREEN:
         return look->full_screen ? SAYS("FULL SCREEN ON", "フルスクリーンON") : SAYS("FULL SCREEN OFF", "フルスクリーンOFF");
+    case ITEM_TOUCH:
+        return look->console_buttons ? SAYS("TOUCH: CONSOLE", "タイプB") : SAYS("TOUCH: MODERN", "タイプA");
     default:
         if (look->asked_again == item)
             return SAYS("REALLY QUIT?", "本当に?");
@@ -67,7 +85,7 @@ static int button_row(int item) { return item >= ITEM_FULL_SCREEN; }
 static int button_wide(int item)
 {
     enum { AIR = JP ? 0 : 8 };
-    static const PanelLook plain = { .asked_again = -1 };       /* no other text of a button is longer */
+    static const PanelLook plain = { .asked_again = -1, .console_buttons = true };       /* no other text of a button is longer */
     int text = text_width(button_text(item, &plain)) + AIR;
 
     return (text + WINDOW_CELL - 1) / WINDOW_CELL * WINDOW_CELL + 2 * WINDOW_CELL;
@@ -204,8 +222,8 @@ static void draw_control(Canvas *c, int item, const PanelLook *look)
 {
     enum { ASIDE = 8, APART = 4 };
     Area row = item_box(item, look->items_there);
-    const char *name = controls[item].name;
-    const char *bound_to = item == look->awaiting ? SAYS("...", "‥") : look->bound_to[item];
+    const char *name = look->tells_touch ? on_glass[item].name : controls[item].name;
+    const char *bound_to = look->tells_touch ? on_glass[item].how : item == look->awaiting ? SAYS("...", "‥") : look->bound_to[item];
     int right = row.x + row.w - ASIDE;
     int from = right - text_width(bound_to), least = row.x + ASIDE + text_width(name) + APART;
 

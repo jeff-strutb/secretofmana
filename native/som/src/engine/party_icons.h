@@ -6,5 +6,8 @@
 
 void ScreenIconsDraw(void);     /* puts the icons' sprites into g.sprites, from g.sprite_next on, for each hero who has a place in the status line */
 void ScreenIconsSend(void);     /* the icons' tiles, by the kind of each hero's body; ScreenIconsRefresh is this too */
+/* What the icon is made of: four tiles of 16 colours, the upper two first, and which of the sprites' palettes. */
+const u8 *ScreenIconTiles(const Actor *hero);
+int ScreenIconPalette(const Actor *hero);
 
 #endif

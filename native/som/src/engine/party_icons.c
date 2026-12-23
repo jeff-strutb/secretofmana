@@ -5,6 +5,21 @@
 
 enum { ICON_TILE = 0x1E8, ICON_TILES_ACROSS = 2, TILE_ROW = 16 };
 
+int ScreenIconPalette(const Actor *hero)
+{
+    enum { PALETTE_AT = 9, PALETTES = 7 };
+
+    return piece_look(hero->body_list_made[0]) >> PALETTE_AT & PALETTES;
+}
+
+const u8 *ScreenIconTiles(const Actor *hero)
+{
+    enum { ICON_BYTES = 128, FIRST_CHANGED_KIND = 0xEC, FIRST_CHANGED_ICON = 3, KIND_BITS = 3 };
+    int icon = hero->kind >= FIRST_CHANGED_KIND ? hero->kind - FIRST_CHANGED_KIND + FIRST_CHANGED_ICON : hero->kind & KIND_BITS;
+
+    return data_item(SET_STATUS_ICONS, (u32)icon, ICON_BYTES);
+}
+
 /*
  * @routine C1:E668 ScreenIconDraw
  * WHAT IT DOES: Adds the sprite of one hero's icon: two columns left of his hit points, in front of everything, with the
@@ -42,14 +57,11 @@ void ScreenIconsDraw(void)
  */
 static void send_icon(int hero)
 {
-    enum { ICON_BYTES = 128, FIRST_CHANGED_KIND = 0xEC, FIRST_CHANGED_ICON = 3, KIND_BITS = 3 };
-
-    u8 kind = g.actors[hero].kind;
-    int icon = kind >= FIRST_CHANGED_KIND ? kind - FIRST_CHANGED_KIND + FIRST_CHANGED_ICON : kind & KIND_BITS;
-    const u8 *tiles = data_item(SET_STATUS_ICONS, (u32)icon, ICON_BYTES);
+    enum { HALF_BYTES = 64 };
+    const u8 *tiles = ScreenIconTiles(&g.actors[hero]);
     int to = ICON_TILE + hero * ICON_TILES_ACROSS;
     video_tiles(TILES_SPRITES, to, tiles, ICON_TILES_ACROSS);
-    video_tiles(TILES_SPRITES, to + TILE_ROW, tiles + ICON_BYTES / 2, ICON_TILES_ACROSS);
+    video_tiles(TILES_SPRITES, to + TILE_ROW, tiles + HALF_BYTES, ICON_TILES_ACROSS);
 }
 
 /*

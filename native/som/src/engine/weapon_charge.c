@@ -7,7 +7,6 @@
 #include "engine/objects.h"
 
 enum {
-    CHARGE_STEPS = 0x2C,                /* steps of the gauge to a level */
     CHARGE_PAUSE = 1,                   /* frames between two of them */
     TILE_STEPS = 9,                     /* steps in which one of the gauge's five tiles fills up */
     FIRST_FILL_TILE = 0x38,             /* nine tiles for each level, from empty to full */

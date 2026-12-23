@@ -20,6 +20,8 @@ Progress RingShopBuy(bool upper_palettes, Actor *keeper, int shop);
 Progress RingShopSell(bool upper_palettes, Actor *keeper);
 Progress RingForge(bool upper_palettes, Actor *smith);
 
+bool RingIsOpen(void);                  /* one stands on the screen and reads the pad */
+
 /*
  * How the parts of a ring menu wait: after a WAITING the routine that goes on first calls RingFrame()
  * (menu/ring_wait.h), which gives the caption its frame and reads the pad, or RingCaptionFrame() (menu/ring_look.h)

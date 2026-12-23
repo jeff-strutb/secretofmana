@@ -46,12 +46,13 @@ on a map, and where a name is entered, for the game's text there asks for Start.
 
 ## Played by touch
 
-On a phone or tablet the controls are on the screen from the start, elsewhere from the first touch: a stick where the left thumb goes down, the four
-buttons in the console's places at the right, L and R above, Select, Start and the pause button at the top (`src/input/touch.c`, `touch_draw.c`).
-A key or a controller puts them away until the next touch. The menu is worked by tapping; the controls have the console's names there, and
-as there is no key to press for one, they cannot be changed until a keyboard or controller is used.
+On a phone or tablet the first player's controls are on the screen from the start, elsewhere from the first touch; a key or a controller puts them
+away until the next one. What is there goes by what the game does ([TOUCH.md](TOUCH.md)). The menu itself is worked by tapping. Its rows tell what the
+controls on the screen do, and nothing in them can be changed until there is a keyboard or controller. **Defaults** has given its place to **Touch: modern**
+or **Touch: console** (**タイプA** and **タイプB** in the Japanese version): the controls that go by the game, or the console's buttons everywhere.
+With the second the rows have the console's names.
 
 ## What is kept
 
-`options`, beside the saved games: full screen or a window, and all the bindings (`src/system/settings.c`). A file that makes no sense is
-left out, and the defaults hold. `quick.sav`: the quick save. The game opens full screen until a window has been chosen.
+`options`, beside the saved games: full screen or a window, all the bindings, and the choice of touch controls (`src/system/settings.c`). A file that
+makes no sense is left out, and the defaults hold. `quick.sav`: the quick save. The game opens full screen until a window has been chosen.

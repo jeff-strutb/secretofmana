@@ -45,6 +45,8 @@ void flow_next(FlowPart part)
         following = part;
 }
 
+bool flow_runs(FlowPart part) { return running == part; }
+
 void flow_leave_for(FlowPart part)
 {
     if (!leaving) {

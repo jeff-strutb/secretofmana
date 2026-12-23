@@ -62,7 +62,7 @@ void HeroShowPlayers(void)
  * WHAT IT DOES: Lets a player lead another hero, if that one is free and well. The old one goes by himself again; one who was only
  * waiting for his player has done so all the time.
  */
-static bool HeroTakeOver(Actor *hero, int player, Actor *old)
+bool HeroTakeOver(Actor *hero, int player, Actor *old)
 {
     if (!actor_in_play(hero) || hero->condition & AILMENTS_OUT_OF_HAND || hero->player != 0 || hero->player_waits != 0)
         return false;

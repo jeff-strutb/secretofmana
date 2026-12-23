@@ -44,6 +44,8 @@ static const char *button_text(int item, const PanelLook *look)
     case ITEM_LEAVE:
         return look->asked_again == item ? SAYS("REALLY?", "本当に?") : SAYS("LEAVE GAME", "ゲームをぬける");
     case ITEM_HOST:
+        if (look->asked_again == item)
+            return look->guests ? SAYS("KICK ALL?", "本当に?") : SAYS("REALLY?", "本当に?");
         return look->hosting ? SAYS("HOST: ON", "ホストON") : SAYS("HOST: OFF", "ホストOFF");
     default:
         if (look->asked_again == item)

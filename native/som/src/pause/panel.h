@@ -30,9 +30,10 @@ typedef struct PanelLook {
     int player;                         /* whose controls are shown */
     int chosen;
     int awaiting;                       /* the control that waits for its key or button, or -1 */
-    int asked_again;                    /* the way out that wants to be chosen a second time, or -1 */
+    int asked_again;                    /* what wants to be chosen a second time, or -1: a way out, or the end of hosting */
     bool full_screen;
     bool hosting;
+    bool guests;                        /* somebody is there who would be put out */
     int opening;                        /* updates since it opened, up to PANEL_OPEN */
     char bound_to[BUTTONS][24];
     char prompt[PROMPT_LINES][96];      /* while a control waits */

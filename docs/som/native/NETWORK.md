@@ -7,6 +7,8 @@ they come and go while he plays on.
 
 - **Host**, in the pause menu, lets others in, and lets them out again. It is there once the party has a second member. Hosting goes on through
   maps, saves, a quick load, the title after everybody has fallen; it ends with the program, with "Quit to title", or at the end of the story.
+  Turned off in the menu it asks once more, and then all who have joined are out at once and read that the host has ended the game. The host
+  plays on, and their heroes are the computer's.
 - **Join game**, on the first menu beside "New game", lists the games on the network: the heroes' names, the place, the level, how many
   have joined and how many can. A game of another version of the program is listed too, and says so.
 - **As many as there are members** can play: with two heroes one can join, with three two. Players at the host's own machine, with controllers,

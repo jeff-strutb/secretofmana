@@ -46,7 +46,7 @@ static struct {
     int player;                 /* whose controls are shown */
     int chosen;
     int awaiting;               /* the control that waits for its key or button, or NOTHING */
-    int asked_again;            /* the way out that wants to be chosen a second time, or NOTHING */
+    int asked_again;            /* what wants to be chosen a second time, or NOTHING: a way out, or the end of hosting */
     int opening;                /* updates since it opened, up to PANEL_OPEN */
     Card card;                  /* shown in the menu's place */
     CardAnswer answer;          /* the one the card's corners are on */
@@ -219,6 +219,16 @@ static void open_menu(int player, bool on_title)
         sound_hold(true);
 }
 
+/* The last guest has gone, or is put out, while it is open: now it holds the game, and so the sound. */
+static void hold_sound_again(void)
+{
+    static bool went_on;
+
+    if (went_on && !steps_run())
+        sound_hold(true);
+    went_on = steps_run();
+}
+
 static void shut_menu(void)
 {
     menu.open = false;
@@ -379,6 +389,9 @@ static PauseSays choose(int item)
         full_screen_set(!full_screen_on());
         break;
     case ITEM_HOST:
+        if (session_state() == SESSION_HOSTS && !chosen_twice(item))
+            break;                      /* all who have joined are put out */
+        menu.asked_again = NOTHING;
         if (!session_host(session_state() != SESSION_HOSTS))
             show_card(CARD_NO_NETWORK);
         break;
@@ -440,6 +453,7 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
 
     if (menu.opening < PANEL_OPEN)
         menu.opening++;
+    hold_sound_again();
     look_who_plays();
     if (menu.card != CARD_NONE)
         return go_about_card(now);
@@ -547,6 +561,7 @@ static void look_at_panel(PanelLook *look)
     look->asked_again = menu.asked_again;
     look->full_screen = full_screen_on();
     look->hosting = session_state() == SESSION_HOSTS;
+    look->guests = session_guests() > 0;
     look->opening = menu.opening;
     for (int item = 0; item < BUTTONS; item++) {
         if (menu.player == 0 && controls_last_by_keyboard() && !TOUCH_DEVICE)

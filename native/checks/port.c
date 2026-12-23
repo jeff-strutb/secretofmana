@@ -247,6 +247,7 @@ void side_net(const char *what)
     }
     if (!strcmp(what, "join")) session_join(search_found(0));
     if (!strcmp(what, "leave")) session_leave();
+    if (!strcmp(what, "close")) session_host(false);
 }
 
 /* CHECK_NET=1: at every step that is certain and has a copy a number of each variable that is kept, for tools/net_compare.py. */

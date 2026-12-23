@@ -18,7 +18,7 @@
  *   quick save NAME           makes the quick save (docs/som/native/PAUSE.md), and a copy of its file as NAME.quick; on the port alone
  *   quick load                loads it, whatever goes on
  *   quick hold, quick go      holds the sound, as the pause menu does before either, and lets it go on
- *   net host, net join, net leave     hosts, joins the first game that is found, leaves; on the port alone. `guests` and `plays` tell of it
+ *   net host, net join, net leave     hosts, joins the first game that is found, leaves (net close: ends hosting as the pause menu does); on the port alone. `guests` and `plays` tell of it
  *   every N                   from here on a picture every N frames (0: none)
  *   ready                     here a side that can keeps its state, and begins with it the next time
  *   repeat N ... end

@@ -872,11 +872,31 @@ void session_join(const FoundGame *found)
     go_to(SESSION_JOINS);
 }
 
+/* A host who has ended the game says so for a while longer: were it lost on the way, his guests would stand there until they give him up. */
+static struct { Peer to[MACHINES]; int left; } farewell;        /* updates */
+
+static void say_farewell(void)
+{
+    enum { EVERY = 4 };
+
+    if (farewell.left == 0)
+        return;
+    for (int i = 1; i < MACHINES && farewell.left % EVERY == 0; i++)
+        if (farewell.to[i].there)
+            send_leave(farewell.to[i].at, farewell.to[i].id);
+    if (--farewell.left == 0)
+        nshvc_net_close();
+}
+
 void session_leave(void)
 {
+    enum { FAREWELL = 60 };
+
     if (state == SESSION_OFF)
         return;
     if (state == SESSION_HOSTS) {
+        const bool alone = session_guests() == 0;
+
         for (int i = 1; i < MACHINES; i++) {
             if (peers[i].there)
                 send_leave(peers[i].at, peers[i].id);
@@ -884,8 +904,11 @@ void session_leave(void)
         }
         if (steps_run())
             end_steps();
+        memcpy(farewell.to, peers, sizeof farewell.to);
+        farewell.left = alone ? 0 : FAREWELL;
         memset(peers, 0, sizeof peers);
-        nshvc_net_close();
+        if (alone)
+            nshvc_net_close();
         why = WHY_NOTHING;
         go_to(SESSION_OFF);
         return;
@@ -982,8 +1005,11 @@ static void guest_update(void)
 
 void session_update(void)
 {
-    if (state == SESSION_OFF)
+    if (state == SESSION_OFF) {
+        say_farewell();
         return;
+    }
+    farewell.left = 0;                          /* another socket is open now */
     take_all();
     if (state == SESSION_SEARCHES)
         search_update();

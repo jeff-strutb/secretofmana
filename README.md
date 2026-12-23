@@ -115,10 +115,10 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
   background are drawn whole at that fineness.
 - **English and Japanese in one game.** The pause menu changes the language at
   any time, in the middle of a talk too.
-- **New Game +.** Beside the game as it was there is a second one with the
-  combat, magic, items, balance, comforts, pictures and flight of the hack
-  "Secret of Mana, Turbo", rewritten for this port, and a page of switches in
-  the pause menu ([PLUS.md](docs/som/native/PLUS.md)).
+- **New Game +.** Beside the game as it was there is a second one with changes
+  to combat, magic, items, balance, comforts, pictures and flight, many of them
+  inspired by [Secret of Mana, Turbo](#credits), and a page of switches in the
+  pause menu ([PLUS.md](docs/som/native/PLUS.md)).
 - **The original's bugs put right,** in both games: what is fixed is listed in
   [DEPARTURES.md](docs/som/native/DEPARTURES.md).
 - **The title as it was drawn,** with the whole picture the American cartridge
@@ -131,6 +131,13 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
   window, wide or tall, with the game's own pictures; no art was made for it. A
   4:3 window shows the original's picture: 98 pictures taken there were compared
   with those from before the view was added, and none differs by a dot.
+
+### Credits
+
+Many features of our New Game + were inspired by
+[**Secret of Mana, Turbo**](https://www.romhacking.net/forum/index.php?topic=27890.0),
+a hack of the Super NES game. Our thanks to everyone who made it: have a look
+at their page, and play it on the original too.
 
 ### Not done
 

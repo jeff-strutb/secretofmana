@@ -1,8 +1,9 @@
 /*
  * driver.h: the sound driver, the music code the engine runs on the audio thread. Only audio/ includes this.
  *
- * It is steered by the orders of audio/sound.h and plays up to eight tracks of a song and eight of effects on eight voices: track n of either on voice n, where the
- * effect wins and the song's track goes on unheard. A step comes every 4.5 ms; the song's clock and the effects' say
+ * It is steered by the orders of audio/sound.h and plays the eight tracks of a song and any number of effects, each track on a voice of its own.
+ * The console had eight voices in all: an effect took one from the song, whose track went on unheard until the effect was over, and one that
+ * found no voice was not heard. Here nothing an effect does reaches the song, and every effect is heard. A step comes every 4.5 ms; the song's clock and the effects' say
  * at which steps their tracks go on by a tick. Nothing here waits, locks or allocates, and only the audio thread
  * touches `driver`; the game reaches it by SoundMessage alone.
  */
@@ -29,6 +30,15 @@ extern nshvc_sample instrument_samples[INSTRUMENTS];
 extern atomic_bool song_can_fade;
 
 /* ---- the driver's state ---- */
+
+/* An effect has a slot: two tracks, of which most effects use one. No effect plays twice at a time, so with a slot for each and one for the
+   driver's own sounds there always is a free one. */
+enum { EFFECT_SLOTS = SOUND_EFFECTS + 1, SLOT_TRACKS = 2, EFFECT_TRACKS = EFFECT_SLOTS * SLOT_TRACKS };
+
+/* The engine's voices: the song's eight, then three for each slot: one that is never used, and those of its two tracks. A voice's pitch can be
+   bent by the sound of the one before it, and the one between keeps an effect from being bent by what is not its own. */
+enum { SLOT_VOICES = SLOT_TRACKS + 1, VOICES = SOUND_VOICES + EFFECT_SLOTS * SLOT_VOICES };
+
 enum {
     SOUND_TICKS_A_STEP = 9,             /* 4.5 ms at SOUND_TICKS_A_SECOND */
     FAST_TICKS_A_STEP = 4,              /* 2 ms: the original goes as fast as it can work a step out, about 2000 cycles
@@ -38,7 +48,7 @@ enum {
     STEPS_A_FADE_STEP = 7,              /* the game's fades: 31.5 ms */
     LOOPS = 4,                          /* open in a track at a time, used in a ring */
     MIDDLE = 0x80,                      /* of a pan, and of the speed and pitch ratios */
-    NO_EFFECT = -1, SYSTEM_SOUND = 0xFE,
+    SYSTEM_SOUND = SOUND_EFFECTS,       /* in the place of an effect's number: one of the driver's own */
     NO_INSTRUMENT = 0xFF
 };
 
@@ -90,7 +100,7 @@ typedef struct Loop {
 
 typedef struct Track {
     bool effect;                        /* one of the effects' */
-    u8 voice;
+    u16 voice;                          /* the engine's, and its place in Driver.voices */
     bool playing;
     bool held;                          /* playing before the sounds were held */
     bool jump_armed;                    /* it takes the next jump that waits for the game */
@@ -124,13 +134,12 @@ typedef struct Track {
     bool echo, noise, pitch_mod;        /* what it asks for */
 } Track;
 
-/* A voice, whoever plays on it. */
+/* A voice. */
 typedef struct Voice {
-    int effect;                         /* the effect it plays, SYSTEM_SOUND or NO_EFFECT */
     bool key_on, key_off;               /* due at the next step */
     bool volume_changed, pitch_changed; /* to be worked out again */
     bool muted;
-    bool echo, noise, pitch_mod;        /* worked out from both its tracks when one of them changes its own */
+    bool echo, noise, pitch_mod;        /* as its track last asked for them */
     u8 instrument;                      /* what the engine was given last */
     SoundEnvelope envelope;
 } Voice;
@@ -147,8 +156,10 @@ typedef struct Driver {
     bool ready;
     u8 ticks;                           /* of the engine, to the next step */
 
-    Track song[SOUND_VOICES], effects[SOUND_VOICES];
-    Voice voices[SOUND_VOICES];
+    Track song[SOUND_VOICES], effects[EFFECT_TRACKS];
+    int slot_effects[EFFECT_SLOTS];     /* the effect each slot plays or played last, or SYSTEM_SOUND */
+    int slots;                          /* those used so far: the lowest free one is taken, so they are few */
+    Voice voices[VOICES];
 
     const u8 *song_at;                  /* where the song's links count from */
     SongStart start;
@@ -210,8 +221,9 @@ void WriteEnvelope(const Track *t);
 void StepTrackFades(Track *t);
 void UpdateVoice(Track *t);
 
-/* Whether a track is heard: an effect always is, the song's unless an effect has its voice. */
-static inline bool track_heard(const Track *t) { return t->effect || !driver.effects[t->voice].playing; }
+/* How many of the effects' tracks, and of all voices, have been used so far. */
+static inline int effect_tracks(void) { return driver.slots * SLOT_TRACKS; }
+static inline int voices_used(void) { return SOUND_VOICES + driver.slots * SLOT_VOICES; }
 
 /* The step that goes from one level to another in so many ticks, 1 or more; rounded towards 0. */
 static inline int fade_step(int from, int to, int ticks) { return (to - from) * 256 / ticks; }

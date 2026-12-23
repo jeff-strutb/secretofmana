@@ -100,7 +100,7 @@ static bool FindNextNote(const Track *t)
  * @routine SPC:03B1 StepTrack
  * @routine SPC:0562 ReadTrackByte
  * WHAT IT DOES: Plays a track's next event: carries out the commands before it, then strikes a note, goes on with one, or
- * rests. A song's note is dropped while an effect has its voice, and only its length counts.
+ * rests.
  */
 void StepTrack(Track *t)
 {
@@ -113,10 +113,7 @@ void StepTrack(Track *t)
     t->tied = FindNextNote(t);
     if (b >= NOTE_REST)
         return;                         /* the note before has been let go already */
-    if (b < NOTE_TIE) {
-        if (!track_heard(t))
-            return;
+    if (b < NOTE_TIE)
         play_note(t, b / NOTE_LENGTHS);
-    }
     start_slide(t);
 }

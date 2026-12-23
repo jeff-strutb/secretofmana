@@ -12,7 +12,7 @@ enum {
 /* The old song ends: every voice is let go. */
 void song_begin(void)
 {
-    for (int v = 0; v < SOUND_VOICES; v++)
+    for (int v = 0; v < voices_used(); v++)
         nshvc_voice_key_off((u32)v);
     driver.start = SONG_KEYS_OFF;
     driver.start_ticks = KEY_OFF_TICKS;
@@ -25,7 +25,7 @@ static void clear_echo(void)
     const EchoSetting *echo = &data.echo_settings[driver.due.second & 0x0F];
     int old_delay = driver.echo.delay;
 
-    for (int v = 0; v < SOUND_VOICES; v++) {
+    for (int v = 0; v < voices_used(); v++) {
         driver.voices[v].echo = driver.voices[v].noise = driver.voices[v].pitch_mod = false;
         nshvc_voice_options((u32)v, 0, 0, 0);
     }
@@ -35,19 +35,23 @@ static void clear_echo(void)
     driver.start_ticks = (old_delay + echo->delay) * TICKS_A_DELAY;
 }
 
-/* What the sounds before leave is cleared, but for this, as in the original: Voice.effect, so that an effect the song has
-   cut off counts as playing and is not heard when it is asked for again without a new start; a track's passes, pan fade
-   and instrument; a fade of the song's tempo; the noise rates and whose rate counts. */
+static void clear_track(Track *t)
+{
+    t->playing = t->held = t->tied = t->jump_armed = false;
+    t->echo = t->noise = t->pitch_mod = false;
+}
+
+/* What the sounds before leave is cleared, but for this, as in the original: a track's passes, pan fade and instrument; a fade of the song's
+   tempo; the noise rates and whose rate counts. */
 static void clear_sounds(void)
 {
-    for (int v = 0; v < SOUND_VOICES; v++) {
-        Track *both[] = { &driver.song[v], &driver.effects[v] };
+    for (int v = 0; v < SOUND_VOICES; v++)
+        clear_track(&driver.song[v]);
+    for (int i = 0; i < effect_tracks(); i++)
+        clear_track(&driver.effects[i]);
+    for (int v = 0; v < voices_used(); v++) {
         Voice *voice = &driver.voices[v];
 
-        for (int i = 0; i < 2; i++) {
-            both[i]->playing = both[i]->held = both[i]->tied = both[i]->jump_armed = false;
-            both[i]->echo = both[i]->noise = both[i]->pitch_mod = false;
-        }
         voice->key_on = voice->key_off = false;
         voice->volume_changed = voice->pitch_changed = false;
         voice->muted = false;

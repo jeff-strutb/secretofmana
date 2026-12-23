@@ -38,49 +38,30 @@ const u8 *track_link(const u8 *at)
     return driver.song_at + data_u16(at);
 }
 
-/* ---- what the voices play with: the song's where no effect has the voice, and the effects' ---- */
-
-/*
- * @routine SPC:07DA UpdateEcho
- */
-static void UpdateEcho(void)
-{
-    for (int v = 0; v < SOUND_VOICES; v++)
-        driver.voices[v].echo = (driver.song[v].echo && track_heard(&driver.song[v])) || driver.effects[v].echo;
-}
-
-/*
- * @routine SPC:084B UpdatePitchMod
- */
-static void UpdatePitchMod(void)
-{
-    for (int v = 0; v < SOUND_VOICES; v++)
-        driver.voices[v].pitch_mod =
-            (driver.song[v].pitch_mod && track_heard(&driver.song[v])) || driver.effects[v].pitch_mod;
-}
+/* ---- what the voices play with ---- */
 
 /*
  * @routine SPC:0803 UpdateNoise
- * WHAT IT DOES: Which voices play noise, and how high: there is one rate, the effects' while one of them plays noise.
+ * WHAT IT DOES: How high the noise is: there is one rate, the effects' while one of them plays noise. No song of the game does.
  */
 static void UpdateNoise(void)
 {
     driver.noise_rate = driver.effect_noise ? driver.effect_noise_rate : driver.song_noise_rate;
-    for (int v = 0; v < SOUND_VOICES; v++)
-        driver.voices[v].noise = (driver.song[v].noise && track_heard(&driver.song[v])) || driver.effects[v].noise;
 }
 
 /*
+ * @routine SPC:07DA UpdateEcho
  * @routine SPC:07CE EchoOn
  * @routine SPC:07E5 EchoOff
  */
 static void set_echo(Track *t, bool on)
 {
     t->echo = on;
-    UpdateEcho();
+    driver.voices[t->voice].echo = on;
 }
 
 /*
+ * @routine SPC:084B UpdatePitchMod
  * @routine SPC:083F PitchModOn
  * @routine SPC:0856 PitchModOff
  * WHAT IT DOES: Bends the track's pitch with the sound of the voice before it.
@@ -88,13 +69,13 @@ static void set_echo(Track *t, bool on)
 static void set_pitch_mod(Track *t, bool on)
 {
     t->pitch_mod = on;
-    UpdatePitchMod();
+    driver.voices[t->voice].pitch_mod = on;
 }
 
 static bool other_effect_noise(const Track *t)
 {
-    for (int v = 0; v < SOUND_VOICES; v++)
-        if (driver.effects[v].noise && v != t->voice)
+    for (int i = 0; i < effect_tracks(); i++)
+        if (driver.effects[i].noise && &driver.effects[i] != t)
             return true;
     return false;
 }
@@ -113,6 +94,7 @@ static void set_noise(Track *t, bool on)
             driver.effect_noise = false;
     }
     t->noise = on;
+    driver.voices[t->voice].noise = on;
     UpdateNoise();
 }
 
@@ -361,13 +343,11 @@ static void JumpIfArmed(Track *t, const u8 *p)
 
 /*
  * @routine SPC:09BC EndTrack
- * WHAT IT DOES: Ends a track. The song is heard again on an effect's voice from its next note on.
+ * WHAT IT DOES: Ends a track.
  */
 static void EndTrack(Track *t)
 {
     t->playing = false;
-    if (t->effect)
-        driver.voices[t->voice].effect = NO_EFFECT;
     set_noise(t, false);
     set_pitch_mod(t, false);
     set_echo(t, false);

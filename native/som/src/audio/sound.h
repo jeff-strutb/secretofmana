@@ -10,8 +10,9 @@
 #include "net/net_sound.h"
 #include "system/types.h"
 
-/* What system/main.c gives the engine as nshvc_game.music: { SOUND_TICKS_A_SECOND, sound_tick, SOUND_QUEUE_BYTES, NULL } */
-enum { SOUND_TICKS_A_SECOND = 2000, SOUND_QUEUE_BYTES = 4096 };
+/* What system/main.c gives the engine as nshvc_game.music: { SOUND_TICKS_A_SECOND, sound_tick, SOUND_QUEUE_BYTES, NULL }. The queue holds more
+   than five thousand orders: one that does not fit is lost, a song's too, and a phone call can keep the sound from taking any for minutes. */
+enum { SOUND_TICKS_A_SECOND = 2000, SOUND_QUEUE_BYTES = 65536 };
 void sound_tick(void);                              /* on the audio thread, called by the engine alone */
 
 void sound_init(void);                              /* the samples to the engine; once, after data_load() */

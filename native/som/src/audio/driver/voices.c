@@ -36,14 +36,12 @@ u16 WorkOutPitch(const Track *t, u8 note)
 
 /*
  * @routine SPC:08A0 WriteEnvelope
- * WHAT IT DOES: Gives a track's envelope to its voice, unless an effect has that.
+ * WHAT IT DOES: Gives a track's envelope to its voice.
  */
 void WriteEnvelope(const Track *t)
 {
     SoundEnvelope e = t->envelope;
 
-    if (!track_heard(t))
-        return;
     driver.voices[t->voice].envelope = e;
     nshvc_voice_adsr(t->voice, e.attack, e.decay, e.sustain_level, e.sustain_rate);
 }

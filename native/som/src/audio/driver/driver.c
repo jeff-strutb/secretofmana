@@ -4,6 +4,8 @@
  * What a step works out for keys, noise, echo and pitch modulation the engine is given at the beginning of the next, so
  * that all voices start together.
  */
+#include <string.h>
+
 #include "audio/driver/driver.h"
 #include "audio/sound.h"
 
@@ -33,16 +35,21 @@ atomic_bool driver_held_known;
  */
 static void DriverStart(void)
 {
-    driver = (Driver){ .ready = true, .ticks = SOUND_TICKS_A_STEP, .fade_steps = STEPS_A_FADE_STEP,
-                       .full_volume_instrument = NO_INSTRUMENT, .echo = { .delay = FIRST_ECHO_DELAY } };
+    memset(&driver, 0, sizeof driver);
+    driver.ready = true;
+    driver.ticks = SOUND_TICKS_A_STEP;
+    driver.fade_steps = STEPS_A_FADE_STEP;
+    driver.full_volume_instrument = NO_INSTRUMENT;
+    driver.echo.delay = FIRST_ECHO_DELAY;
     fade_set_whole(&driver.speed_ratio, MIDDLE);
     fade_set_whole(&driver.pitch_ratio, MIDDLE);
     for (int v = 0; v < SOUND_VOICES; v++) {
-        driver.song[v].voice = (u8)v;
-        driver.effects[v].voice = (u8)v;
-        driver.effects[v].effect = true;
-        driver.voices[v].effect = NO_EFFECT;
+        driver.song[v].voice = (u16)v;
         driver.voices[v].key_off = true;
+    }
+    for (int i = 0; i < EFFECT_TRACKS; i++) {
+        driver.effects[i].voice = (u16)(SOUND_VOICES + i / SLOT_TRACKS * SLOT_VOICES + 1 + i % SLOT_TRACKS);
+        driver.effects[i].effect = true;
     }
     nshvc_echo_writes(1);
     nshvc_echo(FIRST_ECHO_DELAY, 0, 0, 0, data.echo_filters[0].taps);
@@ -61,7 +68,7 @@ bool song_plays(void)
 
 static void change_all_volumes(void)
 {
-    for (int v = 0; v < SOUND_VOICES; v++)
+    for (int v = 0; v < voices_used(); v++)
         driver.voices[v].volume_changed = true;
 }
 
@@ -74,13 +81,6 @@ static void SetMono(bool on)
     change_all_volumes();
 }
 
-/* Ends a track of the song or an effect without its voice. */
-static void drop_track(Track *t)
-{
-    t->playing = false;
-    t->echo = t->noise = t->pitch_mod = false;
-}
-
 static void silence(Voice *voice)
 {
     voice->key_off = true;
@@ -88,36 +88,36 @@ static void silence(Voice *voice)
     voice->echo = voice->noise = voice->pitch_mod = false;
 }
 
+/* Ends a track of the song or an effect. */
+static void drop_track(Track *t)
+{
+    silence(&driver.voices[t->voice]);
+    t->playing = false;
+    t->echo = t->noise = t->pitch_mod = false;
+}
+
 /*
  * @routine SPC:112C StopSounds
  * WHAT IT DOES: Stops the music, the effects, or both. Music held by a pause is forgotten; effects held are not, and come
  * back when it goes on, as in the original.
- * HOW: Both in this order: after the music alone, the voices of the effects are still theirs. The echo, noise and pitch
- * modulation of voices the effects give back come on again only when a track next changes its own.
  */
 static void StopSounds(bool music, bool effects)
 {
     if (music)
         for (int v = 0; v < SOUND_VOICES; v++) {
-            if (!driver.effects[v].playing)
-                silence(&driver.voices[v]);
             drop_track(&driver.song[v]);
             driver.song[v].held = false;
         }
     if (!effects)
         return;
     driver.effect_noise = false;
-    for (int v = 0; v < SOUND_VOICES; v++) {
-        if (driver.effects[v].playing)
-            silence(&driver.voices[v]);
-        drop_track(&driver.effects[v]);
-        driver.voices[v].effect = NO_EFFECT;
-    }
+    for (int i = 0; i < effect_tracks(); i++)
+        drop_track(&driver.effects[i]);
 }
 
 /*
  * @routine SPC:117A MuteVoices
- * WHAT IT DOES: Silences some voices, whoever plays on them: a bit for each.
+ * WHAT IT DOES: Silences some of the song's tracks: a bit for each.
  */
 static void MuteVoices(u8 voices)
 {
@@ -140,7 +140,10 @@ static void ArmSongJump(void)
 static bool tracks_held(void)
 {
     for (int v = 0; v < SOUND_VOICES; v++)
-        if (driver.song[v].held || driver.effects[v].held)
+        if (driver.song[v].held)
+            return true;
+    for (int i = 0; i < effect_tracks(); i++)
+        if (driver.effects[i].held)
             return true;
     return false;
 }
@@ -168,14 +171,16 @@ static void PauseSounds(bool hold)
     bool any = false;
 
     if (hold) {
-        for (int v = 0; v < SOUND_VOICES; v++) {
+        for (int v = 0; v < voices_used(); v++) {
             nshvc_voice_gain((u32)v, NSHVC_GAIN_EXP_DOWN, 0);
             nshvc_voice_volume((u32)v, 0, 0);
             driver.voices[v].key_on = false;
-            any |= driver.song[v].playing || driver.effects[v].playing;
         }
+        any = song_plays();
+        for (int i = 0; i < effect_tracks(); i++)
+            any |= driver.effects[i].playing;
     } else {
-        for (int v = 0; v < SOUND_VOICES; v++) {
+        for (int v = 0; v < voices_used(); v++) {
             SoundEnvelope e = driver.voices[v].envelope;
 
             nshvc_voice_adsr((u32)v, e.attack, e.decay, e.sustain_level, e.sustain_rate);
@@ -184,11 +189,12 @@ static void PauseSounds(bool hold)
         if (any)
             change_all_volumes();
     }
-    if (any)
-        for (int v = 0; v < SOUND_VOICES; v++) {
-            hold_or_free(&driver.song[v], hold);
-            hold_or_free(&driver.effects[v], hold);
-        }
+    if (!any)
+        return;
+    for (int v = 0; v < SOUND_VOICES; v++)
+        hold_or_free(&driver.song[v], hold);
+    for (int i = 0; i < effect_tracks(); i++)
+        hold_or_free(&driver.effects[i], hold);
 }
 
 /*
@@ -238,13 +244,13 @@ static void take_order(SoundOrder o)
     }
 }
 
-/* What sounds is let go. Of a song that comes back the notes that were sounding stay out, and the next ones are heard. */
+/* What sounds is let go, on the voices of both. Of a song that comes back the notes that were sounding stay out, and the next ones are heard. */
 static void take_up(void)
 {
     const EchoSetting *echo = &driver_to_take_up.echo;
 
     driver = driver_to_take_up;
-    for (int v = 0; v < SOUND_VOICES; v++) {
+    for (int v = 0; v < VOICES; v++) {
         Voice *voice = &driver.voices[v];
 
         voice->key_on = false;
@@ -280,15 +286,12 @@ static bool run_clock(u8 *clock, int gain)
     return driver.fast || sum > 0xFF;
 }
 
-/* One tick of a track: down to its next event, letting the note go in time unless it is tied to that. A song's track
-   whose voice an effect has only counts, but for the tick of its event. */
+/* One tick of a track: down to its next event, letting the note go in time unless it is tied to that. */
 static void tick_track(Track *t)
 {
     if (--t->wait == 0) {
         StepTrack(t);
     } else {
-        if (!track_heard(t))
-            return;
         if (t->wait == LET_GO_TICKS && !t->tied)
             driver.voices[t->voice].key_off = true;
         if (t->vibrato.delay_left != 0)
@@ -313,9 +316,9 @@ static void TickTracks(void)
         fade_tick(&driver.tempo);
     }
     if (run_clock(&driver.effect_clock, EFFECT_TEMPO))
-        for (int v = 0; v < SOUND_VOICES; v++)
-            if (driver.effects[v].playing)
-                tick_track(&driver.effects[v]);
+        for (int i = 0; i < effect_tracks(); i++)
+            if (driver.effects[i].playing)
+                tick_track(&driver.effects[i]);
 }
 
 /* ---- the step ---- */
@@ -324,7 +327,7 @@ static void TickTracks(void)
 static void write_voices(void)
 {
     nshvc_sound_noise_rate(driver.noise_rate);
-    for (int v = 0; v < SOUND_VOICES; v++) {
+    for (int v = 0; v < voices_used(); v++) {
         Voice *voice = &driver.voices[v];
 
         nshvc_voice_options((u32)v, voice->noise, voice->echo, voice->pitch_mod);
@@ -339,7 +342,7 @@ static void write_voices(void)
 /*
  * @routine SPC:0279 MainLoop
  * WHAT IT DOES: A step: the voices get what is due, the game's fades, the clocks and the tracks move on, and every voice
- * that plays is worked out, for the song where no effect has it.
+ * that plays is worked out.
  * HOW: A song that waits for the fade starts behind the first step that begins with the fade over, when the original's
  * game had seen it. The game's fades stand still in a pause.
  */
@@ -355,11 +358,11 @@ static void step(void)
     }
     TickTracks();
     for (int v = 0; v < SOUND_VOICES; v++)
-        if (driver.song[v].playing && track_heard(&driver.song[v]))
+        if (driver.song[v].playing)
             UpdateVoice(&driver.song[v]);
-    for (int v = 0; v < SOUND_VOICES; v++)
-        if (driver.effects[v].playing)
-            UpdateVoice(&driver.effects[v]);
+    for (int i = 0; i < effect_tracks(); i++)
+        if (driver.effects[i].playing)
+            UpdateVoice(&driver.effects[i]);
     if (faded_out)
         song_begin();
 }

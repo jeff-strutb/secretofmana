@@ -41,6 +41,18 @@ Each player can sit at a machine of his own, with his own picture and his own wa
 start the console again (L, R, Start and Select) do nothing, and the third player who drops out leaves his own hero, where the original looks at another's record.
 On one machine all is as before, but for one more line in the first menu.
 
+## Sound without the console's eight voices
+
+The console had eight voices for everything. An effect took one from the song, so in a busy fight instruments of the music fell silent, and an effect that found
+no voice was not heard. Here every track of a song and of an effect has a voice of its own (`src/audio/driver/driver.h`), with room for all effects of the game at once.
+
+- Nothing an effect does reaches the music: `native/checks/music.c` plays every song alone and among fifteen effects a second and finds no difference.
+- A song alone and an effect alone sound as before, to the last sample and order.
+- An effect of two sequences that is started again plays both again; the original left one silent whose sequence had ended.
+- An effect that a new song cut off can be heard again at once; the original could take it for still playing.
+- Three effects (141, 167 and 170) had their pitch bent by whatever the song played on the voice below theirs. They are no longer bent by that.
+- An effect still plays once at a time: asked for again it starts anew or goes on, as the game says.
+
 ## A name typed
 
 Where a name is entered the keys of a keyboard are letters (`src/input/typing.c`): A to Z go into the name and take the frame along, Backspace takes the last

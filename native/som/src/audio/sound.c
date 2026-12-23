@@ -207,20 +207,24 @@ void sound_hold(bool hold)
 
 size_t sound_state_size(void) { return sizeof(Driver); }
 
+static bool turn_track(Track *t, bool (*turn)(LinkWord *word))
+{
+    bool good = turn((LinkWord *)&t->next);
+
+    for (int loop = 0; loop < LOOPS; loop++)
+        good &= turn((LinkWord *)&t->loops[loop].start);
+    return good;
+}
+
 /* All pointers of a driver, which lead into the game's data. */
 static bool turn_links(Driver *d, bool (*turn)(LinkWord *word))
 {
     bool good = turn((LinkWord *)&d->song_at);
 
-    for (int v = 0; v < SOUND_VOICES; v++) {
-        Track *both[] = { &d->song[v], &d->effects[v] };
-
-        for (int i = 0; i < COUNT(both); i++) {
-            good &= turn((LinkWord *)&both[i]->next);
-            for (int loop = 0; loop < LOOPS; loop++)
-                good &= turn((LinkWord *)&both[i]->loops[loop].start);
-        }
-    }
+    for (int v = 0; v < SOUND_VOICES; v++)
+        good &= turn_track(&d->song[v], turn);
+    for (int i = 0; i < EFFECT_TRACKS; i++)
+        good &= turn_track(&d->effects[i], turn);
     return good;
 }
 

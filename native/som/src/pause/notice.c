@@ -37,7 +37,7 @@ static void line_of(int player, char *line)
 static void look_who_came(void)
 {
     static int before[PLAYERS];
-    static bool run_before;
+    static bool run_before, guest_before;
     const bool guest = session_is_guest(), run = steps_run();
 
     for (int player = 0; player < PLAYERS; player++) {
@@ -50,13 +50,14 @@ static void look_who_came(void)
         if (now == before[player])
             continue;
         before[player] = now;
-        if (guest && !(run && run_before))
-            continue;                           /* who was there before him is no news to one who comes */
+        if ((guest || guest_before) && !(run && run_before))
+            continue;                           /* who was there before him is no news to one who comes, nor that he has left to himself */
         snprintf(lines[NEWS], TEXT_SIZE, says, player + 1);
         changed = true;
         news_left = SHOWN_FOR;
     }
     run_before = run;
+    guest_before = guest;
 }
 
 static void look_for_whom_it_waits(void)

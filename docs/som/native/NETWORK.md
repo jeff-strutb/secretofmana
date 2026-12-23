@@ -20,8 +20,9 @@ they come and go while he plays on.
   all along, as in the original.
 - **A ring menu, a shop's or a full screen menu holds the game for all**, as in the original. The others keep their picture and read who is choosing.
   The pause menu holds nobody in a network game: whoever has it open stands still, and the rest go on.
-- **The game is the host's.** Saving, wherever it is done, writes to his files alone; those of the others are untouched. Quick save, quick load and Host are
+- **The game is the host's.** Saving, wherever it is done, writes to his files alone; those of the others are untouched. Quick save, quick load, "Quit to title" and Host are
   not in a guest's pause menu.
+- **Leave game**, in a guest's pause menu, takes him out and back to his title; it asks once more. The others play on, and his hero is the computer's.
 - **A machine that goes silent** is out after 4 seconds, and its hero is the computer's; it can join again. A host that goes silent for 6 seconds ends the
   game for the others.
 

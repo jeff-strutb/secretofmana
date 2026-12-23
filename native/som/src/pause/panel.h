@@ -14,8 +14,8 @@ enum { CONTROLS_A_COLUMN = BUTTONS / 2 };
 
 /* What can be chosen. The first are the controls: the left column downwards, then the right one. */
 enum {
-    ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_DEFAULTS, ITEM_FULL_SCREEN, ITEM_WATCH, ITEM_TITLE, ITEM_QUIT,
-    ITEM_HOST, ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS
+    ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_DEFAULTS, ITEM_FULL_SCREEN, ITEM_WATCH, ITEM_LEAVE, ITEM_TITLE,
+    ITEM_QUIT, ITEM_HOST, ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS
 };
 
 /* The BUTTON_ bit whose work in the game the row tells, and what it does. */

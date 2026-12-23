@@ -176,7 +176,9 @@ static u32 items_there(void)
     if (!may_watch())
         there &= ~(1u << ITEM_WATCH);
     if (session_is_guest())             /* it is another's game */
-        there &= ~(1u << ITEM_QUICK_SAVE | 1u << ITEM_QUICK_LOAD | 1u << ITEM_HOST);
+        there &= ~(1u << ITEM_QUICK_SAVE | 1u << ITEM_QUICK_LOAD | 1u << ITEM_HOST | 1u << ITEM_TITLE);
+    else
+        there &= ~(1u << ITEM_LEAVE);
     if (!can_quit)
         there &= ~(1u << ITEM_QUIT);
     return there;
@@ -384,7 +386,7 @@ static PauseSays choose(int item)
         shut_menu();
         touch_wish_for(WISH_LEAVE, PlayerHero(player_here()));
         return PAUSE_GAME_RUNS;
-    case ITEM_TITLE:
+    case ITEM_LEAVE: case ITEM_TITLE:
         if (!chosen_twice(item))
             break;
         shut_menu();

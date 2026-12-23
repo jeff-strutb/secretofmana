@@ -41,6 +41,8 @@ static const char *button_text(int item, const PanelLook *look)
         return look->full_screen ? SAYS("FULL SCREEN ON", "フルスクリーンON") : SAYS("FULL SCREEN OFF", "フルスクリーンOFF");
     case ITEM_WATCH:
         return SAYS("WATCH", "みるだけ");
+    case ITEM_LEAVE:
+        return look->asked_again == item ? SAYS("REALLY?", "本当に?") : SAYS("LEAVE GAME", "ゲームをぬける");
     case ITEM_HOST:
         return look->hosting ? SAYS("HOST: ON", "ホストON") : SAYS("HOST: OFF", "ホストOFF");
     default:

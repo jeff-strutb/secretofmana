@@ -23,6 +23,21 @@ pictures of it were compared with those of the version before the view, and none
 
 The game's step is 60 a second as before. Nothing is drawn between two steps.
 
+## A phone that is turned
+
+The view is chosen anew at every update, so a phone or tablet can be turned at any time, in a ring, a menu, a flight or with the pause menu open. Upright
+a phone shows the 256 dots across and as many lines as its glass is long, about 550.
+
+- While the game is held by the pause menu no step places anything, so the map is put together again for the new shape, and so are the ground and the
+  sky of a flight (`follow_window()` in `system/main.c`).
+- What the original places once and leaves there, the objects behind a ring, keeps its place. The icons of the status line go with the line, for the
+  frame is added to them when they are drawn (`SPRITE_AT_FOOT`). An object that was in sight only above or below the original's screen is left out on a
+  wide screen, where the engine's lines come round after 256.
+- Someone who comes into sight only by the turn, behind an open ring or the pause menu, is there when the game goes on.
+
+`view.foot` says how far below its first place the status line stands. That is the foot of the view, or higher where a phone's line for going home or
+the system's bar would lie on the points.
+
 ## The map
 
 The original draws into a ring of 512 x 256 dots, a row or a column at a time. That is still done, and at 4:3 it is what is shown. A larger view
@@ -72,7 +87,7 @@ the edge that is seen.
 
 | What | In a larger view |
 |---|---|
-| Status line and icons | at the foot of the view, in the middle |
+| Status line and icons | at the foot of the view, over what the system has there, in the middle |
 | Talk, ring, shops | at the original's place, in the middle |
 | Big menus | in the middle, their drifting background over all of the view |
 | Bosses drawn as a layer | once, at their place; they no longer vanish or come round at the old edge |

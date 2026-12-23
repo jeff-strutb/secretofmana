@@ -140,6 +140,8 @@ void FlightMakeGround(void)
     lay_lines(&sets[second_shown]);
 }
 
+void FlightGroundLayAgain(void) { lay_lines(&sets[second_shown]); }
+
 void FlightGroundShowLines(int horizon)
 {
     const GroundLines *set = &sets[second_shown];

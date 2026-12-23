@@ -14,6 +14,8 @@ enum { VIEW_X_MOST = 256, VIEW_Y_MOST = 224 };
 /* Dots seen past the original's screen: on the left and as many on the right, above and as many below. */
 typedef struct View {
     int x, y;
+    int foot;                   /* so far below its place on the original's screen the line with the heroes' points stands: at the foot of the
+                                   view, but over what the screen has there of its own */
     float shape;                /* width by height of the window, which whole dots seldom fit; 0: that of the dots */
 } View;
 extern View view;

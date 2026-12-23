@@ -74,6 +74,10 @@ game's and is a whole number of pixels.
 
 The controls keep out of the screen's unsafe edges, and over the line with the heroes' points where that reaches so far.
 
+A phone can be held either way and turned at any time ([VIEW.md](VIEW.md)). Upright the faces are over the stick instead of in the upper corner, which
+is out of the thumb's reach, and in a flight Map and View stand over Rise and Sink where there is no room beside the stick. A turn lets go of whatever
+the fingers held: a finger that stays down does nothing until it is lifted and comes down again.
+
 ## The files
 
 | File in `src/input/` | |

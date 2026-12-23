@@ -388,6 +388,7 @@ static const ScreenForm screen_forms[SCREENS] = {
 static KEEP Screen screen;
 
 bool video_shows_map(void) { return screen == SCREEN_MAP; }
+bool video_shows_flight(void) { return screen == SCREEN_FLIGHT; }
 
 static KEEP bool logo_shown;
 static KEEP int logo_across;
@@ -683,6 +684,10 @@ static void draw_ground(const ScreenForm *form)
     nshvc_mode7_set(&ground);
 }
 
+/* The engine's lines come round after 256. A sprite put above or below the original's screen in a high view stays there when the
+   window has got wide and nothing places it anew, as behind a ring: it does not come in at the other edge. */
+static bool is_past_low_view(int y, int tiles) { return view.y == 0 && (y <= -8 * tiles || y >= 256); }
+
 static void draw_sprites(const ScreenForm *form)
 {
     enum { TILE = 0x01FF, PALETTE_AT = 9, PRIORITY_AT = 12, ACROSS = 0x4000, DOWN = 0x8000 };
@@ -692,11 +697,12 @@ static void draw_sprites(const ScreenForm *form)
     for (int i = 0; i < SPRITES; i++) {
         const Sprite *s = &sprites[i];
         u8 size = s->large ? picture.large_sprite : picture.small_sprite;
+        int down = s->look & SPRITE_AT_FOOT ? view.foot : 0;
 
-        if (s->y == SPRITE_OFF)
+        if (s->y == SPRITE_OFF || is_past_low_view(s->y, size))
             continue;
         list[count++] = (nshvc_sprite){
-            .x = s->x + view.x, .y = s->y + view.y, .width = size, .height = size,
+            .x = s->x + view.x, .y = s->y + down + view.y, .width = size, .height = size,
             .tiles = sets[s->effect ? TILES_EFFECT : form->sprite_set],
             .tile = s->look & TILE,
             .palette = s->look >> PALETTE_AT & 7,
@@ -881,14 +887,17 @@ static void end_ground(void)
     line_shows(line, false, SHOW_3 | SHOW_SPRITES);
 }
 
-/* The status line, from row 24 of the text's layer on, goes to the foot of the view, and nothing stands where it was. */
+/* The status line, from row 24 of the text's layer on, goes to the foot of the view, and nothing stands where it was or below it. */
 static void put_foot_apart(void)
 {
-    enum { TEXT = 2, FOOT = 24 * TEXT_DOTS - 1 };       /* row 1 is on line 0 */
-    int line = FOOT + frame.above;
+    enum { TEXT = 2, FOOT = 24 * TEXT_DOTS - 1, END = 28 * TEXT_DOTS - 1 };     /* row 1 is on line 0 */
+    int line = FOOT + frame.above, end = END + frame.above + view.foot;
 
-    nshvc_line((u32)line, (nshvc_line_field)(NSHVC_LINE_SCROLL_Y + TEXT), -line);
-    nshvc_line((u32)(line + view.y), (nshvc_line_field)(NSHVC_LINE_SCROLL_Y + TEXT), engine_scroll_y(TEXT, 0) - view.y);
+    if (view.foot != 0)
+        nshvc_line((u32)line, (nshvc_line_field)(NSHVC_LINE_SCROLL_Y + TEXT), -line);
+    nshvc_line((u32)(line + view.foot), (nshvc_line_field)(NSHVC_LINE_SCROLL_Y + TEXT), engine_scroll_y(TEXT, 0) - view.foot);
+    if (view.foot != view.y)
+        nshvc_line((u32)end, (nshvc_line_field)(NSHVC_LINE_SCROLL_Y + TEXT), -end);
 }
 
 /* In the menus the background alone fills a larger view. */

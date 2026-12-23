@@ -5,6 +5,7 @@
 
 #include "audio/sound.h"
 #include "data/data.h"
+#include "engine/flight.h"
 #include "engine/map_run.h"
 #include "engine/map_view.h"
 #include "engine/vertical_blank.h"
@@ -146,6 +147,17 @@ static void init(void)
     settings_open();
 }
 
+/* While the game is held the window can still change: full screen is chosen, a phone is turned. */
+static void follow_window(void)
+{
+    const View before = view;
+
+    view_choose();
+    MapViewUpdate();
+    if (flow_runs(FlightRun) && (view.x != before.x || view.y != before.y))
+        FlightFollowView();
+}
+
 static void update(const nshvc_input *input)
 {
     static bool begun;
@@ -160,10 +172,7 @@ static void update(const nshvc_input *input)
     case PAUSE_GAME_HELD:
         if (!begun)
             break;
-        if (running == MapRun) {        /* full screen can be chosen now: a map can follow the window at once */
-            view_choose();
-            MapViewUpdate();
-        }
+        follow_window();
         return;
     case PAUSE_TO_TITLE:
         go_to_title();

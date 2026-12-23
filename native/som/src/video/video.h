@@ -32,6 +32,7 @@ typedef enum Screen {
 void video_screen(Screen s);
 
 bool video_shows_map(void);     /* it is SCREEN_MAP */
+bool video_shows_flight(void);  /* it is SCREEN_FLIGHT */
 
 typedef enum TileSet {
     TILES_MAP, TILES_TEXT, TILES_SPRITES, TILES_EFFECT, TILES_MENU, TILES_MENU_BACK, TILES_MENU_SPRITES,
@@ -88,11 +89,12 @@ void video_colours(int first, int count, const u16 *colours);
 typedef struct Sprite {
     s16 x;
     s16 y;                      /* SPRITE_OFF: not shown */
-    u16 look;                   /* tile in bits 0 to 8, palette 9 to 11, priority 12 and 13, turned over across 14, down 15 */
+    u32 look;                   /* tile in bits 0 to 8, palette 9 to 11, priority 12 and 13, turned over across 14, down 15, SPRITE_AT_FOOT */
     bool large;
     bool effect;                /* a spell effect's: its tile is one of TILES_EFFECT, not of TILES_SPRITES */
 } Sprite;
 enum { SPRITES = 128, SPRITE_OFF = 0x7FE0 };
+enum { SPRITE_AT_FOOT = 1 << 16 };      /* in `look`: it stands on the heroes' line and goes with it to the foot of the view */
 void video_sprites(const Sprite sprites[SPRITES]);
 
 /* A sprite's line that was kept as a byte: the last ones reach in over the upper edge of the screen. */

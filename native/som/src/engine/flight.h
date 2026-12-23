@@ -18,6 +18,7 @@ void FlightFirstValues(void);           /* a game begins: where in the world the
    by_itself, that a flight without the player follows (bit 0 of g.leave_state). */
 void FlightStartFromMap(bool by_itself);
 Progress FlightRun(void);
+void FlightFollowView(void);            /* the view has another shape and no pass follows: lays the picture shown last out for it */
 
 /* ---- moving over the world: flight_steer.c ---- */
 /* How far the flight goes in a frame, in dots; negative to the left and up. */

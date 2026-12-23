@@ -12,6 +12,8 @@ void FlightGroundForget(void);
    that is g.flight_matrix_cosine and g.flight_matrix_sine for the whole screen, else a matrix and a row for each line.
    It leaves the heading's g.flight_sine and g.flight_cosine for the speed of the next frame. */
 void FlightMakeGround(void);
+/* Lays the lines made last out again, for a view of another shape. Only for the slanted view. */
+void FlightGroundLayAgain(void);
 
 /* Hands the lines made last to the picture: the ground's four numbers and its scroll down, from line `horizon` to the
    last one. Only for the slanted view.

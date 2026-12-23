@@ -50,7 +50,7 @@ static TouchPlace from_corner(const TouchLayout *l, const Free *f, TouchPiece pi
 static float over_status_line(const TouchLayout *l, float bottom, float from, float to)
 {
     enum { LINE = 197, FIRST = 22, LAST = 234 };        /* on the original's screen */
-    const float line = (float)(LINE + view.y);          /* at the foot of the view, however high that is */
+    const float line = (float)(LINE + view.foot);
     float left, right, top;
 
     if (!place_in_window(FIRST, line, &left, &top) || !place_in_window(LAST, line, &right, &top) || to < left || from > right)
@@ -58,11 +58,23 @@ static float over_status_line(const TouchLayout *l, float bottom, float from, fl
     return fminf(bottom, top - (float)(2 * l->down));
 }
 
+/* Half of a phone's height is out of reach for the thumbs that hold it upright: the other heroes are over the stick then. */
+static bool is_upright(const Free *f) { return f->bottom - f->top > f->right - f->left; }
+
+/* The top of the stick where it stands while no finger is on it. */
+static float top_of_stick(const TouchLayout *l, const Free *f)
+{
+    const float high = 2 * STICK_HALF * l->point;
+
+    return over_status_line(l, f->bottom, f->left, f->left + high) - high;
+}
+
 /* The weapon in the corner where the thumb rests; running and the ring menu beside it, what keeps the facing over it. */
 static void place_on_map(TouchLayout *l, const Free *f)
 {
     enum { BESIDE = LARGE + GAP + WINDOW / 2 };
-    const float upper = f->top + (float)(WINDOW / 2 * l->down);
+    const float half = (float)(WINDOW / 2 * l->down);
+    const float upper = is_upright(f) ? top_of_stick(l, f) - 2 * EDGE * l->point - half : f->top + half;
 
     l->piece[TOUCH_ACT] = from_corner(l, f, TOUCH_ACT, LARGE / 2, LARGE / 2);
     l->piece[TOUCH_JOIN] = from_corner(l, f, TOUCH_JOIN, LARGE / 2, WINDOW / 2);
@@ -74,7 +86,8 @@ static void place_on_map(TouchLayout *l, const Free *f)
     l->piece[TOUCH_OTHER_ALLY] = place(l, TOUCH_OTHER_ALLY, f->left + (float)((WINDOW + GAP + WINDOW / 2) * l->across), upper);
 }
 
-/* Over what chooses and goes back: the rings above and below, and all targets. The heroes one under the other, clear of the caption. */
+/* Over what chooses and goes back: the rings above and below, and all targets. The heroes one under the other, clear of the caption; upright
+   they are far below it. */
 static void place_in_ring(TouchLayout *l, const Free *f)
 {
     enum { OVER = LARGE + GAP + WINDOW / 2 };
@@ -82,6 +95,8 @@ static void place_in_ring(TouchLayout *l, const Free *f)
     l->piece[TOUCH_KIND_BEFORE] = from_corner(l, f, TOUCH_KIND_BEFORE, WINDOW / 2, OVER);
     l->piece[TOUCH_NEXT_KIND] = from_corner(l, f, TOUCH_NEXT_KIND, WINDOW / 2, OVER + WINDOW + GAP);
     l->piece[TOUCH_ALL] = from_corner(l, f, TOUCH_ALL, LARGE / 2, OVER);
+    if (is_upright(f))
+        return;
     l->piece[TOUCH_OTHER_ALLY] = l->piece[TOUCH_ALLY];
     l->piece[TOUCH_OTHER_ALLY].y += (float)((WINDOW + GAP) * l->down);
 }
@@ -100,15 +115,18 @@ static void place_in_menu(TouchLayout *l, const Free *f)
     l->piece[TOUCH_OTHER_ALLY] = place(l, TOUCH_OTHER_ALLY, left, low);
 }
 
-/* Rising over sinking where the thumb rests, the two views beside them. */
+/* Rising over sinking where the thumb rests, the two views beside them, or over them where the stick leaves no room. */
 static void place_in_flight(TouchLayout *l, const Free *f)
 {
-    enum { BESIDE = LARGE + GAP + LARGE / 2 };
+    enum { BESIDE = LARGE + GAP + LARGE / 2, OVER = 2 * (LABELLED + GAP) + GAP + WINDOW / 2 };
+    const float end_of_stick = f->left + (2 * STICK_HALF + EDGE) * l->point;
+    const bool room = f->right - (float)((LARGE + GAP + LARGE) * l->across) >= end_of_stick;
+    const int x = room ? BESIDE : LARGE / 2, y = room ? WINDOW / 2 : OVER;
 
     l->piece[TOUCH_SINK] = from_corner(l, f, TOUCH_SINK, LARGE / 2, LABELLED / 2);
     l->piece[TOUCH_RISE] = from_corner(l, f, TOUCH_RISE, LARGE / 2, LABELLED + GAP + LABELLED / 2);
-    l->piece[TOUCH_SWITCH] = from_corner(l, f, TOUCH_SWITCH, BESIDE, WINDOW / 2);
-    l->piece[TOUCH_MAP] = from_corner(l, f, TOUCH_MAP, BESIDE, WINDOW + GAP + WINDOW / 2);
+    l->piece[TOUCH_SWITCH] = from_corner(l, f, TOUCH_SWITCH, x, y);
+    l->piece[TOUCH_MAP] = from_corner(l, f, TOUCH_MAP, x, y + WINDOW + GAP);
 }
 
 /* Over the head of whom the hero can talk to. */

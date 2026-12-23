@@ -142,6 +142,15 @@ void FlightShowFrame(void)
         show_slanted();
 }
 
+/* From above one matrix does for a view of any shape. */
+void FlightFollowView(void)
+{
+    if (!video_shows_flight() || picture.dark || g.flight_from_above)
+        return;
+    FlightGroundLayAgain();
+    show_slanted();
+}
+
 /*
  * @routine C0:83C8 FlightScrollGround
  * WHAT IT DOES: Works out the scroll across of the ground from the place in the world, which stands in the middle of the

@@ -42,6 +42,7 @@ static KEEP_HERE float picture_x, picture_y;    /* where that one landed, in win
 static KEEP_HERE u8 lift_waits;                 /* so many updates more, as the next */
 static KEEP_HERE u8 piece_waits[TOUCH_PIECES];
 static KEEP_HERE int place_before;
+static KEEP_HERE int width_before, height_before;   /* the window's */
 
 /* ---- what the menus take ---- */
 
@@ -389,15 +390,36 @@ static bool is_there(const nshvc_input *in, s32 id)
     return false;
 }
 
+/* The window has another shape: a phone was turned. Whatever a finger was on is elsewhere now, so it holds nothing until it lands anew. */
+static void let_go_when_turned(const nshvc_display *d)
+{
+    const bool turned = d->width != width_before || d->height != height_before;
+
+    width_before = d->width;
+    height_before = d->height;
+    if (!turned)
+        return;
+    for (int i = 0; i < FINGERS; i++) {
+        fingers[i].role = ROLE_NONE;
+        fingers[i].piece = TOUCH_PIECES;
+        fingers[i].hero = NULL;
+        fingers[i].held = 0;
+    }
+    on_picture.held = false;
+    lift_waits = 0;
+}
+
 void touch_read(const nshvc_input *in)
 {
+    const nshvc_display d = nshvc_display_info();
     TouchOffers o;
     TouchLayout l;
 
     held = 0;
     on_pause = landed = false;
-    if (nshvc_display_info().width <= 0)
+    if (d.width <= 0)
         return;
+    let_go_when_turned(&d);
     o = touch_offers();
     let_wait(&o);
     for (int i = 0; i < FINGERS; i++)

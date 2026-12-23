@@ -420,10 +420,15 @@ static void lay(TouchPiece piece, nshvc_image image)
 
 void touch_draw(bool hidden)
 {
-    const bool away = hidden || !touch_shown() || nshvc_display_info().width <= 0;
+    static int width, height;
+    const nshvc_display d = nshvc_display_info();
+    const bool away = hidden || !touch_shown() || d.width <= 0;
+    const bool turned = d.width != width || d.height != height;     /* what is going stands where nothing belongs now */
     TouchOffers o;
     TouchLayout l;
 
+    width = d.width;
+    height = d.height;
     if (!away) {
         o = touch_offers();
         l = touch_layout(&o);
@@ -438,7 +443,7 @@ void touch_draw(bool hidden)
             if (piece == TOUCH_PERSON)
                 s->at.y -= bob(&l);
         }
-        s->alpha = away ? 0 : next_alpha(s->alpha, there, piece == TOUCH_PERSON || touch_presses(piece) ? 1 : 0.8f);
+        s->alpha = away || (turned && !there) ? 0 : next_alpha(s->alpha, there, piece == TOUCH_PERSON || touch_presses(piece) ? 1 : 0.8f);
         lay(piece, away ? (nshvc_image){ 0 } : s->images[scale_of(&l)]);
     }
 }

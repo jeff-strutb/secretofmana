@@ -46,5 +46,5 @@ cmake -S native/som -B native/som/build/macos-jp -G Ninja -DCMAKE_BUILD_TYPE=Rel
 `native/checks` holds the tools that play one script on the port and on the original and take the same pictures of both; the commands are
 in `play.h`. They are no part of the game.
 
-The game needs nativeshvc 6.28 or later, for running ahead ([RUNAHEAD.md](RUNAHEAD.md)), 6.28.1 for short taps ([TOUCH.md](TOUCH.md)), and 6.29 for names typed on a phone's keyboard. It has no code of its own for any platform but the
+The game needs nativeshvc 6.28 or later, for running ahead ([RUNAHEAD.md](RUNAHEAD.md)), 6.28.1 for short taps ([TOUCH.md](TOUCH.md)), 6.29 for names typed on a phone's keyboard, and 6.30 for a phone held upright ([VIEW.md](VIEW.md)). It has no code of its own for any platform but the
 names linkers give a section's ends (`src/system/kept.c`); hosts and renderers are the engine's.

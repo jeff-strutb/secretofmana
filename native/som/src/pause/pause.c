@@ -15,6 +15,7 @@
 #include "engine/players.h"
 #include "input/bindings.h"
 #include "input/controls.h"
+#include "input/touch.h"
 #include "menu/menu_screens.h"
 #include "menu/text.h"
 #include "nshvc/nshvc.h"
@@ -137,12 +138,6 @@ static Presses read_presses(const nshvc_input *in)
 
 /* ---- the items ---- */
 
-/* The player whose controls are shown has nothing to press: the buttons on the glass stay as they are. */
-static bool plays_by_touch_alone(void)
-{
-    return menu.player == 0 && touch_shown() && controls_controller(0) < 0 && !nshvc_display_info().keyboard;
-}
-
 static u32 items_there(void)
 {
     u32 there = (1u << ITEMS) - 1;
@@ -151,7 +146,11 @@ static u32 items_there(void)
         there &= ~((1u << ITEM_PLAYER_1) - (1u << ITEM_RESUME));
     if (!full_screen_offered())
         there &= ~(1u << ITEM_FULL_SCREEN);
-    there &= ~(1u << (menu.player == 0 && touch_shown() ? ITEM_DEFAULTS : ITEM_TOUCH));       /* they have one place */
+    for (int player = 0; player < PLAYERS; player++)
+        if (!controls_can_be_set(player))
+            there &= ~(1u << (ITEM_PLAYER_1 + player));
+    if (!controls_can_be_set(menu.player))
+        there &= ~((1u << BUTTONS) - 1 | 1u << ITEM_DEFAULTS);
     if (menu.on_title)
         there &= ~(1u << ITEM_TITLE | 1u << ITEM_QUICK_SAVE);
     if (quick_save_there() == QUICK_SAVE_NONE)
@@ -159,6 +158,18 @@ static u32 items_there(void)
     if (!can_quit)
         there &= ~(1u << ITEM_QUIT);
     return there;
+}
+
+/* A controller has come or gone while the menu was open, or it was opened by one who has none. */
+static void look_who_plays(void)
+{
+    for (int player = 0; player < PLAYERS && !controls_can_be_set(menu.player); player++)
+        if (controls_can_be_set(player))
+            menu.player = player;
+    if (!controls_can_be_set(menu.player))
+        menu.awaiting = NOTHING;
+    if (!(items_there() >> menu.chosen & 1) && menu.awaiting == NOTHING)
+        menu.chosen = ITEM_RESUME;
 }
 
 /* The button that does this now: the game has a menu of its own where buttons change places. */
@@ -178,6 +189,7 @@ static void open_menu(int player, bool on_title)
     menu.awaiting = menu.asked_again = NOTHING;
     menu.opening = 0;
     menu.card = CARD_NONE;
+    look_who_plays();
     sound_hold(true);
 }
 
@@ -276,9 +288,6 @@ static PauseSays choose(int item)
     case ITEM_FULL_SCREEN:
         full_screen_set(!full_screen_on());
         break;
-    case ITEM_TOUCH:
-        console_buttons_set(!console_buttons_on());
-        break;
     case ITEM_TITLE:
         if (!chosen_twice(item))
             break;
@@ -292,14 +301,13 @@ static PauseSays choose(int item)
         menu.player = item - ITEM_PLAYER_1;
         break;
     default:
-        if (!plays_by_touch_alone())
-            menu.awaiting = item;
+        menu.awaiting = item;
         break;
     }
     return PAUSE_GAME_HELD;
 }
 
-/* The control that waits takes the first key, which is the first player's alone, or button of the player's own controller. */
+/* The control that waits takes the first key, which is the first player's alone and none on a phone, or button of the player's own controller. */
 static void await_binding(const nshvc_input *in, const Presses *now)
 {
     enum { KEYS = 256, KEY_SHIFT = 0x10, LEFT_SHIFT = 0xA0, RIGHT_SHIFT = 0xA1 };
@@ -310,7 +318,7 @@ static void await_binding(const nshvc_input *in, const Presses *now)
         binding_take_on_controller(menu.player, button, pressed & (u16)-pressed);
         menu.awaiting = NOTHING;
     }
-    for (int key = 1; key < KEYS && menu.player == 0 && menu.awaiting != NOTHING; key++) {
+    for (int key = 1; key < KEYS && menu.player == 0 && !TOUCH_DEVICE && menu.awaiting != NOTHING; key++) {
         if (!key_pressed(in, key) || !binding_key_allowed(key))
             continue;
         binding_take_key(button, key == LEFT_SHIFT || key == RIGHT_SHIFT ? KEY_SHIFT : key);
@@ -334,6 +342,7 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
 
     if (menu.opening < PANEL_OPEN)
         menu.opening++;
+    look_who_plays();
     if (menu.card != CARD_NONE)
         return go_about_card(now);
     if (now->click) {
@@ -399,7 +408,7 @@ static void say_prompt(char lines[PROMPT_LINES][sizeof ((PanelLook *)0)->prompt[
 
     if (menu.player > 0 && !by_controller)
         snprintf(lines[0], SIZE, JP ? "プレイヤー%dのコントローラーがない" : "CONNECT PLAYER %d'S CONTROLLER.", menu.player + 1);
-    else if (menu.player > 0)
+    else if (menu.player > 0 || TOUCH_DEVICE)
         snprintf(lines[0], SIZE, JP ? "「%s」のボタンを押す" : "PRESS A BUTTON FOR “%s”.", name);
     else if (by_controller)
         snprintf(lines[0], SIZE, JP ? "「%s」のキーかボタンを押す" : "PRESS A KEY OR BUTTON FOR “%s”.", name);
@@ -407,24 +416,13 @@ static void say_prompt(char lines[PROMPT_LINES][sizeof ((PanelLook *)0)->prompt[
         snprintf(lines[0], SIZE, JP ? "「%s」のキーを押す" : "PRESS A KEY FOR “%s”.", name);
     if (by_controller) {
         on_controller_name(menu.player, NSHVC_CTL_MENU, menu_button, sizeof menu_button);
-        snprintf(lines[1], SIZE, JP ? "ESCAPEか%sで戻る" : "PRESS ESCAPE OR %s TO CANCEL.", menu_button);
+        if (!TOUCH_DEVICE)
+            snprintf(lines[1], SIZE, JP ? "ESCAPEか%sで戻る" : "PRESS ESCAPE OR %s TO CANCEL.", menu_button);
+        else
+            snprintf(lines[1], SIZE, JP ? "%sで戻る" : "PRESS %s TO CANCEL.", menu_button);
     } else {
         snprintf(lines[1], SIZE, JP ? "ESCAPEで戻る" : "PRESS ESCAPE TO CANCEL.");
     }
-}
-
-/* As it is printed on the console's pad, and on the glass. */
-static const char *button_on_pad(u16 button)
-{
-    static const struct { u16 button; const char *name; } names[BUTTONS] = {
-        { BUTTON_UP, "↑" }, { BUTTON_DOWN, "↓" }, { BUTTON_LEFT, "←" }, { BUTTON_RIGHT, "→" }, { BUTTON_A, "A" }, { BUTTON_B, "B" },
-        { BUTTON_X, "X" }, { BUTTON_Y, "Y" }, { BUTTON_L, "L" }, { BUTTON_R, "R" }, { BUTTON_SELECT, "SELECT" }, { BUTTON_START, "START" }
-    };
-    int i = 0;
-
-    while (names[i].button != button)
-        i++;
-    return names[i].name;
 }
 
 /* All that the picture depends on. */
@@ -444,13 +442,9 @@ static void look_at_panel(PanelLook *look)
     look->awaiting = menu.awaiting;
     look->asked_again = menu.asked_again;
     look->full_screen = full_screen_on();
-    look->console_buttons = console_buttons_on();
-    look->tells_touch = plays_by_touch_alone() && !console_buttons_on();
     look->opening = menu.opening;
     for (int item = 0; item < BUTTONS; item++) {
-        if (menu.player == 0 && touch_shown())
-            strcpy(look->bound_to[item], button_on_pad(bound_button(item)));
-        else if (menu.player == 0 && controls_last_by_keyboard())
+        if (menu.player == 0 && controls_last_by_keyboard() && !TOUCH_DEVICE)
             binding_name_key(bound_button(item), look->bound_to[item], sizeof look->bound_to[item]);
         else
             binding_name_on_controller(menu.player, bound_button(item), look->bound_to[item], sizeof look->bound_to[item]);

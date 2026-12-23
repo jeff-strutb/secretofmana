@@ -3,11 +3,13 @@
 
 #include <string.h>
 
+#include "input/touch.h"
 #include "menu/menu_screens.h"
 #include "menu/menu_setup.h"
 #include "menu/menu_transfer.h"
 #include "menu/save_screen.h"
 #include "menu/text_inside.h"
+#include "menu/touch_help.h"
 #include "menu/window_edit.h"
 #include "video/video.h"
 
@@ -146,11 +148,13 @@ static int make_labels(void)
 static void make_help(int tile)
 {
     enum { NO_HELP = 0xFF, GRID_LINES = 16 };
+    const u8 *for_touch;
     int lines = 0;
 
     if (g.help_text == NO_HELP)
         return;
-    MenuTextBegin(data_at(SET_MENU_TEXTS, data.menu_help_texts[g.help_text]));
+    for_touch = TouchHelp(g.help_text);
+    MenuTextBegin(for_touch != NULL ? for_touch : data_at(SET_MENU_TEXTS, data.menu_help_texts[g.help_text]));
     do {
         bool second = lines % 2 == 1;
 
@@ -163,6 +167,24 @@ static void make_help(int tile)
         if (lines == GRID_LINES)
             g.menu_letter_grid = false;
     } while (!g.menu_text_ended);
+}
+
+/* A label that names a button, or what the cross does: the player who plays by touch has neither. Only on the screen for the controller the
+   buttons themselves are what is chosen. */
+static bool tells_a_button(int cell, bool in_run)
+{
+    enum { BUTTONS_COLUMN = 17 };
+
+    if (!touch_shown())
+        return false;
+    switch (g.menu_screen) {
+    case MENU_SCREEN_GAME_SELECT: case MENU_SCREEN_SAVE_FILE: case MENU_SCREEN_LOAD_FILE: case MENU_SCREEN_CONTROLLER_EDIT:
+        return in_run;
+    case MENU_SCREEN_WINDOW_EDIT:
+        return in_run || cell % ROW == BUTTONS_COLUMN;
+    default:
+        return false;
+    }
 }
 
 /* A letter of a label: two tiles wide, two high. */
@@ -186,14 +208,16 @@ static void place_labels(const u8 *at)
     u8 tile = NO_RUN;
 
     for (; *at != 0; at += 3)
-        put_label(data_u16(at + 1), *at);
+        if (!tells_a_button(data_u16(at + 1), false))
+            put_label(data_u16(at + 1), *at);
     at++;
     for (; *at != 0; at += 4) {
         int cell = data_u16(at + 2);
 
         tile = at[1];
         for (int i = 0; i < at[0]; i++, tile += 4)
-            put_label(cell + i, tile);
+            if (!tells_a_button(cell + i, true))
+                put_label(cell + i, tile);
     }
     g.menu_next_tile = IN_FRONT | (tile == NO_RUN ? FIRST_LABEL_TILE : tile);
 }
@@ -201,12 +225,15 @@ static void place_labels(const u8 *at)
 /*
  * @routine C0:2985 TextHideMagicLabel
  * WHAT IT DOES: On the hero's weapon skill screen removes the label that leads to the magic skills: he has no magic.
+ * HOW: Behind the label is the picture of the button for it. Who plays by touch has a control for that on either skill screen.
  */
 static void hide_magic_label(void)
 {
     enum { CELL = JP ? 0x35 : 0x34, CELLS = JP ? 9 : 10, BLANK = 0x1414 };
 
-    if (g.menu_screen != MENU_SCREEN_WEAPON_SKILL || g.menu_character != 0)
+    const bool on_skills = g.menu_screen == MENU_SCREEN_WEAPON_SKILL || g.menu_screen == MENU_SCREEN_MAGIC_SKILL;
+
+    if (!(on_skills && touch_shown()) && (g.menu_screen != MENU_SCREEN_WEAPON_SKILL || g.menu_character != 0))
         return;
     for (int cell = CELL; cell < CELL + CELLS; cell++) {
         g.menu_tilemap[cell] = BLANK;

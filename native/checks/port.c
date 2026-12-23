@@ -196,6 +196,7 @@ bool controls_connected(int player) { return player == 0; }
 bool controls_direction_returns(int player) { (void)player; return false; }
 
 /* for the pause menu, which a script does not open */
+bool controls_can_be_set(int player) { (void)player; return true; }
 int controls_controller(int player) { (void)player; return -1; }
 u16 controls_on_controller(int player) { (void)player; return 0; }
 u16 controls_pressed_on_controller(int player) { (void)player; return 0; }

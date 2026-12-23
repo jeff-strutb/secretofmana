@@ -36,6 +36,9 @@ static void RingStart(bool upper_palettes)
     ring.swaps = false;
     ring.trading = false;
     ring.text_stays = false;
+    ring.talk = RING_TALK_NONE;
+    ring.talk_waits = false;
+    ring.lets_go = false;
     RingClearResult();
     ring.stays_open = false;
 }

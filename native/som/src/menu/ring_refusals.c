@@ -1,8 +1,6 @@
 /* ring_refusals.c: what cannot be chosen: the entries of a ring that are shown grey, and bags with nothing in them. */
 #include "menu/ring_list.h"
 
-enum { SETTINGS = 7 };
-
 /*
  * @routine D9:FC90 RingAreBagsEmpty
  * WHAT IT DOES: Tells whether the party has nothing to show on the ring that is to open.
@@ -56,9 +54,15 @@ static void refuse_forged(void)
  */
 static void refuse_settings(u16 condition)
 {
-    for (int i = 0; i < SETTINGS; i++)
-        if (data.setting_refusal_ailments[i] & condition)
-            ring.list[i].refused = true;
+    int entry = 0;
+
+    for (int setting = 0; setting < SETTINGS; setting++) {
+        if (setting == SETTING_CONTROLLERS && ring.no_controller_edit)
+            continue;
+        if (data.setting_refusal_ailments[setting] & condition)
+            ring.list[entry].refused = true;
+        entry++;
+    }
 }
 
 /*

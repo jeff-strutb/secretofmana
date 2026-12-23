@@ -4,6 +4,7 @@
 #include "engine/pads.h"
 #include "input/controls.h"
 #include "menu/ring_open.h"
+#include "menu/ring_touch.h"
 
 /*
  * @routine C0:68EA RingMakeAndSettle
@@ -94,7 +95,9 @@ Progress RingWaitButtonsUp(u16 buttons, bool moves)
         return RingWait();
     }
     if (step_at(&step) == FRAME) {
+        ring.lets_go = true;
         RingFrame();
+        ring.lets_go = false;
         if (flow_leaving())
             return WAITING;
         step_to(&step, MOVE);
@@ -146,6 +149,7 @@ void RingReadPad(void)
     ring.pad_before = ring.pad;
     if (pressed != 0 && (ring.motion != RING_AT_REST || ring.turn != 0))
         ring.pressed_early = pressed;
+    ring.pad |= RingTouchPad();
 }
 
 /* The ring stands still: a press that came too early counts now, as one of this frame. */

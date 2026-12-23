@@ -2,12 +2,12 @@
  * touch.h: the first player's controls on a touch screen, over the game's picture.
  *
  * What is there goes by what the game does now (touch_offers.c). On a map: a stick, the weapon, running, the ring menu, the other heroes,
- * and a bubble over whoever can be talked to. While an event speaks: going on, and going back. Everywhere else, and always when the player
- * has chosen that (system/settings.h), the console's own buttons.
+ * and a bubble over whoever can be talked to. A text goes on at a touch anywhere. In the ring menus and the menus that fill the screen the
+ * finger is on the picture itself: it turns the ring, taps what it wants. A flight has a stick, and controls that rise and sink. The
+ * console's own buttons are nowhere.
  *
- * A finger that lands left of the middle, off any control, is the stick, whose middle goes where it landed. A finger keeps what it landed on
- * until it is lifted, but for two: on the console's four buttons it may slide from one to the next, and from the weapon up to the control
- * that keeps the hero's facing, with the weapon still held.
+ * A finger keeps what it landed on until it is lifted, but for one: it may slide from the weapon up to the control that keeps the hero's
+ * facing, with the weapon still held. The stick is wherever a finger lands left of the middle, off any control.
  */
 #ifndef SOM_TOUCH_H
 #define SOM_TOUCH_H
@@ -17,15 +17,49 @@
 
 struct nshvc_input;
 
+typedef enum TouchPiece {
+    TOUCH_PERSON,                       /* the bubble over whom the hero can talk to, and he himself */
+    TOUCH_ACT,                          /* strikes and charges, talks, goes on with a text */
+    TOUCH_BACK,                         /* out of a choice */
+    TOUCH_RUN, TOUCH_KEEP_FACING,
+    TOUCH_RING,                         /* the ring menu of the player's own hero */
+    TOUCH_ALLY, TOUCH_OTHER_ALLY,       /* a tap: his ring menu; held: the player leads him */
+    TOUCH_JOIN,
+    TOUCH_NEXT_KIND, TOUCH_KIND_BEFORE, /* the ring after and before this one */
+    TOUCH_ALL,                          /* a spell goes to all it can */
+    TOUCH_DONE, TOUCH_ERASE,            /* a menu that fills the screen: what was set counts; the last letter goes */
+    TOUCH_SWITCH,                       /* the other skills, the other map, the other view */
+    TOUCH_RISE, TOUCH_SINK, TOUCH_MAP,  /* in a flight */
+    TOUCH_PAUSE, TOUCH_STICK, TOUCH_KNOB,
+    TOUCH_PIECES
+} TouchPiece;
+
 /* From controls_read(), once an update. */
 void touch_read(const struct nshvc_input *in);
 u16 touch_held(void);                   /* BUTTON_ bits */
 void touch_put_away(void);              /* another device is used: hidden until a finger lands */
-bool touch_shown(void);                 /* the first player plays by touch: on a phone from the start, elsewhere once a finger has landed */
+bool touch_shown(void);                 /* the first player plays by touch: on a phone from the start, elsewhere once a finger has landed;
+                                           no button is to be named or drawn then */
 
 /* What landed in this update. */
 bool touch_on_pause(void);
 bool touch_landed(float *x, float *y);  /* anywhere, in window pixels: for the pause menu */
+
+/* ---- for the menus ---- */
+
+/* A finger on the game's picture, off every control. Places are in dots of the original's screen. */
+typedef struct TouchFinger {
+    u32 number;                         /* each has another; 0: there was none yet */
+    bool held;
+    bool moved;                         /* further than a tap may; it stays so */
+    int from_x, from_y;                 /* where it landed */
+    int x, y;                           /* where it is, or was lifted */
+} TouchFinger;
+TouchFinger touch_finger(void);
+/* What has happened is told once, and forgotten when nobody asks for half a second or the game does something else. */
+bool touch_take_lift(TouchFinger *f);   /* it was lifted */
+bool touch_take_tap(int *x, int *y);    /* the same, if it had not moved; a finger that had is forgotten too */
+bool touch_take(TouchPiece piece);      /* one landed on this control */
 
 /* ---- between the files of the touch screen ---- */
 
@@ -36,31 +70,28 @@ enum { TOUCH_DEVICE = 1 };
 enum { TOUCH_DEVICE = 0 };
 #endif
 
-typedef enum TouchPiece {
-    TOUCH_A, TOUCH_B, TOUCH_X, TOUCH_Y, TOUCH_L, TOUCH_R, TOUCH_SELECT, TOUCH_START,    /* the console's */
-    TOUCH_PERSON,                       /* the bubble over whom the hero can talk to, and he himself */
-    TOUCH_ACT,                          /* strikes and charges, talks, goes on with a text */
-    TOUCH_BACK,                         /* out of a choice */
-    TOUCH_RUN, TOUCH_KEEP_FACING,
-    TOUCH_RING,                         /* the ring menu of the player's own hero */
-    TOUCH_ALLY, TOUCH_OTHER_ALLY,       /* a tap: his ring menu; held: the player leads him */
-    TOUCH_JOIN,
-    TOUCH_PAUSE, TOUCH_STICK, TOUCH_KNOB,
-    TOUCH_PIECES
-} TouchPiece;
-
 /* ---- touch_offers.c: what the game can be asked for now ---- */
 
+typedef enum TouchScene {
+    SCENE_NONE,                         /* the game goes by itself */
+    SCENE_TITLE, SCENE_MAP, SCENE_EVENT, SCENE_FLIGHT, SCENE_WORLD,     /* the controls hold buttons */
+    SCENE_RING, SCENE_MENU              /* the menu takes what was touched: touch_take() */
+} TouchScene;
+
 typedef struct TouchOffers {
+    TouchScene scene;
     u32 there;                          /* a bit for each piece */
     u32 ready;                          /* of those: what the game would do at once */
-    Actor *hero;                        /* whom the player leads on a map, or NULL */
+    Actor *hero;                        /* whom the player leads on a map, whose ring or status is shown, or NULL */
     Actor *ally[2];
     const Actor *person;                /* whom he can talk to, or NULL */
     bool asks;                          /* a text waits for a choice */
-    bool on_map;                        /* the map's own controls, not those of an event or the console's */
+    const char *word[TOUCH_PIECES];     /* on a control that says something else from place to place; NULL: its usual word, if any */
+    u16 back, other;                    /* the buttons for TOUCH_BACK and TOUCH_SWITCH here */
 } TouchOffers;
 TouchOffers touch_offers(void);
+/* The heroes in play besides `shown`, a number: the first and the second of them, as TOUCH_ALLY and TOUCH_OTHER_ALLY show them; -1: none. */
+int touch_other_hero(int shown, int which);
 static inline bool touch_offered(const TouchOffers *o, TouchPiece piece) { return o->there >> piece & 1; }
 static inline bool touch_ready(const TouchOffers *o, TouchPiece piece) { return o->ready >> piece & 1; }
 

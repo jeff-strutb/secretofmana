@@ -10,6 +10,8 @@ void NameEntryOpen(void);                       /* opens screen 3 for the charac
    The action grid's screen uses it for the charge. */
 void NameEntryPlaceFrame(int x, int y);
 
+bool MenuNameFrameTo(int x, int y);             /* round the letter nearest to a place on the screen; false: none is near */
+
 /* What the buttons do on the screen, for the table of the buttons. */
 void MenuNameAddLetter(void);                   /* B */
 void MenuNameY(void);                           /* Y: takes the last letter away */

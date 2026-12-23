@@ -10,6 +10,7 @@
 #include "menu/menu_screens.h"
 #include "menu/menu_setup.h"
 #include "menu/menu_sprites.h"
+#include "menu/menu_touch.h"
 #include "menu/menu_transfer.h"
 #include "menu/name_entry.h"
 #include "menu/save_screen.h"
@@ -85,6 +86,7 @@ static bool run_screen(void)
     ScreenReadPads();
     if (flow_leaving())
         return false;
+    MenuObeyTouch();
 
     bool news = pad_has_news();
 

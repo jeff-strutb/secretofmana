@@ -92,6 +92,14 @@ static int next_member(int member)
     return (member + 1) % HEROES;
 }
 
+void MenuStatusOf(int member)
+{
+    g.menu_character = (u8)member;
+    g.menu_next_screen = MENU_SCREEN_STATUS;
+    MenuSoundConfirm();
+    g.menu_leave = true;
+}
+
 /*
  * @routine C0:2EE0 MenuStatusNextMember
  * WHAT IT DOES: B or Start on the status screen: shows the next character of the party. With nobody else there nothing
@@ -108,10 +116,7 @@ void MenuStatusNextMember(void)
         if (!MenuIsMemberThere(member))
             return;
     }
-    g.menu_character = (u8)member;
-    g.menu_next_screen = MENU_SCREEN_STATUS;
-    MenuSoundConfirm();
-    g.menu_leave = true;
+    MenuStatusOf(member);
 }
 
 /* ---- the action grid ---- */
@@ -155,7 +160,7 @@ void MenuActionGridCancel(void)
 }
 
 /* Puts the character on a square; behind the last comes the first. */
-static void grid_go_to(int square)
+void MenuGridGoTo(int square)
 {
     g.action_grid_square = square & GRID_LAST;
     MenuShowMember();
@@ -178,7 +183,7 @@ static int square_below(int square)
     return square == GRID_LAST ? 0 : square - GRID_LAST + GRID_COLUMNS;
 }
 
-static void charge_go_to(int charge)
+void MenuChargeGoTo(int charge)
 {
     g.menu_choice = (u8)charge;
     MenuPlaceChargeCursor();
@@ -194,9 +199,9 @@ void MenuActionGridUp(void)
         return;
     MenuSoundCursor();
     if (!g.menu_charge_chosen)
-        grid_go_to(square_above(g.action_grid_square));
+        MenuGridGoTo(square_above(g.action_grid_square));
     else
-        charge_go_to(g.menu_choice == 0 ? g.menu_choice_count - 1 : g.menu_choice - 1);
+        MenuChargeGoTo(g.menu_choice == 0 ? g.menu_choice_count - 1 : g.menu_choice - 1);
 }
 
 /*
@@ -209,9 +214,9 @@ void MenuActionGridDown(void)
         return;
     MenuSoundCursor();
     if (!g.menu_charge_chosen)
-        grid_go_to(square_below(g.action_grid_square));
+        MenuGridGoTo(square_below(g.action_grid_square));
     else
-        charge_go_to(g.menu_choice + 1 == g.menu_choice_count ? 0 : g.menu_choice + 1);
+        MenuChargeGoTo(g.menu_choice + 1 == g.menu_choice_count ? 0 : g.menu_choice + 1);
 }
 
 /*
@@ -222,7 +227,7 @@ void MenuActionGridLeft(void)
 {
     if (MenuPadSameAsBefore() || g.menu_charge_chosen)
         return;
-    grid_go_to(g.action_grid_square - 1);
+    MenuGridGoTo(g.action_grid_square - 1);
     MenuSoundCursor();
 }
 
@@ -234,7 +239,7 @@ void MenuActionGridRight(void)
 {
     if (MenuPadSameAsBefore() || g.menu_charge_chosen)
         return;
-    grid_go_to(g.action_grid_square + 1);
+    MenuGridGoTo(g.action_grid_square + 1);
     MenuSoundCursor();
 }
 

@@ -161,6 +161,12 @@ static void set_colour_part(int part, int value)
     MenuSoundCursor();
 }
 
+void MenuColorPartSet(int part, int value)
+{
+    if (value != colour_part(part))
+        set_colour_part(part, value);
+}
+
 /*
  * @routine C7:6292 MenuColorPartUp
  * WHAT IT DOES: Makes one part of the main colour stronger by a step, up to 31.

@@ -20,6 +20,9 @@
 
 typedef enum RingResult { RING_WAITING, RING_GOES_ON, RING_LEFT } RingResult;
 
+/* What a shopkeeper says: only told, or asked. */
+typedef enum RingTalk { RING_TALK_NONE, RING_TALK_TELLS, RING_TALK_ASKS } RingTalk;
+
 typedef enum RingKind {
     RING_ITEMS, RING_MAGIC, RING_SETTINGS, RING_WEAPONS, RING_HELMETS, RING_ARMOUR, RING_ACCESSORIES, RING_KINDS
 } RingKind;
@@ -90,6 +93,7 @@ typedef struct Ring {
     RingEntry entries[RING_ENTRIES];
     int count;                          /* of entries */
     int entry;                          /* the place of the one at the top */
+    bool no_controller_edit;            /* the ring of settings was made without it */
     int turned;                         /* how far the list was turned when the ring opened */
     int smith_entry;                    /* the entry the smith's ring opens at */
 
@@ -118,6 +122,9 @@ typedef struct Ring {
     bool refused;                       /* the choice was refused or called off */
     bool trading;                       /* a trade in a shop leaves the ring as it is */
     bool text_stays;                    /* the shopkeeper's text is not followed by the entry's */
+    RingTalk talk;
+    bool talk_waits;                    /* it is written, and the next press is for it */
+    bool lets_go;                       /* only whether the buttons are up is looked at */
 
     /* the two picks of an exchange */
     bool first_picked;

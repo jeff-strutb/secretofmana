@@ -216,6 +216,12 @@ bool controls_direction_returns(int player) { return returns[player]; }
 /* The first player always has the keyboard or the touch screen. */
 bool controls_connected(int player) { return player == 0 || seats[player].controller >= 0; }
 
+/* A phone or tablet counts a controller alone, as does any other screen that is touched and has no keys. */
+bool controls_can_be_set(int player)
+{
+    return seats[player].controller >= 0 || !(TOUCH_DEVICE || (touch_shown() && !nshvc_display_info().keyboard));
+}
+
 int controls_controller(int player) { return seats[player].controller; }
 
 u16 controls_on_controller(int player)

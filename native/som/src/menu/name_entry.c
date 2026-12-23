@@ -232,6 +232,45 @@ static void draw_letter(int place, u16 upper, u16 lower)
     g.menu_map_changed = true;
 }
 
+/* ---- a finger ---- */
+
+/* The number of the nearest place, and false when it is too far beyond the first or the last. */
+static bool nearest(int from_first, int apart, int last, int *place)
+{
+    const int beyond = 12;
+
+    if (from_first < -beyond || from_first > last * apart + beyond)
+        return false;
+    *place = (from_first + apart / 2) / apart;
+    if (from_first < 0)
+        *place = 0;
+    if (*place > last)
+        *place = last;
+    return true;
+}
+
+/* The American table is a single line, which may be touched from below too: so the finger does not hide it. */
+bool MenuNameFrameTo(int x, int y)
+{
+    enum { MIDDLE_X = 11, MIDDLE_Y = 8, ABOVE = 20, BELOW = 44 };
+    int column, line = 0;
+
+    if (!nearest(x - MIDDLE_X - FRAME_LEFT, COLUMN_DOTS, (FRAME_FAR_RIGHT - FRAME_LEFT) / COLUMN_DOTS, &column))
+        return false;
+    y -= MIDDLE_Y + FRAME_TOP;
+    if (JP ? !nearest(y, LINE_DOTS, (FRAME_BOTTOM - FRAME_TOP) / LINE_DOTS, &line) : y < -ABOVE || y > BELOW)
+        return false;
+    column = FRAME_LEFT + column * COLUMN_DOTS;
+    line = FRAME_TOP + line * LINE_DOTS;
+    if (column == g.menu_frame_x && line == g.menu_frame_y)
+        return true;
+    g.menu_frame_x = (u8)column;
+    g.menu_frame_y = (u8)line;
+    NameEntryPlaceFrame(column, line);
+    MenuSoundCursor();
+    return true;
+}
+
 /* ---- the buttons ---- */
 
 /* A button that was not held at the menu's last look. */

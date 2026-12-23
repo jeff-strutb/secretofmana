@@ -4,6 +4,15 @@
 #include "menu/ring_owner.h"
 #include "menu/ring_wait.h"
 
+static bool is_free(int hero)
+{
+    const Actor *a = &g.actors[hero];
+
+    return hero != ring.hero && a->state == 1 && !(a->condition & AILMENT_DEAD) && !RingIsLed(hero);
+}
+
+bool RingMayGoTo(int hero) { return is_free(hero) || (hero == ring.opener && hero != ring.hero); }
+
 /*
  * @routine C0:6986 RingNextMember
  * WHAT IT DOES: Goes on to the next hero whose menu may be opened.
@@ -14,9 +23,8 @@ bool RingNextMember(void)
 {
     for (int tried = 0; tried < HEROES; tried++) {
         int hero = (ring.other_hero + tried) % HEROES;
-        const Actor *a = &g.actors[hero];
 
-        if (hero == ring.hero || a->state != 1 || (a->condition & AILMENT_DEAD) || RingIsLed(hero))
+        if (!is_free(hero))
             continue;
         ring.hero = hero;
         return true;

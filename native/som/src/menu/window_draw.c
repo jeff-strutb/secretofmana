@@ -1,6 +1,8 @@
 /* window_draw.c: the windows and fixed pictures of the menu screens, laid out from a list of the data. */
 #include "menu/window.h"
 
+#include "input/touch.h"
+#include "menu/menu_screens.h"
 #include "menu/text_inside.h"
 
 enum { ROW = 32 };                              /* cells of g.menu_tilemap */
@@ -190,8 +192,19 @@ static const u8 *draw_entry(WindowEntry kind, const u8 *at)
     TextFail("a menu's list has an entry of a kind there is not:", kind);
 }
 
+/* The pictures of the console's cross and buttons, but for those the screen for the controller is about. */
+static bool is_button(WindowEntry kind)
+{
+    return kind == WINDOW_ENTRY_PAD || kind == WINDOW_ENTRY_FOUR
+        || (kind == WINDOW_ENTRY_TINTED && g.menu_screen != MENU_SCREEN_CONTROLLER_EDIT);
+}
+
+/* The entry after it: a cell, and for some a look. */
+static const u8 *pass_button(WindowEntry kind, const u8 *at) { return at + (kind == WINDOW_ENTRY_TINTED ? 3 : 2); }
+
 /*
  * @routine C0:2443 WindowDrawList
+ * HOW: A player who plays by touch is shown no buttons.
  */
 void WindowDrawList(const u8 *entry)
 {
@@ -209,6 +222,9 @@ void WindowDrawList(const u8 *entry)
         }
         if (what & IS_CHOICE)
             g.menu_next_is_choice = true;
-        entry = draw_entry((WindowEntry)(what & KIND), entry);
+        if (touch_shown() && is_button((WindowEntry)(what & KIND)))
+            entry = pass_button((WindowEntry)(what & KIND), entry);
+        else
+            entry = draw_entry((WindowEntry)(what & KIND), entry);
     }
 }

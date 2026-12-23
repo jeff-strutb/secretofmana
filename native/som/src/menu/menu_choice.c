@@ -56,6 +56,13 @@ void MenuMarkChoice(void)
     colour_choice_aloud(LIT_PALETTE);
 }
 
+void MenuGoToChoice(int choice)
+{
+    MenuUnmarkChoice();
+    g.menu_choice = (u8)choice;
+    MenuMarkChoice();
+}
+
 /* The same without a sound. The original changed the screen's number for a moment to have it so. */
 void MenuMarkChoiceQuietly(void)
 {

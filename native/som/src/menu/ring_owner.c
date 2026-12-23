@@ -107,7 +107,7 @@ void RingRemember(void)
         if (ring.kind == RING_ITEMS)
             ring.items_left_at = RingEntryNumber();
         else if (ring.kind == RING_SETTINGS)
-            ring.settings_left_at = RingEntryNumber();
+            ring.settings_left_at = RingSetting();
         else if (ring.kind == RING_MAGIC && ring.spells_open)
             ring.spell_left_at[ring.hero][RingMagicElement()] = (u8)RingEntryNumber();
         else if (ring.kind == RING_MAGIC)
@@ -128,4 +128,11 @@ int RingEntryNumber(void)
     int number = ring.entry + ring.turned;
 
     return number >= ring.count ? number - ring.count : number;
+}
+
+int RingSetting(void)
+{
+    int number = RingEntryNumber();
+
+    return ring.no_controller_edit && number >= SETTING_CONTROLLERS ? number + 1 : number;
 }

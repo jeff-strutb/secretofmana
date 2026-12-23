@@ -6,6 +6,7 @@
    controller screen. */
 void MenuMarkChoice(void);
 void MenuUnmarkChoice(void);
+void MenuGoToChoice(int choice);                /* the light goes over to another */
 void MenuMarkChoiceQuietly(void);               /* for a screen that has just been drawn */
 
 void MenuSetLitColors(void);                    /* sends the three colours of a choice that is lit up */

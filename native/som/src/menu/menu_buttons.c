@@ -160,13 +160,6 @@ static void MenuWindowColorsNext(void)
 
 /* ---- the lists of files ---- */
 
-static void go_to_choice(int choice)
-{
-    MenuUnmarkChoice();
-    g.menu_choice = (u8)choice;
-    MenuMarkChoice();
-}
-
 /* The choices before and behind the one the cursor is on; the first and the last are neighbours. */
 static int choice_before(void)
 {
@@ -194,7 +187,7 @@ static bool file_cursor_moves(void)
 static void MenuFileCursorUp(void)
 {
     if (file_cursor_moves())
-        go_to_choice(choice_before());
+        MenuGoToChoice(choice_before());
 }
 
 /*
@@ -204,7 +197,7 @@ static void MenuFileCursorUp(void)
 static void MenuFileCursorDown(void)
 {
     if (file_cursor_moves())
-        go_to_choice(choice_behind());
+        MenuGoToChoice(choice_behind());
 }
 
 /*
@@ -309,6 +302,14 @@ static void MenuSkillsTake(void)
     g.menu_grid_lit = true;
 }
 
+void MenuSkillsShow(int place)
+{
+    g.menu_skills_started = true;
+    g.menu_choice = (u8)place;
+    MenuSoundConfirm();
+    MenuShowSkillData();                /* draws the windows anew, with this one lit */
+}
+
 /* The grid has been lit, and this is a fresh press. */
 static bool skill_cursor_moves(void)
 {
@@ -325,9 +326,9 @@ static void MenuSkillsUp(void)
     if (!skill_cursor_moves())
         return;
     if (g.menu_choice < SKILL_COLUMNS)
-        go_to_choice(g.menu_choice_count - 1 - g.menu_choice);
+        MenuGoToChoice(g.menu_choice_count - 1 - g.menu_choice);
     else
-        go_to_choice(g.menu_choice - SKILL_COLUMNS);
+        MenuGoToChoice(g.menu_choice - SKILL_COLUMNS);
 }
 
 /*
@@ -342,9 +343,9 @@ static void MenuSkillsDown(void)
     if (!skill_cursor_moves())
         return;
     if (g.menu_choice >= SKILL_PLACES - SKILL_COLUMNS)
-        go_to_choice(SKILL_PLACES - 1 - g.menu_choice);
+        MenuGoToChoice(SKILL_PLACES - 1 - g.menu_choice);
     else
-        go_to_choice(g.menu_choice + SKILL_COLUMNS);
+        MenuGoToChoice(g.menu_choice + SKILL_COLUMNS);
 }
 
 /*
@@ -354,7 +355,7 @@ static void MenuSkillsDown(void)
 static void MenuSkillsLeft(void)
 {
     if (skill_cursor_moves())
-        go_to_choice(choice_before());
+        MenuGoToChoice(choice_before());
 }
 
 /*
@@ -364,7 +365,7 @@ static void MenuSkillsLeft(void)
 static void MenuSkillsRight(void)
 {
     if (skill_cursor_moves())
-        go_to_choice(choice_behind());
+        MenuGoToChoice(choice_behind());
 }
 
 /* ---- the table ---- */

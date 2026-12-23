@@ -7,6 +7,7 @@
 #include "menu/ring_list.h"
 #include "menu/ring_open.h"
 #include "menu/ring_place.h"
+#include "menu/ring_touch.h"
 #include "menu/ring_wait.h"
 
 enum { STEP_PER_FRAME = RING_STEP_TURN, RADIUS_STEP = RING_STEP_RADIUS, SMALLEST = 16, GONE_RADIUS = 254 };
@@ -192,6 +193,7 @@ static bool RingDraw(void)
     bool pauses = false;
 
     turn_step = STEP_PER_FRAME;
+    RingTouchSpin();
     place_frame();
     if (ring.motion == RING_AT_REST && ring.turn != 0 && !(ring.pad & TURN_BUTTONS))
         pauses = shorten_last_step() && ring.turn_delay != 0;

@@ -14,6 +14,12 @@ void MenuButtons(MenuLook look);        /* does what each held button of g.menu_
 bool MenuPadSameAsBefore(void);         /* B, Y, Select, Start and the directions are as at the last look */
 void MenuPlainLeave(void);              /* on a fresh press: leaves the screen */
 
+/* ---- for a finger, menu_touch.c ---- */
+void MenuSkillsShow(int place);         /* lights a place of the grid and shows the skill's data */
+void MenuStatusOf(int member);          /* opens the status screen anew for him */
+void MenuGridGoTo(int square);          /* the action grid's square, and its charge */
+void MenuChargeGoTo(int charge);
+
 /* ---- menu_screen_buttons.c: for the table of the buttons ---- */
 void SaveConfirmCancel(void);           /* back to the list of files */
 void SaveLoadFileTake(void);            /* goes on with the file chosen, or begins a new game when it is bad */

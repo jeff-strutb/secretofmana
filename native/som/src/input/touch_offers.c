@@ -1,21 +1,35 @@
 /* touch_offers.c: what goes on in the game now, and which controls that calls for. */
 #include "input/touch.h"
 
+#include "engine/flight.h"
 #include "engine/map_run.h"
 #include "engine/objects.h"
 #include "engine/players.h"
-#include "menu/ring_menu.h"
+#include "engine/world_maps.h"
+#include "menu/menu_screens.h"
+#include "menu/ring.h"
+#include "menu/ring_open.h"
+#include "menu/ring_touch.h"
+#include "menu/status_screen.h"
 #include "menu/text.h"
 #include "menu/text_choice.h"
-#include "system/settings.h"
+#include "title/title.h"
 
-typedef enum Scene { SCENE_PAD, SCENE_MAP, SCENE_EVENT } Scene;
+#define SAYS(american, japanese) (JP ? (japanese) : (american))
 
-/* Rings, shops, the menus that fill the screen, the title and the flights are worked with the console's buttons. */
-static Scene scene_now(void)
+/* A menu that fills the screen can stand over a ring, and a ring over an event. */
+static TouchScene scene_now(void)
 {
-    if (console_buttons_on() || !flow_runs(MapRun) || RingIsOpen() || g.text_mode == TEXT_IN_MENU)
-        return SCENE_PAD;
+    if (g.text_mode == TEXT_IN_MENU)
+        return SCENE_MENU;
+    if (flow_runs(TitleProgramIntro))
+        return SCENE_TITLE;
+    if (flow_runs(FlightRun) && !g.flight_by_itself)
+        return WorldMapShown() == NO_WORLD_MAP ? SCENE_FLIGHT : SCENE_WORLD;
+    if (!flow_runs(MapRun))
+        return SCENE_NONE;
+    if (RingIsOpen())
+        return SCENE_RING;
     return g.event_state != EVENT_NONE ? SCENE_EVENT : SCENE_MAP;
 }
 
@@ -26,46 +40,70 @@ static void offer(TouchOffers *o, TouchPiece piece, bool ready)
         o->ready |= 1u << piece;
 }
 
-static void offer_pad(TouchOffers *o)
+/* With another word on it than usual. */
+static void offer_as(TouchOffers *o, TouchPiece piece, bool ready, const char *word)
 {
-    for (TouchPiece piece = TOUCH_A; piece <= TOUCH_START; piece++)
-        offer(o, piece, true);
+    offer(o, piece, ready);
+    o->word[piece] = word;
 }
 
-/* A text rests until it is read, or asks something. Between its pages the event goes about its own business. */
+static void offer_stick(TouchOffers *o)
+{
+    offer(o, TOUCH_STICK, true);
+    offer(o, TOUCH_KNOB, true);
+}
+
+/* ---- on a map ---- */
+
+/* A text rests until it is read, or asks something: then the answers in it are tapped. Between its pages the event goes about its own
+   business. */
 static void offer_for_event(TouchOffers *o)
 {
     bool goes_back = false;
 
     o->asks = TextAwaitsAnswer(&goes_back);
-    if (o->asks || g.event_state == EVENT_WAITS_BUTTON || g.event_state == EVENT_WAITS_TEXT)
-        offer(o, TOUCH_ACT, o->asks || g.event_state == EVENT_WAITS_BUTTON);
+    if (!o->asks && (g.event_state == EVENT_WAITS_BUTTON || g.event_state == EVENT_WAITS_TEXT))
+        offer(o, TOUCH_ACT, g.event_state == EVENT_WAITS_BUTTON);
     if (goes_back)
         offer(o, TOUCH_BACK, true);
 }
 
-/* The heroes beside the player's own; a tap or a longer touch does something only for one who is free and well. */
-static void offer_allies(TouchOffers *o, bool rests)
+int touch_other_hero(int shown, int which)
 {
-    int allies = 0;
+    for (int hero = 0; hero < HEROES; hero++)
+        if (hero != shown && actor_in_play(&g.actors[hero]) && which-- == 0)
+            return hero;
+    return -1;
+}
 
-    for (int i = 0; i < HEROES; i++) {
-        Actor *hero = &g.actors[i];
+/* The heroes beside the one shown; `ready`: a touch does something for him now. */
+static void offer_others(TouchOffers *o, bool (*ready)(int hero))
+{
+    for (int which = 0; which < COUNT(o->ally); which++) {
+        int hero = touch_other_hero(actor_number(o->hero), which);
 
-        if (hero == o->hero || !actor_in_play(hero))
-            continue;
-        o->ally[allies] = hero;
-        offer(o, allies == 0 ? TOUCH_ALLY : TOUCH_OTHER_ALLY, rests && !ObjectHeroIsTaken(hero));
-        allies++;
+        if (hero < 0)
+            return;
+        o->ally[which] = &g.actors[hero];
+        offer(o, TOUCH_ALLY + which, ready(hero));
     }
 }
+
+static bool rests(const Actor *hero)
+{
+    return hero->deed == DEED_NONE && hero->effect == EFFECT_NONE && !(g.pads_held[0] & BUTTON_B);
+}
+
+/* A tap or a longer touch does something only for one who is free and well. */
+static bool can_be_asked(int hero) { return rests(PlayerHero(0)) && !ObjectHeroIsTaken(&g.actors[hero]); }
 
 static void offer_on_map(TouchOffers *o)
 {
     enum { HELD_LONG = 12 };                    /* updates: a blow alone does not bring it up */
     Actor *hero = PlayerHero(0);
-    bool idle, rests;
+    bool idle;
 
+    offer_stick(o);
     if (hero == NULL) {
         if (player_may_join(0))
             offer(o, TOUCH_JOIN, true);
@@ -74,36 +112,131 @@ static void offer_on_map(TouchOffers *o)
     o->hero = hero;
     o->person = ObjectInReach(hero);
     idle = hero->deed == DEED_NONE && hero->effect == EFFECT_NONE;
-    rests = idle && !(g.pads_held[0] & BUTTON_B);
     if (o->person != NULL)
         offer(o, TOUCH_PERSON, true);
     if (g.map_has_fights || o->person != NULL)
         offer(o, TOUCH_ACT, idle);
     if (g.map_has_fights && touch_holds(TOUCH_ACT) >= HELD_LONG)
         offer(o, TOUCH_KEEP_FACING, true);
-    offer(o, TOUCH_RUN, rests && hero->recharge == 0 && hero->stun == 0);
+    offer(o, TOUCH_RUN, rests(hero) && hero->recharge == 0 && hero->stun == 0);
     if (g.event_flags[0] == 0)                  /* the story has not begun: nobody has a ring yet */
         return;
-    offer(o, TOUCH_RING, rests);
-    offer_allies(o, rests);
+    offer(o, TOUCH_RING, rests(hero));
+    offer_others(o, can_be_asked);
+}
+
+/* ---- in a ring menu ---- */
+
+/* What the shopkeeper says is read, or answered with yes or no. */
+static void offer_for_talk(TouchOffers *o)
+{
+    o->asks = ring.talk == RING_TALK_ASKS;
+    offer(o, TOUCH_ACT, ring.talk_waits);
+    if (o->asks)
+        offer(o, TOUCH_BACK, ring.talk_waits);
+}
+
+static void offer_in_ring(TouchOffers *o)
+{
+    const bool still = ring.picking_target || (ring.motion == RING_AT_REST && ring.turn == 0 && !RingTouchTurns());
+
+    if (ring.player != 0)                       /* another player guides it */
+        return;
+    if (ring.talk != RING_TALK_NONE) {
+        offer_for_talk(o);
+        return;
+    }
+    o->asks = true;
+    offer(o, TOUCH_ACT, still);
+    offer(o, TOUCH_BACK, still);
+    if (ring.picking_target) {
+        if (ring.targets.all_allowed)
+            offer(o, TOUCH_ALL, true);
+        return;
+    }
+    if (RingHasOtherKinds()) {
+        offer(o, TOUCH_NEXT_KIND, still);
+        offer(o, TOUCH_KIND_BEFORE, still);
+    }
+    if (ring.menu == RING_MENU_CHARACTER) {
+        o->hero = RingHero();
+        offer_others(o, RingMayGoTo);
+    }
+}
+
+/* ---- in a menu that fills the screen ---- */
+
+static bool is_shown_too(int hero) { return MenuIsMemberThere(hero); }
+
+static void offer_in_menu(TouchOffers *o)
+{
+    if (g.menu_pad != 0)
+        return;
+    switch (g.menu_screen) {
+    case MENU_SCREEN_GAME_SELECT:
+        return;                                 /* nothing lies behind it */
+    case MENU_SCREEN_NAME_ENTRY:
+        offer(o, TOUCH_DONE, true);
+        offer(o, TOUCH_ERASE, true);
+        return;
+    case MENU_SCREEN_SAVE_CONFIRM:
+        offer_as(o, TOUCH_DONE, true, SAYS("SAVE", "セーブ"));
+        break;
+    case MENU_SCREEN_ACTION_GRID: case MENU_SCREEN_WINDOW_EDIT: case MENU_SCREEN_CONTROLLER_EDIT:
+        offer(o, TOUCH_DONE, true);
+        break;
+    case MENU_SCREEN_STATUS:
+        o->hero = &g.actors[g.menu_character];
+        offer_others(o, is_shown_too);
+        break;
+    case MENU_SCREEN_WEAPON_SKILL:
+        if (g.menu_character != BOY)            /* he has no magic */
+            offer_as(o, TOUCH_SWITCH, true, SAYS("MAGIC", "魔法"));
+        break;
+    case MENU_SCREEN_MAGIC_SKILL:
+        offer_as(o, TOUCH_SWITCH, true, SAYS("WEAPON", "武器"));
+        break;
+    default:
+        break;
+    }
+    offer(o, TOUCH_BACK, true);
+}
+
+/* ---- in the air ---- */
+
+static void offer_in_flight(TouchOffers *o)
+{
+    const bool steers = g.flight_spin == SPIN_NONE;
+
+    offer_stick(o);
+    offer(o, TOUCH_RISE, steers);
+    offer(o, TOUCH_SINK, steers);
+    offer(o, TOUCH_MAP, steers);
+    offer_as(o, TOUCH_SWITCH, steers, SAYS("VIEW", "みかた"));
+    o->other = BUTTON_R;
+}
+
+static void offer_on_world_map(TouchOffers *o)
+{
+    const bool globe = WorldMapShown() == WORLD_MAP_GLOBE;
+
+    offer_stick(o);
+    offer(o, TOUCH_BACK, true);
+    o->back = BUTTON_B;
+    offer_as(o, TOUCH_SWITCH, true, globe ? SAYS("MAP", "ちず") : SAYS("GLOBE", "ちきゅう"));
+    o->other = globe ? BUTTON_R : BUTTON_L;
 }
 
 TouchOffers touch_offers(void)
 {
-    TouchOffers o = { .there = 1u << TOUCH_PAUSE | 1u << TOUCH_STICK | 1u << TOUCH_KNOB };
+    static void (*const offer_for[])(TouchOffers *o) = {
+        [SCENE_MAP] = offer_on_map, [SCENE_EVENT] = offer_for_event, [SCENE_FLIGHT] = offer_in_flight,
+        [SCENE_WORLD] = offer_on_world_map, [SCENE_RING] = offer_in_ring, [SCENE_MENU] = offer_in_menu
+    };
+    TouchOffers o = { .scene = scene_now(), .back = BUTTON_Y };
 
-    o.ready = o.there;
-    switch (scene_now()) {
-    case SCENE_PAD:
-        offer_pad(&o);
-        break;
-    case SCENE_EVENT:
-        offer_for_event(&o);
-        break;
-    case SCENE_MAP:
-        o.on_map = true;
-        offer_on_map(&o);
-        break;
-    }
+    offer(&o, TOUCH_PAUSE, true);
+    if (offer_for[o.scene] != NULL)
+        offer_for[o.scene](&o);
     return o;
 }

@@ -1,8 +1,11 @@
 /* text_choice.c: the player chooses between the answers in a text. */
 #include "menu/text_choice.h"
 
+#include <stdlib.h>
+
 #include "engine/pads.h"
 #include "input/controls.h"
+#include "input/touch.h"
 #include "menu/menu_setup.h"
 #include "menu/text_inside.h"
 #include "system/flow.h"
@@ -108,6 +111,38 @@ static void mark(int answer)
     turn_mark();
 }
 
+/* The answer at a place on the screen, or near it; -1: none. */
+static int answer_at(int x, int y)
+{
+    enum { DOTS = 8, AROUND = 20, FIRST_LINE = 33, LINES_APART = 14 };         /* the middle of a line's letters */
+
+    if (abs(y - (FIRST_LINE + text.line * LINES_APART)) > AROUND)
+        return -1;
+    for (int answer = 0; answer < text.answers; answer++) {
+        const int left = tile_column(g.choice_columns[answer]) * DOTS, right = tile_column(g.choice_columns[answer + 1]) * DOTS;
+
+        if (x >= left - (answer == 0 ? AROUND : 0) && x < right)
+            return answer;
+    }
+    return -1;
+}
+
+/* A tapped answer is marked and taken. */
+static bool obey_tap(void)
+{
+    int x, y, answer;
+
+    if (text.chooser != 0 || !touch_take_tap(&x, &y))
+        return false;
+    answer = answer_at(x, y);
+    if (answer < 0)
+        return false;
+    if (answer != text.answer)
+        mark(answer);
+    confirm();
+    return true;
+}
+
 /*
  * @routine C0:1A96 ChoiceReadPad
  * @routine C0:1A76 ChoiceWait
@@ -122,7 +157,7 @@ static void read_pad(void)
     int held;
 
     ScreenReadPads();
-    if (flow_leaving())
+    if (flow_leaving() || obey_tap())
         return;
     held = g.pads_held[text.chooser] & BUTTONS;
     if (held == 0) {

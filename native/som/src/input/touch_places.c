@@ -12,9 +12,10 @@ enum { WINDOW = 32, SMALL = 24, LARGE = 48, LABELLED = 38, GAP = 6 };      /* do
 TouchSize touch_size(TouchPiece piece)
 {
     static const TouchSize sizes[TOUCH_PIECES] = {
-        [TOUCH_L] = { 40, SMALL }, [TOUCH_R] = { 40, SMALL }, [TOUCH_SELECT] = { LARGE, SMALL }, [TOUCH_START] = { LARGE, SMALL },
         [TOUCH_PERSON] = { SMALL, 20 }, [TOUCH_ACT] = { LARGE, LARGE }, [TOUCH_BACK] = { 40, WINDOW }, [TOUCH_RUN] = { WINDOW, LABELLED },
-        [TOUCH_RING] = { WINDOW, LABELLED }, [TOUCH_JOIN] = { LARGE, WINDOW }, [TOUCH_PAUSE] = { SMALL, SMALL }
+        [TOUCH_RING] = { WINDOW, LABELLED }, [TOUCH_JOIN] = { LARGE, WINDOW }, [TOUCH_PAUSE] = { SMALL, SMALL }, [TOUCH_ALL] = { LARGE, WINDOW },
+        [TOUCH_DONE] = { LARGE, WINDOW }, [TOUCH_ERASE] = { LARGE, WINDOW }, [TOUCH_SWITCH] = { LARGE, WINDOW }, [TOUCH_MAP] = { LARGE, WINDOW },
+        [TOUCH_RISE] = { LARGE, LABELLED }, [TOUCH_SINK] = { LARGE, LABELLED }
     };
 
     return sizes[piece].w != 0 ? sizes[piece] : (TouchSize){ WINDOW, WINDOW };
@@ -57,23 +58,6 @@ static float over_status_line(const TouchLayout *l, float bottom, float from, fl
     return fminf(bottom, top - (float)(2 * l->down));
 }
 
-/* The four buttons as on the console's pad, L and R over them, Select and Start in the upper corners; Start under the pause button, clear
-   of the ring menu's caption. */
-static void place_pad(TouchLayout *l, const Free *f)
-{
-    enum { APART = 34, MIDDLE = APART + WINDOW / 2, SHOULDERS = MIDDLE + APART + WINDOW / 2 + GAP + SMALL / 2 };
-    const float left = f->left + (float)(20 * l->across), upper = f->top + (float)(SMALL / 2 * l->down);
-
-    l->piece[TOUCH_B] = from_corner(l, f, TOUCH_B, MIDDLE, MIDDLE - APART);
-    l->piece[TOUCH_A] = from_corner(l, f, TOUCH_A, MIDDLE - APART, MIDDLE);
-    l->piece[TOUCH_Y] = from_corner(l, f, TOUCH_Y, MIDDLE + APART, MIDDLE);
-    l->piece[TOUCH_X] = from_corner(l, f, TOUCH_X, MIDDLE, MIDDLE + APART);
-    l->piece[TOUCH_R] = from_corner(l, f, TOUCH_R, 20, SHOULDERS);
-    l->piece[TOUCH_L] = place(l, TOUCH_L, left, l->piece[TOUCH_R].y);
-    l->piece[TOUCH_SELECT] = place(l, TOUCH_SELECT, f->left + (float)(LARGE / 2 * l->across), upper);
-    l->piece[TOUCH_START] = place(l, TOUCH_START, f->right - (float)(LARGE / 2 * l->across), upper + (float)((SMALL + GAP / 2) * l->down));
-}
-
 /* The weapon in the corner where the thumb rests; running and the ring menu beside it, what keeps the facing over it. */
 static void place_on_map(TouchLayout *l, const Free *f)
 {
@@ -88,6 +72,43 @@ static void place_on_map(TouchLayout *l, const Free *f)
     l->piece[TOUCH_KEEP_FACING] = from_corner(l, f, TOUCH_KEEP_FACING, LARGE / 2, LARGE + GAP + WINDOW / 2);
     l->piece[TOUCH_ALLY] = place(l, TOUCH_ALLY, f->left + (float)(WINDOW / 2 * l->across), upper);
     l->piece[TOUCH_OTHER_ALLY] = place(l, TOUCH_OTHER_ALLY, f->left + (float)((WINDOW + GAP + WINDOW / 2) * l->across), upper);
+}
+
+/* Over what chooses and goes back: the rings above and below, and all targets. The heroes one under the other, clear of the caption. */
+static void place_in_ring(TouchLayout *l, const Free *f)
+{
+    enum { OVER = LARGE + GAP + WINDOW / 2 };
+
+    l->piece[TOUCH_KIND_BEFORE] = from_corner(l, f, TOUCH_KIND_BEFORE, WINDOW / 2, OVER);
+    l->piece[TOUCH_NEXT_KIND] = from_corner(l, f, TOUCH_NEXT_KIND, WINDOW / 2, OVER + WINDOW + GAP);
+    l->piece[TOUCH_ALL] = from_corner(l, f, TOUCH_ALL, LARGE / 2, OVER);
+    l->piece[TOUCH_OTHER_ALLY] = l->piece[TOUCH_ALLY];
+    l->piece[TOUCH_OTHER_ALLY].y += (float)((WINDOW + GAP) * l->down);
+}
+
+/* One over the other beside the menu, the heroes on the other side. */
+static void place_in_menu(TouchLayout *l, const Free *f)
+{
+    enum { STEP = WINDOW + GAP, FIRST = WINDOW / 2 };
+    const float left = f->left + (float)(WINDOW / 2 * l->across), low = f->bottom - (float)(WINDOW / 2 * l->down);
+
+    l->piece[TOUCH_BACK] = from_corner(l, f, TOUCH_BACK, 40 / 2, FIRST);
+    l->piece[TOUCH_ERASE] = from_corner(l, f, TOUCH_ERASE, LARGE / 2, FIRST);
+    l->piece[TOUCH_DONE] = from_corner(l, f, TOUCH_DONE, LARGE / 2, FIRST + STEP);
+    l->piece[TOUCH_SWITCH] = from_corner(l, f, TOUCH_SWITCH, LARGE / 2, FIRST + STEP);
+    l->piece[TOUCH_ALLY] = place(l, TOUCH_ALLY, left, low - (float)(STEP * l->down));
+    l->piece[TOUCH_OTHER_ALLY] = place(l, TOUCH_OTHER_ALLY, left, low);
+}
+
+/* Rising over sinking where the thumb rests, the two views beside them. */
+static void place_in_flight(TouchLayout *l, const Free *f)
+{
+    enum { BESIDE = LARGE + GAP + LARGE / 2 };
+
+    l->piece[TOUCH_SINK] = from_corner(l, f, TOUCH_SINK, LARGE / 2, LABELLED / 2);
+    l->piece[TOUCH_RISE] = from_corner(l, f, TOUCH_RISE, LARGE / 2, LABELLED + GAP + LABELLED / 2);
+    l->piece[TOUCH_SWITCH] = from_corner(l, f, TOUCH_SWITCH, BESIDE, WINDOW / 2);
+    l->piece[TOUCH_MAP] = from_corner(l, f, TOUCH_MAP, BESIDE, WINDOW + GAP + WINDOW / 2);
 }
 
 /* Over the head of whom the hero can talk to. */
@@ -107,10 +128,10 @@ static TouchPlace place_of_bubble(const TouchLayout *l, const Actor *person)
     return at;
 }
 
-static void place_stick(TouchLayout *l, const Free *f)
+static void place_stick(TouchLayout *l, const Free *f, bool in_air)
 {
     const float half = STICK_HALF * l->point, knob = KNOB_HALF * l->point;
-    const float bottom = over_status_line(l, f->bottom, f->left, f->left + 2 * half);
+    const float bottom = in_air ? f->bottom : over_status_line(l, f->bottom, f->left, f->left + 2 * half);
     float x = f->left + half, y = bottom - half, lean_x = 0, lean_y = 0;
 
     touch_steers(&x, &y, &lean_x, &lean_y);
@@ -121,6 +142,7 @@ static void place_stick(TouchLayout *l, const Free *f)
 TouchLayout touch_layout(const TouchOffers *o)
 {
     enum { WIDEST = LARGE + GAP + 40 };
+    const bool on_map = o->scene != SCENE_MENU && o->scene != SCENE_FLIGHT && o->scene != SCENE_WORLD;
     const nshvc_display d = nshvc_display_info();
     const float p = point_size(&d);
     TouchLayout l = { .point = p, .down = (int)fmaxf(roundf(p * 1.5f), 1) };
@@ -129,11 +151,17 @@ TouchLayout touch_layout(const TouchOffers *o)
     };
 
     l.across = 2 * (int)fmaxf(roundf((float)l.down * 7 / 12), 1);       /* even, as the letters have dots of half the width */
-    place_stick(&l, &f);
+    place_stick(&l, &f, !on_map);
     l.piece[TOUCH_PAUSE] = place(&l, TOUCH_PAUSE, f.right - (float)(SMALL / 2 * l.across), f.top + (float)(SMALL / 2 * l.down));
-    f.bottom = over_status_line(&l, f.bottom, f.right - (float)(WIDEST * l.across), f.right);
-    place_pad(&l, &f);
+    if (on_map)
+        f.bottom = over_status_line(&l, f.bottom, f.right - (float)(WIDEST * l.across), f.right);
     place_on_map(&l, &f);
+    if (o->scene == SCENE_RING)
+        place_in_ring(&l, &f);
+    if (o->scene == SCENE_FLIGHT)
+        place_in_flight(&l, &f);
+    else if (!on_map)
+        place_in_menu(&l, &f);
     l.piece[TOUCH_PERSON] = o->person != NULL ? place_of_bubble(&l, o->person) : place(&l, TOUCH_PERSON, 0, 0);
     return l;
 }

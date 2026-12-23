@@ -1,7 +1,7 @@
 # Played by touch
 
-Only the first player plays by touch. The controls are those of the place he is in; the console's buttons are there where nothing better is yet, and
-everywhere if he chooses so in the pause menu ([PAUSE.md](PAUSE.md)).
+Only the first player plays by touch. What he sees he touches: an entry of a ring, a file, a letter, a gauge. Controls are there only for what has no
+picture of its own, and they are those of the place he is in. The console's buttons are nowhere, and there is no way to bring them up.
 
 ## On a map
 
@@ -23,12 +23,43 @@ A tap on Menu or a face during a blow is not lost, as a button of the console's 
 
 ## While an event speaks
 
-The stick, for the choice in a text; an arrow that goes on, grey while nothing waits for it; a tick in its place while there is a choice; and Back
-where the choice can be left.
+A tap anywhere goes on with the text, and so does the arrow, which is grey while nothing waits for it. An answer is tapped. Back is there where the
+choice can be left.
 
-## Everywhere else
+## In a ring menu
 
-The ring menus, shops, menus that fill the screen, the title, the map of the world and the flights have the console's buttons.
+| Touch | What it does |
+|---|---|
+| Go round with the ring, or to the side beside it | the ring goes with the finger; lifted, it settles on an entry, further on after a quick stroke |
+| Tap an entry | the ring turns to it and picks it |
+| Stroke up or down beside the ring, or the arrows | the ring after or before |
+| Tick, Back | picks the entry at the top; leaves |
+| Faces | that hero's ring |
+| Tap a target, or slide to it and let go | it is for him; All, where a spell can go to all of them |
+
+In a shop a tap goes on when the shopkeeper has said something; to a question the tick is yes and Back is no.
+
+## In the menus that fill the screen
+
+| Menu | What is touched |
+|---|---|
+| Game select, files | the window of the choice |
+| Name | the letter; a finger that stays down carries the frame along, and the letter it is lifted from counts |
+| Action grid | the square and the number, in either order; OK keeps both |
+| Window edit | the gauges are dragged; a stroke over the sample changes its pattern to the side and its frame up and down |
+| Controller edit, only with a controller | the window of a button gives it the next thing to do; the controller at the top exchanges its shoulders |
+| Status | the faces, or a stroke to the side, for another hero |
+| Skills | the weapon or the spirit; a stroke to the side, or the control, for the other skills |
+
+OK, Save, Erase and Back are beside the menu. The game's own pictures of the cross and the buttons are left out, and the help that names them is told anew
+for a finger (`menu/touch_help.c`). Only Controller edit shows a controller's buttons, since it is for them: the ring of
+settings has it when the player has a controller, and six entries without it when he has none.
+
+## Elsewhere
+
+- The title: a tap anywhere.
+- A flight: the stick, Rise and Sink, View, and Map for the map of the world.
+- The map of the world: the stick, the other map, and Back.
 
 ## How it looks
 
@@ -47,6 +78,14 @@ The controls keep out of the screen's unsafe edges, and over the line with the h
 | `touch_offers.c` | what the game can be asked for now |
 | `touch_places.c` | where everything is |
 | `touch_draw.c`, `touch_signs.c` | the pictures |
+
+| File in `src/menu/` | |
+|---|---|
+| `ring_touch.c` | a finger on a ring |
+| `menu_touch.c` | a finger on the menus that fill the screen |
+| `touch_help.c` | the help texts of those |
+
+A finger's button counts only in the place it landed in, so nothing that opens or closes under it takes what was meant for something else.
 
 Everything the game reads of it is kept for running ahead ([RUNAHEAD.md](RUNAHEAD.md)); the pictures are drawing alone.
 

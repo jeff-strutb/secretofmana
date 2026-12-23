@@ -42,6 +42,7 @@ typedef struct Look {
     const u8 *face;                     /* a hero's tiles, or NULL */
     u16 face_colours[15];
     int facing;                         /* FACING_ value for the picture of the kept facing */
+    const char *arrow, *word;           /* NULL: none */
     bool has_gauge;
     Gauge gauge;
 } Look;
@@ -49,9 +50,13 @@ typedef struct Look {
 /* ---- what is to be seen ---- */
 
 static const char *const words[TOUCH_PIECES] = {
-    [TOUCH_A] = "A", [TOUCH_B] = "B", [TOUCH_X] = "X", [TOUCH_Y] = "Y", [TOUCH_L] = "L", [TOUCH_R] = "R", [TOUCH_SELECT] = "SELECT",
-    [TOUCH_START] = "START", [TOUCH_JOIN] = SAYS("JOIN", "入る"), [TOUCH_BACK] = SAYS("BACK", "戻る"), [TOUCH_RUN] = SAYS("DASH", "ダッシュ"),
-    [TOUCH_RING] = SAYS("MENU", "リング")
+    [TOUCH_JOIN] = SAYS("JOIN", "入る"), [TOUCH_BACK] = SAYS("BACK", "戻る"), [TOUCH_RUN] = SAYS("DASH", "ダッシュ"),
+    [TOUCH_RING] = SAYS("MENU", "リング"), [TOUCH_ALL] = SAYS("ALL", "みんな"), [TOUCH_DONE] = "OK", [TOUCH_ERASE] = SAYS("ERASE", "けす"),
+    [TOUCH_RISE] = SAYS("RISE", "上へ"), [TOUCH_SINK] = SAYS("SINK", "下へ"), [TOUCH_MAP] = SAYS("MAP", "ちず")
+};
+
+static const char *const arrows[TOUCH_PIECES] = {
+    [TOUCH_NEXT_KIND] = "↑", [TOUCH_KIND_BEFORE] = "↓", [TOUCH_RISE] = "↑", [TOUCH_SINK] = "↓"
 };
 
 static void take_pair(u16 to[2], int pair)
@@ -105,13 +110,13 @@ static void look_at_act(const TouchOffers *o, Look *look)
 {
     enum { HEROES_WEAPONS = 72 };
 
-    if (o->hero == NULL)
+    if (o->scene != SCENE_MAP)
         look->sign = o->asks ? SIGN_CHOOSE : SIGN_NEXT;
     else if (o->person != NULL)
         look->sign = sign_for(o->person);
     else if (o->hero->first_weapon < HEROES_WEAPONS)
         look->weapon = ICONS_WEAPONS + o->hero->first_weapon;
-    if (o->hero != NULL && g.map_has_fights)
+    if (o->scene == SCENE_MAP && g.map_has_fights)
         look->has_gauge = look_at_gauge(o->hero, &look->gauge);
 }
 
@@ -126,6 +131,8 @@ static void look_at_piece(const TouchOffers *o, const TouchLayout *l, TouchPiece
     look->pressed = touch_presses(piece);
     look->ready = touch_ready(o, piece);
     look->weapon = NO_ICON;
+    look->arrow = arrows[piece];
+    look->word = o->word[piece] != NULL ? o->word[piece] : words[piece];
     switch (piece) {
     case TOUCH_ACT:
         look_at_act(o, look);
@@ -251,7 +258,7 @@ static void draw_piece(Canvas *c, TouchPiece piece, const Look *look)
         touch_sign(c, look->sign, size.w / 2, size.h / 2, false);
         return;
     }
-    canvas_window(c, window, look->pressed, words[piece] == NULL || size.h > window.h);     /* behind a picture there are no gaps */
+    canvas_window(c, window, look->pressed, look->word == NULL || size.h > window.h);     /* behind a picture there are no gaps */
     if (look->has_gauge)
         put_gauge(c, &look->gauge);
     if (look->weapon != NO_ICON)
@@ -264,8 +271,10 @@ static void draw_piece(Canvas *c, TouchPiece piece, const Look *look)
         put_facing(c, look->facing);
     if (piece == TOUCH_PAUSE)
         put_pause(c, size);
-    if (words[piece] != NULL)
-        canvas_text_centred(c, words[piece], (Area){ 0, text_y, size.w, TEXT_HIGH }, look->ready ? INK_WHITE : INK_GREY);
+    if (look->arrow != NULL)
+        canvas_text_centred(c, look->arrow, (Area){ 0, middle_y - TEXT_HIGH / 2, size.w, TEXT_HIGH }, look->ready ? INK_WHITE : INK_GREY);
+    if (look->word != NULL)
+        canvas_text_centred(c, look->word, (Area){ 0, text_y, size.w, TEXT_HIGH }, look->ready ? INK_WHITE : INK_GREY);
 }
 
 /* ---- the stick ---- */

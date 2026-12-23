@@ -15,6 +15,7 @@ void controls_read(const struct nshvc_input *in);   /* once an update */
 u16 controls_held(int player);                      /* BUTTON_ bits; never two opposite directions, as no pad of the console gave both: the one pressed last */
 bool controls_direction_returns(int player);         /* a direction held all along counts again, as its opposite was let go: no new press */
 bool controls_connected(int player);
+bool controls_can_be_set(int player);               /* he has buttons or keys to see and change; on a phone or tablet: a controller */
 
 /* ---- for the pause menu (pause/pause.c), which sees the devices themselves ---- */
 int controls_controller(int player);                /* which of the engine's controllers he has; -1: none */

@@ -396,6 +396,29 @@ void MenuControllerRelease(void)
     g.menu_button_lit = false;
 }
 
+void MenuControllerTurn(int button)
+{
+    g.menu_choice = (u8)button;
+    MenuSoundConfirm();
+    turn_order(1);
+    find_setup();
+    show_orders();
+}
+
+void MenuControllerCross(void)
+{
+    MenuSoundConfirm();
+    exchange_shoulders();
+    g.menu_setup_changed = true;
+}
+
+void MenuControllerLeaveAsBefore(void)
+{
+    restore_setups();
+    MenuKeepSetups();
+    g.menu_leave = true;
+}
+
 /*
  * @routine C0:3134 MenuControllerShoulder
  * WHAT IT DOES: L or R: exchanges what the shoulder buttons do, when a change among A, X, L and R was seen.
@@ -406,7 +429,5 @@ void MenuControllerShoulder(void)
 
     if ((pad_now() & FIRST_FOUR) == (pad_before() & FIRST_FOUR))
         return;
-    MenuSoundConfirm();
-    exchange_shoulders();
-    g.menu_setup_changed = true;
+    MenuControllerCross();
 }

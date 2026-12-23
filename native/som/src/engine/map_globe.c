@@ -225,12 +225,17 @@ WorldMapEnd GlobeFrame(void)
     return WORLD_MAP_GOES_ON;
 }
 
+static KEEP Step shown;                 /* a WorldMap; a Step, so that a new part of the game finds none */
+
+WorldMap WorldMapShown(void) { return (WorldMap)step_at(&shown); }
+
 /* What no other screen wants, and does not set itself. */
 static Progress leave(Step *step, FrameEnd end_before)
 {
     picture.direct_colours = false;
     picture.ground.outside = 0;
     frame_end_set(end_before);
+    step_to(&shown, NO_WORLD_MAP);
     return step_end(step);
 }
 
@@ -251,6 +256,7 @@ Progress MapGlobeShow(void)
         case BEGIN:
             end_before = frame_end_set(FRAME_END_GLOBE);
             GlobeSetUp();
+            step_to(&shown, WORLD_MAP_GLOBE);
             step_to(&step, GLOBE);
             break;
         case GLOBE:
@@ -261,6 +267,7 @@ Progress MapGlobeShow(void)
                 return leave(&step, end_before);
             frame_end_set(FRAME_END_FLAT_MAP);
             FlatMapSetUp();
+            step_to(&shown, WORLD_MAP_FLAT);
             step_to(&step, FLAT);
             break;
         case FLAT:
@@ -271,6 +278,7 @@ Progress MapGlobeShow(void)
                 return leave(&step, end_before);
             frame_end_set(FRAME_END_GLOBE);
             GlobeSetUp();
+            step_to(&shown, WORLD_MAP_GLOBE);
             step_to(&step, GLOBE);
             break;
         }

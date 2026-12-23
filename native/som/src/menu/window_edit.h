@@ -13,5 +13,6 @@ void MenuRestoreWindowSettings(void);           /* the settings as they were whe
 /* One part of the main colour, 0 red, 1 green, 2 blue, a step stronger or weaker; at the end of its range nothing. */
 void MenuColorPartUp(int part);
 void MenuColorPartDown(int part);
+void MenuColorPartSet(int part, int value);     /* 0 to 31 */
 
 #endif

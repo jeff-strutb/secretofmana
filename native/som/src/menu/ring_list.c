@@ -1,12 +1,13 @@
 /* ring_list.c: what is on a ring: the list of its icons for each kind of ring, and the marks of its entries. */
 #include "menu/ring_list.h"
 
+#include "input/controls.h"
 #include "menu/ring_buttons.h"
 
 enum { SPELLS_SHOWN = 3, LAST_ELEMENT = 7 };
 enum { MAGIC_OF_SPRITE = 0x07, MAGIC_OF_GIRL = 0x38 };          /* bits of spells_known */
 enum { TWO_PICTURES = 0x80 };                                   /* bit of a spell's RingIcon.picture */
-enum { SETTINGS = 7, ITEMS_IN_USE = 13, SHOP_MOST = 12, SHOP_END = 0xFF };
+enum { ITEMS_IN_USE = 13, SHOP_MOST = 12, SHOP_END = 0xFF };
 
 /* data.ring_icons: where the icons of each ring begin */
 static const u8 first_icon[RING_KINDS] = {
@@ -185,15 +186,19 @@ static int list_elements(void)
 
 /*
  * @routine D0:D1AE RingListSettings
- * WHAT IT DOES: Puts the seven settings on the list.
+ * WHAT IT DOES: Puts the seven settings on the list, without Controller Edit for a player who has no controls to set.
  */
 static int list_settings(void)
 {
     int at = 0;
 
-    while (at < SETTINGS)
-        at = add(at, ICONS_SETTINGS + at);
-    ring.turned = ring.settings_left_at;
+    ring.no_controller_edit = !controls_can_be_set(ring.player);
+    for (int setting = 0; setting < SETTINGS; setting++) {
+        if (setting == ring.settings_left_at)
+            ring.turned = at;
+        if (setting != SETTING_CONTROLLERS || !ring.no_controller_edit)
+            at = add(at, ICONS_SETTINGS + setting);
+    }
     return at;
 }
 

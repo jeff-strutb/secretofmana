@@ -7,6 +7,8 @@
 /* The world as a globe, and flat when the player asks for it, until he leaves it with B. It has taken the whole screen:
    a flight sets everything up again after it. */
 Progress MapGlobeShow(void);
+typedef enum WorldMap { NO_WORLD_MAP, WORLD_MAP_GLOBE, WORLD_MAP_FLAT } WorldMap;
+WorldMap WorldMapShown(void);
 
 /* ---- between the two maps ---- */
 typedef enum WorldMapEnd { WORLD_MAP_GOES_ON, WORLD_MAP_LEFT, WORLD_MAP_OTHER } WorldMapEnd;   /* other: the other map */

@@ -6,6 +6,7 @@
 #include "menu/ring_exchange.h"
 #include "menu/ring_list.h"
 #include "menu/ring_open.h"
+#include "menu/ring_touch.h"
 #include "menu/ring_wait.h"
 
 /* the buttons of a ring menu */
@@ -44,6 +45,11 @@ void RingTurn(void)
         ring.turn = turn;
     }
     ring.caption_wanted = false;
+}
+
+bool RingHasOtherKinds(void)
+{
+    return !ring.spells_open && (ring.menu == RING_MENU_CHARACTER || ring.menu == RING_MENU_SELL);
 }
 
 /*
@@ -328,6 +334,20 @@ RingResult RingButtons(void)
     return result;
 }
 
+/* The next hero's ring is wanted, or that of one whose face was touched. False: there is none to go to. */
+static bool to_other_member(void)
+{
+    int touched = RingTouchHero();
+
+    if (touched < 0 && !(ring.pad & NEXT_MEMBER))
+        return false;
+    RingRemember();
+    if (touched < 0)
+        return RingNextMember();
+    ring.hero = touched;
+    return true;
+}
+
 /*
  * @routine C0:6775 RingButtonsMember
  * WHAT IT DOES: The buttons in a hero's menu: one goes on to the next hero's, the others are as in every menu. The button
@@ -340,15 +360,12 @@ RingResult RingButtonsMember(void)
 
     if (step_at(&step) == LOOK) {
         step_to(&step, OTHERS);
-        if (ring.motion == RING_AT_REST && (ring.pad & NEXT_MEMBER)) {
-            RingRemember();
-            if (RingNextMember()) {
-                RingRecallRing();
-                RingMakePlain();
-                ring.first_picked = false;
-                ring.armour_only = false;
-                step_to(&step, LET_GO);
-            }
+        if (ring.motion == RING_AT_REST && to_other_member()) {
+            RingRecallRing();
+            RingMakePlain();
+            ring.first_picked = false;
+            ring.armour_only = false;
+            step_to(&step, LET_GO);
         }
     }
     if (step_at(&step) == LET_GO) {

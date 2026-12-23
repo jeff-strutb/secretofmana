@@ -69,6 +69,8 @@ Progress ShopShowText(ShopText text)
     for (;;) {
         switch (step_at(&step)) {
         case BEGIN:
+            if (ring.talk == RING_TALK_NONE)
+                ring.talk = RING_TALK_TELLS;
             RingStartText(data_at(SET_SHOP_TEXTS, data.shop_texts[text]));
             TextMessageFrame(false);
             step_to(&step, WRITE);
@@ -89,7 +91,8 @@ Progress ShopShowText(ShopText text)
         case HELD:
             if (ShopFrame() == WAITING)
                 return WAITING;
-            step_to(&step, ring.pad & ANY_BUTTON ? WRITTEN : UP);
+            ring.talk_waits = !(ring.pad & ANY_BUTTON);
+            step_to(&step, ring.talk_waits ? UP : WRITTEN);
             break;
 
         case UP:
@@ -97,6 +100,9 @@ Progress ShopShowText(ShopText text)
                 return WAITING;
             if (!(ring.pad & ANY_BUTTON))
                 break;
+            ring.talk_waits = false;
+            if (ring.talk == RING_TALK_TELLS)
+                ring.talk = RING_TALK_NONE;
             if (ring.text_stays)
                 return step_end(&step);
             step_to(&step, RING_TEXT);
@@ -125,6 +131,7 @@ Progress ShopAsk(bool *yes)
         switch (step_at(&step)) {
         case BEGIN:
             ring_moves = true;
+            ring.talk = RING_TALK_ASKS;
             RingPickEntry();
             ring.text_stays = true;
             step_to(&step, QUESTION);
@@ -145,8 +152,10 @@ Progress ShopAsk(bool *yes)
                 agreed = false;
                 ring.gear_changed = true;
                 step_to(&step, RING_TEXT);
-            } else if (ShopFrame() == WAITING) {
-                return WAITING;
+            } else {
+                ring.talk_waits = true;
+                if (ShopFrame() == WAITING)
+                    return WAITING;
             }
             break;
 
@@ -157,6 +166,8 @@ Progress ShopAsk(bool *yes)
             break;
 
         case STOP:
+            ring.talk = RING_TALK_NONE;
+            ring.talk_waits = false;
             RingStopBlinking();
             step_to(&step, LAST_FRAME);
             break;

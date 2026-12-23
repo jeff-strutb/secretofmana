@@ -83,7 +83,7 @@ static void RingCaptionName(u8 *to)
     else if (ring.kind == RING_WEAPONS)
         name = data.ring_first_names[RING_WEAPONS][1] + RingWeaponNumber(ForgeFindWeapon());
     else if (ring.kind == RING_SETTINGS)
-        name = data.ring_first_names[RING_SETTINGS][1] + RingEntryNumber();
+        name = data.ring_first_names[RING_SETTINGS][1] + RingSetting();
     else
         name = name_of_thing();
     if (name < 0) {

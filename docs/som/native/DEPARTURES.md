@@ -39,7 +39,7 @@ save, which the console could not have either. The rules are in [PAUSE.md](PAUSE
 
 On a touch screen the first player has controls that go by what the game does, in place of the console's buttons: one for each of his companions' ring
 menus and for leading them, and a sign over whom he can talk to. A wish for a ring menu or another hero waits until his hero is free. What the
-game then does is the console's. The rules are in [TOUCH.md](TOUCH.md).
+game then does is the console's. "Controller Edit" is on the ring of settings only for a player with a controller. The rules are in [TOUCH.md](TOUCH.md).
 
 ## The rolling text of the title
 

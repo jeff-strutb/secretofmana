@@ -87,6 +87,8 @@ static bool run_screen(void)
     if (flow_leaving())
         return false;
     MenuObeyTouch();
+    if (g.menu_screen == MENU_SCREEN_NAME_ENTRY)
+        MenuNameObeyTyping();
 
     bool news = pad_has_news();
 
@@ -99,6 +101,11 @@ static bool run_screen(void)
     if (!g.menu_leave)
         MenuSendChanges();
     return !flow_leaving();
+}
+
+bool MenuTakesName(void)
+{
+    return g.text_mode == TEXT_IN_MENU && g.menu_screen == MENU_SCREEN_NAME_ENTRY && !g.menu_leave;
 }
 
 /* The last screen is dark: nothing of the menu is left for the text and the map. */

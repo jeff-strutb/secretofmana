@@ -35,6 +35,12 @@ The console has none. Escape and a controller's menu button hold the game wherev
 of a controller; the menu button is Start only for a player who can join, and where a name is entered. The menu also has a quick
 save, which the console could not have either. The rules are in [PAUSE.md](PAUSE.md).
 
+## A name typed
+
+Where a name is entered the keys of a keyboard are letters (`src/input/typing.c`): A to Z go into the name and take the frame along, Backspace takes the last
+one away, Return is done. The arrows still move the frame, and Space takes the letter in it, for the kana of the Japanese version. No other key is a
+button there, whatever it is bound to. The American help says so to a player at the keyboard.
+
 ## Played by touch
 
 On a touch screen the first player has controls that go by what the game does, in place of the console's buttons: one for each of his companions' ring

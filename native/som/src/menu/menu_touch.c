@@ -5,6 +5,7 @@
 
 #include "input/controls.h"
 #include "input/touch.h"
+#include "input/typing.h"
 #include "menu/controller_edit.h"
 #include "menu/menu_buttons.h"
 #include "menu/menu_choice.h"
@@ -95,8 +96,14 @@ static void obey_on_name(void)
         press(BUTTON_START);
     else if (f.held)
         (void)MenuNameFrameTo(f.x, f.y);
-    else if (touch_take_lift(&lifted) && MenuNameFrameTo(lifted.x, lifted.y))
+    else if (!touch_take_lift(&lifted))
+        return;
+    else if (MenuNameIsAt(lifted.x, lifted.y))
+        typing_show_keyboard(true);
+    else if (MenuNameFrameTo(lifted.x, lifted.y))
         press(BUTTON_B);
+    else
+        typing_show_keyboard(false);    /* it hides the table */
 }
 
 /* ---- the settings ---- */

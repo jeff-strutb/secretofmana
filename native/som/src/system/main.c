@@ -10,6 +10,8 @@
 #include "engine/vertical_blank.h"
 #include "input/controls.h"
 #include "input/touch.h"
+#include "input/typing.h"
+#include "menu/menu_loop.h"
 #include "menu/text_start.h"
 #include "nshvc/nshvc.h"
 #include "pause/pause.h"
@@ -149,7 +151,10 @@ static void update(const nshvc_input *input)
     static bool begun;
 
     controls_read(input);
-    switch (pause_update(input, running == NULL || running == TitleProgramIntro || running == MenuTitleChoice, running == MapRun)) {
+    PauseSays says = pause_update(input, running == NULL || running == TitleProgramIntro || running == MenuTitleChoice, running == MapRun);
+
+    typing_update(says == PAUSE_GAME_RUNS && g.menu_pad == 0 && MenuTakesName());
+    switch (says) {
     case PAUSE_GAME_RUNS:
         break;
     case PAUSE_GAME_HELD:

@@ -27,7 +27,7 @@ static const char *const texts[] = {
     "SAVING OVER AN OLD FILE WILL ERASE THE OLD DATA.\n" "TAP “SAVE” TO SAVE IT.  TAP “BACK” TO LEAVE IT.",
     "DRAG A GAUGE TO CHANGE ITS COLOR. SWIPE THE WINDOW ABOVE:\n" "SIDEWAYS FOR ITS PATTERN, UP AND DOWN FOR ITS FRAME.\n"
     "TAP “OK” TO SET.  TAP “BACK” TO EXIT.",
-    " TAP A LETTER TO ENTER IT, OR SLIDE TO IT AND LET GO.\n" " NAMES CAN BE UP TO 6 LETTERS LONG.\n" " TAP “OK” TO CONTINUE.\n\n",
+    " TAP A LETTER TO ENTER IT, OR THE NAME TO TYPE IT.\n" " NAMES CAN BE UP TO 6 LETTERS LONG.\n" " TAP “OK” TO CONTINUE.\n\n",
     "TAP A PLACE FOR ACTION TYPE AND A LEVEL FOR THE GAUGE.\n" "KEEP GAUGE UP TO WHICH LEVEL?  TAP IT, THEN TAP “OK”.\n" " 0 1 2 3 4 5 6 7 8",
     "CHECK THE WEAPON SKILL/LEVEL DATA HERE.\n" "TAP A WEAPON TO SEE ITS DATA.\n\n\n",
     "CHECK THE MAGIC SKILL/LEVEL DATA HERE.\n" "TAP AN ELEMENTAL TO SEE ITS DATA.\n\n",
@@ -37,11 +37,24 @@ static const char *const texts[] = {
 };
 #endif
 
+/* The name's help for a keyboard; the Japanese screen has none. */
+static const char *const name_by_keyboard = JP ? NULL
+    : " TYPE A NAME, OR PICK LETTERS WITH THE ARROWS AND SPACE.\n" " NAMES CAN BE UP TO 6 LETTERS LONG.\n" " PRESS RETURN TO CONTINUE.\n\n";
+
+static const char *help_text(int number)
+{
+    enum { HELP_NAME = 3 };
+
+    if (touch_shown())
+        return texts[number];
+    return number == HELP_NAME && controls_last_by_keyboard() ? name_by_keyboard : NULL;
+}
+
 const u8 *TouchHelp(int number)
 {
     enum { MOST = 400 };
     static KEEP u8 made[MOST];          /* g.text_pointer stays at its end after the menu is gone */
-    const char *s = touch_shown() ? texts[number] : NULL;
+    const char *s = help_text(number);
     int length = 0;
 
     if (s == NULL)

@@ -15,5 +15,6 @@ typedef enum MenuDoor {
 /* Runs a menu from the picture it replaces to the end. `member` is the character to be named, 0 to 2, and matters
    for MENU_NAME alone; a new game begun at MENU_CHOOSE_GAME names the hero, 0. */
 Progress MenuRun(MenuDoor door, int member);
+bool MenuTakesName(void);               /* the screen where a name is entered is open, or about to show */
 
 #endif

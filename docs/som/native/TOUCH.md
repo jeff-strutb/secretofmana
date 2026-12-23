@@ -44,7 +44,7 @@ In a shop a tap goes on when the shopkeeper has said something; to a question th
 | Menu | What is touched |
 |---|---|
 | Game select, files | the window of the choice |
-| Name | the letter; a finger that stays down carries the frame along, and the letter it is lifted from counts |
+| Name | the letter; a finger that stays down carries the frame along, and the letter it is lifted from counts. Or the name, for the phone's keyboard |
 | Action grid | the square and the number, in either order; OK keeps both |
 | Window edit | the gauges are dragged; a stroke over the sample changes its pattern to the side and its frame up and down |
 | Controller edit, only with a controller | the window of a button gives it the next thing to do; the controller at the top exchanges its shoulders |
@@ -54,6 +54,10 @@ In a shop a tap goes on when the shopkeeper has said something; to a question th
 OK, Save, Erase and Back are beside the menu. The game's own pictures of the cross and the buttons are left out, and the help that names them is told anew
 for a finger (`menu/touch_help.c`). Only Controller edit shows a controller's buttons, since it is for them: the ring of
 settings has it when the player has a controller, and six entries without it when he has none.
+
+Where a name is entered the American version shows the phone's keyboard at once, which has all of its letters. It hides the table: a tap off the letters
+and the name puts it away. The Japanese version, whose names are mostly kana, shows it only when the name is tapped. Return is OK. How a name is typed on
+any keyboard is in [DEPARTURES.md](DEPARTURES.md).
 
 ## Elsewhere
 

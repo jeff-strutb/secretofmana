@@ -11,6 +11,10 @@ void NameEntryOpen(void);                       /* opens screen 3 for the charac
 void NameEntryPlaceFrame(int x, int y);
 
 bool MenuNameFrameTo(int x, int y);             /* round the letter nearest to a place on the screen; false: none is near */
+bool MenuNameIsAt(int x, int y);                /* on the window with the name, or close to it */
+
+/* In every frame of the screen: what was typed goes into the name; a space stands for the letter in the frame. */
+void MenuNameObeyTyping(void);
 
 /* What the buttons do on the screen, for the table of the buttons. */
 void MenuNameAddLetter(void);                   /* B */

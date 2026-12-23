@@ -8,6 +8,7 @@
 
 #include "data/data.h"
 #include "input/controls.h"
+#include "input/typing.h"
 #include "menu/menu_setup.h"
 #include "menu/menu_sprites.h"
 #include "menu/menu_text.h"
@@ -271,6 +272,13 @@ bool MenuNameFrameTo(int x, int y)
     return true;
 }
 
+bool MenuNameIsAt(int x, int y)
+{
+    enum { LEFT = 48, RIGHT = 144, TOP = 8, BOTTOM = 56 };
+
+    return x >= LEFT && x < RIGHT && y >= TOP && y < BOTTOM;
+}
+
 /* ---- the buttons ---- */
 
 /* A button that was not held at the menu's last look. */
@@ -279,19 +287,26 @@ static bool newly_held(u16 button)
     return !(g.menu_pads_held_before[g.menu_pad] & button);
 }
 
-/*
- * @routine C0:318E MenuNameAddLetter
- * WHAT IT DOES: B: puts the letter in the frame at the end of the name, which takes six.
- */
-void MenuNameAddLetter(void)
+/* Puts the letter in the frame at the end of the name, which takes six. */
+static void add_letter(void)
 {
     u16 tile = picked_letter();
 
-    if (!newly_held(BUTTON_B) || typed.length == NAME_LETTERS || tile == 0)
+    if (typed.length == NAME_LETTERS || tile == 0)
         return;
     draw_letter(typed.length, tile, (u16)(tile + 2));
     typed.tile[typed.length++] = tile;
     MenuSoundConfirm();
+}
+
+/*
+ * @routine C0:318E MenuNameAddLetter
+ * WHAT IT DOES: B: puts the letter in the frame at the end of the name.
+ */
+void MenuNameAddLetter(void)
+{
+    if (newly_held(BUTTON_B))
+        add_letter();
 }
 
 /*
@@ -327,15 +342,10 @@ void MenuNameY(void)
         rub_out();
 }
 
-/*
- * @routine C0:31E2 MenuNameDone
- * WHAT IT DOES: Start: takes the name and leaves the screen. An empty name and one that another character has are refused
- * with a sound; the latter stands in the record all the same until another is typed.
- */
-void MenuNameDone(void)
+/* Takes the name and leaves the screen. An empty name and one that another character has are refused with a sound; the latter
+   stands in the record all the same until another is typed. */
+static void take_name(void)
 {
-    if (!newly_held(BUTTON_START))
-        return;
     if (typed.length != 0) {
         store_name();
         if (name_is_unique()) {
@@ -345,6 +355,39 @@ void MenuNameDone(void)
         }
     }
     MenuSound(SOUND_REFUSED);
+}
+
+/*
+ * @routine C0:31E2 MenuNameDone
+ * WHAT IT DOES: Start: takes the name and leaves the screen.
+ */
+void MenuNameDone(void)
+{
+    if (newly_held(BUTTON_START))
+        take_name();
+}
+
+/* ---- a keyboard ---- */
+
+/* The frame goes to each letter typed. The capitals lie side by side from the first column on, in the last line. */
+void MenuNameObeyTyping(void)
+{
+    char key;
+
+    while (!g.menu_leave && typing_next(&key)) {
+        if (key == TYPED_DONE) {
+            take_name();
+        } else if (key == TYPED_ERASE) {
+            rub_out();
+        } else if (key == ' ') {
+            add_letter();
+        } else if (key >= 'A' && key <= 'Z') {
+            g.menu_frame_x = (u8)(FRAME_LEFT + (key - 'A') * COLUMN_DOTS);
+            g.menu_frame_y = JP ? FRAME_BOTTOM : FRAME_TOP;
+            NameEntryPlaceFrame(g.menu_frame_x, g.menu_frame_y);
+            add_letter();
+        }
+    }
 }
 
 /*

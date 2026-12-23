@@ -4,9 +4,10 @@
 
 #include "input/bindings.h"
 #include "input/touch.h"
+#include "input/typing.h"
 #include "nshvc/nshvc.h"
 
-enum { CONTROLLERS = 8, KEY_SHIFT = 0x10, KEY_RIGHT_SHIFT = 0xA1 };
+enum { CONTROLLERS = 8, KEY_SHIFT = 0x10, KEY_FIRST_ARROW = 0x25, KEY_LAST_ARROW = 0x28, KEY_RIGHT_SHIFT = 0xA1 };
 
 /* What every_press() remembers of one device from one update to the next. */
 typedef struct Presses {
@@ -139,6 +140,21 @@ static void seat_controllers(const nshvc_input *in)
     }
 }
 
+/* While a name is typed only the arrows are buttons. A key held as that ends counts for nothing until it is let go. */
+static u16 typed_keys(u16 down, u16 pressed)
+{
+    static KEEP_HERE u16 typed;
+
+    typed &= down;
+    for (int i = 0; typing_now() && i < BUTTONS; i++) {
+        const u8 key = binding_key(all_buttons[i]);
+
+        if (key < KEY_FIRST_ARROW || key > KEY_LAST_ARROW)
+            typed |= (down | pressed) & all_buttons[i];
+    }
+    return typed;
+}
+
 static u16 keyboard_buttons(const nshvc_input *in)
 {
     static KEEP_HERE Presses presses;
@@ -152,7 +168,10 @@ static u16 keyboard_buttons(const nshvc_input *in)
         if (NSHVC_KEY_PRESSED(in, key) || (key == KEY_SHIFT && NSHVC_KEY_PRESSED(in, KEY_RIGHT_SHIFT)))
             pressed |= all_buttons[i];
     }
-    return every_press(down, pressed, &presses);
+
+    const u16 typed = typed_keys(down, pressed);
+
+    return every_press(down & (u16)~typed, pressed & (u16)~typed, &presses);
 }
 
 /* Of two opposite directions the one pressed last; the other counts again when that is let go. */
@@ -174,8 +193,8 @@ static void note_device(const nshvc_input *in, u16 on_controller_before)
 
     for (int i = 0; i < COUNT(in->keys_pressed); i++)
         keys |= in->keys_pressed[i];
-    if (keys != 0 || controls_on_controller(0) & (u16)~on_controller_before)
-        touch_put_away();
+    if ((keys != 0 && nshvc_display_info().keyboard) || controls_on_controller(0) & (u16)~on_controller_before)
+        touch_put_away();               /* a screen's own keyboard is touched too */
     if (keys != 0 || seats[0].controller < 0)
         last_by_keyboard = true;
     else if (controls_on_controller(0) & (u16)~on_controller_before)

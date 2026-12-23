@@ -260,23 +260,45 @@ static void show_row(TileMap map, int x, int y, int w)
     nshvc_map_write_snes(maps[map], (u32)x, (u32)y, (u32)w, 1, map_row(map, x, y));
 }
 
+/* All rows in one piece where the engine's map has the game's words: each piece costs the graphics chip as much as a large one. */
+static void show_rows(TileMap map, int x, int y, int w, int h)
+{
+    u16 words[WIDEST * WIDEST];
+
+    if (h == 1 || map == MAP_MENU || map == MAP_TEXT) {
+        for (int row = 0; row < h; row++)
+            show_row(map, x, y + row, w);
+        return;
+    }
+    for (int row = 0; row < h; row++)
+        memcpy(&words[row * w], map_row(map, x, y + row), (size_t)w * sizeof *words);
+    nshvc_map_write_snes(maps[map], (u32)x, (u32)y, (u32)w, (u32)h, words);
+}
+
+/* What stands there already is not sent again: a flight asks for the whole horizon at every step. */
 void video_map(TileMap map, int x, int y, int w, int h, const u16 *words)
 {
+    bool changes = false;
+
     check_map(map, x, y, w, h);
     for (int row = 0; row < h; row++) {
-        memcpy(map_row(map, x, y + row), (const u8 *)words + (size_t)row * (size_t)w * sizeof(u16), (size_t)w * sizeof(u16));
-        show_row(map, x, y + row, w);
+        u16 *to = map_row(map, x, y + row);
+        const u8 *from = (const u8 *)words + (size_t)row * (size_t)w * sizeof(u16);
+
+        changes = changes || memcmp(to, from, (size_t)w * sizeof(u16)) != 0;
+        memcpy(to, from, (size_t)w * sizeof(u16));
     }
+    if (changes)
+        show_rows(map, x, y, w, h);
 }
 
 void video_map_fill(TileMap map, u16 word)
 {
     check_map(map, 0, 0, 1, 1);
-    for (int y = 0; y < map_forms[map].height; y++) {
+    for (int y = 0; y < map_forms[map].height; y++)
         for (int x = 0; x < map_forms[map].width; x++)
             *map_row(map, x, y) = word;
-        show_row(map, 0, y, map_forms[map].width);
-    }
+    show_rows(map, 0, 0, map_forms[map].width, map_forms[map].height);
     if (map == MAP_TEXT)
         empty_text_sides();
 }
@@ -289,8 +311,8 @@ void video_map_tiles(TileMap map, int x, int y, int w, int h, const u8 *tiles)
 
         for (int column = 0; column < w; column++)
             to[column] = (u16)((to[column] & 0xFF00) | *tiles++);
-        show_row(map, x, y + row, w);
     }
+    show_rows(map, x, y, w, h);
 }
 
 void video_map_look(TileMap map, int x, int y, int w, int h, u8 look)
@@ -301,8 +323,8 @@ void video_map_look(TileMap map, int x, int y, int w, int h, u8 look)
 
         for (int column = 0; column < w; column++)
             to[column] = (u16)(look << 8 | (to[column] & 0x00FF));
-        show_row(map, x, y + row, w);
     }
+    show_rows(map, x, y, w, h);
 }
 
 void video_send(ScreenPlace to, const void *what, int count)
@@ -539,8 +561,7 @@ void video_show_all(void)
             video_tiles((TileSet)set, 0, tiles_given[set], set_forms[set].tiles);
     }
     for (int map = 0; map < TILE_MAPS; map++)
-        for (int y = 0; y < map_forms[map].height; y++)
-            show_row((TileMap)map, 0, y, map_forms[map].width);
+        show_rows((TileMap)map, 0, 0, map_forms[map].width, map_forms[map].height);
     video_text_sides(0, TEXT_ROWS, text_sides);
     video_colours(0, COLOURS, colours_given);
 }

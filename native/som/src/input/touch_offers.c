@@ -55,15 +55,15 @@ static void offer_stick(TouchOffers *o)
 
 /* ---- on a map ---- */
 
-/* A text rests until it is read, or asks something: then the answers in it are tapped. Between its pages the event goes about its own
-   business. */
+/* A text rests until it is read: only then is the arrow there, not while the letters come or the event goes about its own business. Or it
+   asks something, and the answers in it are tapped. */
 static void offer_for_event(TouchOffers *o)
 {
     bool goes_back = false;
 
     o->asks = TextAwaitsAnswer(&goes_back);
-    if (!o->asks && (g.event_state == EVENT_WAITS_BUTTON || g.event_state == EVENT_WAITS_TEXT))
-        offer(o, TOUCH_ACT, g.event_state == EVENT_WAITS_BUTTON);
+    if (!o->asks && g.event_state == EVENT_WAITS_BUTTON)
+        offer(o, TOUCH_ACT, true);
     if (goes_back)
         offer(o, TOUCH_BACK, true);
 }
@@ -99,7 +99,7 @@ static bool can_be_asked(int hero) { return rests(PlayerHero(0)) && !ObjectHeroI
 
 static void offer_on_map(TouchOffers *o)
 {
-    enum { HELD_LONG = 12 };                    /* updates: a blow alone does not bring it up */
+    enum { HELD_LONG = 40 };                    /* updates: he charges, and no blow alone takes so long */
     Actor *hero = PlayerHero(0);
     bool idle;
 
@@ -116,7 +116,7 @@ static void offer_on_map(TouchOffers *o)
         offer(o, TOUCH_PERSON, true);
     if (g.map_has_fights || o->person != NULL)
         offer(o, TOUCH_ACT, idle);
-    if (g.map_has_fights && touch_holds(TOUCH_ACT) >= HELD_LONG)
+    if (g.map_has_fights && touch_holds(TOUCH_ACT) >= HELD_LONG && touch_presses(TOUCH_STICK))
         offer(o, TOUCH_KEEP_FACING, true);
     offer(o, TOUCH_RUN, rests(hero) && hero->recharge == 0 && hero->stun == 0);
     if (g.event_flags[0] == 0)                  /* the story has not begun: nobody has a ring yet */
@@ -131,9 +131,11 @@ static void offer_on_map(TouchOffers *o)
 static void offer_for_talk(TouchOffers *o)
 {
     o->asks = ring.talk == RING_TALK_ASKS;
-    offer(o, TOUCH_ACT, ring.talk_waits);
+    if (!ring.talk_waits)
+        return;
+    offer(o, TOUCH_ACT, true);
     if (o->asks)
-        offer(o, TOUCH_BACK, ring.talk_waits);
+        offer(o, TOUCH_BACK, true);
 }
 
 static void offer_in_ring(TouchOffers *o)

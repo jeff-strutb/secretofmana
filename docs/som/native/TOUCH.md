@@ -11,7 +11,7 @@ picture of its own, and they are those of the place he is in. The console's butt
 | Weapon | a tap strikes, held it charges; the frame round it is the gauge, in its colours | the map has fights, or somebody can be talked to |
 | Bubble | talks to the one under it; he can be tapped as well, and the weapon does the same and shows the bubble | the B button would talk to him now |
 | Dash | runs while held | always; grey while the weapon recharges |
-| Corners with an arrow | keep the hero's facing while he walks. The thumb slides up to it from the weapon, which stays held; or another finger does | the weapon has been held for 12 updates |
+| Corners with an arrow | keep the hero's facing while he walks. The thumb slides up to it from the weapon, which stays held; or another finger does | the weapon has been held for 40 updates and the hero is being walked |
 | Menu | his own ring menu | the story has begun |
 | Faces | a tap opens that hero's ring menu, held for 24 updates the player leads him | he has such companions |
 | Join | brings the player in, as Start does | he leads nobody |
@@ -23,8 +23,8 @@ A tap on Menu or a face during a blow is not lost, as a button of the console's 
 
 ## While an event speaks
 
-A tap anywhere goes on with the text, and so does the arrow, which is grey while nothing waits for it. An answer is tapped. Back is there where the
-choice can be left.
+A tap anywhere goes on with the text, and so does the arrow, which is there only while the text waits for that, not while its letters come. An answer
+is tapped. Back is there where the choice can be left.
 
 ## In a ring menu
 

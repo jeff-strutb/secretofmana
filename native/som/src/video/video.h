@@ -163,6 +163,7 @@ void video_line_colours_clear(void);
 
 void video_open(void);          /* once, when the program starts: makes the sets and maps, and video_init() */
 void video_init(void);          /* all of it empty and dark */
+void video_show_all(void);      /* the engine gets all tiles, maps and colours again: another game's state has been put in place */
 void video_draw(void);          /* hands the whole of it to the engine: from the game's draw */
 
 #endif

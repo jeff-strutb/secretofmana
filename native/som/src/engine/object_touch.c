@@ -16,6 +16,8 @@ static KEEP struct {
     Actor *hero;
     Actor *object;                      /* NULL: it belongs to a field of the map */
 } next_event;
+KEPT_LINK(next_event.hero);
+KEPT_LINK(next_event.object);
 
 /* Of who strikes whom: a bit for each of three opponents, twice, for the two halves of a->has_hit. */
 enum { HIT_BODY = 0x0F, HIT_WEAPON_OR_GUARD = 0xF0, FIRST_OPPONENT = 0x11 };

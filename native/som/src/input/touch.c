@@ -23,13 +23,13 @@ typedef struct Finger {
     u16 button;                         /* that it holds now; ROLE_FACE changes it as the finger slides */
 } Finger;
 
-static KEEP Finger fingers[FINGERS];
-static KEEP bool shown = TOUCH_DEVICE;
-static KEEP bool on_pause, landed;
-static KEEP float landed_x, landed_y;
-static KEEP float stick_x, stick_y;     /* its middle, and how far the finger is from that, in points */
-static KEEP float lean_x, lean_y;
-static KEEP u16 held;
+static KEEP_HERE Finger fingers[FINGERS];
+static KEEP_HERE bool shown = TOUCH_DEVICE;
+static KEEP_HERE bool on_pause, landed;
+static KEEP_HERE float landed_x, landed_y;
+static KEEP_HERE float stick_x, stick_y;     /* its middle, and how far the finger is from that, in points */
+static KEEP_HERE float lean_x, lean_y;
+static KEEP_HERE u16 held;
 
 static const u16 button_of[TOUCH_PIECES] = {
     [TOUCH_A] = BUTTON_A, [TOUCH_B] = BUTTON_B, [TOUCH_X] = BUTTON_X, [TOUCH_Y] = BUTTON_Y, [TOUCH_L] = BUTTON_L, [TOUCH_R] = BUTTON_R,

@@ -7,8 +7,8 @@
 
 enum { PALETTES = 16, COLOURS = 16, HALF = 8 };
 
-static KEEP u16 palettes[PALETTES][COLOURS];
-static KEEP bool taken[PALETTES];
+static KEEP_HERE u16 palettes[PALETTES][COLOURS];
+static KEEP_HERE bool taken[PALETTES];
 
 /*
  * @routine E0:BB67 TitlePaletteInit

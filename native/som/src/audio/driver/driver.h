@@ -16,7 +16,7 @@
 #include "data/data.h"
 
 /* ---- messages from the game ---- */
-typedef enum SoundMessageKind { MESSAGE_START, MESSAGE_ORDER } SoundMessageKind;
+typedef enum SoundMessageKind { MESSAGE_START, MESSAGE_ORDER, MESSAGE_TAKE_UP } SoundMessageKind;
 typedef struct SoundMessage {
     SoundMessageKind kind;
     SoundOrder order;                   /* MESSAGE_ORDER: as sound_send() has it */
@@ -169,6 +169,11 @@ typedef struct Driver {
     bool mono, sides_changed, fast;
 } Driver;
 extern Driver driver;
+
+/* For the quick save. Whenever the sounds are held, the driver leaves a copy of itself as it stands then and says so. MESSAGE_TAKE_UP makes it
+   go on from another one, which was held too: it sounds with the order to go on. The game writes that one before the message. */
+extern Driver driver_held, driver_to_take_up;
+extern atomic_bool driver_held_known;
 
 /* ---- the parts ---- */
 

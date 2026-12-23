@@ -20,6 +20,7 @@ typedef enum RollStep {
 
 static KEEP RollStep roll_step;
 static KEEP const u8 *roll_text;        /* where its text goes on */
+KEPT_LINK(roll_text);
 static KEEP u16 roll_map[MAP_CELLS];
 static KEEP int roll_line;              /* the cell where the present line begins, in the map's second column */
 static KEEP u8 dots_moved;

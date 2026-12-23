@@ -31,8 +31,12 @@ static const char *button_text(int item, const PanelLook *look)
     switch (item) {
     case ITEM_RESUME:
         return SAYS("RESUME", "続ける");
+    case ITEM_QUICK_SAVE:
+        return SAYS("QUICK SAVE", "クイックセーブ");
+    case ITEM_QUICK_LOAD:
+        return SAYS("QUICK LOAD", "クイックロード");
     case ITEM_DEFAULTS:
-        return SAYS("DEFAULT CONTROLS", "最初のボタンに戻す");
+        return SAYS("DEFAULTS", "ボタン戻す");
     case ITEM_FULL_SCREEN:
         return look->full_screen ? SAYS("FULL SCREEN ON", "フルスクリーンON") : SAYS("FULL SCREEN OFF", "フルスクリーンOFF");
     default:
@@ -47,7 +51,7 @@ static const char *button_text(int item, const PanelLook *look)
 enum { LINE = 16, ONE_LINE = LINE + 2 * WINDOW_CELL };          /* a line of letters, and a window with one */
 enum { LEFT = 8, WIDE = SCREEN_ACROSS - 2 * LEFT, TOP = 8 };
 enum { CONTROLS_TOP = TOP + ONE_LINE, CONTROLS_HIGH = CONTROLS_A_COLUMN * LINE + 2 * WINDOW_CELL };
-enum { BUTTONS_TOP = CONTROLS_TOP + CONTROLS_HIGH, BUTTON_ROWS = 2, BUTTON_GAP = 8 };
+enum { BUTTONS_TOP = CONTROLS_TOP + CONTROLS_HIGH, BUTTON_ROWS = 2, BUTTON_GAP = 0 };
 enum { PLAYER_WIDE = JP ? 64 : 56 };
 
 static const Area title = { LEFT, TOP, JP ? 40 : 56, ONE_LINE };
@@ -57,7 +61,7 @@ static const Area prompt_window = { LEFT, BUTTONS_TOP + (BUTTON_ROWS * ONE_LINE 
 static bool is_there(int item, u32 items_there) { return items_there >> item & 1; }
 static bool is_control(int item) { return item < BUTTONS; }
 static bool is_player(int item) { return item >= ITEM_PLAYER_1 && item < ITEMS; }
-static int button_row(int item) { return item >= ITEM_TITLE; }
+static int button_row(int item) { return item >= ITEM_FULL_SCREEN; }
 
 /* As wide as its text, whole cells of it. */
 static int button_wide(int item)

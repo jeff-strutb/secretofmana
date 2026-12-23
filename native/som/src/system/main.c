@@ -13,6 +13,7 @@
 #include "menu/text_start.h"
 #include "nshvc/nshvc.h"
 #include "pause/pause.h"
+#include "save/quick_save.h"
 #include "save/save.h"
 #include "sprite/transfer_queue.h"
 #include "sprite/unpacker.h"
@@ -28,9 +29,12 @@ KEEP Game g;
 /* ---- the running part (flow.h) ---- */
 
 KEEP u32 flow_round = 1;        /* a Step that was never used has 0 */
+KEEP_HERE u32 flow_rounds = 1;
 
 static KEEP FlowPart running;
 static KEEP FlowPart following; /* NULL: nobody has said yet what comes next */
+KEPT_LINK(running);
+KEPT_LINK(following);
 static KEEP bool leaving;
 static KEEP int frames_held;
 static KEEP FrameEnd frame_end;
@@ -134,6 +138,7 @@ static void init(void)
     sound_init();
     video_open();
     save_open();
+    quick_save_open();
     settings_open();
 }
 

@@ -1,6 +1,7 @@
 /* sound.c: the game's side of the sound: its orders to the driver, and what it remembers of them. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "audio/driver/driver.h"
 #include "audio/orders.h"
@@ -180,4 +181,56 @@ void RingSoundEndIn(void) { ring_sound(SOUND_END_IN); }
 void RingSoundEndOut(void) { ring_sound(SOUND_END_OUT); }
 void RingSoundEnemyMarked(void) { ring_sound(SOUND_MARK_ENEMY); }
 
-void sound_hold(bool hold) { send(hold ? ORDER_HOLD : ORDER_GO_ON, 0, 0, 0); }
+void sound_hold(bool hold)
+{
+    if (hold)
+        atomic_store(&driver_held_known, false);
+    send(hold ? ORDER_HOLD : ORDER_GO_ON, 0, 0, 0);
+}
+
+/* ---- the quick save ---- */
+
+size_t sound_state_size(void) { return sizeof(Driver); }
+
+/* All pointers of a driver, which lead into the game's data. */
+static bool turn_links(Driver *d, bool (*turn)(LinkWord *word))
+{
+    bool good = turn((LinkWord *)&d->song_at);
+
+    for (int v = 0; v < SOUND_VOICES; v++) {
+        Track *both[] = { &d->song[v], &d->effects[v] };
+
+        for (int i = 0; i < COUNT(both); i++) {
+            good &= turn((LinkWord *)&both[i]->next);
+            for (int loop = 0; loop < LOOPS; loop++)
+                good &= turn((LinkWord *)&both[i]->loops[loop].start);
+        }
+    }
+    return good;
+}
+
+bool sound_state_save(void *to)
+{
+    if (!atomic_load(&driver_held_known))
+        return false;
+    memcpy(to, &driver_held, sizeof driver_held);
+    return turn_links(to, link_pack);
+}
+
+bool sound_state_good(void *state) { return turn_links(state, link_unpack); }
+
+void sound_go_on_from(const void *state)
+{
+    enum { FULL = 0xFF };
+    SoundMessage m = { MESSAGE_TAKE_UP, { 0, 0, 0, 0 } };
+
+    if (state != NULL) {
+        memcpy(&driver_to_take_up, state, sizeof driver_to_take_up);
+        nshvc_music_send(&m, sizeof m);
+        return;
+    }
+    send(ORDER_GO_ON, 0, 0, 0);         /* first: what is held would come back with it */
+    send(ORDER_STOP_ALL, 0, 0, 0);
+    if (song_now != NO_SONG)
+        send(ORDER_SONG, (u8)song_now, song_now_echo, FULL);
+}

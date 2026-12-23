@@ -5,6 +5,11 @@
 #include "menu/ring_owner.h"
 
 KEEP Ring ring;
+KEPT_LINK(ring.targets.who);
+KEPT_LINK(ring.keeper);
+KEPT_LINK(ring.goods);
+KEPT_LINK(ring.swap_first);
+KEPT_LINK(ring.swap_second);
 
 enum { HERO_BITS = 7, PLAYER_ACTS = 0x80 };     /* g.player_hero_bits: his hero, and that he asked */
 

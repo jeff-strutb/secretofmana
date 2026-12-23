@@ -24,12 +24,12 @@ typedef struct Seat {
     bool menu_is_start;         /* the menu button it holds is Start, until it is let go */
     Presses presses;
 } Seat;
-static KEEP Seat seats[PLAYERS] = { { .controller = -1 }, { .controller = -1 }, { .controller = -1 } };
-static KEEP u16 held[PLAYERS];
-static KEEP u16 both_held[PLAYERS]; /* the directions held before one of two opposites was left out */
-static KEEP bool returns[PLAYERS];
-static KEEP u16 let_go_first[PLAYERS];   /* what counts for nothing until it is let go */
-static KEEP bool last_by_keyboard = true;
+static KEEP_HERE Seat seats[PLAYERS] = { { .controller = -1 }, { .controller = -1 }, { .controller = -1 } };
+static KEEP_HERE u16 held[PLAYERS];
+static KEEP_HERE u16 both_held[PLAYERS]; /* the directions held before one of two opposites was left out */
+static KEEP_HERE bool returns[PLAYERS];
+static KEEP_HERE u16 let_go_first[PLAYERS];   /* what counts for nothing until it is let go */
+static KEEP_HERE bool last_by_keyboard = true;
 
 static bool still_there(const nshvc_input *in, const Seat *seat)
 {
@@ -141,7 +141,7 @@ static void seat_controllers(const nshvc_input *in)
 
 static u16 keyboard_buttons(const nshvc_input *in)
 {
-    static KEEP Presses presses;
+    static KEEP_HERE Presses presses;
     u16 down = 0, pressed = 0;
 
     for (int i = 0; i < BUTTONS; i++) {

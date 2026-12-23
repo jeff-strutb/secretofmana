@@ -42,6 +42,9 @@ earlier build into the new one. The earlier build is set aside whole until the n
 place, and comes back with its saved games if that fails; what an interrupted build left set aside is
 put back by the next one.
 
+The pause menu's quick save (`quick.sav`) moves with them, but only the version of the game that made it can load it
+([PAUSE.md](../docs/som/native/PAUSE.md)).
+
 ## What each needs
 
 | | |

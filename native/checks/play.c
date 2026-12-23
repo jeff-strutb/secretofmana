@@ -185,8 +185,10 @@ unsigned play_step(void)
         } else if (!strcmp(what, "monkey")) {
             static unsigned chance = 1, held, left;
 
-            if (n == 0)
+            if (n == 0) {
                 chance = (unsigned)number(w[2]) * 2654435761u | 1;
+                left = 0;
+            }
             if (n < number(w[1])) {
                 if (left-- == 0) {      /* a way to go, and now and then a button; the ring and the menus more seldom */
                     chance ^= chance << 13; chance ^= chance >> 17; chance ^= chance << 5;
@@ -238,6 +240,13 @@ unsigned play_step(void)
             fprintf(stderr, "frame %ld %s %ld\n", play_frame, w[1], value(w[1]));
         } else if (!strcmp(what, "shot")) {
             side_shot(w[1]);
+        } else if (!strcmp(what, "quick")) {
+            if (!strcmp(w[1], "save"))
+                side_quick_save(w[2]);
+            else if (!strcmp(w[1], "load"))
+                side_quick_load();
+            else
+                side_quick_hold(!strcmp(w[1], "hold"));
         } else if (!strcmp(what, "again")) {
             side_put("quit", 0, 0);
             for (int i = 0; i < 256; i++)

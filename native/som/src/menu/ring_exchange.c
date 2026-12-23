@@ -620,6 +620,7 @@ Progress ExchangeSecondPick(void)
     enum { DECIDE, ACT };
     static KEEP Step step;
     static KEEP Exchange exchange;
+    KEPT_LINK(exchange);
 
     if (step_at(&step) == DECIDE) {
         Side first = side_of(ring.first_owner);

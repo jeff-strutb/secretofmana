@@ -7,13 +7,17 @@
 
 #include <nshvc/nshvc.h>
 
+#include "audio/sound.h"
 #include "data/data.h"
 #include "input/controls.h"
 #include "play.h"
 #include "engine/event_orders.h"
 #include "engine/events.h"
 #include "engine/map_return.h"
+#include "save/quick_save.h"
 #include "system/state.h"
+
+enum { QUICK_FILE_MOST = 8 << 20 };
 
 static unsigned now;
 
@@ -78,6 +82,7 @@ void side_put(const char *name, int i, long value)
         memset(g.actors[i].weapon_skills, (int)value, sizeof g.actors[i].weapon_skills);
         memset(g.actors[i].magic_skills, (int)value, sizeof g.actors[i].magic_skills);
     }
+    else if (!strcmp(name, "leave")) g.leave_state = (u8)value;
     else if (!strcmp(name, "money")) g.party_money = (u32)value;
     else if (!strcmp(name, "flag")) g.event_flags[i] = (u8)value;
     else { fprintf(stderr, "port: cannot put %s\n", name); exit(2); }
@@ -129,6 +134,30 @@ void side_shot(const char *name)
     }
     fclose(f);
 }
+
+void side_quick_save(const char *name)
+{
+    char path[1024];
+    FILE *f;
+    void *file = malloc(QUICK_FILE_MOST);
+    int bytes;
+
+    if (!quick_save_write()) { fprintf(stderr, "port: the quick save was not written\n"); exit(2); }
+    bytes = nshvc_save_read("quick.sav", file, QUICK_FILE_MOST);
+    snprintf(path, sizeof path, "%s/%s.quick", getenv("CHECK_OUT"), name);
+    if (bytes <= 0 || !(f = fopen(path, "wb")))
+        exit(2);
+    fwrite(file, 1, (size_t)bytes, f);
+    fclose(f);
+    free(file);
+}
+
+void side_quick_load(void)
+{
+    if (!quick_save_load()) { fprintf(stderr, "port: the quick save was not loaded\n"); exit(2); }
+}
+
+void side_quick_hold(int held) { sound_hold(held); }
 
 /* When the game stops by a fault: who is on the map. */
 static void tell_actors(int signal_number)

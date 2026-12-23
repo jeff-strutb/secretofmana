@@ -65,6 +65,8 @@ Progress PlayerObeyMenuButtons(void)
     enum { BEGIN, RING };
     static KEEP Step step;
     static KEEP Actor *asker, *owner;
+    KEPT_LINK(asker);
+    KEPT_LINK(owner);
 
     if (step_at(&step) == BEGIN) {
         if (g.event_flags[0] == 0)

@@ -21,8 +21,8 @@ enum { COPIES = 2 };
 
 static const char FILE_NAME[] = "som.sav";
 
-static KEEP u8 file[FILE_SIZE];
-static KEEP bool bad[SAVE_SLOTS][COPIES];    /* as SaveCheckSlots found them; a save does not change it */
+static KEEP_HERE u8 file[FILE_SIZE];
+static KEEP_HERE bool bad[SAVE_SLOTS][COPIES];    /* as SaveCheckSlots found them; a save does not change it */
 static KEEP u16 loaded_sum;
 
 void save_open(void)

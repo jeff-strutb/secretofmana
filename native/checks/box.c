@@ -137,6 +137,11 @@ static int console_light(unsigned shown)
     return i << 3 | i >> 2;
 }
 
+/* The original has none. */
+void side_quick_save(const char *name) { (void)name; fprintf(stderr, "box: no quick save\n"); exit(2); }
+void side_quick_load(void) { side_quick_save(""); }
+void side_quick_hold(int held) { (void)held; side_quick_save(""); }
+
 void side_shot(const char *name)
 {
     char path[1024];

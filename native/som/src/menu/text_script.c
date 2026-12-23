@@ -7,6 +7,9 @@
 #include "video/video.h"
 
 KEEP TextMachine text;
+KEPT_LINK(text.after_order);
+KEPT_LINK(text.after_name);
+KEPT_LINK(text.owner);
 
 void TextFail(const char *what, int value)
 {

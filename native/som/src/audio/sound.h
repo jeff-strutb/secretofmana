@@ -39,4 +39,11 @@ void sound_send_short(u8 order, u8 first, u8 second);
 /* Everything stands still, and goes on where it was: for the pause menu, in which the game gives no orders. */
 void sound_hold(bool hold);
 
+/* For the quick save, while everything is held: the sound as it stands, and going on from one that was saved, once the hold ends. When a song
+   was only about to begin, there is no such state, and with NULL the song the game counts as playing begins anew. */
+size_t sound_state_size(void);
+bool sound_state_save(void *to);                /* false: there is none */
+bool sound_state_good(void *state);             /* makes a saved one ready for sound_go_on_from(); false: it cannot be one */
+void sound_go_on_from(const void *state);
+
 #endif

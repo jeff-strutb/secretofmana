@@ -3,7 +3,7 @@
 
 #include "nshvc/nshvc.h"
 
-KEEP View view;
+KEEP_HERE View view;
 
 /* Half of what a side is longer than the original's. A dot or less is only the rounding of the window's size. */
 static int margin(long long length, int original, int most)

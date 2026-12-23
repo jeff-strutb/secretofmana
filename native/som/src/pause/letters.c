@@ -36,7 +36,7 @@ static const Run runs[] = {
     { 64, "ぉがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽABCDEFGHIJKLMNOPQRSTUVWXYZ・:;～/()" },
     { 127, " 0123456789アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワンヲッャュョァィゥェ" },
     { 192, "ォガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポ" },
-    { 248, "入手用" }, { 261, "間" }, { 320, "向" }, { 323, "動" }, { 336, "本" }, { 344, "話" }, { 360, "切仲" }, { 378, "当" }, { 380, "↑↓←→" },
+    { 248, "入手用" }, { 261, "間" }, { 267, "回" }, { 320, "向" }, { 323, "動" }, { 336, "本" }, { 344, "話" }, { 360, "切仲" }, { 378, "当" }, { 380, "↑↓←→" },
     { 384, "押" }, { 393, "左右" }, { 396, "次戻" }, { 408, "攻" }, { 410, "撃" }, { 413, "終" }, { 419, "最初" }, { 422, "上下" },
     { 436, "中" }, { 439, "前" }, { 444, "続" }, { 482, "出" }
 };
@@ -46,9 +46,14 @@ static const Run runs[] = {
 };
 #endif
 
+/* Signs that nobody else uses, for the game's own texts: a place in the font each. */
+enum { FIRST_PLACE = 0xE000, PLACES = 0x400 };
+
 /* Its number in the font; -1: not there. */
 static int place_of(u32 sign)
 {
+    if (sign >= FIRST_PLACE && sign < FIRST_PLACE + PLACES)
+        return (int)(sign - FIRST_PLACE);
     for (int i = 0; i < COUNT(runs); i++) {
         int place = runs[i].first, bytes;
 
@@ -111,4 +116,71 @@ bool letter_next(const char **s, u16 rows[LETTER_DOWN], int *step)
     if (place >= 0)
         load_rows(place, rows);
     return true;
+}
+
+/* ---- the game's own texts ---- */
+
+typedef struct Signs { char *at; int left; } Signs;
+
+static void add_place(Signs *signs, int place)
+{
+    enum { BYTES = 3 };
+    int sign = FIRST_PLACE + place;
+
+    if (signs->left <= BYTES)
+        return;
+    *signs->at++ = (char)(0xE0 | sign >> 12);
+    *signs->at++ = (char)(0x80 | (sign >> 6 & 0x3F));
+    *signs->at++ = (char)(0x80 | (sign & 0x3F));
+    signs->left -= BYTES;
+}
+
+enum { LETTER = 0x80 };                         /* codes from here on are letters, in the order of the font */
+
+#if JP
+/* The codes 5F to 7E say that the next few letters are of another page of the font. */
+static void add_codes(Signs *signs, const u8 *text, int codes)
+{
+    enum { PAGE_1 = 0x5F, ANY_PAGE = 0x68, PAGES_END = 0x7F, PAGE_LETTERS = 128 };
+    int page = 0, of_page = 0;
+
+    for (int i = 0; i < codes && text[i] != 0; i++) {
+        int code = text[i];
+
+        if (of_page > 0 || code >= LETTER) {
+            add_place(signs, (of_page > 0 ? page : 0) * PAGE_LETTERS + (code & (PAGE_LETTERS - 1)));
+            of_page -= of_page > 0;
+        } else if (code >= PAGE_1 && code < PAGES_END) {
+            page = code < ANY_PAGE ? 1 : code >> 2 & 7;
+            of_page = (code & (code < ANY_PAGE ? 7 : 3)) + 1;
+        }
+    }
+}
+#else
+/* Codes below 80 and from D3 on stand for two letters. Of data.letter_pairs both have the entries 10 to 1E. */
+static void add_codes(Signs *signs, const u8 *text, int codes)
+{
+    enum { PAIRS_LOW = 0x60, PAIRS_LOW_END = 0x7F, PAIRS_HIGH = 0xD3, HIGH_FROM = 0x10 };
+
+    for (int i = 0; i < codes && text[i] != 0; i++) {
+        int code = text[i];
+
+        if (code >= LETTER && code < PAIRS_HIGH) {
+            add_place(signs, code - LETTER);
+        } else if (code >= PAIRS_HIGH || (code >= PAIRS_LOW && code < PAIRS_LOW_END)) {
+            u16 pair = data.letter_pairs[code >= PAIRS_HIGH ? code - PAIRS_HIGH + HIGH_FROM : code - PAIRS_LOW];
+
+            add_place(signs, (pair & 0xFF) - LETTER);
+            add_place(signs, (pair >> 8) - LETTER);
+        }
+    }
+}
+#endif
+
+void letters_of_game(const u8 *text, int codes, char *signs, int size)
+{
+    Signs all = { signs, size };
+
+    add_codes(&all, text, codes);
+    *all.at = 0;
 }

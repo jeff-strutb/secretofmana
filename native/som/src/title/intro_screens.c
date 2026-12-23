@@ -7,8 +7,8 @@
 
 enum { LETTERS = 128, BLANK = 0x60, IN_FRONT = 0x2000 };
 
-static KEEP u16 words[TITLE_ROWS][TITLE_COLUMNS];
-static KEEP u16 look;           /* what every word has beside its tile: the palette, and the place in front */
+static KEEP_HERE u16 words[TITLE_ROWS][TITLE_COLUMNS];
+static KEEP_HERE u16 look;           /* what every word has beside its tile: the palette, and the place in front */
 
 /* Loads what the flyers are made of. Of the sprites' palettes all eight are taken: the last one is theirs. */
 static void load_flyers(void)

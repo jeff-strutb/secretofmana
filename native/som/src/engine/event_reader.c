@@ -11,6 +11,8 @@
 /* Both outlive a change of maps, as g.event_state does. */
 static KEEP const u8 *event_pointer;    /* the order whose turn it is */
 static KEEP const u8 *return_pointer;   /* where the event goes on that called this one; only one is kept */
+KEPT_LINK(event_pointer);
+KEPT_LINK(return_pointer);
 
 /* An event may go on: the presses noted for the three players are forgotten. */
 static void forget_presses(void)
@@ -317,6 +319,7 @@ EventTurn EventRun(void)
     enum { NEXT, IN_ORDER };
     static KEEP Step step;
     static KEEP const u8 *order;
+    KEPT_LINK(order);
 
     for (;;) {
         if (step_at(&step) == NEXT) {

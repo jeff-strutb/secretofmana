@@ -33,6 +33,7 @@ typedef struct Motion {
 /* The original has room for 16; its lists have up to 7, of which 2 swing. */
 enum { MOTIONS = 16, SWINGS = 5 };
 static KEEP Motion motions[MOTIONS];
+KEPT_LINKS(motions, sets);
 static KEEP int motion_count;
 static KEEP u16 mixed[SWINGS * SHADES * SET + SET];  /* the sets of the swings, one behind the other; see mix_colour for the last ones */
 static KEEP int swing_count;

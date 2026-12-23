@@ -1,0 +1,65 @@
+/* state_links.c: the pointers in the game's state (kept.h), for the quick save. */
+#include "system/state.h"
+
+KEPT_LINK(g.actor_now);
+KEPT_LINK(g.draw_list_0);
+KEPT_LINK(g.draw_list_1);
+KEPT_LINK(g.event_object);
+KEPT_LINK(g.leader_record);
+KEPT_LINK(g.led_hero);
+KEPT_LINK(g.setup_enemy_place);
+KEPT_LINK(g.spell_caster);
+KEPT_LINK(g.text_pointer);
+KEPT_LINK(g.tile_slot_start_table);
+KEPT_LINKS(g.places, actor);
+
+_Static_assert(SPELL_SHOTS == 3, "each shot has its line below");
+KEPT_LINKS(g.actors, action_list);
+KEPT_LINKS(g.actors, animation_list);
+KEPT_LINKS(g.actors, body_source);
+KEPT_LINKS(g.actors, body_tiles);
+KEPT_LINKS(g.actors, effect_script);
+KEPT_LINKS(g.actors, effect_script_start);
+KEPT_LINKS(g.actors, enemy_list);
+KEPT_LINKS(g.actors, few_colours_at);
+KEPT_LINKS(g.actors, frame_list);
+KEPT_LINKS(g.actors, frame_list_first);
+KEPT_LINKS(g.actors, frame_list_second);
+KEPT_LINKS(g.actors, held_list);
+KEPT_LINKS(g.actors, held_tiles);
+KEPT_LINKS(g.actors, kept.script_back);
+KEPT_LINKS(g.actors, kept.target);
+KEPT_LINKS(g.actors, kind_action_list);
+KEPT_LINKS(g.actors, person_list);
+KEPT_LINKS(g.actors, place);
+KEPT_LINKS(g.actors, pusher);
+KEPT_LINKS(g.actors, script_at);
+KEPT_LINKS(g.actors, script_next);
+KEPT_LINKS(g.actors, script_returns);
+KEPT_LINKS(g.actors, script_start);
+KEPT_LINKS(g.actors, shift_list);
+KEPT_LINKS(g.actors, shots[0].target);
+KEPT_LINKS(g.actors, shots[1].target);
+KEPT_LINKS(g.actors, shots[2].target);
+KEPT_LINKS(g.actors, spell_caster);
+KEPT_LINKS(g.actors, steps_back);
+KEPT_LINKS(g.actors, target);
+
+KEPT_LINKS(g.actors, boss.animation_at);
+KEPT_LINKS(g.actors, boss.attack_choice);
+KEPT_LINKS(g.actors, boss.end_routines);
+KEPT_LINKS(g.actors, boss.first_script);
+KEPT_LINKS(g.actors, boss.move_choice);
+KEPT_LINKS(g.actors, boss.move_routine);
+KEPT_LINKS(g.actors, boss.owner);
+KEPT_LINKS(g.actors, boss.picture);
+KEPT_LINKS(g.actors, boss.routine);
+KEPT_LINKS(g.actors, boss.script);
+KEPT_LINKS(g.actors, boss.start_routine);
+KEPT_LINKS(g.actors, boss.step_condition);
+KEPT_LINKS(g.actors, boss.step_routine);
+KEPT_LINKS(g.actors, boss.step_table);
+KEPT_LINKS(g.actors, boss.struck_choice);
+KEPT_LINKS(g.actors, boss.struck_script);
+KEPT_LINKS(g.actors, boss.vanish_routine);
+KEPT_VIEWS(g.actors, boss.own);

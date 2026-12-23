@@ -12,6 +12,7 @@
 #include <string.h>
 
 #include "nshvc/nshvc.h"
+#include "system/print.h"
 
 DataTables data;
 
@@ -126,3 +127,19 @@ const char *data_routine_name(u16 number)
         fail("a routine's number is too high");
     return (const char *)file + routine_names[number - 1];
 }
+
+/* ---- as numbers ---- */
+
+static const Head *head_of_file(void) { return (const Head *)(const void *)file; }
+
+u32 data_size(void) { return head_of_file()->size; }
+
+bool data_holds(const u8 *at, u32 *place)
+{
+    *place = (u32)((uintptr_t)at - (uintptr_t)file);
+    return (uintptr_t)at >= (uintptr_t)file && (uintptr_t)at - (uintptr_t)file < data_size();
+}
+
+const u8 *data_from_start(u32 place) { return file + place; }
+
+u32 data_print(void) { return print_of(file, data_size()); }

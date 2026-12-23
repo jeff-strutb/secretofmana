@@ -6,13 +6,17 @@
  *   until VAR OP VALUE [MAX]  waits until a value of the game fits; after MAX frames (3600) the play has failed
  *   mash B VAR OP VALUE [MAX] the same, pressing the button now and then (8 frames held, 8 let go)
  *   go DIR VAR OP VALUE [MAX] the same with a button held
- *   put VAR VALUE             changes a value of the game; put door N goes through a door, put event N starts an event
+ *   put VAR VALUE             changes a value of the game; put door N goes through a door, put event N starts an event,
+ *                             put leave 0x80 a flight (0x81: one that goes by itself)
  *   orders HEX [HEX...]       starts an event made of these orders of the game, up to 90 bytes, two digits each; ends with 00
  *   monkey N SEED             N frames of buttons by chance, on the port alone
  *   shot NAME                 the picture
  *   show VAR                  tells a value
  *   tell NAME                 a line about the whole state of the game, to compare
  *   again                     ends an event that still runs, and puts back the flags, the money and the party of `ready`
+ *   quick save NAME           makes the quick save (docs/som/native/PAUSE.md), and a copy of its file as NAME.quick; on the port alone
+ *   quick load                loads it, whatever goes on
+ *   quick hold, quick go      holds the sound, as the pause menu does before either, and lets it go on
  *   every N                   from here on a picture every N frames (0: none)
  *   ready                     here a side that can keeps its state, and begins with it the next time
  *   repeat N ... end
@@ -29,6 +33,9 @@ long side_get(const char *name, int index);
 void side_put(const char *name, int index, long value);
 void side_orders(const unsigned char *orders, int bytes);
 void side_shot(const char *name);
+void side_quick_save(const char *name);
+void side_quick_load(void);
+void side_quick_hold(int held);
 int side_kept(void);            /* whether a state from `ready` has been taken up */
 void side_keep(void);
 

@@ -19,3 +19,7 @@ menu.
 
 Your saved games and settings are in the folder "save" here, which the game
 makes. Building the game again into the same place keeps them.
+
+The pause menu also has one quick save, which can be made anywhere in the
+game. Only the version of the game that made it can load it, so save in the
+game itself before you change to a newer one.

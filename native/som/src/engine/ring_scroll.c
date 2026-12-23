@@ -97,6 +97,8 @@ Progress MenuOpenRingOverMap(Actor *asker, Actor *owner)
     enum { BEGIN, FRAME_ENDS, MAKES_ROOM, RING, GOES_BACK };
     static KEEP Step step;
     static KEEP Actor *for_whom, *whose;
+    KEPT_LINK(for_whom);
+    KEPT_LINK(whose);
 
     switch (step_at(&step)) {
     case BEGIN:

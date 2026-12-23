@@ -116,7 +116,8 @@ void canvas_window(Canvas *c, Area window, bool lit, bool full)
     put_inside(c, window, full);
     for (int i = 0; i < columns; i++) {
         bool in_left_half = i < (columns + 1) / 2;
-        u16 word = in_left_half ? edge[i] : edge[columns - 1 - i] ^ FLIP_X;
+        int in = in_left_half ? i : columns - 1 - i;
+        u16 word = edge[in < EDGE_WORDS ? in : EDGE_WORDS - 1] ^ (in_left_half ? 0 : FLIP_X);
 
         put_frame(c, window.x + i * WINDOW_CELL, window.y, word, colours);
         put_frame(c, window.x + i * WINDOW_CELL, bottom, word ^ FLIP_Y, colours);
@@ -145,6 +146,44 @@ void canvas_corners(Canvas *c, Area round)
     put_tile(c, right, round.y, tile, FLIP_X | FLIP_Y, colours);
     put_tile(c, round.x, bottom, tile, 0, colours);
     put_tile(c, right, bottom, tile, FLIP_X, colours);
+}
+
+/* ---- the heroes ---- */
+
+/* A sprite's tile of 16 colours, with the colours from 1 on. */
+static void put_sprite_tile(Canvas *c, int x, int y, const u8 tile[32], u16 flips, const u16le *colours)
+{
+    enum { UPPER_PLANES = 16 };
+
+    for (int row = 0; row < ROWS; row++) {
+        const u8 *planes = tile + (flips & FLIP_Y ? ROWS - 1 - row : row) * 2;
+
+        for (int column = 0; column < ROWS; column++) {
+            int bit = flips & FLIP_X ? column : ROWS - 1 - column;
+            int dot = (planes[0] >> bit & 1) | (planes[1] >> bit & 1) << 1 | (planes[UPPER_PLANES] >> bit & 1) << 2
+                | (planes[UPPER_PLANES + 1] >> bit & 1) << 3;
+
+            if (dot != 0)
+                put(c, x + column, y + row, colour_of(colours[dot - 1]));
+        }
+    }
+}
+
+/* As MenuDrawFigure (menu/menu_portrait.c): two tiles across and four down, and for the third hero that twice, without its lowest row. */
+void canvas_hero(Canvas *c, int hero, int x, int y)
+{
+    enum { FIGURE_TILES = 8, ACROSS = 2, THIRD_HERO = 2, THIRD_ROWS_USED = 6, TILE = 0x1FF, FIRST_TILE = 48, FIRST_COLOURS = 128, COLOURS = 15 };
+    const u8 (*const tiles[HEROES])[32] = { data.menu_hero_1_tiles, data.menu_hero_2_tiles, data.menu_hero_3_tiles };
+    const u16le *looks = &data.menu_figure_tiles[hero * FIGURE_TILES];
+    const u16le *colours = &data.object_colour_sets[(FIRST_COLOURS + hero) * COLOURS];
+
+    for (int half = 0; half < (hero == THIRD_HERO ? 2 : 1); half++, looks += FIGURE_TILES, x += ACROSS * ROWS) {
+        for (int i = 0; i < (hero == THIRD_HERO ? THIRD_ROWS_USED : FIGURE_TILES); i++) {
+            int tile = (looks[i] & TILE) - FIRST_TILE - hero * FIGURE_TILES;
+
+            put_sprite_tile(c, x + i % ACROSS * ROWS, y + i / ACROSS * ROWS, tiles[hero][tile & (FIGURE_TILES - 1)], looks[i], colours);
+        }
+    }
 }
 
 /* ---- the letters ---- */

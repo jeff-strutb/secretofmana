@@ -17,4 +17,8 @@ bool letter_next(const char **s, u16 rows[LETTER_DOWN], int *step);
 
 bool letter_is_there(const char *s);            /* the font has the first sign of `s` */
 
+/* A text of the game's own, a hero's name or a place's, for letter_next(): up to a 0 or the end of its codes. Each letter becomes a sign of
+   three bytes that stands for its place in the font; what does not fit into `size` is left out. */
+void letters_of_game(const u8 *text, int codes, char *signs, int size);
+
 #endif

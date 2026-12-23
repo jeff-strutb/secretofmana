@@ -72,6 +72,7 @@ static void check_blows(Actor *a)
 /* ---- turns ---- */
 
 static KEEP Actor *casting;     /* whose spell has a show of its own that is not over; NULL for none */
+KEPT_LINK(casting);
 
 void ActorCastSpellNow(Actor *a)
 {

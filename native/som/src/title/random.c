@@ -5,8 +5,8 @@
 
 enum { RING = 15 };
 
-static KEEP u8 ring[RING];
-static KEEP int place;          /* of the byte made last */
+static KEEP_HERE u8 ring[RING];
+static KEEP_HERE int place;          /* of the byte made last */
 
 /*
  * @routine E0:C25B TitleRandomByte

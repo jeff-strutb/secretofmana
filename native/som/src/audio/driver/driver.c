@@ -24,6 +24,8 @@ enum {
 Driver driver;
 nshvc_sample instrument_samples[INSTRUMENTS];
 atomic_bool song_can_fade;
+Driver driver_held, driver_to_take_up;
+atomic_bool driver_held_known;
 
 /*
  * @routine SPC:0200 DriverStart
@@ -219,7 +221,11 @@ static void take_order(SoundOrder o)
     case ORDER_STEREO: SetMono(false); break;
     case ORDER_MONO: SetMono(true); break;
     case ORDER_MUTE: MuteVoices(o.first); break;
-    case ORDER_HOLD: PauseSounds(true); break;
+    case ORDER_HOLD:
+        PauseSounds(true);
+        driver_held = driver;
+        atomic_store(&driver_held_known, true);
+        break;
     case ORDER_GO_ON: PauseSounds(false); break;
     case ORDER_FAST: case ORDER_FAST_2: SetFastForward(true); break;
     case ORDER_OWN_SPEED: SetFastForward(false); break;
@@ -230,6 +236,23 @@ static void take_order(SoundOrder o)
             PlaySystemSound(o.order - ORDER_SYSTEM_SOUND);
         break;
     }
+}
+
+/* What sounds is let go. Of a song that comes back the notes that were sounding stay out, and the next ones are heard. */
+static void take_up(void)
+{
+    const EchoSetting *echo = &driver_to_take_up.echo;
+
+    driver = driver_to_take_up;
+    for (int v = 0; v < SOUND_VOICES; v++) {
+        Voice *voice = &driver.voices[v];
+
+        voice->key_on = false;
+        voice->key_off = voice->volume_changed = voice->pitch_changed = true;
+        nshvc_voice_volume((u32)v, 0, 0);
+        nshvc_voice_sample((u32)v, instrument_samples[voice->instrument]);
+    }
+    nshvc_echo(echo->delay, echo->feedback, echo->volume, echo->volume, data.echo_filters[echo->filter].taps);
 }
 
 /* ---- the clocks ---- */
@@ -349,6 +372,8 @@ void sound_tick(void)
     while (driver.start == SONG_GOES_ON && nshvc_music_receive(&m, sizeof m) == sizeof m) {
         if (m.kind == MESSAGE_START)
             DriverStart();
+        else if (m.kind == MESSAGE_TAKE_UP)
+            take_up();
         else
             take_order(m.order);
     }

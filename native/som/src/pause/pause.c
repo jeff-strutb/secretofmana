@@ -3,7 +3,7 @@
  *
  * Its own controls are fixed and never go through the bindings, so nothing bound can lock a player out: the arrows, the cross or the
  * stick move, Return or the lower button chooses, Escape, Backspace, the right button or the menu button go back, on any controller;
- * a click or a finger chooses what it is on.
+ * a click or a finger chooses what it is on. The quick save's card (card.h) takes the menu's place, and has the same controls.
  */
 #include "pause/pause.h"
 
@@ -18,8 +18,10 @@
 #include "menu/menu_screens.h"
 #include "menu/text.h"
 #include "nshvc/nshvc.h"
+#include "pause/card.h"
 #include "pause/notice.h"
 #include "pause/panel.h"
+#include "save/quick_save.h"
 #include "system/settings.h"
 #include "system/state.h"
 
@@ -41,6 +43,8 @@ static struct {
     int awaiting;               /* the control that waits for its key or button, or NOTHING */
     int asked_again;            /* the way out that wants to be chosen a second time, or NOTHING */
     int opening;                /* updates since it opened, up to PANEL_OPEN */
+    Card card;                  /* shown in the menu's place */
+    CardAnswer answer;          /* the one the card's corners are on */
 } menu = { .awaiting = NOTHING, .asked_again = NOTHING };
 
 /* ---- the menu's own controls ---- */
@@ -142,7 +146,9 @@ static u32 items_there(void)
     if (!full_screen_offered())
         there &= ~(1u << ITEM_FULL_SCREEN);
     if (menu.on_title)
-        there &= ~(1u << ITEM_TITLE);
+        there &= ~(1u << ITEM_TITLE | 1u << ITEM_QUICK_SAVE);
+    if (quick_save_there() == QUICK_SAVE_NONE)
+        there &= ~(1u << ITEM_QUICK_LOAD);
     if (!can_quit)
         there &= ~(1u << ITEM_QUIT);
     return there;
@@ -164,6 +170,7 @@ static void open_menu(int player, bool on_title)
     menu.chosen = ITEM_RESUME;
     menu.awaiting = menu.asked_again = NOTHING;
     menu.opening = 0;
+    menu.card = CARD_NONE;
     sound_hold(true);
 }
 
@@ -183,6 +190,60 @@ static bool chosen_twice(int item)
     return false;
 }
 
+/* ---- the quick save ---- */
+
+static void show_card(Card card)
+{
+    menu.card = card;
+    menu.answer = ANSWER_YES;
+}
+
+static void make_quick_save(void) { show_card(quick_save_write() ? CARD_SAVED : CARD_NOT_SAVED); }
+
+/* The game that is loaded goes on at once, in this very update. */
+static PauseSays take_quick_save(void)
+{
+    if (!quick_save_load()) {
+        show_card(CARD_NOT_LOADED);
+        return PAUSE_GAME_HELD;
+    }
+    shut_menu();
+    return PAUSE_GAME_RUNS;
+}
+
+static PauseSays answer_card(CardAnswer answer)
+{
+    Card card = menu.card;
+
+    menu.card = CARD_NONE;
+    if (answer == ANSWER_YES && card == CARD_SAVE_OVER)
+        make_quick_save();
+    if (answer == ANSWER_YES && card == CARD_LOAD)
+        return take_quick_save();
+    return PAUSE_GAME_HELD;
+}
+
+/* A click anywhere puts away a card that only tells. */
+static PauseSays go_about_card(const Presses *now)
+{
+    if (now->click) {
+        CardAnswer answer = ANSWER_YES;
+        int x, y;
+
+        place_on_screen(now->click_x, now->click_y, &x, &y);
+        if (card_asks(menu.card))
+            answer = card_answer_at(x, y);
+        return answer == ANSWER_NONE ? PAUSE_GAME_HELD : answer_card(answer);
+    }
+    if (now->escape || now->back || now->menu_by != NOTHING)
+        return answer_card(ANSWER_NO);
+    if (now->direction == BUTTON_LEFT || now->direction == BUTTON_RIGHT)
+        menu.answer = menu.answer == ANSWER_YES ? ANSWER_NO : ANSWER_YES;
+    return now->choose ? answer_card(menu.answer) : PAUSE_GAME_HELD;
+}
+
+/* ---- choosing ---- */
+
 /* The player whose controls are shown has nothing to press: the buttons on the glass stay as they are. */
 static bool plays_by_touch_alone(void)
 {
@@ -198,6 +259,15 @@ static PauseSays choose(int item)
     case ITEM_RESUME:
         shut_menu();
         return PAUSE_GAME_RUNS;
+    case ITEM_QUICK_SAVE:
+        if (quick_save_there() == QUICK_SAVE_NONE)
+            make_quick_save();
+        else
+            show_card(CARD_SAVE_OVER);
+        break;
+    case ITEM_QUICK_LOAD:
+        show_card(quick_save_there() == QUICK_SAVE_GOOD ? CARD_LOAD : CARD_FOREIGN);
+        break;
     case ITEM_DEFAULTS:
         bindings_set_defaults(menu.player);
         settings_save();
@@ -260,6 +330,8 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
 
     if (menu.opening < PANEL_OPEN)
         menu.opening++;
+    if (menu.card != CARD_NONE)
+        return go_about_card(now);
     if (now->click) {
         int item = item_clicked(now);
 
@@ -351,9 +423,17 @@ static const char *button_on_pad(u16 button)
     return names[i].name;
 }
 
-static void look_now(PanelLook *look)
+/* All that the picture depends on. */
+typedef struct MenuLook {
+    PanelLook panel;
+    Card card;
+    CardAnswer answer;
+    SavedGame game;                             /* what the card shows, */
+    bool game_there;                            /* if there is one */
+} MenuLook;
+
+static void look_at_panel(PanelLook *look)
 {
-    memset(look, 0, sizeof *look);              /* all of it, as it is compared byte for byte */
     look->items_there = items_there();
     look->player = menu.player;
     look->chosen = menu.chosen;
@@ -373,12 +453,31 @@ static void look_now(PanelLook *look)
         say_prompt(look->prompt);
 }
 
+static void look_now(MenuLook *look)
+{
+    memset(look, 0, sizeof *look);              /* all of it, as it is compared byte for byte */
+    look_at_panel(&look->panel);
+    look->card = menu.card;
+    look->answer = menu.answer;
+    look->game_there = quick_save_there() != QUICK_SAVE_NONE;
+    if (look->game_there)
+        memcpy(&look->game, quick_save_shown(), sizeof look->game);
+}
+
+static void draw_look(Canvas *c, const MenuLook *look)
+{
+    if (look->card != CARD_NONE)
+        card_draw(c, look->card, look->answer, look->game_there ? &look->game : NULL);
+    else
+        panel_draw(c, &look->panel);
+}
+
 void pause_draw(void)
 {
     static Canvas canvas;
     static Sheet sheet;
-    static PanelLook drawn;
-    PanelLook look;
+    static MenuLook drawn;
+    MenuLook look;
 
     notice_draw(menu.open);
     if (!menu.open) {
@@ -386,8 +485,8 @@ void pause_draw(void)
         return;
     }
     look_now(&look);
-    if (!sheet_fits(&sheet) || memcmp(&look, &drawn, sizeof look) != 0 || look.opening == 0) {
-        panel_draw(&canvas, &look);             /* the first one always: the windows can have another style now */
+    if (!sheet_fits(&sheet) || memcmp(&look, &drawn, sizeof look) != 0 || look.panel.opening == 0) {
+        draw_look(&canvas, &look);              /* the first one always: the windows can have another style now */
         sheet_take(&sheet, &canvas);
         drawn = look;
     }

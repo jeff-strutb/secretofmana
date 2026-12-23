@@ -109,7 +109,7 @@ static void take_in(TitleThread *t, const TitleMessage *message)
 Progress TitleIntroWait(TitleThread *t, int frames)
 {
     enum { WHOLE, REST };
-    static KEEP Step step;
+    static KEEP_HERE Step step;
 
     for (;;) {
         if ((step_at(&step) == WHOLE ? TitleThreadWait(t, frames) : TitleThreadWaitRest(t)) == WAITING)

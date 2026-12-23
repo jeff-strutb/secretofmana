@@ -1,5 +1,5 @@
 /*
- * canvas.h: windows and letters like the game's own, drawn on a sheet that lies over its picture dot for dot: the pause menu's and the
+ * canvas.h: windows, letters and heroes like the game's own, drawn on a sheet that lies over its picture dot for dot: the pause menu's and the
  * notices'.
  *
  * A window is the one that talk on a map opens: the frame, the pattern and the main colour the players have chosen, and the game shows
@@ -32,6 +32,8 @@ void canvas_window(Canvas *c, Area window, bool lit, bool full);
 void canvas_text(Canvas *c, const char *s, int x, int y, int right, Ink ink);
 void canvas_text_centred(Canvas *c, const char *s, Area line, Ink ink);
 int text_width(const char *s);                  /* in dots */
+/* A hero as the game's menu screens show one: 16 by 32 dots, the third 32 by 32. */
+void canvas_hero(Canvas *c, int hero, int x, int y);
 /* The four corners the game puts round what is pointed at. */
 void canvas_corners(Canvas *c, Area round);
 

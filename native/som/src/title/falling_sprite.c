@@ -10,7 +10,7 @@ typedef struct Faller {
     int hold;                   /* frames at its full size that are left */
 } Faller;
 
-static KEEP Faller fallers[TITLE_THREADS];   /* by the thread's number */
+static KEEP_HERE Faller fallers[TITLE_THREADS];   /* by the thread's number */
 
 /*
  * @routine E0:B342 TitleFallerInit

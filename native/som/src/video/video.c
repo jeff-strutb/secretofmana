@@ -49,7 +49,11 @@ static const SetForm set_forms[TILE_SETS] = {
     [TILES_TITLE_GROUND] = { 256, 8, 0 }
 };
 static nshvc_tiles sets[TILE_SETS];
-static u8 *tiles_given[TILE_SETS];      /* each set as it was given: the engine takes whole tiles, the game changes some by parts */
+
+/* Each set as it was given: the engine takes whole tiles, the game changes some by parts, and a quick save has them all. */
+enum { TILE_BYTES_ALL = 896 * 32 + 1024 * 16 + 3 * 512 * 32 + 1024 * 16 + 32 * 32 + 128 * 32 + 256 * 64 + 1024 * 64 + 832 * 32 + 512 * 32 + 256 * 64 };
+static KEEP u8 tile_bytes_given[TILE_BYTES_ALL];
+static u8 *tiles_given[TILE_SETS];      /* where each one begins in them */
 
 static void check_tiles(TileSet set, int first, int count)
 {
@@ -59,7 +63,7 @@ static void check_tiles(TileSet set, int first, int count)
         stop("tiles %d to %d of tile set %d, which has %d", first, first + count - 1, (int)set, set_forms[set].tiles);
 }
 
-static int tile_bytes(TileSet set) { return set_forms[set].planes * TILE_LINES; }
+static int tile_bytes(TileSet set) { return set_forms[set].planes == 0 ? TILE_DOTS : set_forms[set].planes * TILE_LINES; }
 
 /* A set of 256 colours whose tiles come with 16: the other planes are empty. */
 static void show_with_empty_planes(TileSet set, int first, const u8 *tiles, int count)
@@ -151,6 +155,8 @@ void video_ground_tiles(TileSet set, int first, const void *dots, int count)
     check_tiles(set, first, count);
     if (set_forms[set].bits != 8)
         stop("tile set %d does not take a byte a dot", (int)set);
+    if (set_forms[set].planes == 0)     /* the title's scenery comes in both forms: there the dots are not kept */
+        memmove(tiles_given[set] + (size_t)first * TILE_DOTS, dots, (size_t)count * TILE_DOTS);
     nshvc_tiles_write(sets[set], (u32)first, dots, (u32)count, NSHVC_TILES_PACKED);
 }
 
@@ -198,9 +204,12 @@ static void show_text_row(int x, int y, int w, const u16 *words)
         nshvc_map_write_snes(maps[MAP_TEXT], (u32)x, (u32)(TEXT_TOP + copy * TEXT_ROWS + y), (u32)w, 1, words);
 }
 
+static KEEP u16 text_sides[TEXT_ROWS][2];
+
 void video_text_sides(int y, int rows, const u16 (*pairs)[2])
 {
     check_map(MAP_TEXT, 0, y, 1, rows);
+    memmove(text_sides[y], pairs, (size_t)rows * sizeof *pairs);
     for (int row = 0; row < rows; row++) {
         u16 words[TEXT_LEFT];
 
@@ -310,10 +319,13 @@ void video_send(ScreenPlace to, const void *what, int count)
 
 /* ---- colours and sprites ---- */
 
+static KEEP u16 colours_given[COLOURS];
+
 void video_colours(int first, int count, const u16 *colours)
 {
     if (first < 0 || count < 0 || first + count > COLOURS)
         stop("colours %d to %d", first, first + count - 1);
+    memmove(&colours_given[first], colours, (size_t)count * sizeof *colours);
     nshvc_palette_write((u32)first, (u32)count, colours);
 }
 
@@ -477,17 +489,15 @@ static int engine_tiles(TileSet set) { return set_forms[set].tiles * quarters(se
 
 void video_open(void)
 {
-    for (int i = 0; i < TILE_SETS; i++) {
-        size_t bytes = (size_t)set_forms[i].tiles * (size_t)tile_bytes((TileSet)i);
+    size_t given = 0;
 
+    for (int i = 0; i < TILE_SETS; i++) {
         sets[i] = nshvc_tiles_create(is_fine((TileSet)i) ? 4 : set_forms[i].bits, (u32)engine_tiles((TileSet)i), is_fine((TileSet)i) ? FINE : 1);
-        if (bytes == 0)
-            continue;
-        tiles_given[i] = calloc(1, bytes);
-        if (tiles_given[i] == NULL)
-            stop("no memory for tile set %d", i);
-        nshvc_ahead_keep(tiles_given[i], bytes, "a set of tiles");
+        tiles_given[i] = tile_bytes_given + given;
+        given += (size_t)set_forms[i].tiles * (size_t)tile_bytes((TileSet)i);
     }
+    if (given != sizeof tile_bytes_given)
+        stop("the tile sets have %d bytes, not %d", (int)given, (int)sizeof tile_bytes_given);
     for (int i = 0; i < TILE_MAPS; i++)
         maps[i] = i == MAP_TEXT ? nshvc_map_create(TEXT_SIDE, TEXT_SIDE) : nshvc_map_create(map_forms[i].width, map_forms[i].height);
     video_init();
@@ -499,8 +509,7 @@ static void empty_tiles(TileSet set)
     static const u8 empty[AT_ONCE * FINE_TEXELS];
     int tiles = engine_tiles(set);
 
-    if (tiles_given[set] != NULL)
-        memset(tiles_given[set], 0, (size_t)set_forms[set].tiles * (size_t)tile_bytes(set));
+    memset(tiles_given[set], 0, (size_t)set_forms[set].tiles * (size_t)tile_bytes(set));
     for (int first = 0; first < tiles; first += AT_ONCE)
         nshvc_tiles_write(sets[set], (u32)first, empty, (u32)(tiles - first < AT_ONCE ? tiles - first : AT_ONCE), NSHVC_TILES_PACKED);
 }
@@ -519,6 +528,21 @@ void video_init(void)
     picture = (Picture){ .dark = true, .mosaic = 1 };
     video_plain();
     video_screen(SCREEN_TITLE);
+}
+
+void video_show_all(void)
+{
+    for (int set = 0; set < TILE_SETS; set++) {
+        if (set_forms[set].planes == 0)
+            video_ground_tiles((TileSet)set, 0, tiles_given[set], set_forms[set].tiles);
+        else
+            video_tiles((TileSet)set, 0, tiles_given[set], set_forms[set].tiles);
+    }
+    for (int map = 0; map < TILE_MAPS; map++)
+        for (int y = 0; y < map_forms[map].height; y++)
+            show_row((TileMap)map, 0, y, map_forms[map].width);
+    video_text_sides(0, TEXT_ROWS, text_sides);
+    video_colours(0, COLOURS, colours_given);
 }
 
 /* How the original's screen lies in this picture. The engine counts the lines on which something changes from the original's first one, so

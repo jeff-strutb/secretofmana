@@ -30,12 +30,16 @@ the hero would be seen to jump back at each change, and attacks would lose their
 - The engine must have all that an update changes. Each such variable is marked `KEEP`, inside functions too, and they lie together so that the
   engine is given them at once ([kept.h](../../../native/som/src/system/kept.h)), 2 MB in all. **A new variable that is not marked goes wrong
   quietly**, so after adding one run `python3 native/som/tools/check_kept.py`, which names those forgotten and lists what is left out on purpose.
+- What belongs to this run of the program and not to the game that is played (the controls, the view, the file of the saved games, the title) is marked
+  `KEEP_HERE`. The engine puts it back all the same, but it is not in the quick save ([PAUSE.md](PAUSE.md)).
+- The quick save is the memory of all that is marked `KEEP`, and a pointer means nothing in the next run. So **each pointer in it is named** in a
+  `KEPT_LINK` line below its variable, those of `g` in `src/system/state_links.c`. `check_kept.py` names those forgotten too.
 - Nothing that an update runs makes tile sets or maps or allocates memory. `video_open()` makes them once; `video_init()` empties them.
 - `ahead()` in `src/system/main.c` is an update without the pause menu, the window and the settings. With the menu open there is no step ahead.
 - What is drawn with (`video_draw`, `src/pause/`) keeps its own variables, unmarked.
 
 `--ahead-check` compares each update with the step ahead that guessed it. It names a byte of the game's state, and
-`check_kept.py --at BYTE PROGRAM` the variable there.
+`check_kept.py --at BYTE PROGRAM` the variable there (with `--here`, a byte of "the run's own state").
 
 ## What has been compared
 

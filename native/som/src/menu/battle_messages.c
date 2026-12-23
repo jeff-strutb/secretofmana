@@ -45,6 +45,7 @@ static KEEP struct {
     u8 wait;                                /* frames the line on the screen still stays */
     u8 shown;                               /* lines shown since the window opened */
 } queue;
+KEPT_LINKS(queue.lines, who);
 
 static KEEP u8 text_shown[LINE_LETTERS + 1];     /* the line the text machine reads */
 

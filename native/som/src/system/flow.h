@@ -43,7 +43,7 @@ typedef struct Step {
     u32 round;                  /* the flow_round it belongs to */
 } Step;
 
-extern u32 flow_round;
+extern u32 flow_round, flow_rounds;     /* the present one, and the highest there was in this run */
 
 static inline int step_at(Step *s)
 {
@@ -55,7 +55,10 @@ static inline void step_to(Step *s, int at) { s->at = at; s->round = flow_round;
 static inline Progress step_end(Step *s) { s->at = 0; return DONE; }
 
 /* Puts every routine back at its start. For system/main.c alone, between two parts. */
-static inline void flow_restart(void) { flow_round++; }
+static inline void flow_restart(void) { flow_round = ++flow_rounds; }
+
+/* A game was loaded with the round it was saved in. What this run began before stays behind: no later round has the number of an earlier one. */
+static inline void flow_loaded(void) { flow_rounds = flow_rounds > flow_round ? flow_rounds : flow_round; }
 
 /* What the game does, a part at a time: the opening, a map, a flight. A part returns DONE when it is over, having
    said with flow_next() which one follows, whose first call comes in the same frame. */

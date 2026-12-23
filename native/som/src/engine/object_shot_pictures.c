@@ -7,6 +7,7 @@ KEEP Piece shot_pieces[EFFECT_ACTORS][SHOT_PIECES];
 
 /* The tiles of a trail's three pictures, four for each of their pieces. */
 static KEEP TileRef kept_tiles[EFFECT_ACTORS][SHOT_PIECES * 4];
+KEPT_LINK(kept_tiles);
 
 void MagicTrailTilesEmpty(Actor *a)
 {

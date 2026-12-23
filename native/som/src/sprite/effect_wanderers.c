@@ -28,6 +28,7 @@ static KEEP struct {
     u16 wait;                   /* frames until then */
     u8 gust_wait;               /* frames until the next gust */
 } wanderers;
+KEPT_LINKS(wanderers.all, sprite);
 
 /*
  * @routine C1:481F EffectWanderersOpen

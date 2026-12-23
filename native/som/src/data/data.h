@@ -37,6 +37,12 @@ const u8 *data_wide(DataWideLink link);             /* the same for a DataWideLi
 const u8 *data_item(DataSet set, u32 number, u32 bytes);    /* in a set of any size whose entries are all `bytes` long: tiles, pictures */
 const char *data_routine_name(u16 number);          /* "EnemyWalkOn"; NULL for 0. actor/routines.h turns it into the function */
 
+/* ---- places in game.dat as numbers, for the quick save ---- */
+u32 data_size(void);
+bool data_holds(const u8 *at, u32 *place);          /* `at` lies in it: how far from its start */
+const u8 *data_from_start(u32 place);
+u32 data_print(void);                               /* a number that tells this game.dat from others */
+
 static inline u16 data_u16(const u8 *at) { return *(const u16le *)at; }
 
 #endif

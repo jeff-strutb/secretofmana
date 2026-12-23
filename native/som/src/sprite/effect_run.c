@@ -150,6 +150,12 @@ Progress EffectRun(Actor *caster)
     enum { BEGIN, SHOWS };
     static KEEP Step step;
     static KEEP Effect effect;
+    KEPT_LINK(effect.caster);
+    KEPT_LINK(effect.colours.look);
+    KEPT_LINKS(effect.parts, target);
+    KEPT_LINKS(effect.parts, step);
+    KEPT_LINKS(effect.parts, end);
+    KEPT_VIEWS(effect.parts, own);
     static KEEP int frames;
     static KEEP bool more;
 

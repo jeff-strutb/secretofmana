@@ -302,6 +302,7 @@ RingResult RingButtons(void)
     enum { LOOK, GO_BACK, CHOOSE_ENTRY };
     static KEEP Step step;
     static KEEP WayBack back;
+    KEPT_LINK(back);
 
     if (step_at(&step) == LOOK) {
         if (!(ring.pad & BACK))

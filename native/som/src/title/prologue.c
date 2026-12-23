@@ -24,10 +24,10 @@ enum {
 
 enum { LINE_FRAMES = 65 };      /* in which the text comes up by a line */
 
-static KEEP bool fading;        /* the colours go line by line */
+static KEEP_HERE bool fading;        /* the colours go line by line */
 
 /* The text that rolls up. */
-static KEEP struct {
+static KEEP_HERE struct {
     const u8 *text;
     int line;                   /* how many lines have come up */
     int strip;                  /* the step of its fading the strip near the top shows */
@@ -209,9 +209,9 @@ static Progress TitlePrologueScrollLine(TitleThread *t)
 {
     enum { BEGIN, ROLL };
     enum { LINE_FADE_IN = 38 };
-    static KEEP Step step;
-    static KEEP int frame;
-    static KEEP bool strip_fades;
+    static KEEP_HERE Step step;
+    static KEEP_HERE int frame;
+    static KEEP_HERE bool strip_fades;
 
     if (step_at(&step) == BEGIN) {
         frame = 0;
@@ -305,8 +305,8 @@ const TitlePlan title_prologue_plan = { TitlePrologueThread, TitlePrologueThread
 static Progress TitleMakersThread(TitleThread *t)
 {
     enum { BEGIN, ASK, FIRST_WAIT, NEXT, FADE_IN, STAY, FADE_OUT, LAST_WAIT };
-    static KEEP const u8 *text;
-    static KEEP int fade;
+    static KEEP_HERE const u8 *text;
+    static KEEP_HERE int fade;
 
     for (;;) {
         switch (step_at(&t->step)) {

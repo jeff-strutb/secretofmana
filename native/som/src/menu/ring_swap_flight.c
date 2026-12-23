@@ -13,6 +13,7 @@ typedef struct Hop {
 } Hop;
 
 static KEEP Hop hops[2];
+KEPT_LINKS(hops, sprite);
 
 /*
  * @routine D0:DD8F RingSwapFrom

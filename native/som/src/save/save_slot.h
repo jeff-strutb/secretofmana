@@ -1,4 +1,4 @@
-/* save_slot.h: what one copy of a save slot holds, byte by byte. For src/save alone. */
+/* save_slot.h: what one copy of a save slot holds, byte by byte. For src/save alone; the quick save shows its game through it. */
 #ifndef SOM_SAVE_SLOT_H
 #define SOM_SAVE_SLOT_H
 

@@ -32,7 +32,8 @@ turns and how fast a held button repeats; what changes is how soon a press is ob
 ## The pause menu
 
 The console has none. Escape and a controller's menu button hold the game wherever it is, and the buttons can be bound anew. So Start is on the right trigger
-of a controller; the menu button is Start only for a player who can join, and where a name is entered. The rules are in [PAUSE.md](PAUSE.md).
+of a controller; the menu button is Start only for a player who can join, and where a name is entered. The menu also has a quick
+save, which the console could not have either. The rules are in [PAUSE.md](PAUSE.md).
 
 ## The rolling text of the title
 

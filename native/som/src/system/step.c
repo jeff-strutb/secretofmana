@@ -201,8 +201,6 @@ bool game_step(const Turn *turn, bool in_net)
         return false;
     view.x = turn->seats.view_x;
     view.y = turn->seats.view_y;
-    if (in_net)
-        plus_switches_follow(turn->seats.switches);
     plus_data_update();
     if (!on_title())
         language_update(turn->seats.in_japanese);

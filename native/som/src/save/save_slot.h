@@ -10,7 +10,7 @@ enum { SAVED_SUM = 1, SAVED_FIRST = 3, SAVED_NUMBER = 695, SAVED_NEWEST = 696, S
 /* Behind that is ours, and the original never looks there: a mark, the language the names above are in, those of the other language, and a
    sum that ties them to these names. */
 enum { OWN_FIRST = 704, OWN_NAMES = OWN_FIRST + 8, OWN_SUM = OWN_NAMES + HEROES * 12 };
-/* And behind these, of a "New Game +" alone: a mark, its switches (plus/plus.h), and a sum of them and the names. */
+/* And behind these, of a "New Game +" alone: a mark, what it keeps (plus/plus.h), and a sum of that and the names. */
 enum { PLUS_FIRST = 752, PLUS_KEPT = PLUS_FIRST + 4, PLUS_SUM = 768 };
 
 enum { SLOT_USED = PLUS_SUM + 2 };      /* the bytes of a slot that are written and read */

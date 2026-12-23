@@ -15,7 +15,7 @@
 #include "plus/spells.h"
 
 enum { ANY_DIRECTION = BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT };
-enum { WAYS = 4, NO_WAY = 0xFF };       /* up, left, right, down; at the simpler patterns' first step also what lies between two */
+enum { WAYS = 4, NO_WAY = 0xFF };       /* up, left, right, down */
 
 typedef struct Player {
     Quick quick;
@@ -25,7 +25,7 @@ typedef struct Player {
 static KEEP Player players[PLAYERS];
 KEPT_LINKS(players, quick.targets.who);
 
-static u16 quick_button(void) { return plus(PLUS_REVERSE_L_AND_R_HOTKEYS) ? BUTTON_R : BUTTON_L; }
+enum { MENU_BUTTON = BUTTON_L };
 
 const Quick *plus_quick(int player) { return players[player].quick.stage == QUICK_CLOSED ? NULL : &players[player].quick; }
 
@@ -50,13 +50,6 @@ static const Step4 item_steps[1 + 4] = {
     { { BAG(2), ITEM(MAGIC_ROPE), ITEM(FLAMMIE_DRUM), ITEM(CUP_OF_WISHES) } },
     { { ITEM(MEDICAL_HERB), ITEM(MIDGE_MALLET), ITEM(MOOGLE_BELT), BAG(3) } }
 };
-static const Step4 simpler_item_steps[1 + 4] = {
-    { { BAG(2), BAG(0), BAG(1), BAG(3) } },
-    { { BAG(0), ITEM(FAERIE_WALNUT), ITEM(BARREL), ITEM(UNUSED_NUT) } },
-    { { BAG(1), ITEM(CANDY), ITEM(ROYAL_JAM), ITEM(CHOCOLATE) } },
-    { { BAG(2), ITEM(CUP_OF_WISHES), ITEM(FLAMMIE_DRUM), ITEM(MAGIC_ROPE) } },
-    { { BAG(3), ITEM(MEDICAL_HERB), ITEM(MOOGLE_BELT), ITEM(MIDGE_MALLET) } }
-};
 
 /* The two of each pair, and what is in each bag. */
 static const u8 of_pair[4][2] = { { GNOME, SYLPHID }, { UNDINE, SALAMANDO }, { LUNA, DRYAD }, { SHADE, LUMINA } };
@@ -73,8 +66,6 @@ static const struct { u8 same; u8 spell[WAYS]; } element_steps[ELEMENTS] = {
     [SALAMANDO] = { 3, { 1, 0, 2, 0 } }, [SYLPHID] = { 3, { 1, 0, 2, 0 } },
     [LUNA] = { 1, { 0, 0, 1, 2 } }, [DRYAD] = { 2, { 0, 1, 0, 2 } }, [SHADE] = { 1, { 0, 0, 1, 2 } }, [LUMINA] = { 2, { 0, 1, 0, 2 } }
 };
-/* The simpler ones: eight directions for the elements, and then always the first spell left, the second down, the third right. */
-static const u8 eight_ways[2 * WAYS] = { UNDINE, GNOME, SYLPHID, SALAMANDO, LUNA, DRYAD, SHADE, LUMINA };
 
 static int first_spell(int whose, int element)
 {
@@ -94,13 +85,6 @@ static u8 spell_at(int whose, int element, int place)
 /* What a direction leads to from a row, for the two who cast. */
 static u8 magic_step(int whose, int row, int way)
 {
-    if (plus(PLUS_SIMPLER_PATTERNS)) {
-        static const u8 places[WAYS] = { 0, 0, 2, 1 };
-
-        if (row == 0)
-            return ELEMENT(eight_ways[way]);
-        return way == 0 ? ELEMENT(row - STEP_ELEMENTS) : spell_at(whose, row - STEP_ELEMENTS, places[way]);
-    }
     if (row == 0)
         return first_pairs.to[way];
     if (row < STEP_ELEMENTS)
@@ -115,7 +99,7 @@ static u8 step_to_way(const Quick *q, int way)
 {
     if (q->whose != BOY)
         return magic_step(q->whose, q->row, way);
-    return (plus(PLUS_SIMPLER_PATTERNS) ? simpler_item_steps : item_steps)[q->row].to[way];
+    return item_steps[q->row].to[way];
 }
 
 /* The row a choice opens; 0: it is a spell or an item. */
@@ -301,25 +285,21 @@ static void choose_whose(Quick *q, int whose)
 
 static int way_of(u16 directions)
 {
-    static const u16 ways[2 * WAYS] = {
-        BUTTON_UP, BUTTON_LEFT, BUTTON_RIGHT, BUTTON_DOWN,
-        BUTTON_UP | BUTTON_LEFT, BUTTON_UP | BUTTON_RIGHT, BUTTON_DOWN | BUTTON_LEFT, BUTTON_DOWN | BUTTON_RIGHT
-    };
+    static const u16 ways[WAYS] = { BUTTON_UP, BUTTON_LEFT, BUTTON_RIGHT, BUTTON_DOWN };
 
-    for (int way = 0; way < COUNT(ways); way++)
+    for (int way = 0; way < WAYS; way++)
         if (directions == ways[way])
             return way;
     return NO_WAY;
 }
 
-/* A direction shows what lies there. Between two there is only something for the simpler patterns, at the first step. */
-static void go_way(Quick *q, u16 held, u16 pressed)
+/* A direction shows what lies there. */
+static void go_way(Quick *q, u16 pressed)
 {
-    const bool simpler = plus(PLUS_SIMPLER_PATTERNS);
-    const int way = way_of((simpler ? held : pressed) & ANY_DIRECTION);
+    const int way = way_of(pressed & ANY_DIRECTION);
     u8 there;
 
-    if (way == NO_WAY || (way >= WAYS && !(simpler && q->row == 0 && q->whose != BOY)))
+    if (way == NO_WAY)
         return;
     q->way = (u8)way;
     there = step_to_way(q, way);
@@ -331,7 +311,7 @@ static void go_way(Quick *q, u16 held, u16 pressed)
     }
 }
 
-/* The chosen element, pair or bag opens: with a pattern while the button of the menu is held, else by the one that chooses. */
+/* The chosen element, pair or bag opens: at once while the button of the menu is held, else by the one that chooses. */
 static bool open_row(Quick *q)
 {
     const int row = row_of(q->shown);
@@ -339,8 +319,6 @@ static bool open_row(Quick *q)
     if (row == 0 || row == q->row)
         return false;
     q->row = (u8)row;
-    if (plus(PLUS_SIMPLER_PATTERNS))
-        RingSoundAccept();
     return true;
 }
 
@@ -551,10 +529,10 @@ static void obey_touch(int player, const Actor *hero)
 
 /* ---- a frame ---- */
 
-/* Other buttons call it off; the button of the menu let go does it at once, unless the patterns are the simpler ones. */
+/* Other buttons call it off; the button of the menu let go does it at once. */
 static void aim(Player *p, const Actor *hero, u16 held, u16 pressed)
 {
-    const bool lets_go = p->before & quick_button() && !(held & quick_button()) && !plus(PLUS_SIMPLER_PATTERNS);
+    const bool lets_go = p->before & MENU_BUTTON && !(held & MENU_BUTTON);
     Quick *q = &p->quick;
 
     if (!list_targets(q) || pressed & (BUTTON_A | BUTTON_X | BUTTON_Y)) {
@@ -572,14 +550,14 @@ static void aim(Player *p, const Actor *hero, u16 held, u16 pressed)
 /* While the button of the menu is held a direction opens or takes what it shows by itself. */
 static void choose(Quick *q, const Actor *hero, u16 held, u16 pressed)
 {
-    const bool by_itself = held & quick_button() && !plus(PLUS_SIMPLER_PATTERNS);
+    const bool by_itself = held & MENU_BUTTON;
     bool wants = pressed & BUTTON_B;
 
     if (pressed & (BUTTON_A | BUTTON_X | BUTTON_Y)) {
         choose_whose(q, pressed & BUTTON_Y ? GIRL : pressed & BUTTON_X ? SPRITE_CHILD : BOY);
         return;
     }
-    go_way(q, held, pressed);
+    go_way(q, pressed);
     if ((wants || by_itself) && open_row(q))
         return;
     if (by_itself && pressed & ANY_DIRECTION && (is_spell(q->shown) || is_item(q->shown)))
@@ -601,7 +579,7 @@ static void step_for_player(int player, Actor *hero, bool may)
     if (!may || hero == NULL || !plus_quick_offered(hero)) {
         if (p->quick.stage != QUICK_CLOSED)
             close_menu(p, held);
-    } else if ((pressed & quick_button() && !(held & BUTTON_B)) || told_piece(player, TOUCH_QUICK)) {
+    } else if ((pressed & MENU_BUTTON && !(held & BUTTON_B)) || told_piece(player, TOUCH_QUICK)) {
         RingSoundOpen();
         if (p->quick.stage == QUICK_CLOSED)
             open_menu(&p->quick);

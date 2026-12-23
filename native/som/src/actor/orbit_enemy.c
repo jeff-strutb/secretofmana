@@ -44,8 +44,7 @@ const u8 *EnemyOrbitChooseMove(Actor *a)
         a->boss.mode = NO_ATTACK_BEFORE;
         any_hero = ActorRandom(1) == 0;
     }
-    if (!plus(PLUS_GIGAS_BOSSES_NEVER_DISASSEMBLE) && (plus(PLUS_GIGAS_BOSSES_DISASSEMBLE_LESS) ? ActorRandom(3) == 0
-                                                                                              : any_hero || ActorRandom(4) == 0)) {
+    if (plus(PLUS_GIGAS_BOSSES_DISASSEMBLE_LESS) ? ActorRandom(3) == 0 : any_hero || ActorRandom(4) == 0) {
         a->boss.nearest_hero = (u16)ActorRandom(2);
         return script_of(data.orbit_scripts, ORBIT_ANY_HERO);
     }

@@ -354,9 +354,7 @@ static bool to_other_member(void)
 /* "New Game +": the button for strafing, or a finger, makes the weapon at the top the second one of the hero shown. */
 static void note_second_weapon(void)
 {
-    const u16 strafe = plus(PLUS_REVERSE_L_AND_R_HOTKEYS) ? BUTTON_L : BUTTON_R;
-
-    if (!plus(PLUS_EQUIP_2ND_WEAPON) || ring.kind != RING_WEAPONS || !(ring.pad & strafe || told_piece(ring.player, TOUCH_SET_SECOND)))
+    if (!plus(PLUS_EQUIP_2ND_WEAPON) || ring.kind != RING_WEAPONS || !(ring.pad & BUTTON_R || told_piece(ring.player, TOUCH_SET_SECOND)))
         return;
     if (plus_second_weapon(RingHero()) == ForgeFindWeapon())
         return;

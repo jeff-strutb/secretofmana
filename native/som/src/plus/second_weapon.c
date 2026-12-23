@@ -61,11 +61,9 @@ static void swap(Actor *hero)
 
 void plus_swap_step(void)
 {
-    const u16 strafe = plus(PLUS_REVERSE_L_AND_R_HOTKEYS) ? BUTTON_L : BUTTON_R;
-
     for (int player = 0; player < PLAYERS; player++) {
         Actor *hero = PlayerHero(player);
-        const bool pressed = g.pads_pressed[player] & BUTTON_X && (!plus(PLUS_SWITCH_REQUIRES_R) || g.pads_held[player] & strafe);
+        const bool pressed = g.pads_pressed[player] & BUTTON_X;
 
         if (hero == NULL || !plus_can_swap(hero) || !(pressed || told_piece(player, TOUCH_SECOND)))
             continue;

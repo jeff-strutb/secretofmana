@@ -55,28 +55,6 @@ static void make_hellfire(Spell *fire, const Spell *gate)
     }
 }
 
-/* The spell that takes magic off goes to the fire in the place of its explosion, and the shade has one instead that spoils every value,
-   with the look of the gate. */
-static void make_black_hex(Spell *shade, Spell *fire, RingIcon *icons)
-{
-    enum { COLOURS = 0x97, AILMENTS = AILMENT_POISONED | AILMENT_TINY | AILMENT_CONFUSED | AILMENT_TANGLED, TARGETS = 0x81, COST = 8 };
-    enum { ICON_OF_EXPLOSION = 0x1A, GATE = 0x24, DISPEL = 0x26, EXPLOSION = 0x0D };
-    const Spell was = *fire, gate = PLUS_TABLE(Spell, false, spells)[SPELL_GATE_OF_ENEMIES];
-
-    *fire = *shade;
-    fire->cast_script = was.cast_script;
-    fire->element = was.element;
-    memcpy(shade->pictures, gate.pictures, sizeof shade->pictures);
-    memcpy(shade->looks, gate.looks, sizeof shade->looks);
-    for (int i = 0; i < COUNT(shade->looks); i++)
-        shade->looks[i].colours = COLOURS;
-    shade->ailments = AILMENTS;
-    shade->targets = TARGETS;
-    shade->cost = COST;
-    icons[EXPLOSION] = icons[DISPEL];
-    icons[DISPEL] = (RingIcon){ ICON_OF_EXPLOSION, icons[GATE].colours };
-}
-
 /* The shade on a weapon: as the light, in black. */
 static void make_shadow_saber(Spell *shade, const Spell *light)
 {
@@ -161,8 +139,6 @@ void plus_put_spells(void)
 
     if (plus(PLUS_KILROY_WATERSPOUT))
         make_shows(spells);
-    if (plus(PLUS_BLACK_HEX_REPLACES_EVIL_GATE))
-        make_black_hex(&spells[SPELL_TAKES_MAGIC_OFF], &spells[0x0D], icons);
     if (plus(PLUS_HELLFIRE_REPLACES_EXPLODER))
         make_hellfire(&spells[0x0D], &spells[SPELL_GATE_OF_ENEMIES]);
     if (plus(PLUS_SHADOW_SABER_REPLACES_EVIL_GATE))

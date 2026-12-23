@@ -173,7 +173,7 @@ Not done: the 2,045 events one by one, the ending with the staff roll, whole bos
 the title, the prologue and the menus.
 
 A "New Game +" has nothing to be compared with but the hack, which was not run: it follows the hack's own texts and tables. On the port alone it was played by chance, in
-hundreds of runs through random doors with random switches and in both languages, with the compiler's checks for memory and for undefined results on; and looked at in pictures.
+hundreds of runs through random doors and in both languages, with the compiler's checks for memory and for undefined results on; and looked at in pictures.
 
 ## Still open
 

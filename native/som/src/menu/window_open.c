@@ -59,7 +59,7 @@ static void load_tiles(void)
     video_tiles(TILES_TEXT, TILE_CORNER, low_line, 1);
 }
 
-bool WindowHasNoFrame(void) { return g.event_flags[FLAG_FRAMELESS_WINDOW_FLAG] != 0 || text.plain; }
+bool WindowHasNoFrame(void) { return g.event_flags[FLAG_FRAMELESS_WINDOW_FLAG] != 0; }
 
 /* A window without a frame, as the event flag or the player wants it: it is open at once, and has the background pattern 4 as long. */
 static void open_without_frame(void)
@@ -84,7 +84,6 @@ static void open_start(void)
         WindowLoadColours();
     g.text_status = (TextStatus){ .runs = true, .tiles = true, .update = true };
     text.open_step = STEP_SQUARE;
-    text.plain = plus(PLUS_NO_TEXT_BOXES);
     if (WindowHasNoFrame())
         open_without_frame();
     TextAskScreenUpdate((TextStatus){ .window_open = true });

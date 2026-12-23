@@ -35,7 +35,6 @@ static SpellRule rule_of(int spell)
     return other != NULL ? other : spell_rules[spell];
 }
 
-int MagicTakerOff(void) { return plus(PLUS_BLACK_HEX_REPLACES_EVIL_GATE) ? 0x0D : SPELL_TAKES_MAGIC_OFF; }
 int MagicReviver(void) { return plus(PLUS_HERBAL_BOOST_REPLACES_MOON_ENERGY) ? 0x1D : 0x21; }
 
 /* The first target pays for the spell. */

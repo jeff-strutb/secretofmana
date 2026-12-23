@@ -12,7 +12,6 @@
     "{29 FF 50}MAN:Hang on!\n I'll help you!{25 FE 24 1B}" english ",\nwait for an opening,\nthen counterattack!{28 00 51 2A FF 00}", \
     "{29 FF 50}おとこ「まってろ、\nいまたすけてやる!{25 FE 24 1B}" in_japanese "\nあいてのスキをまって\nはんげきするんだ!{28 00 51 2A FF 00}"
 EVENT(MANUAL_BLOCK, 0x7FD, FIRST_FIGHT("Hold the R Button to Block", "Rをおしつづけて ふせぎ、"))
-EVENT(REVERSE_L_AND_R_HOTKEYS, 0x7FD, FIRST_FIGHT("Hold the L Button to Block", "Lをおしつづけて ふせぎ、"))
 EVENT_BY_TOUCH(MANUAL_BLOCK, 0x7FD, FIRST_FIGHT("Hold your hero to Block", "じぶんをおさえて ふせぎ、"))
 #undef FIRST_FIGHT
 
@@ -32,15 +31,6 @@ EVENT(FARMABLE_SWORD_ORB, 0x42B, "{30 C1 09 27 31}", "{30 C1 09 27 31}")
 
 /* the party does not gather where the whip reaches a post */
 EVENT(NO_WHIP_TILE_GATHER, 0x6D7, "{30 03 01 1F 10 00}", "{30 03 01 1F 10 00}")
-
-/* A chest is opened: whoever leads lays hands on it, and it is open at once. It stays closed when the pack has no room. */
-#define THE_SAME(orders) orders, orders
-EVENT(FASTER_CHEST_OPENING, 0x001, THE_SAME("{4B 00 05 12 10 00 49 80 01 01 10 00 39 80 01 FF 39 80 07 00 38 01 20 04 38 02 20 05}"
-    "{4D 00 09 FB 20 09 1F 0C 20 02 00}"))
-EVENT(FASTER_CHEST_OPENING, 0x002, THE_SAME("{4B 00 05 12 10 00 3D 80 02 4E 00 09 FB 42 00 34 00 9B 31 80 83 08 32 80 00 08 34 00 80}"
-    "{31 80 83 49 80 01 01 02 00 01 34 80 82 08 01 02}"))
-EVENT(FASTER_CHEST_OPENING, 0x009, THE_SAME("{3A 00 19 04 02}"))
-#undef THE_SAME
 
 /* the shop of the first Neko; and in the fortress the Grand Palace's */
 EVENT(NEKO_DISTRIBUTION_NETWORK, 0x088, "{5D 5F 30 FA 01 02}", "{5D 5F 30 FA 01 02}")

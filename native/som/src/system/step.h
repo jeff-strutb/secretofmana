@@ -8,7 +8,6 @@
 #define SOM_STEP_H
 
 #include "input/told.h"
-#include "plus/plus.h"
 
 /* Who is at each player's controls: a number for each machine of a network game, 0 the one whose game it is; and what that one has set for all. */
 enum { MACHINES = PLAYERS, OWN_MACHINE = 0 };
@@ -16,9 +15,8 @@ typedef struct Seats {
     u8 machine[PLAYERS];
     u8 in_japanese;                     /* 1: the texts are to be in Japanese (language.h) */
     s16 view_x, view_y;                 /* the largest view of all of them (video/view.h), by which the game goes */
-    u8 switches[PLUS_SWITCH_BYTES];     /* in a network game those of a "New Game +", as the host has them */
 } Seats;
-_Static_assert(sizeof(Seats) == 14, "nothing lies between its fields");
+_Static_assert(sizeof(Seats) == 8, "nothing lies between its fields");
 
 typedef struct Turn {
     Telling told[PLAYERS];

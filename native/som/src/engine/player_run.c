@@ -16,11 +16,8 @@ static s8 run_speed(s8 speed)
     return speed == 0 ? 0 : speed < 0 ? -RUN_SPEED : RUN_SPEED;
 }
 
-/* "New Game +": whether he can run while his weapon recharges: always, or only with the magic that makes him faster. */
-static bool runs_tired(const Actor *hero)
-{
-    return plus(PLUS_RUN_WHEN_TIRED) && (!plus(PLUS_ONLY_WITH_SPEED_UP) || (hero->magic & MAGIC_EVADE_UP));
-}
+/* "New Game +": with the magic that makes him faster he can run while his weapon recharges. */
+static bool runs_tired(const Actor *hero) { return plus(PLUS_RUN_TIRED_WITH_SPEED_UP) && (hero->magic & MAGIC_EVADE_UP); }
 
 /*
  * @routine C2:B6CD PlayerRunOne
@@ -43,7 +40,7 @@ static void PlayerRunOne(Actor *hero, u16 *held, u16 *pressed)
         return;
     }
     if (plus_game()) {
-        if (!plus_starts_running(hero, *held, pressed))
+        if (!plus_starts_running(*held, pressed))
             return;
     } else {
         if (!(*pressed & BUTTON_A))

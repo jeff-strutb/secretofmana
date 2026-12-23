@@ -15,17 +15,13 @@ enum { NAME = 32 };
 /* A pack: its name, its bytes, and then runs. */
 typedef struct Pack { char name[NAME]; u32le size; } Pack;
 static const char *const names[] = {
-#define PLUS_PART(english, in_japanese)
 #define PLUS_ALWAYS(name) [PLUS_##name] = #name,
 #define PLUS_FIXED(name) [PLUS_##name] = #name,
 #define PLUS_ART(name) [PLUS_##name] = #name,
-#define PLUS_SWITCH(name, english, in_japanese) [PLUS_##name] = #name,
 #include "plus/features.inc"
-#undef PLUS_PART
 #undef PLUS_ALWAYS
 #undef PLUS_FIXED
 #undef PLUS_ART
-#undef PLUS_SWITCH
 };
 
 static u8 *american_copy(int part) { return data_copy(false, part, &(u32){ 0 }); }

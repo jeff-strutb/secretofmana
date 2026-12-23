@@ -14,10 +14,10 @@ stands at the right of its line, in yellow.
 |---|---|
 | Game | **Resume**; **Quick save** and **Quick load** (below) |
 | Leave | **Quit to title**, not on the title; for a guest in a network game **Leave game** instead; **Quit game**. All ask once more |
-| Settings | the **language** (below); **Full screen**; **Controls**, a page of its own; **New Game +**, the switches of such a game (below) |
+| Settings | the **language** (below); **Full screen**; **Controls**, a page of its own |
 | Play together | **Host game**, which lets others join over the network and, turned off, puts them out after asking once more; **Watch only**, by touch alone, which gives the hero to the computer: [NETWORK.md](NETWORK.md) |
 
-In a network game the menu holds nobody but the player who has it open, and a guest's has no quick save, no quick load, no language, no New Game + and no Host.
+In a network game the menu holds nobody but the player who has it open, and a guest's has no quick save, no quick load, no language and no Host.
 
 The page of the controls has:
 
@@ -39,11 +39,6 @@ title the title begins again; the menu that chooses a game opens again.
 
 The heroes' names turn too, for each language has letters of its own (`src/menu/hero_names.c`): kana into Latin letters by their sound, at most six; Latin letters stay. Turned
 back they are what was typed, and a saved game keeps both.
-
-## The switches of a "New Game +"
-
-While such a game is played there is one line more among the settings, New Game +. It leads to the pages of its switches ([PLUS.md](PLUS.md)), which hold at once; the title says
-which list a switch belongs to. In a network game the host's hold for all. The names come out of `src/plus/features.inc`; the page is `src/pause/switches.c`.
 
 ## The quick save
 

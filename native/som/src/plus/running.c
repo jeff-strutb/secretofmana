@@ -52,18 +52,8 @@ void plus_turn_running(Actor *hero, u16 held)
 }
 
 /* The press waits as long as the button is held, whatever stops the hero for a while. */
-bool plus_starts_running(Actor *hero, u16 held, u16 *pressed)
+bool plus_starts_running(u16 held, u16 *pressed)
 {
-    if (plus(PLUS_RUN_REQUIRES_D_PAD)) {
-        *pressed &= (u16)~BUTTON_A;
-        if ((held & BUTTON_A) && (held & ANY_WAY))
-            return true;
-        if (hero->may_run && hero->runs) {
-            hero->speed_x = hero->speed_y = 0;
-            hero->animation = 0;
-        }
-        return false;
-    }
     if (!(*pressed & BUTTON_A))
         return false;
     if (!plus(PLUS_RUN_ON_TRIGGER_TILES) || !(held & BUTTON_A))

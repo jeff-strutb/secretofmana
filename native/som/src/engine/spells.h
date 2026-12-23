@@ -13,7 +13,6 @@ enum {
     SPELL_SABER_EARTH_OF_ENEMIES = 0x39, SPELL_WALL_OF_FIRE_OF_ENEMIES = 0x3B, SPELL_GATE_OF_ENEMIES = 0x3D,
     SPELL_WATERSPOUT = 0x2D, SPELL_BARRIER_OF_ICE = 0x2E        /* only seen (plus/bosses.h) */
 };
-int MagicTakerOff(void);                /* the spell that takes magic off */
 int MagicReviver(void);                 /* the spell that raises the dead; in a "New Game +" another spirit has it */
 enum { SPELL_LEVEL_MOST = 8 };
 

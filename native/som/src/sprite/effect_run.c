@@ -43,13 +43,11 @@ static int effect_of_changed_spell(u8 spell)
     case 0x04:
         return plus(PLUS_DUST_FLARE_REPLACES_FIRE_BOUQUET) ? EFFECT_WHEEL : -2;
     case 0x0D:
-        return plus(PLUS_HELLFIRE_REPLACES_EXPLODER) ? EFFECT_GATE : plus(PLUS_BLACK_HEX_REPLACES_EVIL_GATE) ? -1 : -2;
+        return plus(PLUS_HELLFIRE_REPLACES_EXPLODER) ? EFFECT_GATE : -2;
     case 0x10:
         return plus(PLUS_DUST_FLARE_REPLACES_FIRE_BOUQUET) ? -1 : -2;
     case 0x24:
         return plus(PLUS_SHADOW_SABER_REPLACES_EVIL_GATE) ? -1 : -2;
-    case SPELL_TAKES_MAGIC_OFF:
-        return plus(PLUS_BLACK_HEX_REPLACES_EVIL_GATE) ? EFFECT_GATE : -2;
     default:
         return -2;
     }

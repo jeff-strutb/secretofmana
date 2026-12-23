@@ -15,8 +15,7 @@ they come and go while he plays on.
   count as well. When a third member joins the party, there is room for a third player.
 - **Who joins** plays the first member that nobody plays. A small 1, 2 or 3 at the icons at the bottom says who plays whom, and a line tells who came or left.
 - **The kind of game is the host's.** Who joins has nothing to choose: he gets the host's game as it runs, a "New Game" or a "New Game +", whatever he has played or saved
-  himself. The host's switches of a "New Game +" ([PLUS.md](PLUS.md)) and his language hold for all, also when he changes them while they play, so
-  neither is in a guest's pause menu. Each player has his own quick menu and second weapon.
+  himself. The host's language holds for all, also when he changes it while they play, so it is not in a guest's pause menu. Each player has his own quick menu and second weapon.
 - **Changing heroes** is as in the original: Select goes to a member the computer plays. With three players there is none; one has to
   drop out first.
 - **Dropping out** (Start, or by touch "Watch" in the pause menu) is not leaving: the machine stays in the game and sees what the first player sees, and
@@ -74,8 +73,8 @@ The host alone gives out the seats, and passes on what each player does. UDP, po
 
 - A step goes by the state and what is told, and by nothing of the machine: not its window, its settings, its clock, nor who sits at it. A view's size is told by the
   host. `player_here()` is for drawing and for the touch controls.
-- The language and the switches of a "New Game +" are told by the host with every step (`Seats` in `src/system/step.h`), as both are part of the game: a text's length and
-  a switch change what happens. Each machine sets its own by that at the start of the step.
+- The language is told by the host with every step (`Seats` in `src/system/step.h`), as it is part of the game: a text's length changes what happens.
+  Each machine sets its own by that at the start of the step.
 - A finger on a control is told as the control and where on it, not where on the glass. Whose quick menu is open is in the state, and he aims in his own view.
 - **No `sinf()`, `atan2f()`, `hypotf()` and the like in a step.** Each system rounds them in its own way. Adding, multiplying, dividing, `floorf()` and
   `fabsf()` are the same everywhere; the build keeps the compiler from joining a product and a sum (`-ffp-contract=off`).
@@ -95,10 +94,10 @@ With players by chance (`roam` in `native/checks/play.h`), `tools/net_compare.py
 - A guest played by made-up fingers, from the title to a talk on a map.
 - Local play: three plays of 19,621 frames, byte for byte what the build before gave.
 
-- With both languages and "New Game +" in it, on a Mac: guests with nothing saved, or with games of the other kind, in games of both kinds, by two and by three; the host turns twelve
-  switches and changes the language there and back meanwhile; a guest opens the quick menu with a finger, aims and casts. None of 226 to 1,551 steps apart in any of them, and the same with the
+- With both languages and "New Game +" in it, on a Mac: guests with nothing saved, or with games of the other kind, in games of both kinds, by two and by three; the host changes
+  the language there and back meanwhile; a guest opens the quick menu with a finger, aims and casts. None of 226 to 1,551 steps apart in any of them, and the same with the
   compiler's checks. By the first menu too: a "New Game" and a "New Game +" in the list at once, each joined.
-- A "New Game +" of three with a Mac as the host, Windows and Linux, the host turning seven switches and changing the language twice: 1,490 and 1,450 steps compared, none apart.
+- A "New Game +" of three with a Mac as the host, Windows and Linux, the host changing the language twice: 1,490 and 1,450 steps compared, none apart.
 
 Not tried: a real iPhone, iPad or Android device (their builds link); a whole boss fight, a flight by Flammie and a shop with several machines;
 hours of play. There is no play without a network, straight from phone to phone.

@@ -128,8 +128,6 @@ void StatusItemUse(int item, Actor *on)
     case ITEM_UNUSED_NUT:
         if (plus(PLUS_FAERIE_COCONUT))
             give_magic(on, data.item_points[item]);
-        else if (plus(PLUS_STARDUST_HERB))
-            take_magic_off(on);
         break;
     default:                                                /* the rope, the drum and the last two do nothing here */
         break;

@@ -44,7 +44,7 @@ static void cast_spell(Actor *a, int spell, SpellWhom whom)
 static void cast_on_hero(Actor *a)
 {
     if (g.actors[a->boss.nearest_hero].shields & SHIELD_SPELL_WALL)
-        cast_spell(a, (u8)MagicTakerOff(), FOR_ONE_HERO);
+        cast_spell(a, SPELL_TAKES_MAGIC_OFF, FOR_ONE_HERO);
     else if (ActorRandom(2) == 0)
         cast_spell(a, SPELL_PLAIN, FOR_ONE_HERO);
 }

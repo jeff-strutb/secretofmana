@@ -19,12 +19,12 @@ typedef struct Middle { s16 left, right, top, bottom; } Middle;
 /* The middle of the screen, outside which the picture has to scroll. */
 static const Middle middle = { 0x38, 0xC8, 0x48, 0xB0 };
 
-/* The same in a "New Game +": smaller, so that more is seen of what lies ahead, or hardly anything. */
+/* The same in a "New Game +": hardly anything, so that he stays in the middle. */
 static const Middle *scrolls_outside(void)
 {
-    static const Middle sooner = { 0x5B, 0xA3, 0x61, 0x94 }, at_once = { 0x7F, 0x81, 0x7B, 0x7D };
+    static const Middle at_once = { 0x7F, 0x81, 0x7B, 0x7D };
 
-    return plus(PLUS_CENTERED_CAMERA) ? &at_once : plus(PLUS_SCROLL_HACK) ? &sooner : &middle;
+    return plus(PLUS_CENTERED_CAMERA) ? &at_once : &middle;
 }
 
 /* Where a hero has to stay: in the middle, or in a "New Game +" just in sight. */

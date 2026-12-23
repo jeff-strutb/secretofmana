@@ -8,8 +8,8 @@
 
 #include "system/types.h"
 
-/* The data are those of the game that is played, and of its switches: at once, when these have been set, and in every update, since a step
-   ahead can set them and is taken back. */
+/* The data are those of the game that is played: at once, when that has begun, and in every update, since a step ahead can begin one and is
+   taken back. */
 void plus_data_update(void);
 
 /* The animations of plus/scripts.inc: the first step of one. */

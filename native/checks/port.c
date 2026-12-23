@@ -111,7 +111,6 @@ long side_get(const char *name, int i)
     if (!strcmp(name, "player")) return g.actors[i].player;
     if (!strcmp(name, "seat")) return player_here();
     if (!strcmp(name, "plus")) return plus_game();
-    if (!strcmp(name, "switch")) return plus_switch_on(i);
     if (!strcmp(name, "japanese")) return japanese;
     if (!strcmp(name, "quick")) return plus_quick(i) != NULL ? plus_quick(i)->stage : 0;
     fprintf(stderr, "port: no value %s\n", name);
@@ -166,10 +165,6 @@ static void put(const char *name, int i, long value);
 /* The other machines of a network game get the state anew: nobody told them of this. */
 void side_put(const char *name, int i, long value)
 {
-    if (!strcmp(name, "switch")) {      /* as in the pause menu, which does tell them */
-        session_switch(i, value != 0);
-        return;
-    }
     put(name, i, value);
     if (steps_run())
         session_game_is_other();

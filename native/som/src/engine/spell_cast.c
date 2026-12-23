@@ -149,7 +149,7 @@ static bool MagicShotsPrepare(Actor *caster)
 
     u8 kind = EffectSpellLook(caster->spell, caster->cast_power, caster->cast_on_several)->flight_kind;
 
-    if (caster->cast_power == SPELL_LEVEL_MOST && (!plus(PLUS_TURBO_MODE) || plus(PLUS_SPELLS_PAUSE_GAMEPLAY)))
+    if (caster->cast_power == SPELL_LEVEL_MOST && !plus(PLUS_TURBO_MODE))
         g.hold_marks |= OTHERS_HELD;
     for (int i = 1; i < SPELL_SHOTS; i++) {
         if (caster->spell_targets[i] == 0)

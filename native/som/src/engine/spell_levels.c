@@ -62,7 +62,7 @@ Actor *MagicSpellReach(Actor *caster, Actor *target)
         target->shields |= SHIELD_LIFE_CHANGED;
 
     bool goes_through = caster->spell == SPELL_MANA_BY_INTELLIGENCE || caster->spell == SPELL_MANA_BY_WISDOM
-        || caster->spell == MagicTakerOff() || (plus_game() && (data.spells[caster->spell].targets & TARGET_THROUGH_WALL));
+        || caster->spell == SPELL_TAKES_MAGIC_OFF || (plus_game() && (data.spells[caster->spell].targets & TARGET_THROUGH_WALL));
     if ((target->shields & SHIELD_SPELL_WALL) && !goes_through && was_aimed_at(caster, target)) {
         if (--target->wall_count == 0)
             target->shields &= ~SHIELD_SPELL_WALL;

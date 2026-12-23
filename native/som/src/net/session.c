@@ -12,7 +12,6 @@
 #include "net/names.h"
 #include "net/state.h"
 #include "net/steps.h"
-#include "plus/plus.h"
 #include "save/save_slot.h"
 #include "system/flow.h"
 #include "system/language.h"
@@ -398,7 +397,6 @@ static void begin_steps(void)
 {
     Seats alone = { .view_x = (s16)view.x, .view_y = (s16)view.y, .in_japanese = language_wanted() };
 
-    plus_switches_tell(alone.switches);
     nshvc_ahead_set(0);
     save_wait_to_write(true);
     sound_hold(false);                          /* the pause menu can be open */
@@ -818,29 +816,13 @@ static void take_all(void)
 
 void session_game_is_other(void)
 {
-    Seats s = seats_now();
-
     if (state != SESSION_HOSTS || !steps_run())
         return;
-    plus_switches_tell(s.switches);             /* it has its own */
-    set_seats(s);
     steps_state_is_new();
     for (int i = 1; i < MACHINES; i++) {
         take_seat(i);
         peers[i].wants_state = peers[i].there;
     }
-}
-
-void session_switch(int number, bool on)
-{
-    Seats s = seats_now();
-
-    if (!steps_run()) {
-        plus_switch_set(number, on);
-        return;
-    }
-    s.switches[number / 8] = (u8)((s.switches[number / 8] & ~(1u << number % 8)) | (u32)on << number % 8);
-    set_seats(s);
 }
 
 bool session_host(bool on)

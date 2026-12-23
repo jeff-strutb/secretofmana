@@ -26,7 +26,7 @@ static void add_armour(int thing, int wearer)
 /* An item that is there already is counted up; else it takes the first free place. */
 static void add_item(int item)
 {
-    const int most = plus(PLUS_ITEM_LIMIT_INCREASE) ? 9 : plus(PLUS_SEVEN_ITEMS_MAX) ? 7 : 4;
+    const int most = plus(PLUS_ITEM_LIMIT_INCREASE) ? 9 : 4;
 
     for (int i = 0; i < PACK_ITEM_PLACES; i++) {
         PackPlace *place = &g.pack[PACK_ITEMS + i];

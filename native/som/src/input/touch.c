@@ -195,7 +195,7 @@ static bool on_own_hero(const TouchOffers *o, float x, float y)
     return hypotf((float)(at_x - o->hero->screen_x), (float)(at_y - (o->hero->screen_y - o->hero->lift - NEAR))) < NEAR;
 }
 
-static u16 button_to_block(void) { return pad_button_for(0, plus(PLUS_REVERSE_L_AND_R_HOTKEYS) ? BUTTON_L : BUTTON_R); }
+static u16 button_to_block(void) { return pad_button_for(0, BUTTON_R); }
 
 /* ---- the stick ---- */
 

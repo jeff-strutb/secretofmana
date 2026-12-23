@@ -230,15 +230,6 @@ void plus_blow_takes_magic(Actor *struck, Actor *attacker)
 
 /* ---- which rule ---- */
 
-/* The shade's that lowers every value, and ails. */
-static void black_hex(SpellWork *w)
-{
-    MagicElement(w);
-    MagicStrength(w);
-    change_values(w, MAGIC_DEFENCE_DOWN | MAGIC_EVADE_DOWN | MAGIC_HIT_DOWN | MAGIC_ATTACK_DOWN);
-    MagicGiveAilments(w);
-}
-
 SpellRule plus_spell_rule(int spell)
 {
     /* where a feature gives a spell to another spirit, the two have changed places (plus_data.c) */
@@ -250,7 +241,6 @@ SpellRule plus_spell_rule(int spell)
         { PLUS_DUST_FLARE_REPLACES_FIRE_BOUQUET, 0x04, MagicAilment },
         { PLUS_ANALYZER_EARLY_ACCESS, 0x0A, MagicAnalyze },
         { PLUS_HELLFIRE_REPLACES_EXPLODER, 0x0D, harm_by_part },
-        { PLUS_BLACK_HEX_REPLACES_EVIL_GATE, 0x0D, MagicTakeOff },
         { PLUS_LAVA_WAVE_ENGULF, 0x0E, MagicHarmAilment },
         { PLUS_DUST_FLARE_REPLACES_FIRE_BOUQUET, 0x10, speed_up },
         { PLUS_INFERNO_BARRIER_REPLACES_BLAZE_WALL, 0x11, raise_fire_barrier },
@@ -260,7 +250,6 @@ SpellRule plus_spell_rule(int spell)
         { PLUS_BURST_HEALTH_COST, 0x1F, burst },
         { PLUS_HERBAL_BOOST_REPLACES_MOON_ENERGY, 0x21, MagicMoonEnergy },
         { PLUS_SHADOW_SABER_REPLACES_EVIL_GATE, 0x24, MagicSaberShade },
-        { PLUS_BLACK_HEX_REPLACES_EVIL_GATE, SPELL_TAKES_MAGIC_OFF, black_hex },
         { PLUS_KILROY_WATERSPOUT, SPELL_WATERSPOUT, only_shown },
         { PLUS_TONPOLE_TRIO_VENGEANCE, SPELL_BARRIER_OF_ICE, only_shown }
     };
@@ -282,8 +271,6 @@ static int wait_after(int spell)
         M, L, M, S, S, L,   M, L, S, M, M, S,   L, L, S, S, L, M
     };
 
-    if (plus(PLUS_BLACK_HEX_REPLACES_EVIL_GATE) && (spell == 0x0D || spell == SPELL_TAKES_MAGIC_OFF))
-        return spell == 0x0D ? M : L;
     return spell < COUNT(waits) ? waits[spell] : 0;
 }
 

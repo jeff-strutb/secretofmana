@@ -139,18 +139,6 @@ void RingFrame(void)
     RingReadPad();
 }
 
-/* "New Game +": left and right are exchanged, in the rings or in a shop's; with both switches in the rings alone. */
-static u16 as_it_turns(u16 pad)
-{
-    const u16 aside = pad & (BUTTON_LEFT | BUTTON_RIGHT);
-    const bool shop = ring.menu == RING_MENU_BUY && plus(PLUS_INVERTED_SHOP_MENU_ROTATION);
-
-    if (aside == 0 || plus(PLUS_INVERTED_RING_MENU_ROTATION) == shop)
-        return pad;
-    return (u16)((pad & ~(BUTTON_LEFT | BUTTON_RIGHT)) | (aside & BUTTON_LEFT ? BUTTON_RIGHT : 0)
-        | (aside & BUTTON_RIGHT ? BUTTON_LEFT : 0));
-}
-
 /*
  * @routine C0:6961 RingReadPad
  * WHAT IT DOES: Reads the pads and keeps the one that guides the menu.
@@ -161,7 +149,7 @@ void RingReadPad(void)
     u16 pressed;
 
     ScreenReadPads();
-    ring.pad = as_it_turns(g.pads_held[ring.player]);
+    ring.pad = g.pads_held[ring.player];
     pressed = ring.pad & (u16)~ring.pad_before;
     ring.pad_before = ring.pad;
     if (pressed != 0 && (ring.motion != RING_AT_REST || ring.turn != 0))

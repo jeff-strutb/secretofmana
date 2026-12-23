@@ -117,8 +117,8 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
   any time, in the middle of a talk too.
 - **New Game +.** Beside the game as it was there is a second one with changes
   to combat, magic, items, balance, comforts, pictures and flight, many of them
-  inspired by [Secret of Mana, Turbo](#credits), and a page of switches in the
-  pause menu ([PLUS.md](docs/som/native/PLUS.md)).
+  inspired by [Secret of Mana, Turbo](#credits): one curated game, with
+  nothing to set ([PLUS.md](docs/som/native/PLUS.md)).
 - **The original's bugs put right,** in both games: what is fixed is listed in
   [DEPARTURES.md](docs/som/native/DEPARTURES.md).
 - **The title as it was drawn,** with the whole picture the American cartridge

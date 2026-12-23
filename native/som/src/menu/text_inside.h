@@ -70,7 +70,6 @@ typedef struct TextMachine {
     int map_rows;                               /* rows of g.window_map that are shown, 0 before the first window */
     int side_tile;                              /* of the frame's side: the next one, from the ornament outwards */
     u8 pattern_kept;                            /* the skin's own background while a window without a frame is open */
-    bool plain;                                 /* "New Game +": opened without a frame because the player wants none */
     bool sign_shown;                            /* "New Game +": the text waits, and the foot of the window says so */
     u16 under_sign[2];                          /* the tiles of the frame that are there at other times */
     bool map_empty;                             /* the frame's end shows an empty map, whatever g.window_map has */

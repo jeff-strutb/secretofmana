@@ -22,15 +22,10 @@ WORDS(BURST_HEALTH_COST, spell_description_pointers, 0x1F, " SELF-EXPLODE\nS TO 
 WORDS(SHADOW_SABER_REPLACES_EVIL_GATE, spell_names, 0x24, "SHADOW SABER", "シャドウセイバー")
 WORDS(SHADOW_SABER_REPLACES_EVIL_GATE, spell_description_pointers, 0x24, " WEAPONS GAIN\n THE POWER TO TAKE MP!", "仲間の武器に\nMPすいとりのちからをもたせる")
 WORDS(HELLFIRE_REPLACES_EXPLODER, enemy_names, 0x4A, "Hell Hound", "ヘルハウンド")
-WORDS(BLACK_HEX_REPLACES_EVIL_GATE, spell_names, 0x0D, "DISPEL ASH", "ディスペルアッシュ")
-WORDS(BLACK_HEX_REPLACES_EVIL_GATE, spell_description_pointers, 0x0D, " TAKES MAGIC \nOFF THE ENEMY.", "てきのまほう\nのこうかをけす")
-WORDS(BLACK_HEX_REPLACES_EVIL_GATE, spell_names, 0x26, "BLACK HEX", "ブラックヘクス")
-WORDS(BLACK_HEX_REPLACES_EVIL_GATE, spell_description_pointers, 0x26, " LOWERS EVERY\nTHING, AND MORE.", "てきをのろい\n、すべてのちからを下げる")
 
 /* the items */
 WORDS(MAGICAL_HERB, thing_names, 0x8C, "Magical Herb", "まほうのハーブ")
 WORDS(FAERIE_COCONUT, thing_names, 0x93, "Faerie Coconut", "ようせいのココナッツ")
-WORDS(STARDUST_HERB, thing_names, 0x93, "Stardust Herb", "スターダストハーブ")
 
 WORDS(KILLABLE_SNOWMEN, enemy_names, 0x54, "Snowman", "ゆきだるま")
 WORDS(FROSTY_THE_FRIENDLY_ALCHEMIST, place_name_pointers, 7, "ice palace", "クリスタルパレス")

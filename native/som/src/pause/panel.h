@@ -15,7 +15,7 @@ enum { CONTROLS_A_COLUMN = BUTTONS / 2 };
 /* What can be chosen. The first are the controls: the left column downwards, then the right one. They are there on their own page alone. */
 enum {
     ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_LEAVE, ITEM_TITLE, ITEM_QUIT,
-    ITEM_LANGUAGE, ITEM_FULL_SCREEN, ITEM_CONTROLS, ITEM_PLUS, ITEM_HOST, ITEM_WATCH,
+    ITEM_LANGUAGE, ITEM_FULL_SCREEN, ITEM_CONTROLS, ITEM_HOST, ITEM_WATCH,
     ITEM_DEFAULTS, ITEM_BACK, ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS       /* the page of the controls, with those */
 };
 

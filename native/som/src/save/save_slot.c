@@ -367,7 +367,7 @@ static void read_name(const u8 *copy, int hero, u8 name[NAME_CODES], u8 twin[NAM
 /* ---- a "New Game +" ---- */
 
 static const u8 PLUS_MARK[4] = { 'P', 'L', 'U', '1' };
-_Static_assert(PLUS_KEPT + PLUS_BYTES <= PLUS_SUM, "the switches have no room in a slot");
+_Static_assert(PLUS_KEPT + PLUS_BYTES <= PLUS_SUM, "what a \"New Game +\" keeps has no room in a slot");
 
 static void write_plus(u8 *copy)
 {

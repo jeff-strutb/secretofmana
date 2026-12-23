@@ -5,7 +5,7 @@
 #include "nshvc/nshvc.h"
 #include "system/step.h"
 
-enum { NET_VERSION = 1 };               /* of what follows: up with any change to it */
+enum { NET_VERSION = 2 };               /* of what follows: up with any change to it */
 enum { NET_PORT = 41640, NET_PORTS = 4 };       /* a host takes the first that is free: more than one game can be hosted on a machine */
 extern int net_first_port;              /* NET_PORT; the checks run several games beside each other */
 

@@ -63,7 +63,7 @@ static void show_step(Actor *a, const u8 *step)
     const FrameEntry *entry = &a->frame_list[a->frame];
 
     a->flips = entry->flips & TURNED;
-    if (a->forced_time == 0 || plus(PLUS_FASTER_CHEST_OPENING)) {
+    if (a->forced_time == 0) {
         a->flips ^= a->flags & TURNED;
     }
 

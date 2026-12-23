@@ -35,7 +35,7 @@ The game fills a window or a screen of any shape, is played with keys, controlle
 
 ### New
 - **English and Japanese in one game.** Give the Builder the Japanese ROM as well, and the pause menu switches the language at any time.
-- **New Game +**, beside the game as it was: the combat, magic, items, balance, comforts, pictures and flight of the hack "Secret of Mana, Turbo", rewritten for this port, with a page of switches in the pause menu, by keys, controller or touch.
+- **New Game +**, beside the game as it was: one curated game with changes to combat, magic, items, balance, comforts, pictures and flight, many of them inspired by the hack "Secret of Mana, Turbo", by keys, controller or touch.
 - **Bugs of the original put right**, in both games ([the list](${REPO}/blob/$REV/docs/som/native/DEPARTURES.md)).
 - **The title's whole picture**, as the Japanese cartridge has it.
 

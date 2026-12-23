@@ -153,7 +153,6 @@ void put_seats(Packet *p, const Seats *s)
     put8(p, s->machine[0] | s->machine[1] << 2 | s->machine[2] << 4 | s->in_japanese << 6);
     put16(p, (u16)s->view_x);
     put16(p, (u16)s->view_y);
-    put_bytes(p, s->switches, sizeof s->switches);
 }
 
 void get_seats(Packet *p, Seats *s)
@@ -163,7 +162,6 @@ void get_seats(Packet *p, Seats *s)
     *s = (Seats){ .machine = { machines & 3, machines >> 2 & 3, machines >> 4 & 3 }, .in_japanese = machines >> 6 & 1 };
     s->view_x = (s16)get16(p);
     s->view_y = (s16)get16(p);
-    get_bytes(p, s->switches, sizeof s->switches);
     if (s->view_x < 0 || s->view_x > VIEW_X_MOST || s->view_y < 0 || s->view_y > VIEW_Y_MOST)
         p->bad = true;
 }

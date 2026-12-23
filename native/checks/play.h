@@ -10,7 +10,7 @@
  *                             put leave 0x80 a flight (0x81: one that goes by itself), over field
  *                             X, Y of the world after put world of Y * 1000 + X
  *                             put cast.A 0xTLNN: actor A casts spell NN at level L at actor T; put blow.A T: his blow has reached actor T;
- *                             put switch.N a switch of a "New Game +"; put thing.0 N puts a thing into the bags, put item.A N uses an
+ *                             put thing.0 N puts a thing into the bags, put item.A N uses an
  * item on
  *                             A; put weapon.A, put condition.A, put family.A; put part.N 0 writes a part
  *                             of the data (data/data.h) as N.part, as a "New Game +" has it now

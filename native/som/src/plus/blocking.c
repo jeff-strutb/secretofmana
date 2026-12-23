@@ -95,12 +95,11 @@ void plus_blocking_step(void)
 
     for (int player = 0; player < PLAYERS; player++) {
         Actor *hero = PlayerHero(player);
-        const u16 button = plus(PLUS_REVERSE_L_AND_R_HOTKEYS) ? BUTTON_L : BUTTON_R;
 
         if (hero == NULL || !may_block(hero))
             continue;
         led[actor_number(hero)] = true;
-        if (!(g.pads_held[player] & button && hero->deed == DEED_NONE ? hold_up(hero, g.pads_held[player]) : let_go(hero))) {
+        if (!(g.pads_held[player] & BUTTON_R && hero->deed == DEED_NONE ? hold_up(hero, g.pads_held[player]) : let_go(hero))) {
             put_down(hero);
             continue;
         }

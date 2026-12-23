@@ -86,7 +86,8 @@ static const char *const words[][2] = {
     [CARD_NOT_SAVED] = { SAYS("THE QUICK SAVE COULD NOT BE WRITTEN.", "クイックセーブできませんでした") },
     [CARD_FOREIGN] = { SAYS("ANOTHER VERSION OF THE GAME MADE THIS.", "ちがうバージョンのデータです"),
                        SAYS("IT CANNOT BE LOADED HERE.", "ロードできません") },
-    [CARD_NOT_LOADED] = { SAYS("THE QUICK SAVE COULD NOT BE READ.", "ロードできませんでした") }
+    [CARD_NOT_LOADED] = { SAYS("THE QUICK SAVE COULD NOT BE READ.", "ロードできませんでした") },
+    [CARD_NO_NETWORK] = { SAYS("THERE IS NO NETWORK HERE NOW.", "ネットワークがありません") }
 };
 
 enum { ANSWER_WIDE = 40, ANSWERS_RIGHT = SCREEN_ACROSS - WINDOW_CELL };

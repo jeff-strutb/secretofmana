@@ -13,4 +13,8 @@ void save_slot_write(u8 *copy);                         /* from g; not the marks
 void save_slot_load(const u8 *copy);                    /* into g */
 void save_slot_look(const u8 *copy, SavedGame *shown);  /* what the lists show */
 
+/* The game that runs, as the screens of the saved games show one. They ask whether a hero's state is 1, which it is wherever the game itself saves;
+   in the middle of the game it can be another, and only 0 says that he is not in the party. */
+SavedGame save_shown_now(void);
+
 #endif

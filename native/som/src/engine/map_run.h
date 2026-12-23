@@ -16,6 +16,7 @@
 #include "system/flow.h"
 
 Progress MapRun(void);
+bool MapFrameIsOver(void);              /* a whole frame was done last: nothing waits in the middle of one */
 
 /* boot_game.c */
 /* Begins to play, in a new game or a loaded one: `map` is the number of the door it is entered by. It is

@@ -2,6 +2,7 @@
 #include "menu/ring_open.h"
 
 #include "audio/orders.h"
+#include "engine/views.h"
 #include "menu/ring_exchange.h"
 #include "menu/ring_list.h"
 
@@ -76,6 +77,8 @@ u16 RingMarkColours(int number)
  */
 static void set_middle(const Actor *over, int higher)
 {
+    if (actor_is_hero(over) && !ViewsTogether(over, g.led_hero))
+        over = g.led_hero;                  /* he is not in the picture of the one who asked for his ring */
     ring.middle_x = (s16)(over->screen_x - 8);
     ring.middle_y = (s16)(over->screen_y - higher);
 }

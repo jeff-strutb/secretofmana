@@ -1,7 +1,7 @@
 /* ring_list.c: what is on a ring: the list of its icons for each kind of ring, and the marks of its entries. */
 #include "menu/ring_list.h"
 
-#include "input/controls.h"
+#include "input/told.h"
 #include "menu/ring_buttons.h"
 
 enum { SPELLS_SHOWN = 3, LAST_ELEMENT = 7 };
@@ -192,7 +192,7 @@ static int list_settings(void)
 {
     int at = 0;
 
-    ring.no_controller_edit = !controls_can_be_set(ring.player);
+    ring.no_controller_edit = !told_flag(ring.player, TOLD_CAN_SET);
     for (int setting = 0; setting < SETTINGS; setting++) {
         if (setting == ring.settings_left_at)
             ring.turned = at;

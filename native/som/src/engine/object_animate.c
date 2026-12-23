@@ -8,6 +8,7 @@
 #include "engine/object_rest.h"
 #include "engine/objects.h"
 #include "engine/spells.h"
+#include "engine/views.h"
 
 /* The first step of the animation an object has been given: three links for each, up, down and sideways, in the list for its deeds, or
    in the common one. */
@@ -142,6 +143,7 @@ static Progress ObjectAnimate(Actor *a)
         if (g.hold_marks & HELD_BY_SPELL) {
             return DONE;
         }
+        ViewsTurnTo(a);
         if (a->state == ACTOR_FREE) {
             if (!actor_is_hero(a)) {
                 ObjectPlacesLookAhead(a);
@@ -151,6 +153,7 @@ static Progress ObjectAnimate(Actor *a)
         if (gives_record_away(a)) {
             return DONE;
         }
+        ViewsTurnTo(a);                 /* the looking about has turned elsewhere */
 
         if (a->forced_time != 0) {
             a->forced_time--;

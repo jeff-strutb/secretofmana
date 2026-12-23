@@ -10,6 +10,7 @@ void MapViewFieldDrawn(const MapLayer *layer, int row, int column);
 void MapViewAllDrawn(void);
 void MapViewLaid(void);                 /* the map's fields were laid anew: its edges and rooms are to be worked out again */
 void MapViewForget(void);               /* it is another map */
+void MapViewTurned(void);               /* it is seen from another place (engine/views.h) */
 
 /* ---- the end of a frame ---- */
 void MapViewFollow(void);               /* the scrolls just set belong to where the layers stand now */

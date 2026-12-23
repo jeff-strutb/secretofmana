@@ -35,6 +35,12 @@ The console has none. Escape and a controller's menu button hold the game wherev
 of a controller; the menu button is Start only for a player who can join, and where a name is entered. The menu also has a quick
 save, which the console could not have either. The rules are in [PAUSE.md](PAUSE.md).
 
+## Over the network
+
+Each player can sit at a machine of his own, with his own picture and his own way on the map ([NETWORK.md](NETWORK.md)). In such a game alone: the buttons that
+start the console again (L, R, Start and Select) do nothing, and the third player who drops out leaves his own hero, where the original looks at another's record.
+On one machine all is as before, but for one more line in the first menu.
+
 ## A name typed
 
 Where a name is entered the keys of a keyboard are letters (`src/input/typing.c`): A to Z go into the name and take the frame along, Backspace takes the last

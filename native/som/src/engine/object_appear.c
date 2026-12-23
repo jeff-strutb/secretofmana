@@ -9,6 +9,7 @@
 #include "engine/map_view.h"
 #include "engine/object_ground.h"
 #include "engine/objects.h"
+#include "engine/views.h"
 #include "menu/record_setup.h"
 #include "sprite/script_run.h"
 
@@ -218,6 +219,10 @@ static bool ObjectPlaceInArea(const Place *place, const MapArea *area)
     }
 
     const AreaPart *part = MapViewHidesField(place->second_plane, place->tile_x, place->tile_y) ? &area->screen : &area->view;
+    if (ViewsOthersSeeField(place->second_plane, place->tile_x, place->tile_y)) {
+        return false;                   /* nobody appears before somebody's eyes */
+    }
+
     int across = place->tile_x - (place->second_plane ? part->second_x : part->first_x);
     int down = place->tile_y - (place->second_plane ? part->second_y : part->first_y);
 
@@ -351,6 +356,7 @@ void ObjectPlacesLookAhead(Actor *spare)
         return;
     }
 
+    ViewsTurnRound();
     MapArea area = ObjectAreaAhead();
     int some = g.place_count / 8 + 1;
 

@@ -1,7 +1,7 @@
 /* window_draw.c: the windows and fixed pictures of the menu screens, laid out from a list of the data. */
 #include "menu/window.h"
 
-#include "input/touch.h"
+#include "input/told.h"
 #include "menu/menu_screens.h"
 #include "menu/text_inside.h"
 
@@ -222,7 +222,7 @@ void WindowDrawList(const u8 *entry)
         }
         if (what & IS_CHOICE)
             g.menu_next_is_choice = true;
-        if (touch_shown() && is_button((WindowEntry)(what & KIND)))
+        if (told_flag(g.menu_pad, TOLD_BY_TOUCH) && is_button((WindowEntry)(what & KIND)))
             entry = pass_button((WindowEntry)(what & KIND), entry);
         else
             entry = draw_entry((WindowEntry)(what & KIND), entry);

@@ -12,6 +12,7 @@
 #include "nshvc/nshvc.h"
 
 #include "menu/menu_screens.h"
+#include "menu/start_screen.h"
 #include "menu/party_records.h"
 #include "menu/record_setup.h"
 #include "save/save_slot.h"
@@ -21,24 +22,53 @@ enum { COPIES = 2 };
 
 static const char FILE_NAME[] = "som.sav";
 
-static KEEP_HERE u8 file[FILE_SIZE];
-static KEEP_HERE bool bad[SAVE_SLOTS][COPIES];    /* as SaveCheckSlots found them; a save does not change it */
+/* Together, for save_memory(). */
+static KEEP_HERE struct Saves {
+    u8 file[FILE_SIZE];
+    bool bad[SAVE_SLOTS][COPIES];       /* as SaveCheckSlots found them; a save does not change it */
+} saves;
 static KEEP u16 loaded_sum;
+static u8 written[FILE_SIZE];           /* what the file on the disk has: the real update's alone */
+static bool write_later;
 
 void save_open(void)
 {
-    memset(file, 0, sizeof file);
-    if (nshvc_save_read(FILE_NAME, file, sizeof file) < 0)
-        memset(file, 0, sizeof file);
+    memset(saves.file, 0, sizeof saves.file);
+    if (nshvc_save_read(FILE_NAME, saves.file, sizeof saves.file) < 0)
+        memset(saves.file, 0, sizeof saves.file);
+    memcpy(written, saves.file, sizeof written);
+}
+
+/* In a network game a step can be taken back, and only the host saves: net/session.c writes when it is certain. */
+void save_wait_to_write(bool wait) { write_later = wait; }
+
+void *save_memory(size_t *bytes)
+{
+    *bytes = sizeof saves;
+    return &saves;
 }
 
 static void write_file(void)
 {
-    if (nshvc_save_write(FILE_NAME, file, sizeof file) != 0)
+    if (write_later)
+        return;
+    memcpy(written, saves.file, sizeof written);
+    if (nshvc_save_write(FILE_NAME, saves.file, sizeof saves.file) != 0)
         fprintf(stderr, "%s could not be written\n", FILE_NAME);
 }
 
-static u8 *copy_of(int slot, int copy) { return &file[slot * SLOT_SIZE + copy * SECOND_COPY]; }
+void save_write_new(const void *memory)
+{
+    const struct Saves *copy = memory;
+
+    if (memcmp(written, copy->file, sizeof written) == 0)
+        return;
+    memcpy(written, copy->file, sizeof written);
+    if (nshvc_save_write(FILE_NAME, written, sizeof written) != 0)
+        fprintf(stderr, "%s could not be written\n", FILE_NAME);
+}
+
+static u8 *copy_of(int slot, int copy) { return &saves.file[slot * SLOT_SIZE + copy * SECOND_COPY]; }
 
 /* ---- which slots are good ---- */
 
@@ -71,13 +101,13 @@ void SaveCheckSlots(void)
         for (int i = 0; i < COPIES; i++) {
             const u8 *copy = copy_of(slot, i);
 
-            bad[slot][i] = copy[0] != SAVED_MARK_FIRST || copy[SAVED_LAST_MARK] != SAVED_MARK_LAST
+            saves.bad[slot][i] = copy[0] != SAVED_MARK_FIRST || copy[SAVED_LAST_MARK] != SAVED_MARK_LAST
                 || SaveAddUp(copy) != data_u16(&copy[SAVED_SUM]);
         }
     }
 }
 
-bool save_slot_good(int slot) { return !bad[slot][0] || !bad[slot][1]; }
+bool save_slot_good(int slot) { return !saves.bad[slot][0] || !saves.bad[slot][1]; }
 
 bool save_any_good(void)
 {
@@ -93,7 +123,7 @@ bool save_any_good(void)
  */
 static const u8 *SavePickCopy(int slot)
 {
-    return !bad[slot][0] ? copy_of(slot, 0) : !bad[slot][1] ? copy_of(slot, 1) : NULL;
+    return !saves.bad[slot][0] ? copy_of(slot, 0) : !saves.bad[slot][1] ? copy_of(slot, 1) : NULL;
 }
 
 /* ---- what is in a slot ---- */
@@ -106,7 +136,7 @@ const SavedGame *save_slot(int slot)
 {
     static KEEP SavedGame shown[SAVE_SLOTS];
 
-    save_slot_look(copy_of(slot, bad[slot][0] ? 1 : 0), &shown[slot]);
+    save_slot_look(copy_of(slot, saves.bad[slot][0] ? 1 : 0), &shown[slot]);
     return &shown[slot];
 }
 
@@ -242,15 +272,15 @@ static void SaveClearGame(void)
 
 /*
  * @routine C7:5F4A SaveStartNewGame
- * WHAT IT DOES: Sets the heroes to their start and leaves the screen for the entry of a name, with choice 0, or for the list of
+ * WHAT IT DOES: Sets the heroes to their start and leaves the screen for the entry of a name, with START_NEW, or for the list of
  * the saved games.
  */
 void SaveStartNewGame(void)
 {
     SaveClearGame();
-    if (file[LAST_SLOT] >= SAVE_SLOTS)
+    if (saves.file[LAST_SLOT] >= SAVE_SLOTS)
         save_set_last_slot(0);
-    if (g.menu_choice == 0) {
+    if (g.menu_choice != START_FILE) {
         memset(g.event_flags, 0, sizeof g.event_flags);
         SaveNewGameBags();
         g.menu_next_screen = MENU_SCREEN_NAME_ENTRY;
@@ -261,13 +291,13 @@ void SaveStartNewGame(void)
     g.menu_leave = true;
 }
 
-int save_last_slot(void) { return file[LAST_SLOT] < SAVE_SLOTS ? file[LAST_SLOT] : 0; }
+int save_last_slot(void) { return saves.file[LAST_SLOT] < SAVE_SLOTS ? saves.file[LAST_SLOT] : 0; }
 
 void save_set_last_slot(int slot)
 {
-    if (file[LAST_SLOT] == slot)
+    if (saves.file[LAST_SLOT] == slot)
         return;
-    file[LAST_SLOT] = (u8)slot;
+    saves.file[LAST_SLOT] = (u8)slot;
     write_file();
 }
 

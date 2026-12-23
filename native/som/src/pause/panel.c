@@ -39,6 +39,10 @@ static const char *button_text(int item, const PanelLook *look)
         return SAYS("DEFAULTS", "ボタン戻す");
     case ITEM_FULL_SCREEN:
         return look->full_screen ? SAYS("FULL SCREEN ON", "フルスクリーンON") : SAYS("FULL SCREEN OFF", "フルスクリーンOFF");
+    case ITEM_WATCH:
+        return SAYS("WATCH", "みるだけ");
+    case ITEM_HOST:
+        return look->hosting ? SAYS("HOST: ON", "ホストON") : SAYS("HOST: OFF", "ホストOFF");
     default:
         if (look->asked_again == item)
             return SAYS("REALLY QUIT?", "本当に?");
@@ -63,7 +67,10 @@ static bool is_control(int item) { return item < BUTTONS; }
 static bool is_player(int item) { return item >= ITEM_PLAYER_1 && item < ITEMS; }
 static bool has_controls(u32 items_there) { return is_there(0, items_there); }
 
-static int button_row(int item) { return item >= ITEM_FULL_SCREEN; }
+static bool is_on_top(int item, u32 items_there) { return is_player(item) || (item == ITEM_HOST && has_controls(items_there)); }
+static bool is_button(int item, u32 items_there) { return is_there(item, items_there) && !is_control(item) && !is_on_top(item, items_there); }
+
+static int button_row(int item) { return item >= ITEM_FULL_SCREEN && item != ITEM_HOST; }
 
 static Area title_box(u32 items_there)
 {
@@ -87,7 +94,7 @@ static Area button_box(int item, u32 items_there)
     int before = 0, all = -BUTTON_GAP, top = has_controls(items_there) ? BUTTONS_TOP : ALONE_TOP + ONE_LINE;
 
     for (int other = ITEM_RESUME; other < ITEM_PLAYER_1; other++) {
-        if (!is_there(other, items_there) || button_row(other) != button_row(item))
+        if (!is_button(other, items_there) || button_row(other) != button_row(item))
             continue;
         if (other < item)
             before += button_wide(other) + BUTTON_GAP;
@@ -105,6 +112,10 @@ static Area item_box(int item, u32 items_there)
             item < CONTROLS_A_COLUMN ? FIRST : SCREEN_ACROSS - FIRST - COLUMN_WIDE,
             CONTROLS_TOP + WINDOW_CELL + item % CONTROLS_A_COLUMN * LINE, COLUMN_WIDE, LINE
         };
+    if (item == ITEM_HOST && has_controls(items_there) && is_there(ITEM_PLAYER_3, items_there))
+        return title_box(items_there);
+    if (item == ITEM_HOST && has_controls(items_there))
+        item = ITEM_PLAYER_3;
     if (is_player(item))
         return (Area){ LEFT + WIDE - (ITEMS - item) * PLAYER_WIDE, TOP, PLAYER_WIDE, ONE_LINE };
     return button_box(item, items_there);
@@ -130,7 +141,7 @@ static int button_near(int row, int middle, u32 items_there)
     int least = 0;
 
     for (int item = ITEM_RESUME; item < ITEM_PLAYER_1; item++) {
-        if (!is_there(item, items_there) || button_row(item) != row)
+        if (!is_button(item, items_there) || button_row(item) != row)
             continue;
 
         Area box = item_box(item, items_there);
@@ -152,15 +163,17 @@ static int button_along(int item, int step, u32 items_there)
 
     do
         item = ITEM_RESUME + (item - ITEM_RESUME + step + ALL) % ALL;
-    while (!is_there(item, items_there) || button_row(item) != row);
+    while (!is_button(item, items_there) || button_row(item) != row);
     return item;
 }
 
-/* The next player who has a window. */
-static int player_along(int item, int step, u32 items_there)
+/* The next one of the top row. */
+static int top_along(int item, int step, u32 items_there)
 {
+    enum { ALL = ITEMS - ITEM_HOST };
+
     do
-        item = ITEM_PLAYER_1 + (item - ITEM_PLAYER_1 + step + PLAYERS) % PLAYERS;
+        item = ITEM_HOST + (item - ITEM_HOST + step + ALL) % ALL;
     while (!is_there(item, items_there));
     return item;
 }
@@ -170,10 +183,10 @@ int item_beside(int item, u16 direction, u32 items_there, int player)
     int step = direction == BUTTON_LEFT || direction == BUTTON_UP ? -1 : 1;
     bool sideways = direction == BUTTON_LEFT || direction == BUTTON_RIGHT;
 
-    if (is_player(item)) {
+    if (is_on_top(item, items_there)) {
         if (sideways)
-            return player_along(item, step, items_there);
-        return step < 0 ? item : item == ITEM_PLAYER_3 ? CONTROLS_A_COLUMN : 0;
+            return top_along(item, step, items_there);
+        return step < 0 ? item : item == ITEM_PLAYER_3 || item == ITEM_HOST ? CONTROLS_A_COLUMN : 0;
     }
     if (is_control(item)) {
         int row = item % CONTROLS_A_COLUMN + step;
@@ -277,11 +290,14 @@ static void draw_prompt(Canvas *c, const PanelLook *look)
 void panel_draw(Canvas *c, const PanelLook *look)
 {
     const Area title = title_box(look->items_there);
+    const bool title_taken = is_there(ITEM_HOST, look->items_there) && item_box(ITEM_HOST, look->items_there).x == title.x;
 
     canvas_clear(c);
-    draw_window(c, title, look->opening, false, false);
-    if (is_open(look))
-        canvas_text_centred(c, SAYS("PAUSED", "ポーズ"), line_in(title), INK_WHITE);
+    if (!title_taken) {
+        draw_window(c, title, look->opening, false, false);
+        if (is_open(look))
+            canvas_text_centred(c, SAYS("PAUSED", "ポーズ"), line_in(title), INK_WHITE);
+    }
     if (has_controls(look->items_there)) {
         draw_window(c, control_window, look->opening, false, false);
         for (int item = 0; item < BUTTONS && is_open(look); item++)

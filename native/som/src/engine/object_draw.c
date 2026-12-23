@@ -113,7 +113,7 @@ s16 place_seen_down(u16 at, bool second, u16 scroll)
 
 /* Where the object is on the screen, on its own layer of the map. A hero who walks in or out can be past the end of the map, and goes on
    from where he was. */
-static void find_on_screen(Actor *a)
+void ObjectFindOnScreen(Actor *a)
 {
     bool second = a->plane & PLANE_SECOND;
     u16 scroll_x = second ? g.map_second_scroll_x : g.map_scroll_x;
@@ -233,7 +233,7 @@ static bool stands_out_of_view(const Actor *a)
  */
 static void ObjectDrawPlaced(Actor *a)
 {
-    find_on_screen(a);
+    ObjectFindOnScreen(a);
     if (a->hidden != 0 && ObjectCountHidden(a))
         return;
     if (a->look_flags & OBJECT_HIDDEN)

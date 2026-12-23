@@ -3,6 +3,8 @@
 The picture follows the window's shape, wide or tall, and changes with it while the game runs. A 4:3 window shows exactly the original's
 256 x 224. Nothing in it is new art: what comes into sight is the game's own maps, sprites and skies.
 
+In a network game each machine has a picture of its own: [NETWORK.md](NETWORK.md).
+
 ## The idea
 
 The game goes on playing in the original's screen: its camera, the zone in which the camera stands still, the leash that keeps the party

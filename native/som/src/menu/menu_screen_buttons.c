@@ -4,6 +4,7 @@
 #include "menu/action_grid.h"
 #include "menu/menu_screens.h"
 #include "menu/menu_sprites.h"
+#include "menu/start_screen.h"
 #include "menu/status_screen.h"
 #include "menu/text_choice.h"
 #include "save/save.h"
@@ -64,7 +65,7 @@ void SaveLoadFileTake(void)
     if (SaveLoadSlot(g.menu_choice)) {
         g.menu_leave = true;
     } else {
-        g.menu_choice = 0;
+        g.menu_choice = START_NEW;
         SaveStartNewGame();
     }
 }

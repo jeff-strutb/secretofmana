@@ -11,6 +11,7 @@
 #include "menu/menu_sprites.h"
 #include "menu/menu_text.h"
 #include "menu/menu_transfer.h"
+#include "menu/start_screen.h"
 #include "menu/text_lines.h"
 #include "save/save.h"
 #include "system/state.h"
@@ -328,7 +329,7 @@ static void draw_list_screen(u8 help)
 
 /*
  * @routine C7:5229 SaveOpenStartList
- * WHAT IT DOES: Opens the choice between a new game and a saved one. It stands on the second when there is a good
+ * WHAT IT DOES: Opens the choice between a new game and a saved one. It stands on the last when there is a good
  * slot, else on the first, and the slot last used is forgotten.
  */
 void SaveOpenStartList(void)
@@ -340,9 +341,9 @@ void SaveOpenStartList(void)
     draw_list_screen(HELP_START_LIST);
     SaveCheckSlots();
     if (save_any_good()) {
-        g.menu_choice = 1;
+        g.menu_choice = START_FILE;
     } else {
-        g.menu_choice = 0;
+        g.menu_choice = START_NEW;
         save_set_last_slot(0);
     }
     MenuMarkChoiceQuietly();

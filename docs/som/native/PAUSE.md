@@ -11,6 +11,8 @@ left as it is. All of it is drawn from the game's data (`src/pause/canvas.c`, `l
 - **The twelve controls**, named by what they do on a map. Choose one, then press the key or button it is to have. One that is taken already
   changes places, so every control always has one. The first player has a keyboard and a controller, and sees the names for the one used last;
   the others have a controller each. Where the game's own controller screen has changed buttons round, the names go with it.
+- **Host**, which lets others join over the network, and **Watch**, by touch alone, which gives the hero to the computer: [NETWORK.md](NETWORK.md). In a
+  network game the menu holds nobody but the player who has it open, and a guest's has no quick save and no quick load.
 - **Resume**; **Quick save** and **Quick load** (below); **Defaults**, the first controls again for the player shown; **Full screen**, on or
   off; **Quit to title**, not on the title; **Quit game**. Both ways of quitting ask once more.
 

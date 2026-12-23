@@ -1,10 +1,14 @@
-/* notice.c: who plays with what, told when a controller comes or goes. */
+/* notice.c: who plays with what, told when a controller comes or goes, and who comes and goes in a network game. */
 #include "pause/notice.h"
 
 #include <stdio.h>
 #include <string.h>
 
+#include "engine/players.h"
 #include "input/controls.h"
+#include "input/told.h"
+#include "net/session.h"
+#include "net/steps.h"
 #include "nshvc/nshvc.h"
 #include "pause/canvas.h"
 #include "pause/pause.h"
@@ -12,9 +16,12 @@
 enum { SHOWN_FOR = 3 * 60, NOT_IN_THE_FIRST = 2 * 60 };         /* updates: the controllers there from the start are no news */
 enum { TEXT_SIZE = 56 };
 
-static char lines[PLAYERS][TEXT_SIZE];
-static int updates, left;
+enum { NEWS = PLAYERS, WAITING_FOR, NOTICES };
+
+static char lines[NOTICES][TEXT_SIZE];
+static int updates, left, news_left;
 static bool changed;
+static bool waits;                      /* the game waits for a player who chooses something in a picture of his own */
 
 static void line_of(int player, char *line)
 {
@@ -26,13 +33,60 @@ static void line_of(int player, char *line)
         snprintf(line, TEXT_SIZE, JP ? "%d: %.32s" : "PLAYER %d: %.32s", player + 1, *name != 0 ? name : JP ? "コントローラー" : "CONTROLLER");
 }
 
+/* Somebody of another machine has come into the game or left it, or this one's player has got his place. */
+static void look_who_came(void)
+{
+    static int before[PLAYERS];
+    static bool run_before;
+    const bool guest = session_is_guest(), run = steps_run();
+
+    for (int player = 0; player < PLAYERS; player++) {
+        const int now = session_machine_of(player);
+        const bool here = run && player == player_here();
+        const char *says = here && guest ? (JP ? "あなたはプレイヤー%d" : "YOU ARE PLAYER %d.")
+                           : now != OWN_MACHINE ? (JP ? "プレイヤー%dがきました" : "PLAYER %d HAS JOINED.")
+                           : (JP ? "プレイヤー%dがぬけました" : "PLAYER %d HAS LEFT.");
+
+        if (now == before[player])
+            continue;
+        before[player] = now;
+        if (guest && !(run && run_before))
+            continue;                           /* who was there before him is no news to one who comes */
+        snprintf(lines[NEWS], TEXT_SIZE, says, player + 1);
+        changed = true;
+        news_left = SHOWN_FOR;
+    }
+    run_before = run;
+}
+
+static void look_for_whom_it_waits(void)
+{
+    static int before = -1;
+    const int now = steps_wait_for();
+
+    if (now == before)
+        return;
+    before = now;
+    waits = now >= 0;
+    lines[WAITING_FOR][0] = 0;
+    if (waits)
+        snprintf(lines[WAITING_FOR], TEXT_SIZE, JP ? "プレイヤー%dがえらんでいます" : "PLAYER %d IS CHOOSING.", now + 1);
+    changed = true;
+}
+
 void notice_update(void)
 {
     if (updates < NOT_IN_THE_FIRST)
         updates++;
-    if (left > 0)
-        left--;
-    for (int player = 0; player < PLAYERS; player++) {
+    if (left > 0 && --left == 0)
+        changed = true;
+    if (news_left > 0 && --news_left == 0) {
+        lines[NEWS][0] = 0;
+        changed = true;
+    }
+    look_who_came();
+    look_for_whom_it_waits();
+    for (int player = 0; player < PLAYERS && !session_is_guest(); player++) {       /* there he has another number */
         char line[TEXT_SIZE];
 
         line_of(player, line);
@@ -45,6 +99,9 @@ void notice_update(void)
     }
 }
 
+/* The lines of the controllers are shown together, and only for news of one; who came or is waited for stands alone. */
+static bool is_shown(int line) { return lines[line][0] != 0 && (line >= PLAYERS || (left > 0 && !session_is_guest())); }
+
 /* A window in the upper left corner, as wide as the longest line. */
 static void draw_window(Canvas *c)
 {
@@ -52,22 +109,24 @@ static void draw_window(Canvas *c)
     Area window = { PLACE, PLACE, 0, 2 * WINDOW_CELL };
     int y = PLACE + WINDOW_CELL;
 
-    for (int player = 0; player < PLAYERS; player++) {
-        int wide = (text_width(lines[player]) + WINDOW_CELL - 1) / WINDOW_CELL * WINDOW_CELL + 2 * WINDOW_CELL;
+    for (int line = 0; line < NOTICES; line++) {
+        if (!is_shown(line))
+            continue;
+
+        int wide = (text_width(lines[line]) + WINDOW_CELL - 1) / WINDOW_CELL * WINDOW_CELL + 2 * WINDOW_CELL;
 
         if (wide > window.w)
             window.w = wide;
-        if (lines[player][0] != 0)
-            window.h += LINE;
+        window.h += LINE;
     }
     if (window.w > SCREEN_ACROSS - 2 * PLACE)
         window.w = SCREEN_ACROSS - 2 * PLACE;
     canvas_clear(c);
     canvas_window(c, window, false, false);
-    for (int player = 0; player < PLAYERS; player++) {
-        if (lines[player][0] == 0)
+    for (int line = 0; line < NOTICES; line++) {
+        if (!is_shown(line))
             continue;
-        canvas_text(c, lines[player], window.x + WINDOW_CELL, y, window.x + window.w - WINDOW_CELL, INK_WHITE);
+        canvas_text(c, lines[line], window.x + WINDOW_CELL, y, window.x + window.w - WINDOW_CELL, INK_WHITE);
         y += LINE;
     }
 }
@@ -77,7 +136,7 @@ void notice_draw(bool hidden)
     static Canvas canvas;
     static Sheet sheet;
 
-    if (left == 0 || hidden) {
+    if ((left == 0 && news_left == 0 && !waits) || hidden) {
         sheet_lift(OVERLAY_NOTICE);
         return;
     }

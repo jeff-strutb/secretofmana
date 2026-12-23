@@ -6,6 +6,7 @@
 #include "engine/map_scroll.h"
 #include "engine/menu_call.h"
 #include "engine/object_draw.h"
+#include "engine/views.h"
 
 /* Dots the map stands lower while the ring is open. */
 static KEEP u8 dots_down;
@@ -41,7 +42,7 @@ static u8 room_wanted(const Actor *asker)
 
     for (int i = 0; i < HEROES; i++) {
         const Actor *hero = &g.actors[i];
-        if (hero->state == 0 || hero->state & OUT_OF_PLAY || hero->player != 0)
+        if (hero->state == 0 || hero->state & OUT_OF_PLAY || hero->player != 0 || !ViewsTogether(hero, asker))
             continue;
         if ((u8)hero->screen_y < highest)
             highest = (u8)hero->screen_y;
@@ -104,6 +105,7 @@ Progress MenuOpenRingOverMap(Actor *asker, Actor *owner)
     case BEGIN:
         if (asker->deed != 0 || asker->effect != 0)
             return step_end(&step);
+        ViewsLead(asker);
         for_whom = asker;
         whose = owner;
         g.led_hero = asker;

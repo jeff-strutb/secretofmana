@@ -1,7 +1,7 @@
 /* The title program's pads: which buttons were pressed, and the thread that wants to hear of them. */
 #include "title/program.h"
 
-#include "input/controls.h"
+#include "input/told.h"
 
 static KEEP_HERE u16 held[PLAYERS];  /* in the last frame */
 static KEEP_HERE TitleThread *listener;   /* NULL: none */
@@ -44,7 +44,7 @@ void TitlePadGive(TitleThread *t)
 void TitlePadReadAll(void)
 {
     for (int player = 0; player < PLAYERS; player++) {
-        u16 now = controls_held(player);
+        u16 now = told_held(player);
         u16 pressed = now & (u16)~held[player];
 
         held[player] = now;

@@ -10,6 +10,7 @@
  *                             put leave 0x80 a flight (0x81: one that goes by itself)
  *   orders HEX [HEX...]       starts an event made of these orders of the game, up to 90 bytes, two digits each; ends with 00
  *   monkey N SEED             N frames of buttons by chance, on the port alone
+ *   roam N SEED               the same, with long ways in one direction
  *   shot NAME                 the picture
  *   show VAR                  tells a value
  *   tell NAME                 a line about the whole state of the game, to compare
@@ -17,6 +18,7 @@
  *   quick save NAME           makes the quick save (docs/som/native/PAUSE.md), and a copy of its file as NAME.quick; on the port alone
  *   quick load                loads it, whatever goes on
  *   quick hold, quick go      holds the sound, as the pause menu does before either, and lets it go on
+ *   net host, net join, net leave     hosts, joins the first game that is found, leaves; on the port alone. `guests` and `plays` tell of it
  *   every N                   from here on a picture every N frames (0: none)
  *   ready                     here a side that can keeps its state, and begins with it the next time
  *   repeat N ... end
@@ -36,6 +38,7 @@ void side_shot(const char *name);
 void side_quick_save(const char *name);
 void side_quick_load(void);
 void side_quick_hold(int held);
+void side_net(const char *what);
 int side_kept(void);            /* whether a state from `ready` has been taken up */
 void side_keep(void);
 

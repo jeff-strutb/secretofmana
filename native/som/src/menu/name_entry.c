@@ -7,7 +7,7 @@
 #include "menu/name_entry.h"
 
 #include "data/data.h"
-#include "input/controls.h"
+#include "input/told.h"
 #include "input/typing.h"
 #include "menu/menu_setup.h"
 #include "menu/menu_sprites.h"
@@ -374,7 +374,7 @@ void MenuNameObeyTyping(void)
 {
     char key;
 
-    while (!g.menu_leave && typing_next(&key)) {
+    while (!g.menu_leave && told_key(g.menu_pad, &key)) {
         if (key == TYPED_DONE) {
             take_name();
         } else if (key == TYPED_ERASE) {

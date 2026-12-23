@@ -1,7 +1,8 @@
 /*
  * panel.h: how the pause menu looks: windows like the game's own over its picture. At the top the title and a window for each player, below
  * them the twelve controls in two columns, then the menu's own buttons in two rows, or while a control waits for its key, what to do. Without
- * a control among what is there: only the title over the buttons, in the middle.
+ * a control among what is there: only the title over the buttons, in the middle. The button that lets others into the game stands in the place of
+ * the third player's window, or where he has one in the title's; without controls in the first row.
  */
 #ifndef SOM_PAUSE_PANEL_H
 #define SOM_PAUSE_PANEL_H
@@ -13,8 +14,8 @@ enum { CONTROLS_A_COLUMN = BUTTONS / 2 };
 
 /* What can be chosen. The first are the controls: the left column downwards, then the right one. */
 enum {
-    ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_DEFAULTS, ITEM_FULL_SCREEN, ITEM_TITLE, ITEM_QUIT,
-    ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS
+    ITEM_RESUME = BUTTONS, ITEM_QUICK_SAVE, ITEM_QUICK_LOAD, ITEM_DEFAULTS, ITEM_FULL_SCREEN, ITEM_WATCH, ITEM_TITLE, ITEM_QUIT,
+    ITEM_HOST, ITEM_PLAYER_1, ITEM_PLAYER_2, ITEM_PLAYER_3, ITEMS
 };
 
 /* The BUTTON_ bit whose work in the game the row tells, and what it does. */
@@ -31,6 +32,7 @@ typedef struct PanelLook {
     int awaiting;                       /* the control that waits for its key or button, or -1 */
     int asked_again;                    /* the way out that wants to be chosen a second time, or -1 */
     bool full_screen;
+    bool hosting;
     int opening;                        /* updates since it opened, up to PANEL_OPEN */
     char bound_to[BUTTONS][24];
     char prompt[PROMPT_LINES][96];      /* while a control waits */

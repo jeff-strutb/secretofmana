@@ -38,7 +38,8 @@
 #else
 #define KEPT_IN(name) section(name)
 #endif
-#define KEEP __attribute__((KEPT_IN("som_kept")))
+/* `used`: each stays as it is written here, for another machine asks for it by name (net/names.h). */
+#define KEEP __attribute__((KEPT_IN("som_kept"), used))
 #define KEEP_HERE __attribute__((KEPT_IN("som_here")))
 
 typedef struct KeptLinks {
@@ -80,15 +81,20 @@ typedef struct KeptLinks {
 /* Gives the engine all of it: once, when the game starts. */
 void kept_open(void);
 
-/* What is marked KEEP, for a file: its size there, and the way into it and back. false: a pointer leads nowhere, and with kept_load() nothing
-   has changed. kept_load() works in `from`. */
-size_t kept_size(void);
-bool kept_save(uint8_t *to);
-bool kept_load(uint8_t *from);
-
 /* A pointer into the program or the game's data as a number that holds in the next run, and back. false: it is none. */
 typedef uint64_t __attribute__((may_alias)) LinkWord;
+typedef bool (*LinkTurn)(LinkWord *word);
 bool link_pack(LinkWord *word);
 bool link_unpack(LinkWord *word);
+
+/* What is marked KEEP, for a file: its size there, and the way into it and back, each pointer turned by link_pack() or link_unpack(), or for another
+   machine as net/state.c does. false: a pointer leads nowhere, and with kept_load() nothing has changed. kept_load() works in `from`. */
+size_t kept_size(void);
+bool kept_save(uint8_t *to, LinkTurn pack);
+bool kept_load(uint8_t *from, LinkTurn unpack);
+
+/* The variables themselves, as they lie in this run. */
+void *kept_memory(size_t *bytes);
+bool kept_holds(const void *at);
 
 #endif

@@ -14,6 +14,7 @@ Keys (the pause menu changes them all, for each player):
   F11          full screen, or a window
 
 Up to three players, with game controllers; the first also has the keyboard.
+Or each at a machine of their own on one network: choose Host in the pause menu, and Join Game on the others' first menu.
 A controller works as it is plugged in, and its menu button opens the pause
 menu.
 

@@ -8,6 +8,7 @@
 #include "menu/menu_setup.h"
 #include "menu/name_entry.h"
 #include "menu/skill_screens.h"
+#include "menu/start_screen.h"
 #include "menu/text_choice.h"
 #include "menu/window_edit.h"
 #include "save/save.h"
@@ -161,23 +162,25 @@ static void MenuWindowColorsNext(void)
 /* ---- the lists of files ---- */
 
 /* The choices before and behind the one the cursor is on; the first and the last are neighbours. */
-static int choice_before(void)
-{
-    return g.menu_choice == 0 ? g.menu_choice_count - 1 : g.menu_choice - 1;
-}
+static int choice_before(int choice) { return choice == 0 ? g.menu_choice_count - 1 : choice - 1; }
+static int choice_behind(int choice) { return choice + 1 == g.menu_choice_count ? 0 : choice + 1; }
 
-static int choice_behind(void)
-{
-    return g.menu_choice + 1 == g.menu_choice_count ? 0 : g.menu_choice + 1;
-}
-
-/* A fresh press without B, Y, Select or Start, which rules out Select itself. On the game select screen the cursor stays
-   put when no file has been saved. */
+/* A fresh press without B, Y, Select or Start, which rules out Select itself. */
 static bool file_cursor_moves(void)
 {
-    if (MenuPadSameAsBefore() || held() & (BUTTON_B | BUTTON_Y | BUTTON_SELECT | BUTTON_START))
-        return false;
-    return g.menu_screen != MENU_SCREEN_GAME_SELECT || save_any_good();
+    return !MenuPadSameAsBefore() && !(held() & (BUTTON_B | BUTTON_Y | BUTTON_SELECT | BUTTON_START));
+}
+
+/* On the game select screen the cursor passes over the files when none has been saved. */
+static void move_file_cursor(int (*next)(int choice))
+{
+    int to = next(g.menu_choice);
+
+    if (!file_cursor_moves())
+        return;
+    if (g.menu_screen == MENU_SCREEN_GAME_SELECT && to == START_FILE && !save_any_good())
+        to = next(to);
+    MenuGoToChoice(to);
 }
 
 /*
@@ -186,8 +189,7 @@ static bool file_cursor_moves(void)
  */
 static void MenuFileCursorUp(void)
 {
-    if (file_cursor_moves())
-        MenuGoToChoice(choice_before());
+    move_file_cursor(choice_before);
 }
 
 /*
@@ -196,19 +198,22 @@ static void MenuFileCursorUp(void)
  */
 static void MenuFileCursorDown(void)
 {
-    if (file_cursor_moves())
-        MenuGoToChoice(choice_behind());
+    move_file_cursor(choice_behind);
 }
 
 /*
  * @routine C0:2D27 MenuGameSelectTake
- * WHAT IT DOES: B or Start on the game select screen: takes the choice, new game or file.
+ * WHAT IT DOES: B or Start on the game select screen: takes the choice, new game, file or a game to join.
  * HOW: Acts once a press, of the first pad only.
  */
 static void MenuGameSelectTake(void)
 {
     if (((g.pads_held[0] ^ g.menu_pads_held_before[0]) & 0xFF00) == 0)
         return;
+    if (g.menu_choice == START_JOIN) {
+        StartScreenJoin();
+        return;
+    }
     MenuSoundConfirm();
     SaveStartNewGame();
 }
@@ -355,7 +360,7 @@ static void MenuSkillsDown(void)
 static void MenuSkillsLeft(void)
 {
     if (skill_cursor_moves())
-        MenuGoToChoice(choice_before());
+        MenuGoToChoice(choice_before(g.menu_choice));
 }
 
 /*
@@ -365,7 +370,7 @@ static void MenuSkillsLeft(void)
 static void MenuSkillsRight(void)
 {
     if (skill_cursor_moves())
-        MenuGoToChoice(choice_behind());
+        MenuGoToChoice(choice_behind(g.menu_choice));
 }
 
 /* ---- the table ---- */

@@ -371,3 +371,16 @@ u8 StatusCountMana(void)
         count += g.event_flags[FLAG_MANA_SEEDS + seed] == 1;
     return count;
 }
+
+SavedGame save_shown_now(void)
+{
+    u8 slot[SAVED_LAST_MARK + 1] = { 0 };
+    SavedGame now;
+
+    memset(&now, 0, sizeof now);
+    save_slot_write(slot);
+    save_slot_look(slot, &now);
+    for (int hero = 0; hero < HEROES; hero++)
+        now.members[hero].in_party = g.actors[hero].state != 0;
+    return now;
+}

@@ -3,11 +3,12 @@
 
 #include <string.h>
 
-#include "input/touch.h"
+#include "input/told.h"
 #include "menu/menu_screens.h"
 #include "menu/menu_setup.h"
 #include "menu/menu_transfer.h"
 #include "menu/save_screen.h"
+#include "menu/start_screen.h"
 #include "menu/text_inside.h"
 #include "menu/touch_help.h"
 #include "menu/window_edit.h"
@@ -131,9 +132,10 @@ int MenuTextLine(int first_tile, int tiles)
  */
 static int make_labels(void)
 {
+    const bool start = g.menu_screen == MENU_SCREEN_GAME_SELECT;
     int tile = FIRST_LABEL_TILE;
 
-    MenuTextBegin(data_at(SET_MENU_TEXTS, data.menu_screens[g.menu_screen].texts));
+    MenuTextBegin(start ? StartScreenWords() : data_at(SET_MENU_TEXTS, data.menu_screens[g.menu_screen].texts));
     do
         tile += MenuTextLine(tile, LINE_TILES) * TILES_A_LETTER;
     while (!g.menu_text_ended);
@@ -175,7 +177,7 @@ static bool tells_a_button(int cell, bool in_run)
 {
     enum { BUTTONS_COLUMN = 17 };
 
-    if (!touch_shown())
+    if (!told_flag(g.menu_pad, TOLD_BY_TOUCH))
         return false;
     switch (g.menu_screen) {
     case MENU_SCREEN_GAME_SELECT: case MENU_SCREEN_SAVE_FILE: case MENU_SCREEN_LOAD_FILE: case MENU_SCREEN_CONTROLLER_EDIT:
@@ -233,7 +235,7 @@ static void hide_magic_label(void)
 
     const bool on_skills = g.menu_screen == MENU_SCREEN_WEAPON_SKILL || g.menu_screen == MENU_SCREEN_MAGIC_SKILL;
 
-    if (!(on_skills && touch_shown()) && (g.menu_screen != MENU_SCREEN_WEAPON_SKILL || g.menu_character != 0))
+    if (!(on_skills && told_flag(g.menu_pad, TOLD_BY_TOUCH)) && (g.menu_screen != MENU_SCREEN_WEAPON_SKILL || g.menu_character != 0))
         return;
     for (int cell = CELL; cell < CELL + CELLS; cell++) {
         g.menu_tilemap[cell] = BLANK;
@@ -257,7 +259,7 @@ void MenuDrawMap(void)
     place_labels(data_at(SET_MENU_LAYOUTS, screen->labels));
     if (g.menu_screen == MENU_SCREEN_STATUS)
         g.menu_next_tile = IN_FRONT | STATUS_TILE;
-    WindowDrawList(data_at(SET_MENU_LAYOUTS, screen->windows));
+    WindowDrawList(g.menu_screen == MENU_SCREEN_GAME_SELECT ? StartScreenWindows() : data_at(SET_MENU_LAYOUTS, screen->windows));
     hide_magic_label();
     MenuSendTileMap();
 }

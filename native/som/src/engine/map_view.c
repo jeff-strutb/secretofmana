@@ -7,6 +7,7 @@
 #include "engine/map_rooms.h"
 #include "engine/map_screen.h"
 #include "engine/objects.h"
+#include "engine/views.h"
 #include "video/video.h"
 
 enum { WIDE_COLUMNS = 104, WIDE_ROWS = 92 };            /* tiles of MAP_WIDE_1 and MAP_WIDE_2 */
@@ -59,6 +60,8 @@ void MapViewForget(void)
     side_known = false;
 }
 
+void MapViewTurned(void) { side_known = false; }
+
 /* The original keeps the scroll as if every map came round, so one that lies before the first field looks like one near the end. The hero
    tells which is meant, and when he is not in sight, the side on which the middle of the screen is on the map. While the party walks in or
    out he may be past the map's end himself, and nothing changes. */
@@ -80,7 +83,7 @@ static void choose_side(int direction, int scroll, int size, int hero, int lengt
 
 static void choose_sides(void)
 {
-    const Actor *hero = g.led_hero != NULL ? g.led_hero : &g.actors[BOY];
+    const Actor *hero = ViewsApart() ? ViewsHero() : g.led_hero != NULL ? g.led_hero : &g.actors[BOY];
 
     MapLayer home = MapLayerOf(MapRoomsHome());
 

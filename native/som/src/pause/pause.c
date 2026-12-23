@@ -15,11 +15,15 @@
 #include "engine/players.h"
 #include "input/bindings.h"
 #include "input/controls.h"
+#include "input/told.h"
 #include "input/touch.h"
 #include "menu/menu_screens.h"
 #include "menu/text.h"
 #include "nshvc/nshvc.h"
+#include "net/session.h"
+#include "net/steps.h"
 #include "pause/card.h"
+#include "pause/games.h"
 #include "pause/notice.h"
 #include "pause/panel.h"
 #include "save/quick_save.h"
@@ -46,6 +50,8 @@ static struct {
     int opening;                /* updates since it opened, up to PANEL_OPEN */
     Card card;                  /* shown in the menu's place */
     CardAnswer answer;          /* the one the card's corners are on */
+    bool on_games;              /* the page of the games that can be joined is shown in the menu's place */
+    int game;                   /* what is chosen there */
 } menu = { .awaiting = NOTHING, .asked_again = NOTHING };
 
 /* ---- the menu's own controls ---- */
@@ -138,6 +144,16 @@ static Presses read_presses(const nshvc_input *in)
 
 /* ---- the items ---- */
 
+/* Start lets a player out of the game, to watch it only. Who plays by touch has none, and does it here; the way back in is on the glass. */
+static bool may_watch(void)
+{
+    int players = 0;
+
+    for (int player = 0; player < PLAYERS; player++)
+        players += g.player_hero_bits[player] != 0;
+    return !controls_can_be_set(0) && steps_run() && players > 1 && g.player_hero_bits[player_here()] != 0;
+}
+
 static u32 items_there(void)
 {
     u32 there = (1u << ITEMS) - 1;
@@ -155,6 +171,12 @@ static u32 items_there(void)
         there &= ~(1u << ITEM_TITLE | 1u << ITEM_QUICK_SAVE);
     if (quick_save_there() == QUICK_SAVE_NONE)
         there &= ~(1u << ITEM_QUICK_LOAD);
+    if (session_state() != SESSION_HOSTS && !session_can_host())
+        there &= ~(1u << ITEM_HOST);
+    if (!may_watch())
+        there &= ~(1u << ITEM_WATCH);
+    if (session_is_guest())             /* it is another's game */
+        there &= ~(1u << ITEM_QUICK_SAVE | 1u << ITEM_QUICK_LOAD | 1u << ITEM_HOST);
     if (!can_quit)
         there &= ~(1u << ITEM_QUIT);
     return there;
@@ -189,8 +211,10 @@ static void open_menu(int player, bool on_title)
     menu.awaiting = menu.asked_again = NOTHING;
     menu.opening = 0;
     menu.card = CARD_NONE;
+    menu.on_games = false;
     look_who_plays();
-    sound_hold(true);
+    if (!steps_run())                   /* a network game goes on behind it */
+        sound_hold(true);
 }
 
 static void shut_menu(void)
@@ -261,6 +285,70 @@ static PauseSays go_about_card(const Presses *now)
     return now->choose ? answer_card(menu.answer) : PAUSE_GAME_HELD;
 }
 
+/* ---- the games that can be joined ---- */
+
+void pause_open_games(void)
+{
+    if (menu.open && menu.on_games)
+        return;
+    open_menu(0, true);
+    menu.on_games = true;
+    menu.game = GAMES_BACK;
+}
+
+/* With a message of why it ended, back is to the search; from there it is to the title. */
+static void leave_games(void)
+{
+    const SessionState state = session_state();
+
+    session_leave();
+    if (state == SESSION_OFF || state == SESSION_JOINS) {
+        if (session_why() != WHY_NO_NETWORK && session_search())
+            return;
+    }
+    shut_menu();
+}
+
+static void choose_on_games(int item)
+{
+    menu.game = item;
+    if (item == GAMES_BACK)
+        leave_games();
+    else if (session_state() == SESSION_SEARCHES && search_found(item) != NULL)
+        session_join(search_found(item));
+}
+
+static PauseSays go_about_games(const Presses *now)
+{
+    static int count_before;
+    const int count = session_state() == SESSION_SEARCHES ? search_count() : 0;
+
+    if (session_state() == SESSION_PLAYS) {
+        shut_menu();
+        return PAUSE_GAME_RUNS;
+    }
+    if (count_before == 0 && count > 0)         /* the first that is found is at hand */
+        menu.game = 0;
+    if (menu.game >= count)
+        menu.game = GAMES_BACK;
+    count_before = count;
+    if (now->click) {
+        int x, y, item;
+
+        place_on_screen(now->click_x, now->click_y, &x, &y);
+        item = games_at(x, y, menu.game);
+        if (item != NOTHING)
+            choose_on_games(item);
+    } else if (now->escape || now->back || now->menu_by != NOTHING) {
+        leave_games();
+    } else if (now->direction != 0) {
+        menu.game = games_beside(menu.game, now->direction);
+    } else if (now->choose) {
+        choose_on_games(menu.game);
+    }
+    return PAUSE_GAME_HELD;
+}
+
 /* ---- choosing ---- */
 
 static PauseSays choose(int item)
@@ -288,6 +376,14 @@ static PauseSays choose(int item)
     case ITEM_FULL_SCREEN:
         full_screen_set(!full_screen_on());
         break;
+    case ITEM_HOST:
+        if (!session_host(session_state() != SESSION_HOSTS))
+            show_card(CARD_NO_NETWORK);
+        break;
+    case ITEM_WATCH:
+        shut_menu();
+        touch_wish_for(WISH_LEAVE, PlayerHero(player_here()));
+        return PAUSE_GAME_RUNS;
     case ITEM_TITLE:
         if (!chosen_twice(item))
             break;
@@ -345,6 +441,8 @@ static PauseSays go_about(const nshvc_input *in, const Presses *now)
     look_who_plays();
     if (menu.card != CARD_NONE)
         return go_about_card(now);
+    if (menu.on_games)
+        return go_about_games(now);
     if (now->click) {
         int item = item_clicked(now);
 
@@ -381,6 +479,8 @@ PauseSays pause_update(const nshvc_input *in, bool on_title, bool on_map)
 
     full_screen_update();
     notice_update();
+    if (session_holds_game())
+        pause_open_games();             /* the host has left his game, for a while at least */
     if (menu.open)
         return go_about(in, &now);
     if (now.escape) {
@@ -432,6 +532,8 @@ typedef struct MenuLook {
     CardAnswer answer;
     SavedGame game;                             /* what the card shows, */
     bool game_there;                            /* if there is one */
+    bool on_games;
+    GamesLook games;
 } MenuLook;
 
 static void look_at_panel(PanelLook *look)
@@ -442,6 +544,7 @@ static void look_at_panel(PanelLook *look)
     look->awaiting = menu.awaiting;
     look->asked_again = menu.asked_again;
     look->full_screen = full_screen_on();
+    look->hosting = session_state() == SESSION_HOSTS;
     look->opening = menu.opening;
     for (int item = 0; item < BUTTONS; item++) {
         if (menu.player == 0 && controls_last_by_keyboard() && !TOUCH_DEVICE)
@@ -459,6 +562,9 @@ static void look_now(MenuLook *look)
     look_at_panel(&look->panel);
     look->card = menu.card;
     look->answer = menu.answer;
+    look->on_games = menu.on_games;
+    if (menu.on_games)
+        games_look(&look->games, menu.game);
     look->game_there = quick_save_there() != QUICK_SAVE_NONE;
     if (look->game_there)
         memcpy(&look->game, quick_save_shown(), sizeof look->game);
@@ -467,7 +573,9 @@ static void look_now(MenuLook *look)
 static void draw_look(Canvas *c, const MenuLook *look)
 {
     if (look->card != CARD_NONE)
-        card_draw(c, look->card, look->answer, look->game_there ? &look->game : NULL);
+        card_draw(c, look->card, look->answer, look->game_there && look->card != CARD_NO_NETWORK ? &look->game : NULL);
+    else if (look->on_games)
+        games_draw(c, &look->games);
     else
         panel_draw(c, &look->panel);
 }

@@ -4,6 +4,7 @@
 #include "engine/object_rest.h"
 #include "engine/objects.h"
 #include "engine/screen_colours.h"
+#include "engine/views.h"
 #include "video/view.h"
 
 /*
@@ -102,6 +103,7 @@ void ObjectUpdateOthers(void)
     int last = g.map_has_fights ? HEROES + ENEMIES : ACTORS;
 
     for (int i = last - 1; i >= HEROES; i--) {
+        ViewsTurnTo(&g.actors[i]);
         ObjectUpdateOther(&g.actors[i]);
     }
 }

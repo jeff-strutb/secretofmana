@@ -3,7 +3,7 @@
 
 #include "data/data.h"
 #include "engine/pads.h"
-#include "input/controls.h"
+#include "input/told.h"
 #include "menu/action_grid.h"
 #include "menu/controller_edit.h"
 #include "menu/menu_buttons.h"
@@ -67,7 +67,7 @@ static bool pad_has_news(void)
     if (held == 0)
         return *before != 0;
     *before &= held;
-    if (controls_direction_returns(g.menu_pad))
+    if (told_flag(g.menu_pad, TOLD_RETURNS))
         *before |= held & (BUTTON_LEFT | BUTTON_RIGHT | BUTTON_UP | BUTTON_DOWN);
     return (held & (u16)~*before) != 0;
 }

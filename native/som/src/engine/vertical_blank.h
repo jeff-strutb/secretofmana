@@ -11,6 +11,9 @@
    goes on: main.c counts it before the call. */
 void ScreenVerticalBlank(void);
 
+/* The objects and the scrolls once more, for the same frame seen from another place. */
+void ScreenShowView(void);
+
 /* The shading of the text's window begins anew, if one is open: for whoever clears what changes from line to line. */
 void ScreenShadingOff(void);
 

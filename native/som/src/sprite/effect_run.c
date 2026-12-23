@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "engine/objects.h"
+#include "engine/views.h"
 #include "sprite/effect_colours.h"
 #include "sprite/transfer_queue.h"
 
@@ -65,6 +66,7 @@ static bool effect_open(Effect *effect, Actor *caster)
 
     if (number < 0)
         return false;
+    ViewsLead(caster);
     memset(effect, 0, sizeof *effect);
     effect->number = (u8)number;
     effect->caster = caster;

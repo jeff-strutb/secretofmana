@@ -16,10 +16,12 @@ endforeach()
 nshvc_game(somcheck SOURCES ${game_sources} port.c play.c TITLE "Secret of Mana, checked")
 target_include_directories(somcheck PRIVATE ${game}/src .)
 target_compile_definitions(somcheck PRIVATE JP=$<BOOL:${SOM_JP}>)
+include(${game}/cmake/net.cmake)
+net_names(somcheck)
 if(FAST)
-    target_compile_options(somcheck PRIVATE -std=gnu11 -Wall -Wextra -g $<$<C_COMPILER_ID:Clang,AppleClang>:-fno-vectorize>)      # as native/som/CMakeLists.txt
+    target_compile_options(somcheck PRIVATE -std=gnu11 -Wall -Wextra ${net_options} $<$<C_COMPILER_ID:Clang,AppleClang>:-fno-vectorize>)      # as native/som/CMakeLists.txt
 else()
-    target_compile_options(somcheck PRIVATE -std=gnu11 -Wall -Wextra -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined
+    target_compile_options(somcheck PRIVATE -std=gnu11 -Wall -Wextra ${net_options} -O1 -fno-omit-frame-pointer -fsanitize=address,undefined
                            -fno-sanitize-recover=undefined)
     target_link_options(somcheck PRIVATE -fsanitize=address,undefined)
 endif()

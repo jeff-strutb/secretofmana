@@ -26,13 +26,26 @@ static void fail(const char *what)
     exit(3);
 }
 
+/* strsep(), which Windows does not have. */
+static char *next_word(char **rest, const char *between)
+{
+    char *word = *rest, *end;
+
+    if (word == NULL)
+        return NULL;
+    end = word + strcspn(word, between);
+    *rest = *end ? end + 1 : NULL;
+    *end = 0;
+    return word;
+}
+
 static unsigned buttons(const char *list)
 {
     char copy[32], *one, *rest = copy;
     unsigned all = 0;
 
     strcpy(copy, list);
-    while ((one = strsep(&rest, "+")) != NULL) {
+    while ((one = next_word(&rest, "+")) != NULL) {
         int i = 0;
 
         while (i < 16 && (!names[i] || strcmp(names[i], one)))
@@ -91,7 +104,7 @@ void play_open(const char *path, const char *log)
             *hash = 0;
         script[lines].words = script[lines].may = 0;
         script[lines].line = line;
-        while ((word = strsep(&rest, " \t\r\n")) != NULL)
+        while ((word = next_word(&rest, " \t\r\n")) != NULL)
             if (!strcmp(word, "may") && !script[lines].words)
                 script[lines].may = 1;
             else if (*word && script[lines].words < WORDS)
@@ -182,7 +195,7 @@ unsigned play_step(void)
                 if (!script[at].may)
                     fail("waited in vain");
             }
-        } else if (!strcmp(what, "monkey")) {
+        } else if (!strcmp(what, "monkey") || !strcmp(what, "roam")) {
             static unsigned chance = 1, held, left;
 
             if (n == 0) {
@@ -200,6 +213,10 @@ unsigned play_step(void)
                     if ((chance >> 24 & 15) == 0) held |= 0x2000;       /* Select */
                     if ((chance >> 28 & 15) == 0) held |= 0x0030;       /* L and R */
                     left = chance >> 7 & 31;
+                    if (what[0] == 'r') {                               /* far in one direction, and the menus seldom */
+                        held = 0x0100u << (chance >> 8 & 3) | (chance >> 12 & 3 ? 0 : 0x8000) | (chance >> 16 & 31 ? 0 : 0x4000);
+                        left = 32 + (chance >> 21 & 127);
+                    }
                 }
                 return held;
             }
@@ -247,6 +264,8 @@ unsigned play_step(void)
                 side_quick_load();
             else
                 side_quick_hold(!strcmp(w[1], "hold"));
+        } else if (!strcmp(what, "net")) {
+            side_net(w[1]);
         } else if (!strcmp(what, "again")) {
             side_put("quit", 0, 0);
             for (int i = 0; i < 256; i++)

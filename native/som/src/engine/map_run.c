@@ -22,6 +22,7 @@
 #include "engine/players.h"
 #include "engine/screen_colours.h"
 #include "engine/screen_fades.h"
+#include "engine/views.h"
 #include "input/controls.h"
 #include "mode7/flammie.h"
 #include "system/frame.h"
@@ -255,6 +256,7 @@ static FrameResult MapRunFrame(void)
     static KEEP Step step;
 
     if (step_at(&step) == BEGIN) {
+        ViewsKeep();
         EventTextStep();
         step_to(&step, g.event_state != EVENT_NONE && (g.frame_turn == EVENT_TURN || EventButtonCame()) ? EVENT : LOGO);
         if (step_at(&step) == LOGO)
@@ -277,8 +279,9 @@ static FrameResult MapRunFrame(void)
     if (step_at(&step) == LOGO) {
         if (ScreenLogoStep() == WAITING)
             return FRAME_WAITS;
+        ViewsKeep();                    /* the event may have taken the party */
         ScreenEffectsStep();
-        MapScrollByItself();
+        ViewsEach(MapScrollByItself);
         ScreenReadPads();
         if (flow_leaving())
             return MAP_OVER;
@@ -305,11 +308,16 @@ static FrameResult MapRunFrame(void)
         return MAP_OVER;
     if (shared == WAITING)
         return FRAME_WAITS;
+    ViewsTurnToMain();
     ObjectDrawAll();
     SpriteHideLeftOver();
     step_end(&step);
     return FRAME_OVER;
 }
+
+static KEEP bool frame_is_over;
+
+bool MapFrameIsOver(void) { return frame_is_over; }
 
 /*
  * @routine C0:B03F MapRun
@@ -321,8 +329,10 @@ Progress MapRun(void)
     enum { BEGIN, SCREEN_READY, SHOWN, IN_FRAME };
     static KEEP Step step;
 
+    frame_is_over = false;
     switch (step_at(&step)) {
     case BEGIN:
+        ViewsForget();
         frame_end_set(FRAME_END_MAP);
         ScreenSwitchOff();
         MapClearVariables();
@@ -350,6 +360,7 @@ Progress MapRun(void)
         break;
     }
     g.blank_wanted |= WANT_FRAME;
+    frame_is_over = true;
     step_to(&step, SHOWN);
     return WAITING;
 }

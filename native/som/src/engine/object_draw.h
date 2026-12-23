@@ -8,6 +8,7 @@ enum { TURNED_ACROSS = 0x40, TURNED_DOWN = 0x80 };      /* in Piece.look, Actor.
 
 void SpriteTableClear(void);            /* takes all sprites off the picture and sorts the objects for drawing */
 void ObjectDrawAll(void);               /* the heroes' icons, all objects, and a boss */
+void ObjectFindOnScreen(Actor *a);      /* screen_x and screen_y, from the scroll as it is now */
 void ObjectDrawForMenu(void);           /* all objects from sprite 64 on, the heroes with empty hands: the first 64 are the menu's */
 
 /* Puts pieces into the sprites, those that can be seen, with x and y as the middle of the picture. */

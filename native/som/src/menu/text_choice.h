@@ -10,5 +10,6 @@ void MenuSoundCancel(void);
 
 /* A text waits for the player to choose an answer; `goes_back`: he may also leave without one. */
 bool TextAwaitsAnswer(bool *goes_back);
+int TextChooser(void);                  /* the player who is to choose; -1: no text waits for that */
 
 #endif

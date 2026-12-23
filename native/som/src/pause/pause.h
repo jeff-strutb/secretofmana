@@ -19,6 +19,7 @@ typedef enum PauseSays {
 /* In every update, after controls_read(). */
 PauseSays pause_update(const struct nshvc_input *in, bool on_title, bool on_map);
 bool pause_is_open(void);
+void pause_open_games(void);             /* the page of the games that can be joined (games.h); what it shows is session.h's */
 /* In every picture, after the game's own. */
 void pause_draw(void);
 

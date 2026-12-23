@@ -101,6 +101,7 @@ void side_orders(const unsigned char *orders, int bytes)
 }
 
 /* CHECK_STATE: the file of the state kept at `ready` */
+void side_net(const char *what) { (void)what; fprintf(stderr, "box: no network\n"); exit(2); }
 int side_kept(void)
 {
     const char *path = getenv("CHECK_STATE");

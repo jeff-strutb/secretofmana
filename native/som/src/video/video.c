@@ -27,6 +27,9 @@ static void stop(const char *what, ...)
     exit(1);
 }
 
+/* The game goes on, but the engine is told nothing: video_quiet(). */
+static bool quiet;
+
 /* ---- the sets of tiles ---- */
 
 /* bits: of a dot's number, as the layer that shows the set reads it. planes: how many of them the tiles of the game's data
@@ -130,6 +133,8 @@ void video_tiles(TileSet set, int first, const void *tiles, int count)
     if (set_forms[set].planes == 0)
         stop("tile set %d takes a byte a dot", (int)set);
     memmove(tiles_given[set] + (size_t)first * (size_t)tile_bytes(set), tiles, (size_t)count * (size_t)tile_bytes(set));
+    if (quiet)
+        return;
     if (is_fine(set))
         show_pairs(set, first, count);
     else if (set_forms[set].planes == set_forms[set].bits)
@@ -157,7 +162,8 @@ void video_ground_tiles(TileSet set, int first, const void *dots, int count)
         stop("tile set %d does not take a byte a dot", (int)set);
     if (set_forms[set].planes == 0)     /* the title's scenery comes in both forms: there the dots are not kept */
         memmove(tiles_given[set] + (size_t)first * TILE_DOTS, dots, (size_t)count * TILE_DOTS);
-    nshvc_tiles_write(sets[set], (u32)first, dots, (u32)count, NSHVC_TILES_PACKED);
+    if (!quiet)
+        nshvc_tiles_write(sets[set], (u32)first, dots, (u32)count, NSHVC_TILES_PACKED);
 }
 
 /* ---- the tile maps ---- */
@@ -200,6 +206,8 @@ enum { TEXT_SIDE = 128, TEXT_COLUMNS = 32, TEXT_ROWS = 32, TEXT_LEFT = 48, TEXT_
 
 static void show_text_row(int x, int y, int w, const u16 *words)
 {
+    if (quiet)
+        return;
     for (int copy = 0; copy < 2; copy++)
         nshvc_map_write_snes(maps[MAP_TEXT], (u32)x, (u32)(TEXT_TOP + copy * TEXT_ROWS + y), (u32)w, 1, words);
 }
@@ -265,6 +273,8 @@ static void show_rows(TileMap map, int x, int y, int w, int h)
 {
     u16 words[WIDEST * WIDEST];
 
+    if (quiet)
+        return;
     if (h == 1 || map == MAP_MENU || map == MAP_TEXT) {
         for (int row = 0; row < h; row++)
             show_row(map, x, y + row, w);
@@ -348,7 +358,8 @@ void video_colours(int first, int count, const u16 *colours)
     if (first < 0 || count < 0 || first + count > COLOURS)
         stop("colours %d to %d", first, first + count - 1);
     memmove(&colours_given[first], colours, (size_t)count * sizeof *colours);
-    nshvc_palette_write((u32)first, (u32)count, colours);
+    if (!quiet)
+        nshvc_palette_write((u32)first, (u32)count, colours);
 }
 
 static KEEP Sprite sprites[SPRITES];
@@ -564,6 +575,91 @@ void video_show_all(void)
         show_rows((TileMap)map, 0, 0, map_forms[map].width, map_forms[map].height);
     video_text_sides(0, TEXT_ROWS, text_sides);
     video_colours(0, COLOURS, colours_given);
+}
+
+/* ---- a picture of a state that was put in place (video.h) ---- */
+
+/* What the engine has. */
+static struct Shown {
+    u8 tiles[TILE_BYTES_ALL];
+    u16 words[TILE_MAPS][WIDEST * WIDEST];
+    u16 sides[TEXT_ROWS][2];
+    u16 colours[COLOURS];
+} shown;
+
+static void note_shown(void)
+{
+    memcpy(shown.tiles, tile_bytes_given, sizeof shown.tiles);
+    memcpy(shown.words, map_words, sizeof shown.words);
+    memcpy(shown.sides, text_sides, sizeof shown.sides);
+    memcpy(shown.colours, colours_given, sizeof shown.colours);
+}
+
+void video_quiet(bool on)
+{
+    if (on && !quiet)
+        note_shown();
+    quiet = on;
+}
+
+/* The tiles of a set that are others now, each row of them in one piece. */
+static void show_new_tiles(TileSet set)
+{
+    const u8 *now = tiles_given[set], *had = shown.tiles + (now - tile_bytes_given);
+    const size_t each = (size_t)tile_bytes(set);
+    const int tiles = set_forms[set].tiles;
+
+    if (memcmp(now, had, (size_t)tiles * each) == 0)
+        return;
+    for (int first = 0; first < tiles; first++) {
+        int count = 0;
+
+        while (first + count < tiles && memcmp(now + (size_t)(first + count) * each, had + (size_t)(first + count) * each, each) != 0)
+            count++;
+        if (count == 0)
+            continue;
+        if (set_forms[set].planes == 0)
+            video_ground_tiles(set, first, now + (size_t)first * each, count);
+        else
+            video_tiles(set, first, now + (size_t)first * each, count);
+        first += count;
+    }
+}
+
+static void show_new_rows(TileMap map)
+{
+    const int width = map_forms[map].width, height = map_forms[map].height;
+    const size_t each = (size_t)width * sizeof(u16);
+
+    if (memcmp(map_words[map], shown.words[map], (size_t)height * each) == 0)
+        return;
+    for (int first = 0; first < height; first++) {
+        int count = 0;
+
+        while (first + count < height && memcmp(map_row(map, 0, first + count), &shown.words[map][(first + count) * width], each) != 0)
+            count++;
+        if (count == 0)
+            continue;
+        show_rows(map, 0, first, width, count);
+        first += count;
+    }
+}
+
+void video_show_new(void)
+{
+    const bool before = quiet;
+
+    quiet = false;
+    for (int set = 0; set < TILE_SETS; set++)
+        show_new_tiles((TileSet)set);
+    for (int map = 0; map < TILE_MAPS; map++)
+        show_new_rows((TileMap)map);
+    if (memcmp(shown.sides, text_sides, sizeof shown.sides) != 0)
+        video_text_sides(0, TEXT_ROWS, text_sides);
+    if (memcmp(shown.colours, colours_given, sizeof shown.colours) != 0)
+        video_colours(0, COLOURS, colours_given);
+    note_shown();
+    quiet = before;
 }
 
 /* How the original's screen lies in this picture. The engine counts the lines on which something changes from the original's first one, so

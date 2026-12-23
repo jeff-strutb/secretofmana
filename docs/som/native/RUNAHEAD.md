@@ -34,6 +34,8 @@ the hero would be seen to jump back at each change, and attacks would lose their
   `KEEP_HERE`. The engine puts it back all the same, but it is not in the quick save ([PAUSE.md](PAUSE.md)).
 - The quick save is the memory of all that is marked `KEEP`, and a pointer means nothing in the next run. So **each pointer in it is named** in a
   `KEPT_LINK` line below its variable, those of `g` in `src/system/state_links.c`. `check_kept.py` names those forgotten too.
+- A network game puts back the same variables and sends them by name ([NETWORK.md](NETWORK.md)), and asks more of a step: nothing of the machine, and no
+  `sinf()` and the like.
 - Nothing that an update runs makes tile sets or maps or allocates memory. `video_open()` makes them once; `video_init()` empties them.
 - `ahead()` in `src/system/main.c` is an update without the pause menu, the window and the settings. With the menu open there is no step ahead.
 - What is drawn with (`video_draw`, `src/pause/`) keeps its own variables, unmarked.

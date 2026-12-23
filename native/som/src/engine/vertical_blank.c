@@ -99,6 +99,12 @@ static void set_scroll(void)
     picture.scroll[2].y = (u8)g.text_scroll_y;
 }
 
+void ScreenShowView(void)
+{
+    video_sprites(g.sprites);
+    set_scroll();
+}
+
 /* A hero's part of the status line that changes: the levels and the gauge, before his hit points. */
 static void show_gauge(const HeroGauge *gauge)
 {

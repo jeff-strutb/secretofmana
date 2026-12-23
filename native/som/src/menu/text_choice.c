@@ -5,7 +5,7 @@
 
 #include "engine/pads.h"
 #include "input/controls.h"
-#include "input/touch.h"
+#include "input/told.h"
 #include "menu/menu_setup.h"
 #include "menu/text_inside.h"
 #include "system/flow.h"
@@ -132,7 +132,7 @@ static bool obey_tap(void)
 {
     int x, y, answer;
 
-    if (text.chooser != 0 || !touch_take_tap(&x, &y))
+    if (!told_tap(text.chooser, &x, &y))
         return false;
     answer = answer_at(x, y);
     if (answer < 0)
@@ -197,6 +197,13 @@ bool TextAwaitsAnswer(bool *goes_back)
         return false;
     *goes_back = data_u16(g.text_pointer) != 0;
     return true;
+}
+
+int TextChooser(void)
+{
+    bool goes_back;
+
+    return TextAwaitsAnswer(&goes_back) ? text.chooser : -1;
 }
 
 /*

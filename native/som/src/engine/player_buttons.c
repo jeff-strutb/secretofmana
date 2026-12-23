@@ -52,44 +52,48 @@ bool player_may_join(int player)
     return false;
 }
 
-static KEEP Actor *wished_hero;             /* NULL: there is no wish */
-KEPT_LINK(wished_hero);
-static KEEP Wish wished;
-static KEEP u8 wish_waits;                  /* so many frames more */
+static KEEP struct PlayersWish {
+    Actor *hero;                            /* NULL: there is none */
+    Wish wish;
+    u8 waits;                               /* so many frames more */
+} wishes[PLAYERS];
+KEPT_LINKS(wishes, hero);
 
-void PlayerWish(Wish wish, Actor *hero)
+void PlayerWish(int player, Wish wish, Actor *hero)
 {
     enum { FRAMES = 40 };                   /* a blow and what follows it */
 
-    wished = wish;
-    wished_hero = hero;
-    wish_waits = FRAMES;
+    wishes[player] = (struct PlayersWish){ hero, wish, FRAMES };
 }
 
 /* The wish is due: hands back the hero whose ring is to be opened, if it is for that. */
-static Actor *take_wish(Actor *own)
+static Actor *take_wish(int player, Actor *own)
 {
-    Actor *hero = wished_hero;
+    Actor *hero = wishes[player].hero;
 
-    wished_hero = NULL;
-    if (wished == WISH_LEAD) {
-        HeroTakeOver(hero, 0, own);
+    wishes[player].hero = NULL;
+    if (wishes[player].wish == WISH_LEAD) {
+        HeroTakeOver(hero, player, own);
+        return NULL;
+    }
+    if (wishes[player].wish == WISH_LEAVE) {
+        PartyJoinOrLeave(player);
         return NULL;
     }
     return hero == own || !ObjectHeroIsTaken(hero) ? hero : NULL;
 }
 
 /* A wish waits for the player's hero as a button does not: a tap in the middle of a blow would do nothing. */
-static Actor *obey_wish(void)
+static Actor *obey_wish(int player)
 {
-    Actor *own = PlayerHero(0);
+    Actor *own = PlayerHero(player);
 
-    if (wished_hero == NULL)
+    if (wishes[player].hero == NULL)
         return NULL;
-    if (own != NULL && own->deed == DEED_NONE && own->effect == EFFECT_NONE && !(g.pads_held[0] & BUTTON_B))
-        return take_wish(own);
-    if (--wish_waits == 0)
-        wished_hero = NULL;
+    if (own != NULL && own->deed == DEED_NONE && own->effect == EFFECT_NONE && !(g.pads_held[player] & BUTTON_B))
+        return take_wish(player, own);
+    if (--wishes[player].waits == 0)
+        wishes[player].hero = NULL;
     return NULL;
 }
 
@@ -116,9 +120,11 @@ Progress PlayerObeyMenuButtons(void)
         if (something_else_goes_on())
             return DONE;
 
-        owner = obey_wish();
-        if (owner != NULL)
-            asker = PlayerHero(0);
+        owner = NULL;
+        for (int player = 0; player < PLAYERS && owner == NULL; player++) {
+            owner = obey_wish(player);
+            asker = PlayerHero(player);
+        }
         for (int player = 0; player < PLAYERS && owner == NULL; player++) {
             if (g.pads_held[player] & BUTTON_B) {
                 g.pads_pressed[player] &= BUTTON_B;

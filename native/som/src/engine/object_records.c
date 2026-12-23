@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "engine/objects.h"
+#include "engine/views.h"
 
 enum { OTHER_HALF_TILES = 0x0800, OTHER_HALF_COLOURS = 0x40 };      /* turned over while g.object_palettes_swapped */
 
@@ -155,7 +156,7 @@ Actor *ObjectFindSpare(const Actor *asks)
         if (a->state == ACTOR_FREE) {
             return a;
         }
-        if (a != asks && (a->screen_x < -MARGIN - view.x || a->screen_x >= WIDTH + MARGIN + view.x
+        if (a != asks && !ViewsOthersSee(a, MARGIN) && (a->screen_x < -MARGIN - view.x || a->screen_x >= WIDTH + MARGIN + view.x
                           || a->screen_y < -MARGIN - view.y || a->screen_y >= HEIGHT + MARGIN + view.y)) {
             return a;
         }

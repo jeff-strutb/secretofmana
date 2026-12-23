@@ -7,6 +7,7 @@
 #ifndef SOM_SOUND_H
 #define SOM_SOUND_H
 
+#include "net/net_sound.h"
 #include "system/types.h"
 
 /* What system/main.c gives the engine as nshvc_game.music: { SOUND_TICKS_A_SECOND, sound_tick, SOUND_QUEUE_BYTES, NULL } */
@@ -38,6 +39,10 @@ void sound_send_short(u8 order, u8 first, u8 second);
 
 /* Everything stands still, and goes on where it was: for the pause menu, in which the game gives no orders. */
 void sound_hold(bool hold);
+
+/* To the driver at once: what a network game has held back (net/net_sound.h). */
+void sound_tell(SoundBytes s);
+bool sound_is_effect(u8 order);
 
 /* For the quick save, while everything is held: the sound as it stands, and going on from one that was saved, once the hold ends. When a song
    was only about to begin, there is no such state, and with NULL the song the game counts as playing begins anew. */

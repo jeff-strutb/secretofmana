@@ -11,7 +11,7 @@
 typedef enum Card {
     CARD_NONE,
     CARD_SAVE_OVER, CARD_LOAD,          /* these two ask: yes or no */
-    CARD_SAVED, CARD_NOT_SAVED, CARD_FOREIGN, CARD_NOT_LOADED           /* these only tell */
+    CARD_SAVED, CARD_NOT_SAVED, CARD_FOREIGN, CARD_NOT_LOADED, CARD_NO_NETWORK           /* these only tell */
 } Card;
 
 typedef enum CardAnswer { ANSWER_NONE = -1, ANSWER_YES, ANSWER_NO } CardAnswer;

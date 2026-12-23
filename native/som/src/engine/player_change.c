@@ -4,6 +4,7 @@
 #include "engine/players.h"
 #include "input/controls.h"
 #include "sprite/script_run.h"
+#include "system/step.h"
 #include "video/video.h"
 
 /* The bit of a hero in g.player_hero_bits. */
@@ -134,10 +135,11 @@ static void join(int player)
 /* Leaving: the hero must not be busy, and the last player cannot go. */
 static void leave(int player)
 {
-    /* A mistake of the original: for the third hero it looks at the record of the second object behind the heroes. */
+    /* A mistake of the original: for the third hero it looks at the record of the second object behind the heroes. In a network game, where
+       people come and go, it would keep one from leaving for no reason he can see. */
     static const u8 looked_at[HEROES] = { BOY, GIRL, 4 };
     int hero = g.player_hero_bits[player] / 2;          /* the bit of a hero, and half of it his number */
-    const Actor *busy = &g.actors[looked_at[hero]];
+    const Actor *busy = &g.actors[game_in_net() ? hero : looked_at[hero]];
 
     if (busy->deed != DEED_NONE || busy->effect != EFFECT_NONE || !another_plays(player))
         return;
@@ -164,5 +166,21 @@ void PartyJoinOrLeave(int player)
         join(player);
     else
         leave(player);
+    HeroShowPlayers();
+}
+
+void PlayerLetGo(int player)
+{
+    Actor *hero = &g.actors[(g.player_hero_bits[player] & 6) / 2];
+
+    if (g.player_hero_bits[player] == 0)
+        return;
+    g.player_hero_bits[player] = 0;
+    if (actor_in_play(hero) && hero->deed == DEED_NONE && !(hero->condition & AILMENTS_OUT_OF_HAND))
+        HeroLetGo(hero);
+    hero->player = 0;
+    hero->player_waits = 0;
+    if (!another_plays(player))
+        PartyJoinOrLeave(0);
     HeroShowPlayers();
 }

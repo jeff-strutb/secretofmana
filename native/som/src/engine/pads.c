@@ -2,9 +2,10 @@
 #include "engine/pads.h"
 
 #include "engine/players.h"
-#include "input/controls.h"
+#include "input/told.h"
 #include "sprite/unpacker.h"
 #include "system/state.h"
+#include "system/step.h"
 
 /* A player's layout, g.pad_layouts: pairs of buttons that change places. */
 enum {
@@ -67,8 +68,8 @@ static void ScreenFetchPads(void)
     u8 hero = g.player_hero_bits[THIRD];
 
     for (int player = 0; player < PLAYERS; player++)
-        g.pads_held[player] = controls_held(player);
-    if (controls_connected(THIRD) || hero == 0)
+        g.pads_held[player] = told_held(player);
+    if (told_flag(THIRD, TOLD_THERE) || hero == 0)
         return;
     g.player_hero_bits[THIRD] = 0;
     /* the bit of a hero, 1, 2 or 4, and half of it his number */
@@ -85,13 +86,13 @@ static void ScreenFetchPads(void)
  * @routine C0:8000 MenuReadPadsDoor
  * @routine C0:93B3 BootRestartFromPads
  * WHAT IT DOES: Reads the three pads and notes which buttons have newly been pressed. Those stay until somebody takes them.
- * L, R, Start and Select held by one player, and nothing else, start the game again.
+ * L, R, Start and Select held by one player, and nothing else, start the game again. In a network game nobody may take it from the others.
  */
 void ScreenReadPads(void)
 {
     ScreenFetchPads();
     for (int player = 0; player < PLAYERS; player++) {
-        if (g.pads_held[player] == START_AGAIN) {
+        if (g.pads_held[player] == START_AGAIN && !game_in_net()) {
             BootTitleFirst();
             return;
         }

@@ -16,6 +16,12 @@ enum { SAVE_SLOTS = 4 };
 
 void save_open(void);                           /* reads the file; system/main.c, before the first part */
 
+/* For a network game (net/session.c): the file as it stands in memory, with what is known of its slots; that nothing is written meanwhile, only
+   what stands in a copy of that memory, where it is new. */
+void *save_memory(size_t *bytes);
+void save_wait_to_write(bool wait);
+void save_write_new(const void *memory);
+
 /* ---- which slots are good ---- */
 void SaveCheckSlots(void);                      /* looks at the marks and sums of all copies; the next three go by what it found */
 bool save_slot_good(int slot);                  /* as SaveCheckSlots found it */

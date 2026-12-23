@@ -4,6 +4,7 @@
 #include "engine/map_scroll.h"
 #include "engine/object_life.h"
 #include "engine/objects.h"
+#include "engine/views.h"
 
 enum {
     HERO_WIDTH = 12,
@@ -67,11 +68,11 @@ static bool hold_back(const Actor *hero, bool before, s8 *part, int place, int c
  */
 static bool ObjectWalkHoldAcross(ObjectStep *step)
 {
-    bool pushed = true;
+    bool pushed = !ViewsApart();        /* with nobody else in his view he does slide along walls */
     s8 scroll = step->across;
 
     for (Actor *hero = &g.actors[0]; actor_is_hero(hero); hero++) {
-        if (hero == step->a)
+        if (hero == step->a || !ViewsTogether(hero, step->a))
             continue;
         s8 part = scroll;
         pushed = hold_back(hero, pushed, &part, hero->x, step->camera_x, g.map_wrap_width, LEFT_EDGE, RIGHT_EDGE);
@@ -88,11 +89,11 @@ static bool ObjectWalkHoldAcross(ObjectStep *step)
  */
 static bool ObjectWalkHoldDown(ObjectStep *step)
 {
-    bool pushed = true;
+    bool pushed = !ViewsApart();
     s8 scroll = step->down;
 
     for (Actor *hero = &g.actors[0]; actor_is_hero(hero); hero++) {
-        if (hero == step->a)
+        if (hero == step->a || !ViewsTogether(hero, step->a))
             continue;
         s8 part = scroll;
         pushed = hold_back(hero, pushed, &part, hero->y, step->camera_y, g.map_wrap_height, TOP_EDGE, BOTTOM_EDGE);
@@ -320,7 +321,10 @@ void ObjectWalkParty(void)
     if (g.hold_marks & HELD_BY_SPELL)
         return;
     ObjectMeetAll();
-    for (int i = 0; i < HEROES; i++)
+    for (int i = 0; i < HEROES; i++) {
+        ViewsTurnTo(&g.actors[i]);
         ObjectWalkHero(&g.actors[i], &ground);
+    }
+    ViewsTurnToMain();
     ObjectWalkOthers(ground);
 }

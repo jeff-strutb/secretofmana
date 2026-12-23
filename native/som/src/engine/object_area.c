@@ -2,6 +2,7 @@
 #include "engine/object_ground.h"
 
 #include "engine/objects.h"
+#include "engine/views.h"
 #include "video/view.h"
 
 /* A stretch along one direction, in tiles: where it begins, counted from the picture's corner, and how long it is. */
@@ -90,6 +91,8 @@ MapArea ObjectAreaAhead(void)
     const Actor *leader = g.leader_record != NULL ? g.leader_record : &g.actors[BOY];   /* the boy before anybody has led */
     int side;
 
+    if (ViewsApart())
+        leader = ViewsHero();
     if (leader->speed_y == 0) {
         side = leader->speed_x == 0 ? g.frame_counter / 4 % 4 : leader->speed_x < 0 ? TO_LEFT : TO_RIGHT;
     } else if (leader->speed_y < 0) {

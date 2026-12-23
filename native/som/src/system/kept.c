@@ -24,6 +24,14 @@ extern const KeptLinks links_begin[] BEGIN_OF("som_link"), links_end[] END_OF("s
 
 static size_t kept_bytes(void) { return (size_t)(kept_end - kept_begin); }
 
+void *kept_memory(size_t *bytes)
+{
+    *bytes = kept_bytes();
+    return kept_begin;
+}
+
+bool kept_holds(const void *at) { return (const u8 *)at >= kept_begin && (const u8 *)at < kept_end; }
+
 void kept_open(void)
 {
     nshvc_ahead_keep(kept_begin, kept_bytes(), "the game's state");
@@ -75,7 +83,7 @@ static bool is_view_link(u64 word)
     const u8 *at = (const u8 *)(uintptr_t)word;
     u32 in_data;
 
-    return data_holds(at, &in_data) || (at >= kept_begin && at < kept_end);
+    return data_holds(at, &in_data) || kept_holds(at);
 }
 
 static size_t view_words(void)
@@ -89,7 +97,7 @@ static size_t view_words(void)
 
 /* Every pointer of a copy of the kept variables. Behind the copy each word of a KEPT_VIEWS has a byte that says whether it was one. The
    places between the entries, where a build has any, are 0. */
-static bool turn_links(u8 *copy, bool pack)
+static bool turn_links(u8 *copy, bool pack, LinkTurn turn)
 {
     u8 *is_link = copy + kept_bytes();
 
@@ -104,7 +112,7 @@ static bool turn_links(u8 *copy, bool pack)
                     *is_link = is_view_link(words[w]);
                 if (l->views && !*is_link++)
                     continue;
-                if (!(pack ? link_pack(&words[w]) : link_unpack(&words[w])))
+                if (!turn(&words[w]))
                     return false;
             }
         }
@@ -114,15 +122,15 @@ static bool turn_links(u8 *copy, bool pack)
 
 size_t kept_size(void) { return kept_bytes() + view_words(); }
 
-bool kept_save(u8 *to)
+bool kept_save(u8 *to, LinkTurn pack)
 {
     memcpy(to, kept_begin, kept_bytes());
-    return turn_links(to, true);
+    return turn_links(to, true, pack);
 }
 
-bool kept_load(u8 *from)
+bool kept_load(u8 *from, LinkTurn unpack)
 {
-    if (!turn_links(from, false))
+    if (!turn_links(from, false, unpack))
         return false;
     memcpy(kept_begin, from, kept_bytes());
     return true;

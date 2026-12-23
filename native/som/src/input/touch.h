@@ -45,21 +45,23 @@ bool touch_shown(void);                 /* the first player plays by touch: on a
 bool touch_on_pause(void);
 bool touch_landed(float *x, float *y);  /* anywhere, in window pixels: for the pause menu */
 
-/* ---- for the menus ---- */
+/* ---- for input/told.c, which tells the game ---- */
 
 /* A finger on the game's picture, off every control. Places are in dots of the original's screen. */
 typedef struct TouchFinger {
-    u32 number;                         /* each has another; 0: there was none yet */
+    u8 number;                          /* the next has another; 0: there was none yet */
     bool held;
     bool moved;                         /* further than a tap may; it stays so */
     int from_x, from_y;                 /* where it landed */
     int x, y;                           /* where it is, or was lifted */
 } TouchFinger;
 TouchFinger touch_finger(void);
-/* What has happened is told once, and forgotten when nobody asks for half a second or the game does something else. */
-bool touch_take_lift(TouchFinger *f);   /* it was lifted */
-bool touch_take_tap(int *x, int *y);    /* the same, if it had not moved; a finger that had is forgotten too */
-bool touch_take(TouchPiece piece);      /* one landed on this control */
+bool touch_lifted(void);                /* it was lifted in this update */
+u32 touch_landed_on(void);              /* a bit for each control the menus take that one has landed on in this update */
+/* What the touch screen asked for in this update that no button asks for: the ring of a certain hero, or to lead him. */
+typedef struct TouchWish { int wish; Actor *hero; } TouchWish;      /* a Wish of engine/players.h */
+bool touch_wish(TouchWish *w);          /* false: nothing */
+void touch_wish_for(int wish, Actor *hero);     /* the same from the pause menu, for this update */
 
 /* ---- between the files of the touch screen ---- */
 
@@ -75,7 +77,7 @@ enum { TOUCH_DEVICE = 0 };
 typedef enum TouchScene {
     SCENE_NONE,                         /* the game goes by itself */
     SCENE_TITLE, SCENE_MAP, SCENE_EVENT, SCENE_FLIGHT, SCENE_WORLD,     /* the controls hold buttons */
-    SCENE_RING, SCENE_MENU              /* the menu takes what was touched: touch_take() */
+    SCENE_RING, SCENE_MENU              /* the menu takes what was touched: told.h */
 } TouchScene;
 
 typedef struct TouchOffers {
@@ -89,7 +91,8 @@ typedef struct TouchOffers {
     const char *word[TOUCH_PIECES];     /* on a control that says something else from place to place; NULL: its usual word, if any */
     u16 back, other;                    /* the buttons for TOUCH_BACK and TOUCH_SWITCH here */
 } TouchOffers;
-TouchOffers touch_offers(void);
+TouchOffers touch_offers(void);         /* for the player of this machine */
+TouchScene touch_scene(void);
 /* The heroes in play besides `shown`, a number: the first and the second of them, as TOUCH_ALLY and TOUCH_OTHER_ALLY show them; -1: none. */
 int touch_other_hero(int shown, int which);
 static inline bool touch_offered(const TouchOffers *o, TouchPiece piece) { return o->there >> piece & 1; }

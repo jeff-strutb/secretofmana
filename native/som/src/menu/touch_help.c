@@ -1,7 +1,7 @@
 /* touch_help.c: see touch_help.h. */
 #include "menu/touch_help.h"
 
-#include "input/touch.h"
+#include "input/told.h"
 #include "menu/text_lines.h"
 #include "pause/letters.h"
 #include "system/kept.h"
@@ -45,9 +45,24 @@ static const char *help_text(int number)
 {
     enum { HELP_NAME = 3 };
 
-    if (touch_shown())
+    if (told_flag(g.menu_pad, TOLD_BY_TOUCH))
         return texts[number];
-    return number == HELP_NAME && controls_last_by_keyboard() ? name_by_keyboard : NULL;
+    return number == HELP_NAME && told_flag(g.menu_pad, TOLD_BY_KEYBOARD) ? name_by_keyboard : NULL;
+}
+
+void MenuCodes(const char *s, u8 *codes, int most)
+{
+    int length = 0;
+
+    while (*s != 0 && length < most - 2) {
+        if (*s == '\n') {
+            codes[length++] = MENU_CODE_LINE_END;
+            s++;
+        } else {
+            length += letter_codes(&s, &codes[length]);
+        }
+    }
+    codes[length] = MENU_CODE_END;
 }
 
 const u8 *TouchHelp(int number)
@@ -55,18 +70,9 @@ const u8 *TouchHelp(int number)
     enum { MOST = 400 };
     static KEEP u8 made[MOST];          /* g.text_pointer stays at its end after the menu is gone */
     const char *s = help_text(number);
-    int length = 0;
 
     if (s == NULL)
         return NULL;
-    while (*s != 0 && length < MOST - 2) {
-        if (*s == '\n') {
-            made[length++] = MENU_CODE_LINE_END;
-            s++;
-        } else {
-            length += letter_codes(&s, &made[length]);
-        }
-    }
-    made[length] = MENU_CODE_END;
+    MenuCodes(s, made, MOST);
     return made;
 }

@@ -7,6 +7,7 @@
 #include "engine/objects.h"
 #include "engine/party_walk.h"
 #include "engine/screen_colours.h"
+#include "engine/views.h"
 #include "engine/weapon_charge.h"
 
 /*
@@ -65,8 +66,11 @@ void ObjectUpdateParty(void)
 {
     if (g.party_gathering != 0)
         ObjectGatherParty();
-    for (int i = 0; i < HEROES; i++)
+    for (int i = 0; i < HEROES; i++) {
+        ViewsTurnTo(&g.actors[i]);
         ObjectUpdateHero(&g.actors[i]);
+    }
     ObjectFollowLeader();
     ObjectUpdateOthers();
+    ViewsTurnToMain();
 }

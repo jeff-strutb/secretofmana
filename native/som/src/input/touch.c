@@ -5,6 +5,7 @@
 
 #include "engine/pads.h"
 #include "engine/players.h"
+#include "input/told.h"
 #include "nshvc/nshvc.h"
 #include "pause/canvas.h"
 
@@ -39,51 +40,28 @@ static KEEP_HERE u16 held;
 
 static KEEP_HERE TouchFinger on_picture;
 static KEEP_HERE float picture_x, picture_y;    /* where that one landed, in window pixels */
-static KEEP_HERE u8 lift_waits;                 /* so many updates more, as the next */
-static KEEP_HERE u8 piece_waits[TOUCH_PIECES];
-static KEEP_HERE int place_before;
+/* in this update */
+static KEEP_HERE bool lifted;
+static KEEP_HERE u32 landed_on;
+static KEEP_HERE int wished;
+static KEEP_HERE Actor *wished_hero;            /* NULL: nothing is wished */
 
-/* ---- what the menus take ---- */
+/* ---- what the game is told ---- */
 
 TouchFinger touch_finger(void) { return on_picture; }
+bool touch_lifted(void) { return lifted; }
+u32 touch_landed_on(void) { return landed_on; }
 
-bool touch_take_lift(TouchFinger *f)
+bool touch_wish(TouchWish *w)
 {
-    if (lift_waits == 0)
-        return false;
-    lift_waits = 0;
-    *f = on_picture;
-    return true;
+    *w = (TouchWish){ wished, wished_hero };
+    return wished_hero != NULL;
 }
 
-bool touch_take_tap(int *x, int *y)
+void touch_wish_for(int what, Actor *hero)
 {
-    TouchFinger f;
-
-    if (!touch_take_lift(&f) || f.moved)
-        return false;
-    *x = f.x;
-    *y = f.y;
-    return true;
-}
-
-bool touch_take(TouchPiece piece)
-{
-    bool landed_on_it = piece_waits[piece] != 0;
-
-    piece_waits[piece] = 0;
-    return landed_on_it;
-}
-
-/* What nobody has taken is forgotten in time, or at once in another menu. */
-static void let_wait(const TouchOffers *o)
-{
-    const int place = o->scene == SCENE_MENU ? SCENE_MENU + 1 + g.menu_screen : (int)o->scene;
-
-    for (int i = 0; i < TOUCH_PIECES; i++)
-        piece_waits[i] = place != place_before || piece_waits[i] == 0 ? 0 : piece_waits[i] - 1;
-    lift_waits = place != place_before || lift_waits == 0 ? 0 : lift_waits - 1;
-    place_before = place;
+    wished = what;
+    wished_hero = hero;
 }
 
 /* ---- what a finger holds ---- */
@@ -122,7 +100,7 @@ bool touch_presses(TouchPiece piece)
     if (piece == TOUCH_STICK || piece == TOUCH_KNOB)
         return finger_as(ROLE_STICK) != NULL;
     if (piece == TOUCH_KEEP_FACING)
-        return (held & pad_button_for(0, BUTTON_L)) != 0;
+        return (held & pad_button_for(player_here(), BUTTON_L)) != 0;
     return touch_holds(piece) > 0;
 }
 
@@ -138,7 +116,7 @@ static u16 button_of(const TouchOffers *o, TouchPiece piece)
 
     if (button == 0 || o->scene == SCENE_RING || o->scene == SCENE_MENU)
         return 0;
-    return pad_button_for(0, button);
+    return pad_button_for(player_here(), button);
 }
 
 /* A choice that comes up under a finger is not made by it. */
@@ -146,7 +124,7 @@ static u16 button_to_go_on(const TouchOffers *o)
 {
     if (o->scene == SCENE_TITLE)
         return BUTTON_START;
-    return o->scene == SCENE_EVENT && !o->asks ? pad_button_for(0, BUTTON_B) : 0;
+    return o->scene == SCENE_EVENT && !o->asks ? pad_button_for(player_here(), BUTTON_B) : 0;
 }
 
 /* ---- where a finger is ---- */
@@ -252,13 +230,11 @@ static bool may_steer(const TouchOffers *o, float x)
 /* On a control the menus take, or whose hero is told when the finger is lifted. */
 static void land_on_piece(const TouchOffers *o, Finger *f)
 {
-    enum { WAITS = 30 };
-
     f->role = ROLE_ONE;
     if (o->scene == SCENE_RING || o->scene == SCENE_MENU)
-        piece_waits[f->piece] = WAITS;
+        landed_on |= 1u << f->piece;
     else if (f->piece == TOUCH_RING)
-        PlayerWish(WISH_RING, o->hero);
+        touch_wish_for(WISH_RING, o->hero);
     else if (f->piece == TOUCH_ALLY || f->piece == TOUCH_OTHER_ALLY)
         f->hero = o->ally[f->piece - TOUCH_ALLY];
 }
@@ -268,8 +244,8 @@ static void land_on_picture(Finger *f, float x, float y)
     f->role = ROLE_PICTURE;
     picture_x = x;
     picture_y = y;
-    lift_waits = 0;
-    on_picture = (TouchFinger){ .number = on_picture.number + 1, .held = true };
+    lifted = false;
+    on_picture = (TouchFinger){ .number = on_picture.number == 255 ? 1 : on_picture.number + 1, .held = true };
     place_on_screen(x, y, &on_picture.from_x, &on_picture.from_y);
 }
 
@@ -309,22 +285,20 @@ static void hold_portrait(const TouchOffers *o, Finger *f)
     enum { LONG = 24 };                         /* updates */
 
     if (f->updates >= LONG && still_offered(o, f)) {
-        PlayerWish(WISH_LEAD, f->hero);
+        touch_wish_for(WISH_LEAD, f->hero);
         f->hero = NULL;
     }
 }
 
 static void lift(const TouchOffers *o, Finger *f)
 {
-    enum { WAITS = 30 };
-
     f->down = false;
     if (f->role == ROLE_PICTURE) {
         on_picture.held = false;
-        lift_waits = o->scene == f->scene ? WAITS : 0;
+        lifted = o->scene == f->scene;
     }
     if (still_offered(o, f))
-        PlayerWish(WISH_RING, f->hero);
+        touch_wish_for(WISH_RING, f->hero);
 }
 
 static void move_on_picture(const TouchLayout *l, float x, float y)
@@ -395,11 +369,12 @@ void touch_read(const nshvc_input *in)
     TouchLayout l;
 
     held = 0;
-    on_pause = landed = false;
+    on_pause = landed = lifted = false;
+    landed_on = 0;
+    wished_hero = NULL;
     if (nshvc_display_info().width <= 0)
         return;
     o = touch_offers();
-    let_wait(&o);
     for (int i = 0; i < FINGERS; i++)
         if (fingers[i].down && !is_there(in, fingers[i].id))
             lift(&o, &fingers[i]);

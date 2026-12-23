@@ -3,6 +3,7 @@
 
 #include <math.h>
 
+#include "engine/views.h"
 #include "nshvc/nshvc.h"
 #include "pause/canvas.h"
 
@@ -114,14 +115,15 @@ static void place_in_flight(TouchLayout *l, const Free *f)
 /* Over the head of whom the hero can talk to. */
 static TouchPlace place_of_bubble(const TouchLayout *l, const Actor *person)
 {
-    int highest = 0;
+    int highest = 0, across, down;
     float x, y;
     TouchPlace at = place(l, TOUCH_PERSON, 0, 0);
 
     for (int i = 0; i < person->body_pieces; i++)
         if (person->body_list_made[i].y < highest)
             highest = person->body_list_made[i].y;
-    if (!place_in_window((float)person->screen_x, (float)(person->screen_y - person->height - person->lift + highest), &x, &y))
+    ViewsOffset(&across, &down);
+    if (!place_in_window((float)(person->screen_x + across), (float)(person->screen_y + down - person->height - person->lift + highest), &x, &y))
         return at;
     at.x = x;
     at.y = fmaxf(y - at.h, at.h);

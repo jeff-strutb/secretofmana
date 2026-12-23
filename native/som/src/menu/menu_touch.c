@@ -4,13 +4,14 @@
 #include <stdlib.h>
 
 #include "input/controls.h"
-#include "input/touch.h"
+#include "input/told.h"
 #include "input/typing.h"
 #include "menu/controller_edit.h"
 #include "menu/menu_buttons.h"
 #include "menu/menu_choice.h"
 #include "menu/menu_screens.h"
 #include "menu/name_entry.h"
+#include "menu/start_screen.h"
 #include "menu/status_screen.h"
 #include "menu/text_choice.h"
 #include "menu/window_edit.h"
@@ -40,7 +41,7 @@ static bool window_tapped(int *window)
 {
     int x, y;
 
-    *window = touch_take_tap(&x, &y) ? window_at(x, y) : -1;
+    *window = told_tap(g.menu_pad, &x, &y) ? window_at(x, y) : -1;
     return *window >= 0;
 }
 
@@ -48,11 +49,11 @@ static bool window_tapped(int *window)
 static int stroke_aside(void)
 {
     enum { FAR = 32 };
-    const TouchFinger f = touch_finger();
+    const TouchFinger f = told_finger(g.menu_pad);
     TouchFinger lifted;
     const int left = f.from_x - f.x;
 
-    if (f.held || !f.moved || !touch_take_lift(&lifted) || abs(left) < FAR || abs(left) < abs(f.y - f.from_y))
+    if (f.held || !f.moved || !told_lift(g.menu_pad, &lifted) || abs(left) < FAR || abs(left) < abs(f.y - f.from_y))
         return 0;
     return left > 0 ? 1 : -1;
 }
@@ -63,11 +64,11 @@ static void obey_on_files(void)
 {
     int window;
 
-    if (touch_take(TOUCH_BACK))
+    if (told_piece(g.menu_pad, TOUCH_BACK))
         press(BUTTON_Y);
     if (!window_tapped(&window))
         return;
-    if (g.menu_screen == MENU_SCREEN_GAME_SELECT && window != 0 && !save_any_good())
+    if (g.menu_screen == MENU_SCREEN_GAME_SELECT && window == START_FILE && !save_any_good())
         return;                         /* no file has been saved */
     if (window != g.menu_choice)
         MenuGoToChoice(window);
@@ -76,34 +77,41 @@ static void obey_on_files(void)
 
 static void obey_on_file(void)
 {
-    if (touch_take(TOUCH_BACK))
+    if (told_piece(g.menu_pad, TOUCH_BACK))
         press(BUTTON_Y);
-    else if (touch_take(TOUCH_DONE))
+    else if (told_piece(g.menu_pad, TOUCH_DONE))
         press(BUTTON_B);
 }
 
 /* ---- a name ---- */
 
+/* On the machine of the player who enters it. */
+static void show_keyboard(bool shown)
+{
+    if (g.menu_pad == player_here())
+        typing_show_keyboard(shown);
+}
+
 /* The frame goes with the finger, and the letter it is on when the finger is lifted is taken. */
 static void obey_on_name(void)
 {
-    const TouchFinger f = touch_finger();
+    const TouchFinger f = told_finger(g.menu_pad);
     TouchFinger lifted;
 
-    if (touch_take(TOUCH_ERASE))
+    if (told_piece(g.menu_pad, TOUCH_ERASE))
         press(BUTTON_Y);
-    else if (touch_take(TOUCH_DONE))
+    else if (told_piece(g.menu_pad, TOUCH_DONE))
         press(BUTTON_START);
     else if (f.held)
         (void)MenuNameFrameTo(f.x, f.y);
-    else if (!touch_take_lift(&lifted))
+    else if (!told_lift(g.menu_pad, &lifted))
         return;
     else if (MenuNameIsAt(lifted.x, lifted.y))
-        typing_show_keyboard(true);
+        show_keyboard(true);
     else if (MenuNameFrameTo(lifted.x, lifted.y))
         press(BUTTON_B);
     else
-        typing_show_keyboard(false);    /* it hides the table */
+        show_keyboard(false);           /* it hides the table */
 }
 
 /* ---- the settings ---- */
@@ -130,13 +138,13 @@ static void obey_on_grid(void)
 {
     int x, y;
 
-    if (touch_take(TOUCH_BACK)) {
+    if (told_piece(g.menu_pad, TOUCH_BACK)) {
         g.menu_charge_chosen = false;   /* off the screen from either part */
         press(BUTTON_Y);
-    } else if (touch_take(TOUCH_DONE)) {
+    } else if (told_piece(g.menu_pad, TOUCH_DONE)) {
         g.menu_charge_chosen = true;    /* both count as they stand */
         press(BUTTON_B);
-    } else if (touch_take_tap(&x, &y)) {
+    } else if (told_tap(g.menu_pad, &x, &y)) {
         tap_grid(x, y);
     }
 }
@@ -166,17 +174,17 @@ static bool slide_gauge(const TouchFinger *f)
 static void obey_on_window(void)
 {
     enum { SAMPLE_RIGHT = 132, SAMPLE_BOTTOM = 84, SAMPLE_TOP = 40 };
-    const TouchFinger f = touch_finger();
+    const TouchFinger f = told_finger(g.menu_pad);
     const bool on_gauge = slide_gauge(&f);
     TouchFinger lifted;
 
-    if (touch_take(TOUCH_BACK)) {
+    if (told_piece(g.menu_pad, TOUCH_BACK)) {
         MenuRestoreWindowSettings();
         MenuKeepSetups();
         g.menu_leave = true;
-    } else if (touch_take(TOUCH_DONE)) {
+    } else if (told_piece(g.menu_pad, TOUCH_DONE)) {
         press(BUTTON_B);
-    } else if (touch_take_lift(&lifted) && !on_gauge) {
+    } else if (told_lift(g.menu_pad, &lifted) && !on_gauge) {
         if (f.from_x < SAMPLE_RIGHT && f.from_y >= SAMPLE_TOP && f.from_y < SAMPLE_BOTTOM)
             press(f.moved ? direction(f.x - f.from_x, f.y - f.from_y) : BUTTON_RIGHT);
     }
@@ -188,11 +196,11 @@ static void obey_on_controller(void)
     enum { PICTURE_LEFT = 164, PICTURE_RIGHT = 212, PICTURE_BOTTOM = 30 };
     int x, y;
 
-    if (touch_take(TOUCH_BACK)) {
+    if (told_piece(g.menu_pad, TOUCH_BACK)) {
         MenuControllerLeaveAsBefore();
-    } else if (touch_take(TOUCH_DONE)) {
+    } else if (told_piece(g.menu_pad, TOUCH_DONE)) {
         press(BUTTON_START);
-    } else if (touch_take_tap(&x, &y)) {
+    } else if (told_tap(g.menu_pad, &x, &y)) {
         const int window = window_at(x, y);
 
         if (window >= 0)
@@ -209,9 +217,9 @@ static void obey_on_status(void)
     int hero = -1;
 
     for (int which = 0; which < 2 && hero < 0; which++)
-        if (touch_take(TOUCH_ALLY + which))
+        if (told_piece(g.menu_pad, TOUCH_ALLY + which))
             hero = touch_other_hero(g.menu_character, which);
-    if (touch_take(TOUCH_BACK))
+    if (told_piece(g.menu_pad, TOUCH_BACK))
         press(BUTTON_Y);
     else if (hero >= 0 && MenuIsMemberThere(hero))
         MenuStatusOf(hero);
@@ -221,10 +229,10 @@ static void obey_on_status(void)
 
 static void obey_on_skills(void)
 {
-    const bool other = touch_take(TOUCH_SWITCH) || stroke_aside() != 0;
+    const bool other = told_piece(g.menu_pad, TOUCH_SWITCH) || stroke_aside() != 0;
     int window;
 
-    if (touch_take(TOUCH_BACK))
+    if (told_piece(g.menu_pad, TOUCH_BACK))
         press(BUTTON_Y);
     else if (other)
         press(g.menu_screen == MENU_SCREEN_WEAPON_SKILL ? BUTTON_R : BUTTON_L);
@@ -241,6 +249,5 @@ void MenuObeyTouch(void)
         [MENU_SCREEN_MAGIC_SKILL] = obey_on_skills, [MENU_SCREEN_WEAPON_SKILL] = obey_on_skills, [MENU_SCREEN_SAVE_CONFIRM] = obey_on_file
     };
 
-    if (g.menu_pad == 0)
-        obey_on[g.menu_screen]();
+    obey_on[g.menu_screen]();
 }

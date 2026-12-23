@@ -12,7 +12,7 @@
 
 #include "audio/orders.h"
 #include "input/controls.h"
-#include "input/touch.h"
+#include "input/told.h"
 #include "menu/ring_open.h"
 
 enum { ICON_HALF = 8 };                 /* an entry's place is its upper left corner */
@@ -32,7 +32,7 @@ static KEEP Turning turning;
 
 /* The finger that turns it. */
 typedef struct Stroke {
-    u32 number;                         /* as TouchFinger.number */
+    u8 number;                          /* as TouchFinger.number */
     bool begun;                         /* it has moved, and it is known what it does: */
     bool on_dial;                       /* it goes round with the ring */
     bool upright;                       /* it goes up or down */
@@ -55,14 +55,16 @@ static Offset from_middle(int x, int y)
     return (Offset){ (float)(x - ring.middle_x - ICON_HALF) * wide, (float)(y - ring.middle_y - ICON_HALF) };
 }
 
+static int squared(int x) { return x * x; }
+
 static int entry_at(int x, int y)
 {
-    const float reach = 15;
-    float least = reach;
+    enum { REACH = 15 };
+    int least = REACH * REACH;
     int nearest = -1;
 
     for (int i = 0; i < ring.count; i++) {
-        const float away = hypotf((float)(x - ring.entries[i].x - ICON_HALF), (float)(y - ring.entries[i].y - ICON_HALF));
+        const int away = squared(x - ring.entries[i].x - ICON_HALF) + squared(y - ring.entries[i].y - ICON_HALF);
 
         if (ring.entries[i].y != RING_LINE_HIDDEN && away < least) {
             least = away;
@@ -110,13 +112,32 @@ static void begin_stroke(const TouchFinger *f)
 {
     enum { INNER = 16, OUTER = 62 };
     const Offset at = from_middle(f->from_x, f->from_y);
-    const float away = hypotf(at.x, at.y);
+    const float away = at.x * at.x + at.y * at.y;       /* squared */
 
     finger.begun = true;
-    finger.on_dial = away > INNER && away < OUTER;
+    finger.on_dial = away > INNER * INNER && away < OUTER * OUTER;
     finger.upright = !finger.on_dial && abs(f->y - f->from_y) > abs(f->x - f->from_x);
     finger.x = f->from_x;
     finger.y = f->from_y;
+}
+
+/* The angle of a direction, from -pi to pi. Not atan2f(): each system's rounds in its own way, and in a network game all machines must come to
+   the same turn. This is out by no more than 0.0002. */
+static float angle_of(float along, float across)
+{
+    const float a = fabsf(along), b = fabsf(across), most = fmaxf(a, b);
+    float t, z, angle;
+
+    if (most == 0)
+        return 0;
+    t = fminf(a, b) / most;
+    z = t * t;
+    angle = t * (0.99997726f + z * (-0.33262347f + z * (0.19354346f + z * (-0.11643287f + z * (0.05265332f - z * 0.01191911f)))));
+    if (b > a)
+        angle = 1.57079633f - angle;
+    if (along < 0)
+        angle = 3.14159265f - angle;
+    return across < 0 ? -angle : angle;
 }
 
 /* From one place of the finger to the next: the part of a full turn it makes round the middle. Beside the ring the entry at the top goes
@@ -127,7 +148,7 @@ static float turned(int x, int y)
     const Offset from = from_middle(finger.x, finger.y), to = from_middle(x, y);
 
     if (finger.on_dial)
-        return atan2f(from.x * to.y - from.y * to.x, from.x * to.x + from.y * to.y) / whole;
+        return angle_of(from.x * to.x + from.y * to.y, from.x * to.y - from.y * to.x) / whole;
     return (to.x - from.x) / around * (ring.menu == RING_MENU_BUY ? -1 : 1);
 }
 
@@ -147,7 +168,7 @@ static u16 other_kind(const TouchFinger *f)
 static u16 follow_finger(void)
 {
     enum { CARRIES = 7, MOST = RING_FULL_TURN * 3 / 8 };        /* no further than the shorter way leads there */
-    const TouchFinger f = touch_finger();
+    const TouchFinger f = told_finger(ring.player);
 
     if (f.number == 0 || !f.moved)
         return 0;
@@ -177,7 +198,7 @@ static void obey_tap(void)
 {
     int x, y, entry;
 
-    if (!touch_take_tap(&x, &y))
+    if (!told_tap(ring.player, &x, &y))
         return;
     entry = entry_at(x, y);
     if (entry >= 0)
@@ -241,13 +262,13 @@ void RingTouchSpin(void)
 /* A button for each control the menu takes. */
 static u16 button_touched(void)
 {
-    if (touch_take(TOUCH_BACK))
+    if (told_piece(ring.player, TOUCH_BACK))
         return BUTTON_Y;
-    if (touch_take(TOUCH_ACT))
+    if (told_piece(ring.player, TOUCH_ACT))
         return BUTTON_B;
-    if (touch_take(TOUCH_NEXT_KIND))
+    if (told_piece(ring.player, TOUCH_NEXT_KIND))
         return BUTTON_UP;
-    return touch_take(TOUCH_KIND_BEFORE) ? BUTTON_DOWN : 0;
+    return told_piece(ring.player, TOUCH_KIND_BEFORE) ? BUTTON_DOWN : 0;
 }
 
 int RingTouchHero(void)
@@ -255,7 +276,7 @@ int RingTouchHero(void)
     for (int which = 0; which < 2; which++) {
         int hero = touch_other_hero(ring.hero, which);
 
-        if (ring.motion == RING_AT_REST && ring.player == 0 && touch_take(TOUCH_ALLY + which) && hero >= 0 && RingMayGoTo(hero))
+        if (ring.motion == RING_AT_REST && told_piece(ring.player, TOUCH_ALLY + which) && hero >= 0 && RingMayGoTo(hero))
             return hero;
     }
     return -1;
@@ -265,16 +286,16 @@ int RingTouchHero(void)
 
 static int target_at(int x, int y)
 {
-    float least = 28;
-    int nearest = -1;
+    enum { REACH = 28 };
+    int least = REACH * REACH, nearest = -1;
 
     for (int i = 0; i < COUNT(ring.targets.who); i++) {
         const Actor *who = ring.targets.who[i];
-        float away;
+        int away;
 
         if (who == NULL)
             continue;
-        away = hypotf((float)(x - who->screen_x), (float)(y - (who->screen_y - who->lift - who->height / 2)));
+        away = squared(x - who->screen_x) + squared(y - (who->screen_y - who->lift - who->height / 2));
         if (away < least) {
             least = away;
             nearest = i;
@@ -286,11 +307,11 @@ static int target_at(int x, int y)
 /* The mark goes with the finger, from one who can be the target to another; where it is lifted it stays, and he is taken. */
 static u16 aim(void)
 {
-    const TouchFinger f = touch_finger();
+    const TouchFinger f = told_finger(ring.player);
     TouchFinger lifted;
     int target;
 
-    if (touch_take(TOUCH_ALL) && ring.targets.all_allowed) {
+    if (told_piece(ring.player, TOUCH_ALL) && ring.targets.all_allowed) {
         ring.targets.chosen = RING_ALL_TARGETS;
         return BUTTON_B;
     }
@@ -298,7 +319,7 @@ static u16 aim(void)
         ring.targets.chosen = target;
         ring.caption_wanted = true;
         RingSoundTarget();
-    } else if (touch_take_lift(&lifted) && target_at(lifted.x, lifted.y) >= 0) {
+    } else if (told_lift(ring.player, &lifted) && target_at(lifted.x, lifted.y) >= 0) {
         ring.targets.chosen = target_at(lifted.x, lifted.y);
         return BUTTON_B;
     }
@@ -311,7 +332,7 @@ static u16 answer(void)
     int x, y;
     const u16 button = ring.talk_waits ? button_touched() & (BUTTON_B | BUTTON_Y) : 0;
 
-    if (ring.talk_waits && ring.talk == RING_TALK_TELLS && touch_take_tap(&x, &y))
+    if (ring.talk_waits && ring.talk == RING_TALK_TELLS && told_tap(ring.player, &x, &y))
         return BUTTON_B;
     return button;
 }
@@ -320,7 +341,7 @@ u16 RingTouchPad(void)
 {
     int x, y;
 
-    if (ring.player != 0 || ring.lets_go)
+    if (ring.lets_go)
         return 0;
     if (ring.motion != RING_AT_REST || ring.picking_target || ring.talk != RING_TALK_NONE)
         turning = (Turning){ .state = AT_REST };
@@ -329,7 +350,7 @@ u16 RingTouchPad(void)
     if (ring.picking_target)
         return aim();
     if (ring.motion != RING_AT_REST) {
-        (void)touch_take_tap(&x, &y);           /* what it was meant for is not there any more */
+        (void)told_tap(ring.player, &x, &y);           /* what it was meant for is not there any more */
         return 0;
     }
     if (ring.turn != 0)

@@ -6,6 +6,7 @@
 #include "audio/driver/driver.h"
 #include "audio/orders.h"
 #include "audio/sound.h"
+#include "net/steps.h"
 #include "system/flow.h"
 
 enum {
@@ -26,11 +27,21 @@ static KEEP int song_now = NO_SONG;
 static KEEP u8 song_now_echo;
 static KEEP u8 last_third;              /* the third byte of the last order that had one, for sound_send_short() */
 
-static void send(u8 order, u8 first, u8 second, u8 third)
+bool sound_is_effect(u8 order) { return order == ORDER_EFFECT; }
+
+void sound_tell(SoundBytes s)
 {
-    SoundMessage m = { MESSAGE_ORDER, { order, first, second, third } };
+    SoundMessage m = { MESSAGE_ORDER, { s.order, s.first, s.second, s.third } };
 
     nshvc_music_send(&m, sizeof m);
+}
+
+static void send(u8 order, u8 first, u8 second, u8 third)
+{
+    const SoundBytes s = { order, first, second, third };
+
+    if (!net_sound_take(s))
+        sound_tell(s);
 }
 
 /*
@@ -80,7 +91,8 @@ static int fade_frames(u8 time)
  * WHAT IT DOES: Starts a song, unless it plays already with the same echo. Where the old song has to fade out first the
  * game stands still so long.
  * HOW: Volumes of the order do not count when the song plays already. The game asks the driver one thing, whether there is
- * something to fade; the driver looks once more itself when the order comes to it.
+ * something to fade; the driver looks once more itself when the order comes to it. In a network game the answer is always yes, for it has to be
+ * the same on every machine.
  */
 void SoundPlaySong(u8 song, u8 fade, u8 echo, u8 from, u8 to)
 {
@@ -93,7 +105,7 @@ void SoundPlaySong(u8 song, u8 fade, u8 echo, u8 from, u8 to)
     last_third = third;
     if (song == song_now && echo == song_now_echo)
         return;
-    if (fade != 0 && song_now != NO_SONG && atomic_load(&song_can_fade))
+    if (fade != 0 && song_now != NO_SONG && (steps_run() || atomic_load(&song_can_fade)))
         flow_hold(fade_frames(fade));
     song_now = song;
     song_now_echo = echo;
@@ -181,8 +193,11 @@ void RingSoundEndIn(void) { ring_sound(SOUND_END_IN); }
 void RingSoundEndOut(void) { ring_sound(SOUND_END_OUT); }
 void RingSoundEnemyMarked(void) { ring_sound(SOUND_MARK_ENEMY); }
 
+static bool held;                       /* not in a network game, which goes on while the pause menu is open */
+
 void sound_hold(bool hold)
 {
+    held = hold;
     if (hold)
         atomic_store(&driver_held_known, false);
     send(hold ? ORDER_HOLD : ORDER_GO_ON, 0, 0, 0);
@@ -209,15 +224,27 @@ static bool turn_links(Driver *d, bool (*turn)(LinkWord *word))
     return good;
 }
 
-bool sound_state_save(void *to)
+/* In a file it can lie at any byte. */
+static bool turn_links_in(void *state, bool (*turn)(LinkWord *word))
 {
-    if (!atomic_load(&driver_held_known))
-        return false;
-    memcpy(to, &driver_held, sizeof driver_held);
-    return turn_links(to, link_pack);
+    static Driver d;
+    bool good;
+
+    memcpy(&d, state, sizeof d);
+    good = turn_links(&d, turn);
+    memcpy(state, &d, sizeof d);
+    return good;
 }
 
-bool sound_state_good(void *state) { return turn_links(state, link_unpack); }
+bool sound_state_save(void *to)
+{
+    if (!held || !atomic_load(&driver_held_known))
+        return false;
+    memcpy(to, &driver_held, sizeof driver_held);
+    return turn_links_in(to, link_pack);
+}
+
+bool sound_state_good(void *state) { return turn_links_in(state, link_unpack); }
 
 void sound_go_on_from(const void *state)
 {

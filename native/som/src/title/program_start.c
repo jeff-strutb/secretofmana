@@ -34,6 +34,7 @@ static void start_picture(void)
     picture.clip = NOWHERE;
     picture.prevent = EVERYWHERE;
     picture.fixed_colour = 0;
+    picture.painting.open = 0;
 }
 
 /*

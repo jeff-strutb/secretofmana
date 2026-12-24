@@ -7,6 +7,7 @@
 
 #include "title/title.h"
 #include "title/title_data.h"
+#include "video/painting.h"
 
 /* title_intro_plan is in title.h; these it starts itself */
 extern const TitlePlan title_makers_plan;           /* the names of the game's makers, line after line, below the logo */
@@ -31,6 +32,9 @@ typedef struct TitleIntro {
     bool broken_off;            /* how the last wait ended: a button has ended the intro */
 } TitleIntro;
 extern TitleIntro title_intro;
+
+/* The scenery is there in all its height, the painting or the Japanese cartridge's: it scrolls longer. */
+static inline bool TitleSceneryIsWhole(void) { return painting_is_there() || data_full_title(); }
 
 /* ---- waiting (intro_messages.c) ---- */
 Progress TitleIntroWait(TitleThread *t, int frames);        /* when DONE, look at title_intro.broken_off */

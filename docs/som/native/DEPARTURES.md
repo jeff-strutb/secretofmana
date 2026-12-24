@@ -66,6 +66,14 @@ On a touch screen the first player has controls that go by what the game does, i
 menus and for leading them, and a sign over whom he can talk to. A wish for a ring menu or another hero waits until his hero is free. What the
 game then does is the console's. "Controller Edit" is on the ring of settings only for a player with a controller. The rules are in [TOUCH.md](TOUCH.md).
 
+## The painting of the title
+
+Behind the prologue stands a painting of the same scene in high resolution (`native/som/pictures/title.jpg`), in place of the cartridge's picture of
+256 x 192 dots, or 208 on the Japanese one. It is in the program itself and is made for the window at the window's own pixels
+([painting.h](../../../native/som/src/video/painting.h)). The band that opens and the way down the picture take as long as they did over the
+Japanese one, but move by parts of a dot, and at the end the painting fills the window, where the original left some lines black. A build with
+`-DSOM_TITLE_PAINTING=` shows the cartridge's picture, for comparing with the original.
+
 ## The rolling text of the title
 
 The original moves the prologue's text by a whole dot in every eighth frame, and stands a ninth at the end of each line. Here it moves by a part
@@ -88,7 +96,7 @@ half, so on a sharp display every stone is seen twice. Here the two are in step.
 
 - One game speaks English and Japanese, and the pause menu changes the language at any time ([PAUSE.md](PAUSE.md)). In Japanese too the rules, prices, maps
   and enemies are Secret of Mana's; Seiken Densetsu 2 differed in some of them.
-- The title shows the Japanese cartridge's whole picture in both languages, when that cartridge's data is there. Its colours move in Japanese alone, as they did.
+- The title is the same in both languages: the painting (above). Its text's colours move in Japanese alone, as they did.
 - A saved game has the heroes' names in both languages, in bytes the original leaves unused.
 
 ## Mistakes that are put right
@@ -114,7 +122,7 @@ In both games. Most were found by the makers of the hack "Secret of Mana, Turbo"
 - **Sight and sound.** The last fight, the sky and the edge of the world have their right colours; the shadows keep theirs whatever ails the boy. Sounds from the left, and from beside
   the picture, come from there. The underground city, the tropics and the places the cannons lead to have their songs. The snow of the credits is snow. The vampire's room has no door
   that opens. The water of the seeds' fountains runs down.
-- The title is the Japanese one's whole picture ("Two languages" above). The window with the money can be shut while a talk is open and leaves the talk's window as it is.
+- The title has the painting (above). The window with the money can be shut while a talk is open and leaves the talk's window as it is.
 
 Others of the hack's repairs are for what cannot happen here, since nothing is packed, sent or written past its place: the pictures of rings, bosses and windows, colours that came late, and
 the memory of what is thrown away.

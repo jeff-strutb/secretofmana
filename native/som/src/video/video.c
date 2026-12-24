@@ -1,5 +1,6 @@
 /* video.c: the picture as the game sets it, handed to the engine. */
 #include "video/video.h"
+#include "video/painting.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -731,9 +732,14 @@ static void lay_frame(void)
     frame.above = frame.foot_apart ? view.y : 0;
 }
 
+/* The title's painting takes the place of its first layer, and fills the window. */
+static bool shows_painting(void) { return screen == SCREEN_TITLE && picture.painting.open > 0 && painting_is_there(); }
+
 /* These show the original's picture as it was, in the middle of black. */
 static bool is_fixed(void)
 {
+    if (shows_painting())
+        return false;
     return screen == SCREEN_WORLD || screen == SCREEN_GLOBE || screen == SCREEN_TITLE;
 }
 
@@ -810,6 +816,8 @@ static void draw_layers(const ScreenForm *form)
             layer.tiles = sets[form->layer_sets[i]];
             layer.map = map_of(i, form->layer_maps[i]);
         }
+        if (i == 0 && shows_painting())
+            layer.draw_list = painting_lay(picture.painting.open, picture.painting.up);
         nshvc_layer_set((u8)i, &layer);
     }
 }
@@ -1069,7 +1077,9 @@ static nshvc_limits limits_now(void)
 {
     nshvc_limits limits = { .sprite_wrap = 1 };         /* a sprite at 240 to 255 comes in at the top */
 
-    if (screen == SCREEN_MENU)
+    if (shows_painting())
+        limits.layer_clip[1] = limits.layer_clip[2] = 1;
+    else if (screen == SCREEN_MENU)
         limits.layer_clip[1] = limits.layer_clip[SPRITE_LAYER] = 1;
     else if (!is_fixed() && view.y != 0)
         limits.sprite_wrap = 0;
@@ -1089,6 +1099,8 @@ void video_draw(void)
 
     if (picture.brightness > FULL_BRIGHT)
         stop("brightness %d", picture.brightness);
+    if (screen == SCREEN_TITLE)
+        painting_prepare();
     lay_frame();
     limits = limits_now();
     shown.origin_x = view.x;

@@ -2,6 +2,7 @@
 #include "title/intro.h"
 
 #include "data/data.h"
+#include "video/view.h"
 
 typedef struct Flyer {
     s32 x, y;                   /* in 256ths of a dot */
@@ -13,6 +14,11 @@ typedef struct Flyer {
 } Flyer;
 
 static KEEP_HERE Flyer flyers[TITLE_THREADS];     /* by the thread's number */
+
+enum { WIDTH = 40 };
+
+/* The painting fills a wide window, and they cross all of it, in the same time: TitleIntroStartSprites() counts on that. */
+static int beside(void) { return painting_is_there() ? view.x : 0; }
 
 /*
  * @routine E0:9793 TitleFlyerDraw
@@ -69,8 +75,9 @@ static void TitleFlyerInit(Flyer *f)
     f->speed_y = (TitleRandomBelow(128) | 128) - 256;
     f->speed_x = TitleRandomBelow(256);
     f->speed_x += TitleRandomBelow(2) * 256 - 1024;
-    f->y = (TitleRandomBelow(data_full_title() ? 96 : 64) + (data_full_title() ? 64 : 32)) * 256;
-    f->x = RIGHT_EDGE * 256;
+    f->y = (TitleRandomBelow(TitleSceneryIsWhole() ? 96 : 64) + (TitleSceneryIsWhole() ? 64 : 32)) * 256;
+    f->x = (RIGHT_EDGE + beside()) * 256;
+    f->speed_x = f->speed_x * (RIGHT_EDGE + WIDTH + 2 * beside()) / (RIGHT_EDGE + WIDTH);
 }
 
 /*
@@ -92,7 +99,7 @@ static void TitleFlyerStep(Flyer *f)
 static Progress TitleFlyerThread(TitleThread *t)
 {
     enum { BEGIN, LATER, FLY };
-    enum { STEPS_A_FRAME = 4, WIDTH = 40 };
+    enum { STEPS_A_FRAME = 4 };
     static KEEP_HERE int delay[TITLE_THREADS];
     Flyer *f = &flyers[t->number];
 
@@ -115,7 +122,7 @@ static Progress TitleFlyerThread(TitleThread *t)
                 return WAITING;
             if (++f->steps % STEPS_A_FRAME == 0)
                 f->frame = f->frame + 1 < FLYER_FRAMES ? f->frame + 1 : 0;
-            if ((f->x >> 8) + WIDTH < 0) {
+            if ((f->x >> 8) + WIDTH + beside() < 0) {
                 TitleFlyerGiveSprites(f);
                 TitleMessageSend(t, t->parent, TITLE_EMPTY);
                 return step_end(&t->step);

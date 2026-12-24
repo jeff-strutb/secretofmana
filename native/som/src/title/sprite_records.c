@@ -19,12 +19,14 @@ void TitleSpriteInit(u8 kind)
     }
 }
 
-/* Whether any of a sprite's dots can lie on the screen. The original goes by a size of 16 dots. */
+/* Whether any of a sprite's dots can lie on the screen, or in the view that the painting fills. The original goes by a size of 16 dots. */
 static bool on_screen(const TitleSprite *s)
 {
     enum { MARGIN = 16, COLUMNS = 256 };
 
-    return s->used && !s->hidden && s->y >= -MARGIN && s->y < LINES && s->x >= -MARGIN && s->x < COLUMNS;
+    const int across = picture.painting.open > 0 ? view.x : 0, down = picture.painting.open > 0 ? view.y : 0;
+
+    return s->used && !s->hidden && s->y >= -MARGIN - down && s->y < LINES + down && s->x >= -MARGIN - across && s->x < COLUMNS + across;
 }
 
 /*

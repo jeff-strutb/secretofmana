@@ -151,6 +151,8 @@ typedef struct Picture {
     struct { bool on; s16 from_x, from_y, at_x, at_y; } wide[2];
                                 /* for the first two layers of a map in a larger view: MAP_WIDE_1 or MAP_WIDE_2 is shown in place of the
                                    layer's own map; where the layer's scroll is `from`, the dot `at` of it is at the screen's corner */
+    struct { s32 open, up; } painting;  /* the title's (video/painting.h), in 256ths of a dot: how high the band is that shows it, 0 for not at
+                                   all; and how far it stands above its last place */
     bool second_alone;          /* the second layer of a map holds one picture, which in a larger view does not come round */
 } Picture;
 extern Picture picture;

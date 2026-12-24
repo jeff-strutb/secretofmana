@@ -95,7 +95,8 @@ the edge that is seen.
 | Flight | ground, haze, hills and sky over all of the view; the compass has more marks |
 | Rings | come from outside the view and leave it |
 | Logo over the opening | slides through the whole view, in the original's time |
-| Title, prologue, the flat map, the globe, the show of the creature | the original's picture in the middle of black |
+| Title | the painting fills it, up to 2.35:1; the logo and the text at the original's place; the flamingos cross all of it |
+| The flat map, the globe, the show of the creature | the original's picture in the middle of black |
 
 ## What stays short
 

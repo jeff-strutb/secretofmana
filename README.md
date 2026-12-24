@@ -121,8 +121,8 @@ it while you play; phones and tablets are held on their side. Here is the flight
   nothing to set ([PLUS.md](docs/som/native/PLUS.md)).
 - **The original's bugs put right,** in both games: what is fixed is listed in
   [DEPARTURES.md](docs/som/native/DEPARTURES.md).
-- **The title as it was drawn,** with the whole picture the American cartridge
-  cut down, when you have the Japanese one.
+- **The title in high resolution.** A painting of its scene fills the window, in
+  place of the cartridge's picture of 256 dots.
 - **No loading.** Pictures, maps and songs are there at once, where the console
   unpacked and sent them over many frames.
 - **No sprite limit.** The original drops what is past its limit on a line;

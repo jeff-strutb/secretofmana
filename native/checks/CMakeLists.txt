@@ -16,6 +16,8 @@ nshvc_game(somcheck SOURCES ${game_sources} port.c play.c TITLE "Secret of Mana,
 target_include_directories(somcheck PRIVATE ${game}/src .)
 include(${game}/cmake/net.cmake)
 net_names(somcheck)
+include(${game}/cmake/pictures.cmake)
+title_painting(somcheck)      # -DSOM_TITLE_PAINTING= for a comparison with the original
 if(FAST)
     target_compile_options(somcheck PRIVATE -std=gnu11 -Wall -Wextra ${net_options} $<$<C_COMPILER_ID:Clang,AppleClang>:-fno-vectorize>)      # as native/som/CMakeLists.txt
 else()

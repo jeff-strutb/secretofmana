@@ -222,7 +222,8 @@ static Progress TitleIntroOpening(TitleThread *t)
 static void TitleIntroStopPicture(void)
 {
     video_lines_clear(LINE_MAIN);
-    picture.main &= (u8)~SHOW_1;
+    picture.main &= (u8)~(SHOW_1 | SHOW_SPRITES);
+    picture.painting.open = 0;
     for (int i = 0; i < INTRO_FLYERS; i++) {
         TitleThreadEnd(title_intro.flyers[i]);
         title_intro.flyers[i] = NULL;
@@ -307,7 +308,7 @@ static Progress play_intro(TitleThread *t)
     }
     for (;;) {
         const IntroPart *now = &parts[part];
-        int wait = now->wait_full != 0 && data_full_title() ? now->wait_full : now->wait;
+        int wait = now->wait_full != 0 && TitleSceneryIsWhole() ? now->wait_full : now->wait;
 
         if ((now->play != NULL ? now->play(t) : TitleIntroWait(t, wait)) == WAITING)
             return WAITING;

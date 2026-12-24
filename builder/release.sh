@@ -37,7 +37,7 @@ The game fills a window or a screen of 8:7 or wider, is played with keys, contro
 - **English and Japanese in one game.** Give the Builder the Japanese ROM as well, and the pause menu switches the language at any time.
 - **New Game +**, beside the game as it was: one curated game with changes to combat, magic, items, balance, comforts, pictures and flight, many of them inspired by the hack "Secret of Mana, Turbo", by keys, controller or touch.
 - **Bugs of the original put right**, in both games ([the list](${REPO}/blob/$REV/docs/som/native/DEPARTURES.md)).
-- **The title's whole picture**, as the Japanese cartridge has it.
+- **The title in high resolution**: a painting of its scene fills the window.
 
 ### What the game has
 - **Native, with no emulation**: menus at their full width, no loading, no sprite limit, and the picture fills a window or screen of 8:7 or wider. Phones and tablets are held on their side.
@@ -64,7 +64,7 @@ The game's data is copyrighted, so the Builder does not include it: you provide 
 | File | | MD5 |
 |---|---|---|
 | Secret of Mana (USA), ROM of 2 MB | needed | \`10a894199a9adc50ff88815fd9853e19\` |
-| Seiken Densetsu 2 (Japan), ROM of 2 MB | adds Japanese and the title's whole picture | \`0836745a2275bad48e0f98a7925fe4a2\` |
+| Seiken Densetsu 2 (Japan), ROM of 2 MB | adds Japanese | \`0836745a2275bad48e0f98a7925fe4a2\` |
 
 A ROM with a copier's header (512 bytes more) is taken as well.
 

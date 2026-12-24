@@ -1,6 +1,7 @@
 /* The scenery: the packed picture behind the prologue, and its thread. */
 #include "title/scenery.h"
 
+#include "video/painting.h"
 #include "video/video.h"
 
 static KEEP_HERE TitleBits reader;
@@ -65,7 +66,8 @@ static Progress TitleSceneryThread(TitleThread *t)
         case LOADED:
             if (TitleMessageWait(t) == WAITING)
                 return WAITING;
-            TitlePictureUnpack(&reader, first_light);
+            if (!painting_is_there())
+                TitlePictureUnpack(&reader, first_light);
             TitleMessageSend(t, t->parent, TITLE_SCENERY_DONE);
             step_to(&t->step, FINISHED);
             break;

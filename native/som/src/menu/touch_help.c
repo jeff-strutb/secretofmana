@@ -10,8 +10,8 @@
 /* A row of a help window is read in two lines, the first of LINE_LETTERS letters: one that has no more ends with two line ends, a longer one
    with one. Each has as many rows as the game's own, which the window counts on. By g.help_text. */
 static const char *const japanese_texts[] = {
-    "「ニューゲーム」は、最初から始めます。\n" "「ニューゲーム+」は、いろいろ変わっています。\n"
-    "「ゲームにさんか」は、ネットワークであそびます。\n" "「ゲームファイル」は、続きから始めます。\n",
+    "ニューゲーム:  オリジナルのゲームを、かんぜんさいげん。\n" "ニューゲーム+: あたらしいあそびと、手ごわいバランス。\n"
+    "ゲームにさんか: どの機器でも、ともだちとプレイ。\n" "ゲームファイル: 前のぼうけんの続きから。\n",
     "セーブをすると、ふるいデータが消えます。\n" "セーブする:「セーブ」  しない:「戻る」",
     "ゲージをなぞるとカラーが変わります。\n" "ウィンドウを左右になぞるともよう、上下でわくが変わります。\n" "「OK」でとうろく、「戻る」でキャンセル",
     NULL,
@@ -23,8 +23,8 @@ static const char *const japanese_texts[] = {
     NULL
 };
 static const char *const english_texts[] = {
-    "TAP “NEW GAME” TO START FROM THE BEGINNING.\n" "TAP “NEW GAME +” FOR THE SAME WITH MANY CHANGES.\n"
-    "TAP “JOIN GAME” TO PLAY WITH OTHERS ON YOUR NETWORK.\n" "TAP “GAME FILE” TO START FROM WHERE YOU LAST SAVED.\n",
+    "NEW GAME:   THE ORIGINAL GAME, FULLY RESTORED\n" "NEW GAME +: NEW GAMEPLAY AND BALANCE FOR MORE OF A CHALLENGE\n"
+    "JOIN GAME:  PLAY WITH YOUR FRIENDS ON ANY DEVICE\n" "GAME FILE:  CONTINUE A PRIOR ADVENTURE\n",
     "SAVING OVER AN OLD FILE WILL ERASE THE OLD DATA.\n" "TAP “SAVE” TO SAVE IT.  TAP “BACK” TO LEAVE IT.",
     "DRAG A GAUGE TO CHANGE ITS COLOR. SWIPE THE WINDOW ABOVE:\n" "SIDEWAYS FOR ITS PATTERN, UP AND DOWN FOR ITS FRAME.\n"
     "TAP “OK” TO SET.  TAP “BACK” TO EXIT.",
@@ -37,14 +37,6 @@ static const char *const english_texts[] = {
     NULL
 };
 
-/* The choice of a game has two choices more than the cartridge's text tells of. */
-static const char start_by_buttons[] =
-    "“NEW GAME” STARTS ANEW, “NEW GAME +” WITH MANY CHANGES.\n" "“JOIN GAME” LETS YOU PLAY WITH OTHERS ON YOUR NETWORK.\n"
-    "“GAME FILE” GOES ON FROM WHERE YOU LAST SAVED.\n" "PRESS B-BUTTON TO START.\n\n";
-static const char japanese_start_by_buttons[] =
-    "「ニューゲーム」は最初から、「+」は変わったゲームです。\n" "「ゲームにさんか」は、ネットワークであそびます。\n"
-    "「ゲームファイル」は、続きから始めます。\n" "Bボタンで決定してください。\n";
-
 /* The name's help for a keyboard; the Japanese screen has none. */
 static const char name_by_keyboard[] =
     " TYPE A NAME, OR PICK LETTERS WITH THE ARROWS AND SPACE.\n" " NAMES CAN BE UP TO 6 LETTERS LONG.\n" " PRESS RETURN TO CONTINUE.\n\n";
@@ -53,10 +45,9 @@ static const char *help_text(int number)
 {
     enum { HELP_START = 0, HELP_NAME = 3 };
 
-    if (told_flag(g.menu_pad, TOLD_BY_TOUCH))
+    /* the choice of a game has two choices more than the cartridge's text tells of; ours names no button */
+    if (number == HELP_START || told_flag(g.menu_pad, TOLD_BY_TOUCH))
         return japanese ? japanese_texts[number] : english_texts[number];
-    if (number == HELP_START)
-        return japanese ? japanese_start_by_buttons : start_by_buttons;
     return !japanese && number == HELP_NAME && told_flag(g.menu_pad, TOLD_BY_KEYBOARD) ? name_by_keyboard : NULL;
 }
 

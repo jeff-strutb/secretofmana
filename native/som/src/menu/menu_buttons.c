@@ -172,21 +172,30 @@ static bool file_cursor_moves(void)
     return !MenuPadSameAsBefore() && !(held() & (BUTTON_B | BUTTON_Y | BUTTON_SELECT | BUTTON_START));
 }
 
-/* On the game select screen the cursor passes over the files when none has been saved. */
 static void move_file_cursor(int (*next)(int choice))
 {
-    int to = next(g.menu_choice);
+    if (file_cursor_moves())
+        MenuGoToChoice(next(g.menu_choice));
+}
+
+/* On the game select screen, whose choices stand two by two. */
+static void move_start_cursor(bool other_row)
+{
+    int to;
 
     if (!file_cursor_moves())
         return;
-    if (g.menu_screen == MENU_SCREEN_GAME_SELECT && to == START_FILE && !save_any_good())
-        to = next(to);
-    MenuGoToChoice(to);
+    to = StartScreenBeside(g.menu_choice, other_row, save_any_good());
+    if (to != g.menu_choice)
+        MenuGoToChoice(to);
 }
+
+static void MenuStartCursorBeside(void) { move_start_cursor(false); }
+static void MenuStartCursorOtherRow(void) { move_start_cursor(true); }
 
 /*
  * @routine C0:2CBE MenuFileCursorUp
- * WHAT IT DOES: Up on the game select and file screens: the cursor goes one choice up, from the first to the last.
+ * WHAT IT DOES: Up on the file screens: the cursor goes one choice up, from the first to the last.
  */
 static void MenuFileCursorUp(void)
 {
@@ -195,7 +204,7 @@ static void MenuFileCursorUp(void)
 
 /*
  * @routine C0:2CF3 MenuFileCursorDown
- * WHAT IT DOES: Down on the game select and file screens: the cursor goes one choice down, from the last to the first.
+ * WHAT IT DOES: Down on the file screens: the cursor goes one choice down, from the last to the first.
  */
 static void MenuFileCursorDown(void)
 {
@@ -384,8 +393,8 @@ typedef struct ButtonRow {
 
 /* on both screens of the skills */
 #define ON_SKILLS(work) [MENU_SCREEN_MAGIC_SKILL] = work, [MENU_SCREEN_WEAPON_SKILL] = work
-/* on the three screens whose cursor goes up and down a list */
-#define ON_LISTS(work) [MENU_SCREEN_GAME_SELECT] = work, [MENU_SCREEN_SAVE_FILE] = work, [MENU_SCREEN_LOAD_FILE] = work
+/* on both screens whose cursor goes up and down a list */
+#define ON_LISTS(work) [MENU_SCREEN_SAVE_FILE] = work, [MENU_SCREEN_LOAD_FILE] = work
 
 /* in the order in which they are looked at */
 static const ButtonRow button_rows[] = {
@@ -423,7 +432,6 @@ static const ButtonRow button_rows[] = {
         ON_SKILLS(MenuSkillsLeave),
         [MENU_SCREEN_SAVE_CONFIRM] = SaveConfirmCancel } },
     { BUTTON_SELECT, {
-        [MENU_SCREEN_GAME_SELECT] = MenuFileCursorUp,
         [MENU_SCREEN_SAVE_FILE] = MenuPlainLeave,
         [MENU_SCREEN_LOAD_FILE] = MenuLoadFileCancel,
         [MENU_SCREEN_NAME_ENTRY] = MenuNameSelect,
@@ -445,23 +453,27 @@ static const ButtonRow button_rows[] = {
         ON_SKILLS(MenuSkillsTake),
         [MENU_SCREEN_SAVE_CONFIRM] = SaveFileWrite } },
     { BUTTON_UP, {
+        [MENU_SCREEN_GAME_SELECT] = MenuStartCursorOtherRow,
         ON_LISTS(MenuFileCursorUp),
         [MENU_SCREEN_NAME_ENTRY] = MenuNameUp,
         [MENU_SCREEN_ACTION_GRID] = MenuActionGridUp,
         [MENU_SCREEN_WINDOW_EDIT] = MenuWindowPatternNext,
         ON_SKILLS(MenuSkillsUp) } },
     { BUTTON_DOWN, {
+        [MENU_SCREEN_GAME_SELECT] = MenuStartCursorOtherRow,
         ON_LISTS(MenuFileCursorDown),
         [MENU_SCREEN_NAME_ENTRY] = MenuNameDown,
         [MENU_SCREEN_ACTION_GRID] = MenuActionGridDown,
         [MENU_SCREEN_WINDOW_EDIT] = MenuWindowPatternBack,
         ON_SKILLS(MenuSkillsDown) } },
     { BUTTON_LEFT, {
+        [MENU_SCREEN_GAME_SELECT] = MenuStartCursorBeside,
         [MENU_SCREEN_NAME_ENTRY] = MenuNameLeft,
         [MENU_SCREEN_ACTION_GRID] = MenuActionGridLeft,
         [MENU_SCREEN_WINDOW_EDIT] = MenuWindowColorsBack,
         ON_SKILLS(MenuSkillsLeft) } },
     { BUTTON_RIGHT, {
+        [MENU_SCREEN_GAME_SELECT] = MenuStartCursorBeside,
         [MENU_SCREEN_NAME_ENTRY] = MenuNameRight,
         [MENU_SCREEN_ACTION_GRID] = MenuActionGridRight,
         [MENU_SCREEN_WINDOW_EDIT] = MenuWindowColorsNext,

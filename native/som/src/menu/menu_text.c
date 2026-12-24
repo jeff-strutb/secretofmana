@@ -182,7 +182,7 @@ static bool tells_a_button(int cell, bool in_run)
     if (!told_flag(g.menu_pad, TOLD_BY_TOUCH))
         return false;
     switch (g.menu_screen) {
-    case MENU_SCREEN_GAME_SELECT: case MENU_SCREEN_SAVE_FILE: case MENU_SCREEN_LOAD_FILE: case MENU_SCREEN_CONTROLLER_EDIT:
+    case MENU_SCREEN_SAVE_FILE: case MENU_SCREEN_LOAD_FILE: case MENU_SCREEN_CONTROLLER_EDIT:
         return in_run;
     case MENU_SCREEN_WINDOW_EDIT:
         return in_run || cell % ROW == BUTTONS_COLUMN;
@@ -253,15 +253,17 @@ static void hide_magic_label(void)
 void MenuDrawMap(void)
 {
     enum { STATUS_TILE = 0x0184 };
+    static const u8 no_labels[] = { 0, 0 };
     const MenuScreen *screen = &data.menu_screens[g.menu_screen];
+    const bool start = g.menu_screen == MENU_SCREEN_GAME_SELECT;
 
     MenuClearBuffers();
     if (g.menu_screen == MENU_SCREEN_WINDOW_EDIT)
         MenuDrawWindowSample();
-    place_labels(data_at(SET_MENU_LAYOUTS, screen->labels));
+    place_labels(start ? no_labels : data_at(SET_MENU_LAYOUTS, screen->labels));
     if (g.menu_screen == MENU_SCREEN_STATUS)
         g.menu_next_tile = IN_FRONT | STATUS_TILE;
-    WindowDrawList(g.menu_screen == MENU_SCREEN_GAME_SELECT ? StartScreenWindows() : data_at(SET_MENU_LAYOUTS, screen->windows));
+    WindowDrawList(start ? StartScreenWindows() : data_at(SET_MENU_LAYOUTS, screen->windows));
     hide_magic_label();
     MenuSendTileMap();
 }

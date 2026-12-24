@@ -66,6 +66,12 @@ On a touch screen the first player has controls that go by what the game does, i
 menus and for leading them, and a sign over whom he can talk to. A wish for a ring menu or another hero waits until his hero is free. What the
 game then does is the console's. "Controller Edit" is on the ring of settings only for a player with a controller. The rules are in [TOUCH.md](TOUCH.md).
 
+## The choice of a game
+
+The original's screen behind the title has two choices, New Game and Game File, one above the other. Ours has "New Game +" and "Join Game" besides. The four
+stand two by two, with the title in the middle above them, and the cross goes in all four directions. The box below has a line for each, what it is, in
+place of the text on what to press, and the picture of the cross is gone. Without a saved game the cursor does not go to Game File, as before.
+
 ## The painting of the title
 
 Behind the prologue stands a painting of the same scene in high resolution (`native/som/pictures/title.jpg`), in place of the cartridge's picture of

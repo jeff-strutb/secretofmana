@@ -33,14 +33,19 @@ Secret of Mana Builder makes a native build of Secret of Mana (Super NES, 1993) 
 
 The game fills a window or a screen of 8:7 or wider, is played with keys, controllers or by touch, by up to three, and has a pause menu with a quick save, where every player's keys and buttons can be changed.
 
-### New
-- **English and Japanese in one game.** Give the Builder the Japanese ROM as well, and the pause menu switches the language at any time.
-- **New Game +**, beside the game as it was: one curated game with changes to combat, magic, items, balance, comforts, pictures and flight, many of them inspired by the hack "Secret of Mana, Turbo", by keys, controller or touch.
-- **Bugs of the original put right**, in both games ([the list](${REPO}/blob/$REV/docs/som/native/DEPARTURES.md)).
-- **The title in high resolution**: a painting of its scene fills the window.
+### New since 1.0
+- **The title in high resolution**: a painting of its scene fills the window. The Japanese ROM is no longer needed for the whole title; it adds Japanese.
+- **The first menu has more room**: its choices stand two by two in wide windows, and a line below says what each is.
+- **8:7 is the narrowest picture**: a narrower window shows it between bars, and phones and tablets are held on their side.
 
 ### What the game has
 - **Native, with no emulation**: menus at their full width, no loading, no sprite limit, and the picture fills a window or screen of 8:7 or wider. Phones and tablets are held on their side.
+- **English and Japanese in one game.** Give the Builder the Japanese ROM as well, and the pause menu switches the language at any time.
+- **New Game +**, beside the game as it was: one curated game with changes to combat, magic, items, balance, comforts, pictures and flight, many of them inspired by the hack [Secret of Mana, Turbo](${REPO}/blob/$REV/README.md#credits), by keys, controller or touch.
+- **Play together over the local network**, two or three machines, each with its own picture: Host in the pause menu, once the party has a second member, and Join Game on the first menu. All need the same version of the game; the systems can differ ([how it works](${REPO}/blob/$REV/docs/som/native/NETWORK.md)).
+- **Maps go on past their edges** in wide windows, made of their own ground, woods and rivers.
+- **Sound effects do not cut into the music**: every effect has voices of its own.
+- **Bugs of the original put right**, in both games ([the list](${REPO}/blob/$REV/docs/som/native/DEPARTURES.md)).
 - **Touch controls made for touch**, on a phone or tablet. On a map there are a stick, your weapon, a dash and your companions' faces; you tap the people you talk to. Rings, files, letters, gauges and answers are tapped or dragged themselves.
 - **A quick save**, in the pause menu: one save you can make anywhere but on the title, even in a fight or in the middle of a talk. Only the version of the game that made it can load it, so save in the game itself before you change to a newer version.
 - **Names can be typed**, on the computer's keyboard or the phone's.

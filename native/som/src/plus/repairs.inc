@@ -1,6 +1,6 @@
 /*
  * repairs.inc: mistakes in the original's data that are put right in both games. The rows are those of plus/data_rows.inc and come before
- * them, and before the pictures out of game.dat.
+ * them. The water of the fountains is put right by the converter (tools/convert/art.c).
  */
 
 /* ---- what is where ---- */

@@ -7,7 +7,8 @@
 #include "engine/map_run.h"
 #include "engine/pads.h"
 #include "input/controls.h"
-#include "plus/world.h"
+#include "plus/art.h"
+#include "plus/plus.h"
 #include "system/state.h"
 #include "video/video.h"
 
@@ -45,7 +46,7 @@ static u8 mix_dot(const u8 *upper, const u8 *under)
     int red = 0, green = 0, blue = 0;
 
     for (int i = 0; i < 4; i++) {
-        u8 colour = data.field_colours[plus_usual_field(kinds[i])];
+        u8 colour = data.field_colours[plus_kind_of_field(kinds[i])];
         red += colour & 0x07;
         green += colour & 0x38;
         blue += colour >> 6;

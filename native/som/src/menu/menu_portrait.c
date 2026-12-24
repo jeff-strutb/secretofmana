@@ -181,7 +181,7 @@ void MenuLoadSpriteGraphics(void)
 void MenuColoursOfSaved(int slot)
 {
     for (int hero = 0; hero < HEROES; hero++) {
-        if (save_slot(slot)->plus && data_art(&(u32){ 0 }) != NULL)
+        if (save_slot(slot)->plus)
             send_dressed(hero, save_armour(slot, hero));
         else
             send_plain_colours(hero);

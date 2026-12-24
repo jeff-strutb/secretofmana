@@ -12,7 +12,7 @@ files into a command.
 | `convert.c`, `convert.h` | what the walkers are written with; the layout of the file; the checks |
 | `lists.h`, `../lists.py` | what the sources say the data is. `lists.py` reads `tables.h`, `sets.inc`, `video.h`, the `routines_*.inc` and `tables.csv`, `links.csv`, `routines.csv`, and writes `lists.c`, which is made for every build and never committed |
 | `main.c` | the command; not part of the Builder |
-| `art.c` | the third part of `game.dat`, for a "New Game +" and the tidied maps: reads the sections it needs of a patch, the text of the hack "Secret of Mana, Turbo", lays them over a copy of the American cartridge in memory, and writes down what they change of the converted data, in packs that the game puts in one by one |
+| `art.c` | the third part of `game.dat`: the pictures of a "New Game +", made of what the walkers made of the two cartridges: other colours, parts, a few dots written out there. What they change of the converted data is written down in packs, one for each feature, that the game puts in one by one |
 | the others | the walkers |
 
 The addresses of the cartridge live in `tools/` alone: in the three CSV files and the walkers.

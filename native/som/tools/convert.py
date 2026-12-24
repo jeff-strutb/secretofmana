@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Makes assets/game.dat, the game's data, from your own cartridges' ROMs.
 
-    python3 tools/convert.py [US_ROM [JP_ROM [PATCH]]]
+    python3 tools/convert.py [US_ROM [JP_ROM]]
 
 The first is Secret of Mana (USA), which the game plays by. The second, Seiken Densetsu 2 (Japan), adds the Japanese texts and the whole
-of the title's picture; without it the game is in English alone. The third, "SoM Turbo.231108.zps", is the patch of the hack "Secret of
-Mana, Turbo": its pictures for a "New Game +" and its tidied maps; without it those are as on the cartridge. A file that is not named is
-looked for in references/ at the top of the project. Each has to be the pinned one, a ROM 2 MB without a copier's head.
+of the title's picture; without it the game is in English alone. A file that is not named is looked for in references/ at the top of the
+project. Each has to be the pinned one, 2 MB without a copier's head. The pictures of a "New Game +" are made of the two and lie behind them.
 
 The converter itself is tools/convert, in C, because the Builder (builder/) has it inside. This command checks the files, has
 tools/lists.py write what the sources say the data is, compiles both with the C compiler (CC, or cc) and runs it.
@@ -26,9 +25,8 @@ OUTPUT = os.path.join(PORT, 'assets', 'game.dat')
 FILES = {
     'us': ('Secret of Mana (USA).sfc', '8133041a363e3cc68cedef40b49b6d20d03c505d'),
     'jp': ('Seiken Densetsu 2 (Japan).sfc', 'b78a9a844d165345631cea1b5246c8fcbcdbc162'),
-    'art': ('SoM Turbo.231108.zps', '1399e1250c0011c974fe546fc03fa3ce6d870326'),
 }
-WITHOUT = {'jp': 'the game will be in English alone', 'art': 'a "New Game +" will have the pictures of the cartridge'}
+WITHOUT = {'jp': 'the game will be in English alone'}
 
 
 def check_file(version, path):
@@ -69,16 +67,15 @@ def main(arguments):
         run(sys.executable, os.path.join(TOOLS, 'lists.py'), lists)
         run(os.environ.get('CC', 'cc'), '-std=gnu11', '-O2', '-Wall', '-Wextra', '-I', CONVERTER,
             *sorted(glob.glob(os.path.join(CONVERTER, '*.c'))), lists, '-o', converter)
-        whole = b''
+        made = {version: os.path.join(folder, version + '.dat') for version in (*files, 'art')}
         for version, path in files.items():
-            made = os.path.join(folder, version + '.dat')
-            if version == 'art':
-                run(converter, version, files['us'], made, os.path.join(folder, 'us.dat'), path)
-            else:
-                run(converter, version, path, made)
-            with open(made, 'rb') as file:
+            run(converter, version, path, made[version])
+        run(converter, 'art', made['us'], made['art'], *(made[version] for version in files if version != 'us'))
+        whole = b''
+        for path in made.values():
+            with open(path, 'rb') as file:
                 whole += file.read()
-    with open(OUTPUT + '.new', 'wb') as file:   # the American version's first, the others right behind it
+    with open(OUTPUT + '.new', 'wb') as file:   # the American version's first, then the Japanese one's and the pictures
         file.write(whole)
     os.replace(OUTPUT + '.new', OUTPUT)
     print('%s: %d bytes' % (os.path.relpath(OUTPUT), os.path.getsize(OUTPUT)))

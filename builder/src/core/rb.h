@@ -3,10 +3,10 @@
  * The builder turns the player's own cartridge ROM into a build of the native game (native/som).
  * The code ships inside the builder, built with none of the cartridges' data in it. The data comes
  * from what the player provides, each file checked by MD5: Secret of Mana (USA), which the game is;
- * with it, for those who have them, Seiken Densetsu 2 (Japan) for the Japanese language, and the patch
- * of the hack "Secret of Mana, Turbo" for its pictures and tidied maps. The converter
- * (native/som/tools/convert), which is part of the builder, turns them into one game.dat, which goes
- * into the build beside the game. The result needs none of them.
+ * with it, for those who have it, Seiken Densetsu 2 (Japan) for the Japanese language. The converter
+ * (native/som/tools/convert), which is part of the builder, turns them into one game.dat, with the
+ * pictures of the New Game + that it makes of theirs, and that goes into the build beside the game.
+ * The result needs none of them.
  *
  * It is for the system the builder runs on, or for a phone or tablet:
  *   macOS     the Mac (.app), iPhone and iPad (.ipa), Android (.apk)
@@ -29,14 +29,14 @@ extern "C" {
 #define RB_PRODUCT "Secret of Mana Builder"
 #define RB_GAME "Secret of Mana"
 
-/* what the player provides: the first is needed, the others add to it */
-enum { RB_ROM_US, RB_ROM_JP, RB_PATCH, RB_FILES };
+/* what the player provides: the first is needed, the other adds to it */
+enum { RB_ROM_US, RB_ROM_JP, RB_FILES };
 /* what the build is for */
 enum { RB_MACOS, RB_IOS, RB_WINDOWS, RB_LINUX, RB_ANDROID, RB_TARGETS };
 
 typedef void (*rb_progress)(void *ctx, double fraction, const char *status);
 
-const char *rb_file_name(int file);           /* "Secret of Mana (USA)" / "Seiken Densetsu 2 (Japan)" / "SoM Turbo.231108.zps" */
+const char *rb_file_name(int file);           /* "Secret of Mana (USA)" / "Seiken Densetsu 2 (Japan)" */
 const char *rb_file_title(int file);          /* the same with what it is, for its line on the page */
 const char *rb_file_md5(int file);
 const char *rb_target_name(int target);       /* "Mac" / "iPhone and iPad" / "Windows" / "Linux" / "Android" */

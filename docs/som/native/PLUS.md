@@ -1,7 +1,7 @@
 # New Game +
 
 Beside the game as it was there is a second one, "New Game +". It is the game with the combat, magic, items, balance, comforts, pictures and world map
-of the hack "Secret of Mana, Turbo" (build 231108), written anew for this port. None of the hack's program is used. The choice is made when a game
+of the hack "Secret of Mana, Turbo" (build 231108), written anew for this port. None of the hack's program is used, and none of its pictures. The choice is made when a game
 is begun, and a saved game stays what it was begun as; its window in the list of files says which. A saved game of the one is never changed into the other.
 
 What the hack mends is mended in both games; that is in [DEPARTURES.md](DEPARTURES.md), "Mistakes that are put right".
@@ -67,25 +67,38 @@ The bar shows the charge in its level's colours and shines gold when it is full;
 
 ## The world from the air
 
-The map changes with the story: the fortress, the great tree, the tropics and the desert's water. It has waves, more kinds of forest and dunes, and the tree stands
-upright. All of that is in pictures that are not ours (below); without them the world is the usual one, and only the controls and the faster globe are new.
+The map changes with the story: the fortress, the great tree, the tropics and the desert's water. It has waves, and more kinds of forest and dunes.
+Where one can land does not change with it.
 
-## What needs the player's copy of the hack
+## Its pictures
 
-Pictures that somebody else drew are not in this repository. They are in `game.dat` when it was made with `SoM Turbo.231108.zps` ([BUILD.md](BUILD.md)):
-clothes in the colours of the armour, the heroes', monsters' and weapons' new pictures, the mushroom cap, and the world's. What has no pictures there
-is as in the other game. The tidied pieces of the maps come from there too, and are in both games. All else is there without it.
+All of them are made of the cartridge's own while the game is built, by the converter ([`tools/convert/art.c`](../../../native/som/tools/convert/art.c)). The running game only
+reads them out of the third part of `game.dat`.
+
+| Picture | Made of |
+|---|---|
+| clothes in the colours of the armour | the armour's icon: its second, third and fourth brightest colours |
+| the girl's bracelets, which go by what she wears on her arms | her own tiles: one light yellow of hers is given up for it, where her hair's or her dress's does as well |
+| weapons in the hand | their icon's colours. The better axes and spears have a head a dot larger all round, the better whips are chains, the better bows shoot the imps' forks |
+| Lullabuds and Trap Flowers | the heart, which nobody had given a colour, has that of their pollen |
+| Hellfire, the stronger Evil Gate | the icons of Fire Bouquet and Light Saber in the colours of darkness |
+| the Ruby Armet, which is a mushroom cap to look at | a Mushboom's cap, a little narrower, in the helmet's red |
+| the Faerie Coconut | the icon of a nut nobody can have, in a coconut's colours |
+| the icon of the skills | a staff beside the sword, a few dots written out in the converter |
+| windows | their patterns twice as large; the dots that were missing in the small controller |
+| the forest's tiles that lead elsewhere | the Japanese cartridge's, if it is there |
+| the world | its own tiles: turned over for more woods and dunes; the sea's at four times of its movement, for waves; and where the story changes the land, woods, snow or sand |
 
 ## How it is made
 
 | File in `src/plus/` | |
 |---|---|
-| `features.inc` | every feature: if it holds in both games, in this one, or needs the pictures |
+| `features.inc` | every feature: if it holds in both games or in this one |
 | `plus.h` | `plus(PLUS_NAME)`: this one holds; `plus_game()`: it is such a game |
 | `plus_data.c` | puts the changed numbers, words, events and animations into two copies of the data that belong to this alone |
 | `data_rows.inc`, `words.inc`, `events.inc`, `scripts.inc`, `objects.inc` | those |
 | `repairs.inc` | numbers that are put right in both games |
-| `art.c` | the pictures out of the third part of `game.dat`, by packs with the names of their features |
+| `art.c` | puts the pictures out of the third part of `game.dat` into those copies, by packs with the names of their features |
 | `strikes.c`, `blocking.c`, `blows.c`, `second_weapon.c`, `running.c`, `feedback.c` | fighting and running |
 | `spells.c`, `bosses.c` | what spells and great enemies do besides |
 | `quick.c`, `quick_draw.c` | the quick menu |
@@ -105,4 +118,5 @@ Rules for it:
 ## What of the hack is not here
 
 Its options for text, sound, day and night, and new places were not asked for. The four options that pack or unpack the cartridge's data mean nothing here. Where it
-only works round the console's limits there is nothing to do.
+only works round the console's limits there is nothing to do. It redraws by hand what is only touched up here and there: some monsters, Flammie, the ring's other icons, the frames
+of windows, and some hundred pieces of maps. Those are as on the cartridge.

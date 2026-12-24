@@ -4,6 +4,7 @@
 #include "data/data.h"
 #include "engine/object_tiles.h"
 #include "engine/spells.h"
+#include "plus/art.h"
 #include "plus/plus.h"
 
 enum { GATHER_TILES = 64, PICTURE_TILES = ROOM_TILES - 1 };
@@ -49,6 +50,10 @@ void EffectColoursOfWeapon(Actor *a)
         return;
     }
     EffectColoursLoad(a, a->colours);
+
+    const u16le *own = plus_weapon_colours(a);
+    for (int i = 0; own != NULL && i < 5; i++)
+        a->few_colours_at[i] = own[i];
 }
 
 /*

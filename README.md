@@ -161,8 +161,7 @@ at their page, and play it on the original too.
 
 [Secret of Mana Builder](builder/README.md) makes the game from your own ROM of
 Secret of Mana (USA), with nothing else to install. If you also have Seiken
-Densetsu 2 (Japan), the game has Japanese as well, and the patch of "Secret of
-Mana, Turbo" adds its pictures to New Game +. You pick what to build for:
+Densetsu 2 (Japan), the game has Japanese as well. You pick what to build for:
 
 | The Builder on | builds for |
 |---|---|

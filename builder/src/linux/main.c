@@ -196,7 +196,7 @@ static void page_target(void)
 /* a chooser: a folder, or a file */
 static int pick(int folder, char *out, size_t n)
 {
-    static const char *const pats[] = { "*.sfc", "*.smc", "*.zps", "*.SFC", "*.SMC", "*.ZPS" };
+    static const char *const pats[] = { "*.sfc", "*.smc", "*.SFC", "*.SMC" };
     GtkFileChooserNative *d = gtk_file_chooser_native_new(folder ? "Choose a folder" : "Choose a file", GTK_WINDOW(s_win),
                                                           folder ? GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER
                                                                  : GTK_FILE_CHOOSER_ACTION_OPEN, "_Choose", "_Cancel");
@@ -204,7 +204,7 @@ static int pick(int folder, char *out, size_t n)
     size_t i;
     if (!folder) {
         GtkFileFilter *f = gtk_file_filter_new(), *all = gtk_file_filter_new();
-        gtk_file_filter_set_name(f, "Super NES ROM or patch (.sfc, .smc, .zps)");
+        gtk_file_filter_set_name(f, "Super NES ROM (.sfc, .smc)");
         for (i = 0; i < G_N_ELEMENTS(pats); i++)
             gtk_file_filter_add_pattern(f, pats[i]);
         gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(d), f);

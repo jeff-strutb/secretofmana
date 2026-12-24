@@ -26,9 +26,8 @@ installed. Nothing in it is game data.
 |---|---|---|
 | Secret of Mana (USA), ROM of 2 MB | needed: the game | `10a894199a9adc50ff88815fd9853e19` |
 | Seiken Densetsu 2 (Japan), ROM of 2 MB | adds Japanese, which the pause menu switches to while playing, and the title's whole picture | `0836745a2275bad48e0f98a7925fe4a2` |
-| `SoM Turbo.231108.zps`, from the hack "Secret of Mana, Turbo" | adds the hack's pictures to New Game +, and its tidied maps to both games | `8d3dad29e4c01e04132e403af203bc4a` |
 
-The finished game needs none of them, nor the Builder. There is one game with both languages, no build for each.
+The pictures of New Game + are made of these two as well, while the game is built. The finished game needs neither, nor the Builder. There is one game with both languages, no build for each.
 
 ## Saved games
 
@@ -119,8 +118,8 @@ builder/release.sh --dry-run     # the files and the release's notes, nothing pu
 builder/release.sh               # tag vVERSION at HEAD, which is pushed already, and publish
 ```
 
-It runs on a Mac and builds the rest from there; `build.sh` lists what it needs, both ROMs and the
-patch in `references/` among it. Everything is built from the last commit of this repository and of nativeshvc,
+It runs on a Mac and builds the rest from there; `build.sh` lists what it needs, both ROMs in
+`references/` among it. Everything is built from the last commit of this repository and of nativeshvc,
 laid out in `build/builder`: changes that are not committed are not in it. `REV=` and `NSHVC_REV=`
 name other commits.
 

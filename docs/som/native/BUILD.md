@@ -23,12 +23,10 @@ the game is the same in English alone, and the pause menu offers no language.
 |---|---|---|
 | Secret of Mana (USA) | `Secret of Mana (USA).sfc` | `8133041a363e3cc68cedef40b49b6d20d03c505d` |
 | Seiken Densetsu 2 (Japan) | `Seiken Densetsu 2 (Japan).sfc` | `b78a9a844d165345631cea1b5246c8fcbcdbc162` |
-| the patch of "Secret of Mana, Turbo", build 231108 | `SoM Turbo.231108.zps` | `1399e1250c0011c974fe546fc03fa3ce6d870326` |
 
-The patch adds the hack's pictures for a "New Game +" ([PLUS.md](PLUS.md)) and its tidied maps, which are in both games. Without it those are
-the cartridge's; everything else of a "New Game +" is there.
+The converter also makes the pictures of a "New Game +" of the two ([PLUS.md](PLUS.md)); nothing else is needed for them.
 
-Files elsewhere are given as arguments, in this order. `game.dat` is the American cartridge's data with what the others add behind it.
+Files elsewhere are given as arguments, in this order. `game.dat` is the American cartridge's data, with the Japanese one's and the pictures of the "New Game +" behind it.
 
 What the Japanese data is used for says `src/data/languages.inc`; the rules, maps, events and enemies are the American version's in both languages. What is said in
 an event is in `src/data/event_texts.inc`: which passage of the Japanese event stands for which of the American one. It is made by

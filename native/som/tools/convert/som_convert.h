@@ -12,8 +12,8 @@ enum { SOM_ROM_BYTES = 0x200000 };
    keeps its state in static memory. */
 uint8_t *som_convert(const uint8_t *rom, int jp, size_t *count, char *why, size_t room, void (*note)(const char *text));
 
-/* The pictures of the "New Game +" that are not ours, as they lie behind the two versions in game.dat (art.c), from the patch of the hack
-   they come from, "SoM Turbo.231108.zps". `rom` and `american`: the American cartridge and what som_convert made of it. */
-uint8_t *som_art(const uint8_t *rom, const uint8_t *american, const char *patch, size_t patch_size, size_t *count, char *why, size_t room);
+/* The pictures of the "New Game +", made of the game's own, as they lie behind the two versions in game.dat (art.c). `american`: what
+   som_convert made of that cartridge, and its size; `japanese`: the same of the other one, or NULL. */
+uint8_t *som_art(const uint8_t *american, size_t size, const uint8_t *japanese, size_t *count, char *why, size_t room);
 
 #endif

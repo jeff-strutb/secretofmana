@@ -41,7 +41,7 @@ void ObjectSetShape(Actor *a)
 
     u8 look = held_shape(a);
 
-    a->held_list = plus_look_frames(a, (const u16le *)data_at(SET_HELD_FRAMES, data.shape_held_table[look].frames));
+    a->held_list = (const u16le *)data_at(SET_HELD_FRAMES, data.shape_held_table[look].frames);
     if (!actor_is_hero(a)) {
         a->frame_list = a->second_in_hand ? a->frame_list_second : a->frame_list_first;
         return;

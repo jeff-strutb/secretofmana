@@ -1,5 +1,5 @@
 /* main.c: the converter as a command, for tools/convert.py: convert us|jp ROM OUTPUT, or for the pictures of the
-   "New Game +" convert art ROM OUTPUT US_DATA PATCH, with what the first form made of the American ROM. */
+   "New Game +" convert art US_DATA OUTPUT [JP_DATA], with what the first form made of the ROMs. */
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,34 +27,43 @@ static uint8_t *read_file(const char *name, size_t *size)
     return data;
 }
 
+/* The first form. */
+static uint8_t *convert(const char *version, const char *name, size_t *size, char *why, size_t room)
+{
+    uint8_t *rom = read_file(name, size), *made = NULL;
+
+    if (*size == SOM_ROM_BYTES)
+        made = som_convert(rom, strcmp(version, "jp") == 0, size, why, room, note);
+    else
+        snprintf(why, room, "%s is not 2 MB", name);
+    free(rom);
+    return made;
+}
+
+static uint8_t *make_art(const char *american_name, const char *japanese_name, size_t *size, char *why, size_t room)
+{
+    uint8_t *american = read_file(american_name, size);
+    uint8_t *japanese = japanese_name != NULL ? read_file(japanese_name, &(size_t){ 0 }) : NULL;
+    uint8_t *made = som_art(american, *size, japanese, size, why, room);
+
+    free(american);
+    free(japanese);
+    return made;
+}
+
 int main(int count, char **words)
 {
     char why[400];
-    size_t size, patch_size;
-    uint8_t *made;
-    const bool art = count == 6 && strcmp(words[1], "art") == 0;
+    size_t size;
+    const bool art = (count == 4 || count == 5) && strcmp(words[1], "art") == 0;
 
     if (!art && (count != 4 || (strcmp(words[1], "us") && strcmp(words[1], "jp")))) {
-        fputs("convert us|jp ROM OUTPUT\nconvert art ROM OUTPUT US_DATA PATCH\n", stderr);
+        fputs("convert us|jp ROM OUTPUT\nconvert art US_DATA OUTPUT [JP_DATA]\n", stderr);
         return 2;
     }
 
-    uint8_t *rom = read_file(words[2], &size);
-    if (size != SOM_ROM_BYTES) {
-        fprintf(stderr, "%s is not 2 MB\n", words[2]);
-        return 1;
-    }
-    if (art) {
-        uint8_t *american = read_file(words[4], &size);
-        uint8_t *patch = read_file(words[5], &patch_size);
-
-        made = som_art(rom, american, (const char *)patch, patch_size, &size, why, sizeof why);
-        free(american);
-        free(patch);
-    } else {
-        made = som_convert(rom, strcmp(words[1], "jp") == 0, &size, why, sizeof why, note);
-    }
-    free(rom);
+    uint8_t *made = art ? make_art(words[2], count == 5 ? words[4] : NULL, &size, why, sizeof why)
+                        : convert(words[1], words[2], &size, why, sizeof why);
     if (made == NULL) {
         fprintf(stderr, "%s\n", why);
         return 1;

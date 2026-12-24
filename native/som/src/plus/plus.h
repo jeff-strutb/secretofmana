@@ -17,11 +17,9 @@
 typedef enum PlusFeature {
 #define PLUS_ALWAYS(name) PLUS_##name,
 #define PLUS_FIXED(name) PLUS_##name,
-#define PLUS_ART(name) PLUS_##name,
 #include "plus/features.inc"
 #undef PLUS_ALWAYS
 #undef PLUS_FIXED
-#undef PLUS_ART
     PLUS_FEATURES
 } PlusFeature;
 

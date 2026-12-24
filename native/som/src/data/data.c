@@ -1,8 +1,8 @@
 /*
  * data.c: game.dat, read once when the game starts, whole, and kept for the run.
  *
- * It is the American version's data, and behind that, if the player has the cartridge, the Japanese one's in the same form; and last, if
- * he has what they come from, the pictures of a "New Game +" that are not ours (plus/art.c).
+ * It is the American version's data, and behind that, if the player has the cartridge, the Japanese one's in the same form; and last
+ * the pictures of a "New Game +", which the converter has made of the two (plus/art.c).
  * tools/convert.py writes each: a head, a directory (place and size of each table in the order of DataTables, of each set in the
  * order of sets.inc, then the place of each routine's name), the names and the contents. All places are counted from its own
  * start. Its numbers have the low byte first, as those of the game's data.
@@ -52,7 +52,7 @@ static u32 set_size[DATA_SETS];
 
 static u8 *file;                        /* both, one behind the other, and the copies */
 static u32 file_size, file_print;
-static u32 art_at;                      /* where the pictures of a "New Game +" are in it; 0: there are none */
+static u32 art_at;                      /* where the pictures of a "New Game +" are in it */
 static const u32le *routine_names;
 static u32 routine_count;
 
@@ -61,7 +61,7 @@ typedef struct ArtHead {
     char magic[8];
     u32le size, packs;                  /* bytes, with this; and what they are parted into */
 } ArtHead;
-static const char ART_MAGIC[8] = { 'S', 'O', 'M', 'G', 'A', 'R', 'T', '1' };
+static const char ART_MAGIC[8] = { 'S', 'O', 'M', 'G', 'A', 'R', 'T', '2' };
 
 static void fail(const char *what)
 {
@@ -219,8 +219,8 @@ const u8 *data_art(u32 *packs)
 {
     const ArtHead *head = (const ArtHead *)(const void *)(file + art_at);
 
-    *packs = art_at != 0 ? head->packs : 0;
-    return art_at != 0 ? (const u8 *)(head + 1) : NULL;
+    *packs = head->packs;
+    return (const u8 *)(head + 1);
 }
 
 static const Version *version_now(bool the_japanese) { return &versions[(using_copies ? COPIES : 0) + the_japanese]; }
@@ -294,8 +294,10 @@ void data_load(void)
     if (art_at == 0)
         bytes = read_version(asset, bytes);
     nshvc_asset_close(asset);
+    if (art_at == 0)
+        fail("the pictures of the New Game + are missing; make it anew with tools/convert.py");
 
-    u32 read = file_size, both = art_at != 0 ? art_at : read;
+    u32 read = file_size, both = art_at;
 
     file = realloc(bytes, read + both + 2 * ROOMS);
     if (file == NULL)

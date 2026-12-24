@@ -9,7 +9,7 @@
 #include "plus/plus.h"
 
 enum { HEAD, BODY, ARMS };
-enum { LIGHT = 1, MIDDLE, DARK };           /* of the five colours of an icon */
+enum { LIGHT = 1, MIDDLE, DARK };           /* as plus_shades() has them */
 
 /* Which colour of whose clothes is what: nothing for skin, hair and what stays. */
 static const struct { u8 armour, shade; } clothes[HEROES][HERO_COLOURS] = {
@@ -18,17 +18,20 @@ static const struct { u8 armour, shade; } clothes[HEROES][HERO_COLOURS] = {
     { [4] = { ARMS, DARK }, [9] = { BODY, DARK }, { BODY, MIDDLE }, { BODY, LIGHT }, { HEAD, DARK }, { HEAD, LIGHT } }
 };
 
-/* An icon with the first set of colours stands for nothing worn. */
+/* An icon with the first set of colours stands for nothing worn. The girl's bracelets have a colour of their own only where her tiles are
+   retouched. */
 void plus_dress(u16 colours[HERO_COLOURS], int who, const u8 armour[3])
 {
-    enum { FIRST_KIND = 0x80, ICON_COLOURS = 5 };
+    enum { FIRST_KIND = 0x80, GIRL_IS = 1 };
 
     for (int i = 0; i < HERO_COLOURS; i++) {
         const int part = clothes[who][i].armour, shade = clothes[who][i].shade;
         const int set = data.ring_icons[ICONS_HELMETS + armour[part]].colours;
 
-        colours[i] = shade != 0 && set != 0 ? plus_icon_colour(set * ICON_COLOURS + shade)
-                                            : data.object_colour_sets[(FIRST_KIND + who) * HERO_COLOURS + i];
+        const bool dressed = shade != 0 && set != 0 && (who != GIRL_IS || part != ARMS || plus(PLUS_RETOUCHED_CHARACTERS));
+
+        colours[i] = dressed ? plus_shades(set)[shade - LIGHT]
+                             : data.object_colour_sets[(FIRST_KIND + who) * HERO_COLOURS + i];
     }
 }
 

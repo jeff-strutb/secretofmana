@@ -30,8 +30,7 @@ const char *rb_file_adds(int file)
 {
     switch (file) {
     case RB_ROM_US: return "Needed: the game itself.";
-    case RB_ROM_JP: return "If you have it: adds Japanese, which the pause menu switches to, and the title picture as it was drawn.";
-    default: return "If you have it: the patch of the hack \"Secret of Mana, Turbo\". Adds its pictures to New Game + and tidies some maps.";
+    default: return "If you have it: adds Japanese, which the pause menu switches to, and the title picture as it was drawn.";
     }
 }
 

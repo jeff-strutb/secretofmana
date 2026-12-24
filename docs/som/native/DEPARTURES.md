@@ -113,7 +113,7 @@ In both games. Most were found by the makers of the hack "Secret of Mana, Turbo"
 - **Menus.** A ring never opens beyond the picture. The rope and the drum are refused only when the ring stands still. Nothing can be sold that is not there.
 - **Sight and sound.** The last fight, the sky and the edge of the world have their right colours; the shadows keep theirs whatever ails the boy. Sounds from the left, and from beside
   the picture, come from there. The underground city, the tropics and the places the cannons lead to have their songs. The snow of the credits is snow. The vampire's room has no door
-  that opens. The water of the seeds' fountains runs down, and the maps' pieces are tidied, if `game.dat` has the hack's pictures ([BUILD.md](BUILD.md)).
+  that opens. The water of the seeds' fountains runs down.
 - The title is the Japanese one's whole picture ("Two languages" above). The window with the money can be shut while a talk is open and leaves the talk's window as it is.
 
 Others of the hack's repairs are for what cannot happen here, since nothing is packed, sent or written past its place: the pictures of rings, bosses and windows, colours that came late, and

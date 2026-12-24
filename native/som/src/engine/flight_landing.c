@@ -5,7 +5,6 @@
 #include "engine/flight_map.h"
 #include "engine/flight_shows.h"
 #include "engine/map_run.h"
-#include "plus/world.h"
 
 /*
  * @routine C0:8223 FlightChooseMap
@@ -49,7 +48,7 @@ void FlightTryToLand(void)
 {
     enum { LAND_FIRST = 0xA0, LAND_LAST = 0xAF, PART_BYTES = 24 };
 
-    u8 tile = plus_usual_field(FlightFieldAt(g.world_x, g.world_y));
+    u8 tile = FlightFieldAt(g.world_x, g.world_y);
     if (tile == LAND_LAST) {
         if (!(g.flight_kind & FLIGHT_HOVERING))
             return;

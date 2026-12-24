@@ -10,7 +10,8 @@
 #include "engine/map_run.h"
 #include "engine/pads.h"
 #include "input/controls.h"
-#include "plus/world.h"
+#include "plus/art.h"
+#include "plus/plus.h"
 #include "system/frame.h"
 #include "system/state.h"
 #include "video/video.h"
@@ -138,7 +139,7 @@ static void set_up_screen(void)
     video_colours(0, 1, &black);
 
     for (int kind = 0; kind <= NO_FIELD; kind++) {
-        memset(dots, kind == NO_FIELD ? 0 : data.field_colours[plus_usual_field((u8)kind)], sizeof dots);
+        memset(dots, kind == NO_FIELD ? 0 : data.field_colours[plus_kind_of_field((u8)kind)], sizeof dots);
         video_ground_tiles(TILES_GROUND, kind, dots, 1);
     }
 }

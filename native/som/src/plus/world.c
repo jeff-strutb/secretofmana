@@ -12,23 +12,7 @@
 
 bool plus_world(void)
 {
-    return plus(PLUS_ENHANCED_WORLD_MAP) && data_art(&(u32){ 0 }) != NULL;
-}
-
-u8 plus_usual_field(u8 kind)
-{
-    enum { MORE_KINDS = 0xC0, MOVING = 0xB0, FOREST = 0x1A, GLADE = 0x19, DESERT = 0x6F,
-        GLADE_BY_THE_TREE = 0xE9, DUNES = 0x0D, WOODS = 0x0F };
-
-    if (kind < MORE_KINDS)
-        return kind;
-    if (kind == GLADE_BY_THE_TREE)
-        return GLADE;
-    switch (kind & 0x0F) {
-    case DUNES: return DESERT;
-    case WOODS: return FOREST;
-    default: return MOVING | (kind & 0x0F);
-    }
+    return plus(PLUS_ENHANCED_WORLD_MAP);
 }
 
 /* ---- what the story changes ---- */
@@ -37,44 +21,34 @@ enum { FORTRESS = 0x41, TREE = 0x46, TROPICS = 0x27, WATER_OF_THE_DESERT = 0x29 
 
 static bool fortress_rises(void) { return g.event_flags[FORTRESS] >= 3; }
 
-int plus_tree_look(void)
+static bool tree_stands(void)
 {
-    enum { FALLEN = 8, QUARTER = 0x100, NORTH = 1, EAST, SOUTH, WEST };
-    static const u8 looks[] = { NORTH, WEST, SOUTH, EAST };
+    enum { FALLEN = 8 };
 
-    if (!plus_world() || !fortress_rises() || g.event_flags[TREE] >= FALLEN)
-        return -1;
-    if (g.flight_from_above || WorldMapShown() != NO_WORLD_MAP)
-        return 0;
-    return looks[((g.flight_heading + QUARTER / 2) / QUARTER) & 3];
+    return fortress_rises() && g.event_flags[TREE] < FALLEN;
 }
 
-/* Puts what a pack has for this row over it. The fields of the tree come five times, once for each look. */
-static void put_fields(const char *pack, int row, u8 *fields, int look)
+/* Puts what a pack has for this row over it. */
+static void put_fields(const char *pack, int row, u8 *fields)
 {
-    for (const ArtRun *run = plus_next_run(pack, NULL); run != NULL; run = plus_next_run(pack, run)) {
-        const u8 *are = (const u8 *)(run + 1);
-
+    for (const ArtRun *run = plus_next_run(pack, NULL); run != NULL; run = plus_next_run(pack, run))
         if ((int)(run->at / WORLD_FIELDS) == row)
-            memcpy(fields + run->at % WORLD_FIELDS, look < 0 ? are : are + look * TREE_FIELDS, look < 0 ? run->bytes : TREE_FIELDS);
-    }
+            memcpy(fields + run->at % WORLD_FIELDS, run + 1, run->bytes);
 }
 
 const u8 *plus_world_row(int row, const u8 *fields, u8 room[WORLD_FIELDS])
 {
-    const int look = plus_tree_look();
-
     if (!plus_world())
         return fields;
     memcpy(room, fields, WORLD_FIELDS);
     if (fortress_rises())
-        put_fields("WORLD_PURE_LAND", row, room, -1);
+        put_fields("WORLD_PURE_LAND", row, room);
+    if (tree_stands())
+        put_fields("WORLD_MANA_TREE", row, room);
     if (g.event_flags[TROPICS] >= 3)
-        put_fields("WORLD_TROPICS", row, room, -1);
+        put_fields("WORLD_TROPICS", row, room);
     if (g.event_flags[WATER_OF_THE_DESERT] < 2)
-        put_fields("WORLD_DRY_DESERT", row, room, -1);
-    if (look >= 0)
-        put_fields("WORLD_MANA_TREE", row, room, look);
+        put_fields("WORLD_DRY_DESERT", row, room);
     return room;
 }
 

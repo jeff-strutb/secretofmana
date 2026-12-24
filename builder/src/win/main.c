@@ -424,7 +424,7 @@ static int pick(int folder, wchar_t *out)
         IFileOpenDialog_GetOptions(d, &o);
         IFileOpenDialog_SetOptions(d, o | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
     } else {
-        COMDLG_FILTERSPEC f[2] = { { L"Super NES ROM or patch (*.sfc;*.smc;*.zps)", L"*.sfc;*.smc;*.zps" }, { L"All files", L"*.*" } };
+        COMDLG_FILTERSPEC f[2] = { { L"Super NES ROM (*.sfc;*.smc)", L"*.sfc;*.smc" }, { L"All files", L"*.*" } };
         IFileOpenDialog_SetFileTypes(d, 2, f);
     }
     if (SUCCEEDED(IFileOpenDialog_Show(d, s_wnd)) && SUCCEEDED(IFileOpenDialog_GetResult(d, &it))) {

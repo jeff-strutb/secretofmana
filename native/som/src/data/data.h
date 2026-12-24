@@ -38,8 +38,7 @@ const u8 *data_of_version(bool the_japanese, DataSet set, u16 offset);  /* a pla
 const u8 *data_event(bool the_japanese, int number);        /* the first order of an event, the same way */
 /* the title's picture is the Japanese one, which the American cartridge has cut at top and bottom */
 bool data_full_title(void);
-const u8 *data_art(u32 *packs);                     /* the pictures of a "New Game +" that are not ours, and how many packs (plus/art.c);
-                                                       NULL and 0: they are not there */
+const u8 *data_art(u32 *packs);                     /* the pictures of a "New Game +", and how many packs (plus/art.c) */
 
 /* ---- the copies of both versions, for a "New Game +": plus/plus_data.c alone ---- */
 enum { DATA_TABLES = sizeof(DataTables) / sizeof(const void *) };

@@ -5,6 +5,7 @@
 
 #include "data/data.h"
 #include "engine/flight_horizon.h"
+#include "plus/art.h"
 #include "plus/world.h"
 #include "system/state.h"
 #include "video/video.h"
@@ -74,33 +75,6 @@ static void fetch_column(void)
     g.flight_column_wanted = NO_EDGE;
 }
 
-/* Whether a row or a column of the world lies in the ground's picture round a place. */
-static bool in_picture(int line, u16 place)
-{
-    return ((line - edge_field(place, EDGE_BEHIND)) & (WORLD_FIELDS - 1)) < GROUND_FIELDS;
-}
-
-/* Turns the great tree of a "New Game +" to the side it is seen from. */
-static void turn_tree(void)
-{
-    static KEEP int shown;
-    const int look = plus_tree_look();
-
-    if (look == shown)
-        return;
-    shown = look;
-    for (int row = TREE_FIRST_ROW; look >= 0 && row < TREE_FIRST_ROW + TREE_FIELDS; row++) {
-        u8 room[WORLD_FIELDS];
-
-        if (!in_picture(row, g.world_y))
-            continue;
-        memcpy(fetched[row % GROUND_FIELDS], WorldRow(row, room), WORLD_FIELDS);
-        for (int column = TREE_FIRST_COLUMN; column < TREE_FIRST_COLUMN + TREE_FIELDS; column++)
-            if (in_picture(column, g.world_x))
-                video_map_tiles(MAP_GROUND, column % GROUND_FIELDS, row % GROUND_FIELDS, 1, 1, &fetched[row % GROUND_FIELDS][column]);
-    }
-}
-
 /*
  * @routine C0:983A FlightMapFetch
  * @routine C0:9840 FlightMapSend
@@ -113,7 +87,6 @@ void FlightMapFetch(void)
         fetch_row();
     if (g.flight_column_wanted != NO_EDGE)
         fetch_column();
-    turn_tree();
 }
 
 /*
@@ -143,5 +116,7 @@ void FlightMapFillPicture(void)
 
 u8 FlightFieldAt(u16 x, u16 y)
 {
+    if (plus_world())                           /* what the story has changed is landed on as it was */
+        return plus_kind_of_field(data_item(SET_WORLD_FIELDS, y / FIELD_DOTS % WORLD_FIELDS, WORLD_FIELDS)[x / FIELD_DOTS % WORLD_FIELDS]);
     return fetched[y / FIELD_DOTS % GROUND_FIELDS][x / FIELD_DOTS % WORLD_FIELDS];
 }

@@ -11,15 +11,13 @@
 enum { WORD = 32 };
 
 /* A line of features.inc. */
-typedef struct Line { PlusFeature feature; bool always, needs_art; } Line;
+typedef struct Line { PlusFeature feature; bool always; } Line;
 static const Line lines[] = {
 #define PLUS_ALWAYS(name) { .feature = PLUS_##name, .always = true },
 #define PLUS_FIXED(name) { .feature = PLUS_##name },
-#define PLUS_ART(name) { .feature = PLUS_##name, .needs_art = true },
 #include "plus/features.inc"
 #undef PLUS_ALWAYS
 #undef PLUS_FIXED
-#undef PLUS_ART
 };
 
 static KEEP bool changed_game;
@@ -35,7 +33,7 @@ void plus_begin(bool with_changes)
     plus_forget_second_weapons();
     memset(holds, 0, sizeof holds);
     for (int i = 0; i < COUNT(lines); i++)
-        if ((with_changes || lines[i].always) && (!lines[i].needs_art || data_art(&(u32){ 0 }) != NULL))
+        if ((with_changes || lines[i].always))
             holds[lines[i].feature / WORD] |= 1u << lines[i].feature % WORD;
     plus_data_update();
 }

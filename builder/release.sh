@@ -65,7 +65,6 @@ The game's data is copyrighted, so the Builder does not include it: you provide 
 |---|---|---|
 | Secret of Mana (USA), ROM of 2 MB | needed | \`10a894199a9adc50ff88815fd9853e19\` |
 | Seiken Densetsu 2 (Japan), ROM of 2 MB | adds Japanese and the title's whole picture | \`0836745a2275bad48e0f98a7925fe4a2\` |
-| SoM Turbo.231108.zps, from the hack "Secret of Mana, Turbo" | adds its pictures to New Game + and tidies some maps | \`8d3dad29e4c01e04132e403af203bc4a\` |
 
 A ROM with a copier's header (512 bytes more) is taken as well.
 

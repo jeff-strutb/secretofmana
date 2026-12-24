@@ -43,7 +43,6 @@ static const struct {
 } k_file[RB_FILES] = {
     { "Secret of Mana (USA)", "Secret of Mana (USA): cartridge ROM", "10a894199a9adc50ff88815fd9853e19", RB_US_DATA_MD5 },
     { "Seiken Densetsu 2 (Japan)", "Seiken Densetsu 2 (Japan): cartridge ROM", "0836745a2275bad48e0f98a7925fe4a2", RB_JP_DATA_MD5 },
-    { "SoM Turbo.231108.zps", "Secret of Mana, Turbo: SoM Turbo.231108.zps", "8d3dad29e4c01e04132e403af203bc4a", RB_PATCH_DATA_MD5 },
 };
 
 static const struct { const char *name, *arg, *dir, *ext; } k_target[RB_TARGETS] = {
@@ -339,67 +338,60 @@ static int stage(ctx *c)
     return 1;
 }
 
-/* one file's part of the game's data; `rom` and `american`: the American ROM and its part, once there */
-static uint8_t *convert_file(ctx *c, int file, uint8_t **rom, const uint8_t *american, size_t *n)
+/* a part of the game's data goes behind what is there, if it is what it should be (`md5`) */
+static int add_part(ctx *c, uint8_t *part, size_t n, const char *md5, const char *why)
 {
-    char why[512] = "", md5[33];
-    const char *path = c->job->file[file];
-    rb_check ck;
-    size_t size = 0;
-    uint8_t *part, *given = load_file(path, file, &ck, &size);
-    if (!given) {
-        rb_err(c->err, c->errlen, "%s: %s", path, ck.note);
-        return NULL;
+    char is[33];
+    uint8_t *more = NULL;
+    if (!part)
+        return fail(c, "converting the game's data failed:", why);
+    md5_of(part, n, is);
+    if (strcmp(is, md5))
+        fail(c, "the converted data is not what it should be, MD5", is);
+    else if (!(more = realloc(c->data, c->data_n + n)))
+        rb_err(c->err, c->errlen, "out of memory");
+    if (more) {
+        memcpy(more + c->data_n, part, n);
+        c->data = more;
+        c->data_n += n;
     }
-    if (file == RB_PATCH)
-        part = som_art(*rom, american, (const char *)given, size, n, why, sizeof why);
-    else
-        part = som_convert(given, file == RB_ROM_JP, n, why, sizeof why, NULL);
-    if (file == RB_ROM_US)
-        *rom = given;
-    else
-        free(given);
-    if (!part) {
-        fail(c, "converting the game's data failed:", why);
-        return NULL;
-    }
-    md5_of(part, *n, md5);
-    if (strcmp(md5, k_file[file].data_md5)) {
-        free(part);
-        fail(c, "the converted data is not what it should be, MD5", md5);
-        return NULL;
-    }
-    return part;
+    free(part);
+    return more != NULL;
 }
 
-/* what the player provides, as the game uses it: the parts one behind the other, the American one first */
+static int convert_rom(ctx *c, int file)
+{
+    char why[512] = "";
+    const char *path = c->job->file[file];
+    rb_check ck;
+    size_t size = 0, n = 0;
+    uint8_t *part, *rom = load_file(path, file, &ck, &size);
+    if (!rom) {
+        rb_err(c->err, c->errlen, "%s: %s", path, ck.note);
+        return 0;
+    }
+    part = som_convert(rom, file == RB_ROM_JP, &n, why, sizeof why, NULL);
+    free(rom);
+    return add_part(c, part, n, k_file[file].data_md5, why);
+}
+
+/* what the player provides, as the game uses it: the American part, the Japanese one behind it, and last the pictures of the
+ * New Game +, which are made of the two */
 static int convert(ctx *c)
 {
-    uint8_t *rom = NULL;
-    int f, ok = 1;
-    for (f = 0; ok && f < RB_FILES; f++) {
-        size_t n = 0;
-        uint8_t *part, *more;
-        if (f != RB_ROM_US && (!c->job->file[f] || !c->job->file[f][0]))
-            continue;
-        if (!(ok = step(c, 0.30 + 0.15 * f, f == RB_PATCH ? "Converting the pictures and maps from the patch"
-                                            : f == RB_ROM_JP ? "Converting the Japanese texts from the ROM"
-                                            : "Converting the game's data from the ROM")))
-            break;
-        part = convert_file(c, f, &rom, c->data, &n);
-        more = part ? realloc(c->data, c->data_n + n) : NULL;
-        if (more) {
-            memcpy(more + c->data_n, part, n);
-            c->data = more;
-            c->data_n += n;
-        } else if (part) {
-            rb_err(c->err, c->errlen, "out of memory");
-        }
-        ok = more != NULL;
-        free(part);
-    }
-    free(rom);
-    return ok;
+    const int both = c->job->file[RB_ROM_JP] && c->job->file[RB_ROM_JP][0];
+    char why[512] = "";
+    size_t american, n = 0;
+    uint8_t *art;
+    if (!step(c, 0.30, "Converting the game's data from the ROM") || !convert_rom(c, RB_ROM_US))
+        return 0;
+    american = c->data_n;
+    if (both && (!step(c, 0.45, "Converting the Japanese texts from the ROM") || !convert_rom(c, RB_ROM_JP)))
+        return 0;
+    if (!step(c, 0.60, "Making the pictures of the New Game +"))
+        return 0;
+    art = som_art(c->data, american, both ? c->data + american : NULL, &n, why, sizeof why);
+    return add_part(c, art, n, both ? RB_ART_BOTH_MD5 : RB_ART_MD5, why);
 }
 
 static int android(ctx *c, const char *staged)

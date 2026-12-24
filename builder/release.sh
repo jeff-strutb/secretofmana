@@ -34,6 +34,7 @@ Secret of Mana Builder makes a native build of Secret of Mana (Super NES, 1993) 
 The game fills a window or a screen of 8:7 or wider, is played with keys, controllers or by touch, by up to three, and has a pause menu with a quick save, where every player's keys and buttons can be changed.
 
 ### New since 1.0
+- **Blocking by touch in New Game +**: a shield over the weapon is held to block. The thumb can slide to it from the weapon, so that you charge while you block.
 - **The title in high resolution**: a painting of its scene fills the window. The Japanese ROM is no longer needed for the whole title; it adds Japanese.
 - **The first menu has more room**: its choices stand two by two in wide windows, and a line below says what each is.
 - **8:7 is the narrowest picture**: a narrower window shows it between bars, and phones and tablets are held on their side.

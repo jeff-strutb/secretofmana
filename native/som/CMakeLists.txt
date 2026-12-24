@@ -5,6 +5,12 @@ include(${NSHVC_ROOT}/cmake/NshvcGame.cmake)
 file(GLOB_RECURSE game_sources CONFIGURE_DEPENDS src/*.c)
 nshvc_game(som SOURCES ${game_sources} ASSETS assets ICON icon/icon.png TITLE "Secret of Mana"
            NETWORK "To find and play games with others on your network.")
+if(ANDROID)     # on its side only, as the Builder's (builder/android/AndroidManifest.xml); on iOS that is the engine's own way
+    set(manifest ${CMAKE_BINARY_DIR}/apk/AndroidManifest.xml)
+    file(READ ${manifest} text)
+    string(REPLACE "<activity " "<activity android:screenOrientation=\"sensorLandscape\" " text "${text}")
+    file(WRITE ${manifest} "${text}")
+endif()
 target_include_directories(som PRIVATE src)
 include(cmake/net.cmake)
 net_names(som)

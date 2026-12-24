@@ -22,10 +22,14 @@ void view_choose(void)
     if (w <= 0 || h <= 0)
         return;
     view = (View){ 0 };
+    if (NARROWEST_HIGH * w < NARROWEST_WIDE * h) {
+        w = NARROWEST_WIDE;
+        h = NARROWEST_HIGH;
+    }
     if (3 * w > 4 * h)
         view.x = margin(SCREEN_ACROSS * 3 * w / (4 * h), SCREEN_ACROSS, VIEW_X_MOST);
     else
         view.y = margin(SCREEN_DOWN * 4 * h / (3 * w), SCREEN_DOWN, VIEW_Y_MOST);
-    if (view_is_larger() && view.x < VIEW_X_MOST && view.y < VIEW_Y_MOST)
+    if (view_is_larger() && view.x < VIEW_X_MOST)
         view.shape = (float)w / (float)h;       /* the picture fills it, by less than two dots more */
 }

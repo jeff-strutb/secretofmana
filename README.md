@@ -90,12 +90,12 @@ object is a bug. What is left out or replaced on purpose is listed in
 |---|---|
 | ![The item ring](docs/som/native/shots/ring.png)<br>The item ring, with the whole party | ![Window edit](docs/som/native/shots/window.png)<br>The menus, drawn as true 512-dot pictures |
 
-The picture takes the shape of the window, wide or tall, and follows it while
-you play. Here is the flight at 21:9, and below it one moment at three shapes:
+The picture takes the shape of the window, from 8:7 to the widest, and follows
+it while you play; phones and tablets are held on their side. Here is the flight at 21:9, and below it one moment at three shapes:
 
 ![The flight at 21:9](docs/som/native/shots/flight_21x9.png)
 
-| <img src="docs/som/native/shots/pool_4x3.png" height="210" alt="The pool at 4:3"><br>4:3, the original's picture | <img src="docs/som/native/shots/pool_16x9.png" height="210" alt="The pool at 16:9"><br>16:9 | <img src="docs/som/native/shots/pool_3x4.png" height="210" alt="The pool at 3:4"><br>3:4 |
+| <img src="docs/som/native/shots/pool_4x3.png" height="210" alt="The pool at 4:3"><br>4:3, the original's picture | <img src="docs/som/native/shots/pool_16x9.png" height="210" alt="The pool at 16:9"><br>16:9 | <img src="docs/som/native/shots/pool_8x7.png" height="210" alt="The pool at 8:7"><br>8:7, the narrowest |
 |---|---|---|
 
 ### Progress
@@ -106,7 +106,7 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
 | Built | macOS, iOS, Windows, Linux and Android, both versions, December 22, 2026. Started on Windows, Linux and an Android emulator, and on an iPhone; not yet on a real Android phone |
 | Compared with the original | US, in part: see [Checks](#checks). Japan: played by the same scripts, not compared |
 | Enhanced | Two or three machines on one network play together, each with its own picture ([NETWORK.md](docs/som/native/NETWORK.md)) |
-| Enhanced | The picture takes the window's shape, wide or tall ([VIEW.md](docs/som/native/VIEW.md)); compiled for both versions, the US version looked at in about two dozen places, not played through yet |
+| Enhanced | The picture takes the window's shape, from 8:7 to the widest ([VIEW.md](docs/som/native/VIEW.md)); compiled for both versions, the US version looked at in about two dozen places, not played through yet |
 
 ### What is already better than the console
 
@@ -127,8 +127,8 @@ you play. Here is the flight at 21:9, and below it one moment at three shapes:
   unpacked and sent them over many frames.
 - **No sprite limit.** The original drops what is past its limit on a line;
   here everything is drawn.
-- **Any window shape.** The map, the flight and the menus' background fill the
-  window, wide or tall, with the game's own pictures; no art was made for it. A
+- **Wide windows.** The map, the flight and the menus' background fill a window
+  of 8:7 or wider with the game's own pictures. A
   4:3 window shows the original's picture: 98 pictures taken there were compared
   with those from before the view was added, and none differs by a dot.
 
@@ -153,7 +153,7 @@ at their page, and play it on the original too.
   has not been played through there. Nothing has run on an iPad or a real
   Android device.
 - **Playing in a larger view:** the US version was looked at in about two dozen
-  places at 4:3, 16:9, 21:9 and 3:4, and has not been played through.
+  places at 4:3, 16:9 and 21:9, in fewer at 8:7, and has not been played through.
 - **More than 60 pictures a second:** the game steps 60 times a second, as the
   original does, and nothing is drawn between two steps yet.
 

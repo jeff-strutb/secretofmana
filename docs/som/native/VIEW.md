@@ -1,7 +1,7 @@
-# The view at any shape
+# The view and the window's shape
 
-The picture follows the window's shape, wide or tall, and changes with it while the game runs. A 4:3 window shows exactly the original's
-256 x 224. Nothing in it is new art: what comes into sight is the game's own maps, sprites and skies.
+The picture follows the window's shape, from 8:7 to the widest, and changes with it while the game runs. A 4:3 window shows exactly the original's
+256 x 224. What comes into sight is the game's own maps, sprites and skies; the one new picture is the title's painting.
 
 In a network game each machine has a picture of its own: [NETWORK.md](NETWORK.md).
 
@@ -12,8 +12,11 @@ together, the places of its text and everything it stores are those of 256 x 224
 each side and `view.y` more above and below ([view.h](../../../native/som/src/video/view.h)). It is chosen at the beginning of every update.
 
 - Wider than 4:3: 224 lines, and as many dots across as the shape asks for, at the original's shape of a dot. 16:9 is 341 x 224.
-- Taller than 4:3: 256 dots across, and more lines. 1:1 is 256 x 298.
-- At most 768 across and 672 down; beyond that there are bars.
+- Narrower than 4:3: 256 dots across, and more lines, down to 8:7, which is 256 x 260. That is the narrowest view: a window narrower still, one
+  that stands upright too, shows the same between bars.
+- At most 768 across; beyond that there are bars as well.
+- On phones and tablets the game is on its side only, either way round: `UISupportedInterfaceOrientations` in the Builder's `game-ios-Info.plist` and
+  `android:screenOrientation` in its `AndroidManifest.xml`. A folding phone's inner screen that is narrower than 8:7 has bars.
 - The view has whole dots, so its shape is hardly ever that of the window to the last bit. The picture is stretched by that part of a dot, so
   that no thin black line is left at a side.
 
@@ -96,7 +99,7 @@ the edge that is seen.
 
 ## What stays short
 
-- Hills and sky of the flight are 16 rows of tiles high. In a very tall window the sky above them is its highest row again.
+- Hills and sky of the flight are 16 rows of tiles high. In a view narrower than 4:3 the sky above them is its highest row again.
 - A boss's own arena is as wide as its map; past it stands the map's border. Where the ground itself turns, it goes on as it does in the original.
 - Some cuts are the original's own, drawn so in its maps, and are seen at 4:3 too.
 - On a map hardly larger than the view, an enemy can only wake at its far end, and that may be in sight.

@@ -9,7 +9,7 @@
 #include "system/state.h"
 #include "video/video.h"
 
-enum { ALL_LINES = VIEW_Y_MOST + LINES + VIEW_Y_MOST };
+enum { ALL_LINES = 256 + VIEW_Y_MOST + 1 };     /* as far as a line of the view can be from the middle, which is a byte */
 enum { SPARKS = 20, FIRST_SPRITE = 64, LARGEST = 255, HEIGHTS = 256, TILE_BYTES = 32 };
 enum { SPRITES_USE = 4, SUMS_USE = 5 };         /* of picture.window_use */
 

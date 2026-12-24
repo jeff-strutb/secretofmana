@@ -1,7 +1,7 @@
 /*
  * view.h: how much more than the original's screen is seen. The game plays in 256 by 224 dots, and all its places on the
  * screen count from there; the view is a frame round them, as large as the window's shape asks for. In a window of 4:3 it
- * is nothing.
+ * is nothing. A window narrower than 8:7 shows what one of 8:7 does, between bars.
  */
 #ifndef SOM_VIEW_H
 #define SOM_VIEW_H
@@ -9,12 +9,13 @@
 #include "system/types.h"
 
 enum { SCREEN_ACROSS = 256, SCREEN_DOWN = 224 };        /* the original's */
-enum { VIEW_X_MOST = 256, VIEW_Y_MOST = 224 };
+enum { NARROWEST_WIDE = 8, NARROWEST_HIGH = 7 };        /* the narrowest shape of the view */
+enum { VIEW_X_MOST = 256, VIEW_Y_MOST = 18 };           /* the second is what the narrowest shape asks for */
 
 /* Dots seen past the original's screen: on the left and as many on the right, above and as many below. */
 typedef struct View {
     int x, y;
-    float shape;                /* width by height of the window, which whole dots seldom fit; 0: that of the dots */
+    float shape;                /* width by height the picture is shown at, the window's where it can be, which whole dots seldom fit; 0: that of the dots */
 } View;
 extern View view;
 

@@ -9,6 +9,8 @@ void plus_turn_running(Actor *hero, u16 held);
 /* Whether a hero who does not run begins to; it uses the press of A up when it ought to. */
 bool plus_starts_running(u16 held, u16 *pressed);
 
+/* With the magic that makes him faster he can run while his weapon recharges. */
+bool plus_runs_tired(const Actor *hero);
 /* In a barrel, which only running takes off, he neither strikes nor talks. */
 bool plus_barrel_hinders(const Actor *hero);
 

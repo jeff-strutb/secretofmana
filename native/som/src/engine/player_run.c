@@ -16,9 +16,6 @@ static s8 run_speed(s8 speed)
     return speed == 0 ? 0 : speed < 0 ? -RUN_SPEED : RUN_SPEED;
 }
 
-/* "New Game +": with the magic that makes him faster he can run while his weapon recharges. */
-static bool runs_tired(const Actor *hero) { return plus(PLUS_RUN_TIRED_WITH_SPEED_UP) && (hero->magic & MAGIC_EVADE_UP); }
-
 /*
  * @routine C2:B6CD PlayerRunOne
  * WHAT IT DOES: Lets a hero run if A was pressed, and takes away the buttons he cannot obey now.
@@ -33,7 +30,7 @@ static void PlayerRunOne(Actor *hero, u16 *held, u16 *pressed)
         *held = 0;
         return;
     }
-    if ((hero->recharge != 0 && !runs_tired(hero)) || hero->deed != DEED_NONE || hero->stun != 0) {
+    if ((hero->recharge != 0 && !plus_runs_tired(hero)) || hero->deed != DEED_NONE || hero->stun != 0) {
         hero->may_run = false;
         *pressed &= (u16)~BUTTON_A;
         *held &= (u16)~BUTTON_A;

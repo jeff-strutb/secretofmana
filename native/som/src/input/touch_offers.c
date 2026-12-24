@@ -15,6 +15,7 @@
 #include "menu/status_screen.h"
 #include "menu/text.h"
 #include "menu/text_choice.h"
+#include "plus/blocking.h"
 #include "plus/plus.h"
 #include "plus/quick.h"
 #include "plus/running.h"
@@ -112,7 +113,7 @@ static void offer_on_map(TouchOffers *o)
 {
     enum { HELD_LONG = 40 };                    /* updates: he charges, and no blow alone takes so long */
     Actor *hero = PlayerHero(player_here());
-    bool idle;
+    bool idle, blocks, keeps_facing;
 
     offer_stick(o);
     if (hero == NULL) {
@@ -127,14 +128,19 @@ static void offer_on_map(TouchOffers *o)
         offer(o, TOUCH_PERSON, true);
     if (g.map_has_fights || o->person != NULL)
         offer(o, TOUCH_ACT, idle);
-    if (g.map_has_fights && touch_holds(TOUCH_ACT) >= HELD_LONG && touch_presses(TOUCH_STICK))
+    blocks = g.map_has_fights && plus(PLUS_MANUAL_BLOCK);
+    if (blocks)
+        offer(o, TOUCH_BLOCK, plus_can_block(hero));
+    keeps_facing = g.map_has_fights && touch_holds(TOUCH_ACT) >= HELD_LONG && touch_presses(TOUCH_STICK);
+    if (keeps_facing)
         offer(o, TOUCH_KEEP_FACING, true);
-    else if (g.map_has_fights && plus(PLUS_EQUIP_2ND_WEAPON) && plus_second_weapon(hero) != NO_SECOND)
+    if (g.map_has_fights && plus(PLUS_EQUIP_2ND_WEAPON) && plus_second_weapon(hero) != NO_SECOND)
         offer(o, TOUCH_SECOND, plus_can_swap(hero));
-    offer(o, TOUCH_RUN, rests(hero) && hero->recharge == 0 && hero->stun == 0);
+    offer(o, TOUCH_RUN, rests(hero) && (hero->recharge == 0 || plus_runs_tired(hero)) && hero->stun == 0);
     if (g.event_flags[0] == 0)                  /* the story has not begun: nobody has a ring yet */
         return;
-    offer(o, TOUCH_RING, rests(hero));
+    if (!(blocks && keeps_facing))              /* which has its place then, and nobody opens a ring while he charges */
+        offer(o, TOUCH_RING, rests(hero));
     if (plus_quick_offered(hero))
         offer(o, TOUCH_QUICK, true);
     offer_others(o, can_be_asked);

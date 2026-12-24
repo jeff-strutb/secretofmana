@@ -59,7 +59,7 @@ typedef struct Look {
 static const char *const words[TOUCH_PIECES][2] = {           /* English, Japanese */
     [TOUCH_JOIN] = { "JOIN", "入る" }, [TOUCH_BACK] = { "BACK", "戻る" }, [TOUCH_RUN] = { "DASH", "ダッシュ" },
     [TOUCH_RING] = { "MENU", "リング" }, [TOUCH_ALL] = { "ALL", "みんな" }, [TOUCH_DONE] = { "OK", "OK" }, [TOUCH_ERASE] = { "ERASE", "けす" },
-    [TOUCH_QUICK] = { "QUICK", "すぐに" }, [TOUCH_BAG] = { "ITEMS", "アイテム" },
+    [TOUCH_QUICK] = { "QUICK", "すぐに" }, [TOUCH_BAG] = { "ITEMS", "アイテム" }, [TOUCH_BLOCK] = { "BLOCK", "ふせぐ" },
     [TOUCH_STATUS] = { "STATUS", "ステータス" }, [TOUCH_SET_SECOND] = { "2ND", "2つめ" },
     [TOUCH_RISE] = { "RISE", "上へ" }, [TOUCH_SINK] = { "SINK", "下へ" }, [TOUCH_MAP] = { "MAP", "ちず" }
 };
@@ -168,6 +168,9 @@ static void look_at_piece(const TouchOffers *o, const TouchLayout *l, TouchPiece
         break;
     case TOUCH_RUN:
         look->sign = SIGN_BOOT;
+        break;
+    case TOUCH_BLOCK:
+        look->sign = SIGN_SHIELD;
         break;
     case TOUCH_RING:
         look_at_face(o->hero, look);

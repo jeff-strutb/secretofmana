@@ -24,6 +24,23 @@ static const Drawing drawings[TOUCH_SIGNS] = {
         "......kggkkggggk",
         "......kkk..kkkk.",
         "................" } },
+    [SIGN_SHIELD] = { 16, {
+        "................",
+        ".kkkkkkkkkkkkkk.",
+        ".kwwwwwwwwwwwgk.",
+        ".kwssssyoddddgk.",
+        ".kwssssyoddddgk.",
+        ".kwssssyoddddgk.",
+        ".kwyyyyyoooobgk.",
+        ".kwyyyyyoooobgk.",
+        ".kwssssyoddddgk.",
+        ".kwssssyoddddgk.",
+        ".kkwsssyodddgkk.",
+        "..kwsssyodddgk..",
+        "..kkwssyoddgkk..",
+        "...kkwsyodgkk...",
+        ".....kwyogk.....",
+        "......kkkk......" } },
     [SIGN_TALK] = { 20, {
         "...kkkkkkkkkkkkkkkkkk...",
         ".kkwwwwwwwwwwwwwwwwwwkk.",
@@ -119,7 +136,8 @@ static const Drawing drawings[TOUCH_SIGNS] = {
 static u16 colour_for(char letter)
 {
     static const struct { char letter; u16 colour; } colours[] = {
-        { 'k', 0x0000 }, { 'w', 0x7FFF }, { 'g', 0x5AD6 }, { 's', 0x7F54 }, { 'y', 0x23BF }, { 'o', 0x11F9 }, { 'b', 0x0CCF }, { 'r', 0x18DD }
+        { 'k', 0x0000 }, { 'w', 0x7FFF }, { 'g', 0x5AD6 }, { 's', 0x7F54 }, { 'y', 0x23BF }, { 'o', 0x11F9 }, { 'b', 0x0CCF },
+        { 'r', 0x18DD }, { 'd', 0x6D47 }
     };
     int i = 0;
 

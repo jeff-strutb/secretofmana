@@ -57,7 +57,7 @@ items. It opens with what was used last.
 **In a ring** a spell that can go to all is aimed at all first; up is all, down is one. **On the status and skill screens** X shows the next hero and Start changes between
 the two. **In a flight** A flies on, X rises, L and R turn, Start opens the flat map and Select the globe.
 
-By touch nothing of this is a button: a finger on the hero blocks, a control with the second weapon changes to it, and the quick menu is a panel to tap ([TOUCH.md](TOUCH.md)).
+By touch nothing of this is a button of the console: a shield is held to block, a control with the second weapon changes to it, and the quick menu is a panel to tap ([TOUCH.md](TOUCH.md)).
 
 ## The line with the heroes' points
 

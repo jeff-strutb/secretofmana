@@ -12,7 +12,7 @@
     "{29 FF 50}MAN:Hang on!\n I'll help you!{25 FE 24 1B}" english ",\nwait for an opening,\nthen counterattack!{28 00 51 2A FF 00}", \
     "{29 FF 50}おとこ「まってろ、\nいまたすけてやる!{25 FE 24 1B}" in_japanese "\nあいてのスキをまって\nはんげきするんだ!{28 00 51 2A FF 00}"
 EVENT(MANUAL_BLOCK, 0x7FD, FIRST_FIGHT("Hold the R Button to Block", "Rをおしつづけて ふせぎ、"))
-EVENT_BY_TOUCH(MANUAL_BLOCK, 0x7FD, FIRST_FIGHT("Hold your hero to Block", "じぶんをおさえて ふせぎ、"))
+EVENT_BY_TOUCH(MANUAL_BLOCK, 0x7FD, FIRST_FIGHT("Hold the shield to Block", "たてをおさえて ふせぎ、"))
 #undef FIRST_FIGHT
 
 /* The moon palace can be reached before the ship in the desert, and somebody at Karon's Ferry says how. */

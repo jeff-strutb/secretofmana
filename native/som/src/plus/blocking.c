@@ -5,6 +5,7 @@
 #include "engine/players.h"
 #include "engine/weapon_touch.h"
 #include "input/controls.h"
+#include "input/told.h"
 #include "menu/actor_acts.h"
 #include "plus/plus.h"
 
@@ -23,6 +24,14 @@ static bool may_block(const Actor *hero)
     return g.map_has_fights && actor_in_play(hero) && hero->set_animation != BEATS_DRUM && hero->effect == EFFECT_NONE
            && !(hero->condition & AILMENTS_PREVENT);
 }
+
+/* He begins only when he has rested. */
+static bool may_begin(const Actor *hero)
+{
+    return hero->block_lasts == 0 && !(plus(PLUS_BLOCKING_REQUIRES_FULL_STAMINA) && hero->recharge != 0);
+}
+
+bool plus_can_block(const Actor *hero) { return may_block(hero) && hero->deed == DEED_NONE && (hero->blocks || may_begin(hero)); }
 
 static void put_down(Actor *hero)
 {
@@ -54,7 +63,7 @@ static bool hold_up(Actor *hero, u16 held)
     if (hero->deed != DEED_NONE)
         return false;
     if (!hero->blocks) {
-        if (hero->block_lasts != 0 || (plus(PLUS_BLOCKING_REQUIRES_FULL_STAMINA) && hero->recharge != 0))
+        if (!may_begin(hero))
             return false;
         hero->block_left = FRESH;
     }
@@ -88,6 +97,10 @@ static bool let_go(Actor *hero)
     return true;
 }
 
+/* By touch one thumb blocks and strikes: a tap on the weapon while he still goes on holding it up counts as soon as he is done, where a
+   button's press is lost. */
+static KEEP bool strikes_next[PLAYERS];
+
 void plus_blocking_step(void)
 {
     enum { DIRECTIONS = BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT };
@@ -96,11 +109,22 @@ void plus_blocking_step(void)
     for (int player = 0; player < PLAYERS; player++) {
         Actor *hero = PlayerHero(player);
 
-        if (hero == NULL || !may_block(hero))
+        if (hero == NULL || !may_block(hero)) {
+            strikes_next[player] = false;
             continue;
+        }
+        const bool asked = g.pads_held[player] & BUTTON_R && hero->deed == DEED_NONE;
+
         led[actor_number(hero)] = true;
-        if (!(g.pads_held[player] & BUTTON_R && hero->deed == DEED_NONE ? hold_up(hero, g.pads_held[player]) : let_go(hero))) {
+        if (asked)
+            strikes_next[player] = false;
+        else if (hero->blocks && g.pads_pressed[player] & BUTTON_B && told_flag(player, TOLD_BY_TOUCH))
+            strikes_next[player] = true;
+        if (!(asked ? hold_up(hero, g.pads_held[player]) : let_go(hero))) {
             put_down(hero);
+            if (strikes_next[player])
+                g.pads_pressed[player] |= BUTTON_B;
+            strikes_next[player] = false;
             continue;
         }
         /* he neither walks nor does anything else, but his weapon can be charged */

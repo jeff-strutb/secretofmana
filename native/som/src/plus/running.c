@@ -65,3 +65,5 @@ bool plus_barrel_hinders(const Actor *hero)
 {
     return plus(PLUS_REMOVE_BARRELS_ON_RUN) && plus(PLUS_BARRELS_DISABLE_ATTACK_BUTTON) && (hero->condition & AILMENT_BARREL);
 }
+
+bool plus_runs_tired(const Actor *hero) { return plus(PLUS_RUN_TIRED_WITH_SPEED_UP) && (hero->magic & MAGIC_EVADE_UP); }

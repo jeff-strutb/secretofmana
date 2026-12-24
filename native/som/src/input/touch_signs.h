@@ -7,6 +7,7 @@
 typedef enum TouchSign {
     SIGN_NONE,
     SIGN_BOOT,                  /* running */
+    SIGN_SHIELD,                /* blocking */
     SIGN_TALK, SIGN_LOOK, SIGN_SHOP,    /* a bubble: somebody who speaks, a chest or a thing, a shop or an inn */
     SIGN_NEXT,                  /* a text goes on */
     SIGN_CHOOSE,                /* what is marked in it is taken */

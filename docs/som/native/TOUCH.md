@@ -22,7 +22,12 @@ In a "New Game +" ([PLUS.md](PLUS.md)) there are besides:
 |---|---|---|
 | His other weapon | changes to it | he has chosen one; grey while somebody else holds it or he is not free |
 | Quick | the quick menu | he has companions with magic, or there are items |
-| The hero himself | held, he blocks | the map has fights |
+| Shield | held, he blocks, and the stick turns him. The thumb slides up to it from the weapon, which stays held: he charges while he blocks. The hero himself can be held as well | the map has fights; grey while he cannot block, as when the weapon recharges |
+
+There the shield is over the weapon, the other weapon over the shield, and what keeps the facing has the place of Menu, which goes while he charges.
+
+A tap on the weapon just after the shield is let go is not lost, though the hero still holds his weapon up for 14 frames: he strikes as soon as he is done
+(`plus/blocking.c`). On a pad that press does nothing, but there two fingers do what is one thumb's work here.
 
 The finger on the stick turns him while he runs. In a barrel, which only running takes off, the weapon is grey.
 
@@ -85,7 +90,7 @@ any keyboard is in [DEPARTURES.md](DEPARTURES.md).
 
 Everything is made of the game's own pictures, out of the player's data and as he has set it: its windows in the style and colour chosen under "Window
 Edit", the weapon as on the ring menu, the faces from the line with the heroes' points, the gauge's colours, the letters. Where the game has no picture
-there is one drawn in dots like its own (`input/touch_signs.c`): the boot, the bubbles, the arrow and the tick. A dot of the controls has the shape of the
+there is one drawn in dots like its own (`input/touch_signs.c`): the boot, the shield, the bubbles, the arrow and the tick. A dot of the controls has the shape of the
 game's and is a whole number of pixels.
 
 The controls keep out of the screen's unsafe edges, and over the line with the heroes' points where that reaches so far.

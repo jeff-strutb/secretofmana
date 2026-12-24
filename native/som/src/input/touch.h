@@ -6,8 +6,9 @@
  * finger is on the picture itself: it turns the ring, taps what it wants. A flight has a stick, and controls that rise and sink. The
  * console's own buttons are nowhere.
  *
- * A finger keeps what it landed on until it is lifted, but for one: it may slide from the weapon up to the control that keeps the hero's
- * facing, with the weapon still held. The stick is wherever a finger lands left of the middle, off any control.
+ * A finger keeps what it landed on until it is lifted. From the weapon it may slide to what goes with that, with the weapon still held: to
+ * the control that keeps the hero's facing, and in a "New Game +" to blocking. The stick is wherever a finger lands left of the middle, off
+ * any control.
  */
 #ifndef SOM_TOUCH_H
 #define SOM_TOUCH_H
@@ -33,6 +34,7 @@ typedef enum TouchPiece {
     TOUCH_SECOND, TOUCH_SET_SECOND,     /* "New Game +": to the hero's second weapon; the one at the top of the ring becomes that */
     TOUCH_STATUS,                       /* there too: from the skills to the status */
     TOUCH_QUICK, TOUCH_BAG, TOUCH_PANEL,        /* there too: the quick menu, in it the items, and what it has */
+    TOUCH_BLOCK,                        /* there too: held, the hero blocks; the hero himself is the same */
     TOUCH_PAUSE, TOUCH_STICK, TOUCH_KNOB,
     TOUCH_PIECES
 } TouchPiece;

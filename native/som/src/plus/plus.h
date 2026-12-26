@@ -6,8 +6,8 @@
  *
  *     if (plus(PLUS_FASTER_CHARGING))
  *
- * In the game as it was none of them holds but PLUS_REPAIRS. In the other one all of plus/features.inc do: it is one game, and there is nothing
- * to choose.
+ * In the game as it was none of them holds but PLUS_REPAIRS and PLUS_UNCENSORED. In the other one all of plus/features.inc
+ * do: it is one game, and there is nothing to choose.
  */
 #ifndef SOM_PLUS_H
 #define SOM_PLUS_H

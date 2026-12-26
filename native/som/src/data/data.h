@@ -45,7 +45,11 @@ enum { DATA_TABLES = sizeof(DataTables) / sizeof(const void *) };
 #define DATA_TABLE_PART(name) ((int)(offsetof(DataTables, name) / sizeof(const void *)))        /* the parts: the tables, then the sets */
 #define DATA_SET_PART(name) (DATA_TABLES + SET_##name)
 void data_copy_anew(void);                          /* they are as the versions again */
-enum { DATA_TABLE_ROOM = 2048, DATA_SET_ROOM = 12288 };
+enum { DATA_TABLE_ROOM = 2048, DATA_SET_ROOM = 12288, DATA_EVENT_ROOM = 24576 };        /* the last for the events told anew */
+static inline u32 data_room(int part)
+{
+    return part < DATA_TABLES ? DATA_TABLE_ROOM : part == DATA_SET_PART(EVENTS_SECOND) ? DATA_EVENT_ROOM : DATA_SET_ROOM;
+}
 /* One of a copy's parts, and how long it was before anything was added; behind that there is so much room for more.
    NULL: there is no such version. */
 u8 *data_copy(bool the_japanese, int part, u32 *size);

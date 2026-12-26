@@ -1,11 +1,13 @@
 /*
  * features.inc: what "New Game +" adds and changes. All of it always holds in such a game: there is nothing to choose.
  *
- * PLUS_ALWAYS(NAME)                    it holds in the other game as well: mistakes of the original's data that are put right (plus/repairs.inc)
+ * PLUS_ALWAYS(NAME)                    it holds in the other game as well: mistakes of the original's data that are put right
+ *                                      (plus/repairs.inc), and what was censored
  * PLUS_FIXED(NAME)                     it holds in a "New Game +"
  */
 
 PLUS_ALWAYS(REPAIRS)
+PLUS_ALWAYS(UNCENSORED)                 /* what the American version took out of the Japanese one or gave a milder name: plus/uncensored.inc */
 
 /* combat */
 PLUS_FIXED(TURBO_MODE)
@@ -179,7 +181,6 @@ PLUS_FIXED(RETOUCHED_CHARACTERS)
 PLUS_FIXED(MANICURED_MONSTERS)
 PLUS_FIXED(UNSPOILED_SPELLS)
 PLUS_FIXED(POLISHED_WEAPONS)
-PLUS_FIXED(RESTORE_WARP_TILES)
 PLUS_FIXED(MODIFY_MENU_ICONS)
 PLUS_FIXED(MENU_CONTROLLER_ICON)
 PLUS_FIXED(JAPANESE_BUTTON_COLORS)

@@ -540,7 +540,7 @@ static void make_looks(void)
 
 /* ---- windows and maps ---- */
 
-/* The Japanese cartridge has the picture of the forest's tiles that lead elsewhere. */
+/* The Japanese cartridge has the six-pointed star on the tiles that lead elsewhere, which the American one makes a triangle. */
 static void take_warp_tiles(void)
 {
     enum { FIRST = 3522, TILES = 8, BYTES = 32 };
@@ -548,6 +548,187 @@ static void take_warp_tiles(void)
     if (now.japanese != NULL)
         memcpy(changed_part("MAP_TILES_WHOLE") + FIRST * BYTES,
                now.japanese + place_of(now.japanese, part_of("MAP_TILES_WHOLE")) + FIRST * BYTES, TILES * BYTES);
+}
+
+/* ---- the boss with the chainsaw ---- */
+
+/*
+ * The American version took the saw from "Death Machine", which it calls Kettle Kin, and gave it the hammers of the robot before it: another
+ * sheet of tiles, other steps, and in the place of its own animations and pictures the robot's. Its tiles are on both cartridges; all else is
+ * taken from the Japanese one. What is longer than what it replaces goes behind the end of its set, GAP bytes on, since the numbers of
+ * "New Game +" (src/plus/data_rows.inc) and the repairs begin right at the end.
+ */
+enum { GAP = 1024, SAW_FIRST = 0x41, SAW_LAST = 0x4D, SAW_KIND = 6 };
+
+/* The other version's part, and how large it is. */
+static const uint8_t *japanese_part(const char *name) { return now.japanese + place_of(now.japanese, part_of(name)); }
+static uint32_t japanese_size(const char *name) { return u32_of(now.japanese + HEAD + 8 * part_of(name) + 4); }
+
+/* What is added behind a set. */
+typedef struct Added { const char *set; uint8_t bytes[8192]; size_t count; } Added;
+static Added added_pictures, added_animations, added_steps;
+
+static int place_added(const Added *a) { return (int)(size_of(part_of(a->set)) + GAP + a->count); }
+
+static int add_to(Added *a, const uint8_t *bytes, size_t count)
+{
+    const int at = place_added(a);
+
+    if (a->count + count > sizeof a->bytes) {
+        fail("there is too much to add to", a->set);
+        return 0;
+    }
+    memcpy(a->bytes + a->count, bytes, count);
+    a->count += count;
+    return at;
+}
+
+/* The bytes of a picture of sprites: its head, four a sprite, and three boxes, which have a place only when they have a size. */
+static size_t picture_bytes(const uint8_t *picture)
+{
+    enum { PICTURE_HEAD = 2, SPRITE = 4, BOXES = 3, IS_MAP = 0x80 };
+    size_t at = PICTURE_HEAD + picture[0] * SPRITE;
+
+    if (picture[1] & IS_MAP)
+        fail("a picture of the saw is a piece of map", "");
+    for (int i = 0; i < BOXES; i++)
+        at += u16_of(picture + at) != 0 ? 4 : 2;
+    return at;
+}
+
+/* A picture out of the other version, once for all animations that show it. Its place is even, or it would be taken for a command. */
+static int take_picture(int from)
+{
+    enum { MOST = 128 };
+    static struct { int from, to; } taken[MOST];
+    static int count;
+    const uint8_t *picture = japanese_part("ACTOR_PICTURES") + from;
+
+    if (added_pictures.count == 0)
+        count = 0;
+    for (int i = 0; i < count; i++)
+        if (taken[i].from == from)
+            return taken[i].to;
+    if (count == MOST) {
+        fail("the saw has too many pictures", "");
+        return 0;
+    }
+    if (place_added(&added_pictures) % 2 != 0)
+        add_to(&added_pictures, &(uint8_t){ 0 }, 1);
+    taken[count].from = from;
+    taken[count].to = add_to(&added_pictures, picture, picture_bytes(picture));
+    return taken[count++].to;
+}
+
+/* An animation out of the other version, with its pictures; returns its place. Those of the saw go nowhere else. */
+static int take_animation(int number)
+{
+    enum { MOVE = 0x0D, TURN = 0x01, SOUND = 0x17, REPEAT = 0x1B, PICTURE = 3 };
+    const uint8_t *at = japanese_part("ACTOR_ANIMATIONS") + u16_of(japanese_part("animation_scripts") + 2 * number);
+    const int start = place_added(&added_animations);
+
+    for (bool goes_on = true; goes_on && !now.failed;) {
+        if (*at % 2 == 0) {
+            uint8_t shown[PICTURE] = { 0, 0, at[2] };
+
+            set16(shown, take_picture(u16_of(at)));
+            add_to(&added_animations, shown, PICTURE);
+            goes_on = at[2] != 0;
+            at += PICTURE;
+            continue;
+        }
+        if (*at != MOVE && *at != TURN && *at != SOUND && *at != REPEAT)
+            fail("an animation of the saw has an order that is not known", "");
+        const int bytes = *at == MOVE || *at == SOUND ? 3 : 1;
+
+        goes_on = *at != REPEAT;
+        add_to(&added_animations, at, (size_t)bytes);
+        at += bytes;
+    }
+    return start;
+}
+
+/* The bytes of a step of a great enemy: orders with what belongs to them, up to 0xFF. */
+static size_t step_bytes(const uint8_t *step)
+{
+    static const uint8_t operands[] = { 2, 12, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 3, 2, 4, 2, 2, 2 };
+    size_t at = 0;
+
+    for (; step[at] != 0xFF; at += 1 + operands[step[at]])
+        if (step[at] >= COUNT(operands)) {
+            fail("a step of the saw has an order that is not known", "");
+            return 0;
+        }
+    return at + 1;
+}
+
+/* The table of the steps of a kind, whose first row ends it. */
+static int steps_of(const uint8_t *version, int kind)
+{
+    enum { STEP_TABLE = 16 };
+    const uint8_t *kinds = version + place_of(version, part_of("ENEMY_KINDS"));
+
+    return u16_of(kinds + u16_of(version + place_of(version, part_of("enemy_descriptions")) + 2 * kind) + STEP_TABLE);
+}
+
+static void take_steps(void)
+{
+    const uint8_t *was = plain_part("ENEMY_SCRIPTS"), *theirs = japanese_part("ENEMY_SCRIPTS");
+    const int table = steps_of(now.was, SAW_KIND), their_table = steps_of(now.japanese, SAW_KIND);
+    const int count = (u16_of(was + table) - table) / 2;
+
+    if ((u16_of(theirs + their_table) - their_table) / 2 != count)
+        fail("the steps of the saw are not as many in both versions", "");
+    for (int i = 0; i < count && !now.failed; i++) {
+        const uint8_t *step = was + u16_of(was + table + 2 * i), *their_step = theirs + u16_of(theirs + their_table + 2 * i);
+        const size_t bytes = step_bytes(their_step);
+
+        if (bytes != step_bytes(step) || memcmp(step, their_step, bytes) != 0)
+            set16(changed_part("ENEMY_SCRIPTS") + table + 2 * i, add_to(&added_steps, their_step, bytes));
+    }
+}
+
+/* A table or a set that is as long in both versions. */
+static void take_part(const char *name)
+{
+    if (japanese_size(name) != size_of(part_of(name)))
+        fail("the versions differ in the length of", name);
+    else
+        memcpy(changed_part(name), japanese_part(name), size_of(part_of(name)));
+}
+
+static void put_added(const Added *a)
+{
+    if (a->count != 0)
+        put_run(part_of(a->set), size_of(part_of(a->set)) + GAP, a->bytes, a->count);
+}
+
+/* All that the Japanese cartridge shows and the American one does not. An empty pack without that cartridge. */
+static void put_uncensored(void)
+{
+    const uint32_t parts = u32_of(now.was + TABLES_AT) + u32_of(now.was + SETS_AT);
+
+    added_pictures = (Added){ .set = "ACTOR_PICTURES" };
+    added_animations = (Added){ .set = "ACTOR_ANIMATIONS" };
+    added_steps = (Added){ .set = "ENEMY_SCRIPTS" };
+    if (now.japanese != NULL) {
+        take_warp_tiles();
+        take_part("SETUP_SCRIPTS");                     /* the sheet of tiles with the saw */
+        take_part("second_part_animations_other");      /* its drill */
+        take_part("ring_icon_pictures");                /* the catfish that shakes the earth, for Earth Slide */
+        take_part("ring_icon_colors");
+        for (int i = SAW_FIRST; i <= SAW_LAST; i++)
+            set16(changed_part("animation_scripts") + 2 * i, take_animation(i));
+        take_steps();
+    }
+    begin_pack("UNCENSORED");
+    for (uint32_t i = 0; i < parts && !now.failed; i++)
+        compare_part(i, now.was + place_of(now.was, i), now.is + place_of(now.was, i), size_of(i));
+    put_added(&added_pictures);
+    put_added(&added_animations);
+    put_added(&added_steps);
+    end_pack();
+    memcpy(now.is, now.was, now.size);
 }
 
 /* The water of a temple's fountain runs because four colours go round. In two tiles they are in the other order than in those beside them, and
@@ -818,6 +999,7 @@ uint8_t *som_art(const uint8_t *american, size_t size, const uint8_t *japanese, 
 
     turn_fountain();
     put_changes("REPAIRS");
+    put_uncensored();
     make_shades();
     make_weapon_colours();
     make_looks();
@@ -834,8 +1016,6 @@ uint8_t *som_art(const uint8_t *american, size_t size, const uint8_t *japanese, 
     put_changes("HELLFIRE_REPLACES_EXPLODER");
     take_icon(EVIL_GATE, LIGHT_SABER);
     put_changes("SHADOW_SABER_REPLACES_EVIL_GATE");
-    take_warp_tiles();
-    put_changes("RESTORE_WARP_TILES");
     mend_controller();
     put_changes("MENU_CONTROLLER_ICON");
     enlarge_patterns();

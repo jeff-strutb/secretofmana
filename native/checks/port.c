@@ -156,7 +156,7 @@ static void keep_part(int part)
 
     snprintf(path, sizeof path, "%s/%d.part", getenv("CHECK_OUT"), part);
     FILE *f = fopen(path, "wb");
-    fwrite(bytes, 1, size + (part < DATA_TABLES ? DATA_TABLE_ROOM : DATA_SET_ROOM), f);
+    fwrite(bytes, 1, size + data_room(part), f);
     fclose(f);
 }
 

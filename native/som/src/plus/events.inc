@@ -17,7 +17,7 @@ EVENT_BY_TOUCH(MANUAL_BLOCK, 0x7FD, FIRST_FIGHT("Hold the shield to Block", "た
 
 /* The moon palace can be reached before the ship in the desert, and somebody at Karon's Ferry says how. */
 EVENT(EARLY_LUNA, 0x2C0,
-    "{42 96 1F 12 B9 50}The Moon Palace is just\neast of here, past a pit\nof quicksand.{28 00 52}"
+    "{42 96 1F 12 B9 50}The Moon Temple is just\neast of here, past a pit\nof quicksand.{28 00 52}"
     "It's too wide for me. But\none who charges a weapon\nlong enough might get over!{15 FF}",
     "{42 96 1F 12 B9 50}ここからひがしに、\nルナのすむきゅうでんがあるけど\nすなじごくがジャマなんだ。{28 00 52}"
     "ぼくにはムリだけど\nぶきのちからをうんとためれば\nとびこせるんじゃないかな?{15 FF}")
@@ -32,7 +32,7 @@ EVENT(FARMABLE_SWORD_ORB, 0x42B, "{30 C1 09 27 31}", "{30 C1 09 27 31}")
 /* the party does not gather where the whip reaches a post */
 EVENT(NO_WHIP_TILE_GATHER, 0x6D7, "{30 03 01 1F 10 00}", "{30 03 01 1F 10 00}")
 
-/* the shop of the first Neko; and in the fortress the Grand Palace's */
+/* the shop of the first Neko; and in the fortress the Grand Temple's */
 EVENT(NEKO_DISTRIBUTION_NETWORK, 0x088, "{5D 5F 30 FA 01 02}", "{5D 5F 30 FA 01 02}")
 EVENT(NEKO_AND_WATTS_IN_FORTRESS, 0x4F1, "{42 4F 1F 13 0F 13 01}", "{42 4F 1F 13 0F 13 01}")
 
@@ -52,11 +52,11 @@ EVENT(REPAIRS, 0x6FA, NO_BLOW, NO_BLOW)
 #define TAKE_OFF "{37 32 00 5F 42 0F 1F 10 F8 27 97 24 10 50}"
 EVENT(EXTRA_CANNON_TRAVEL_ROUTES, 0x0CE,
     "{42 1E 7F 10 D1 42 11 00 10 FB}" PAID " Hi! Our travel special:\n 50 GP a trip!\n"
-    "({58 5A 01}Water Palace{5A 0F}Gaia's Navel){5B 10 FF 10 FD 10 FE}",
+    "({58 5A 01}Water Temple{5A 0F}Gaia's Navel){5B 10 FF 10 FD 10 FE}",
     "{42 1E 7F 10 D1 42 11 00 10 FB}" PAID "「ぐふふ、いらっしゃい!\n どこ行く?どこでも50ルク!\n"
     "({58 5A 01}みずのしんでん{5A 09}ガイアのヘソ){5B 10 FF 10 FD 10 FE}")
 EVENT(EXTRA_CANNON_TRAVEL_ROUTES, 0x0D1,
-    "{42 1E 77 29 1E}" PAID " 50 GP a trip! Where to?{28 00 52} 1: Water Palace\n 2: Gaia's Navel\n 3: Upper Land"
+    "{42 1E 77 29 1E}" PAID " 50 GP a trip! Where to?{28 00 52} 1: Water Temple\n 2: Gaia's Navel\n 3: Upper Land"
     "{59 10}({58 5A 12}1{5A 15}2{5A 18}3 ){5B 10 FF 10 FD 10 FE 10 CD}",
     "{42 1E 77 29 1E}" PAID "「ぐふふ、いらっしゃい!\n どこ行く?どこでも50ルク!{28 00 52} 1:みずのしんでん\n 2:ガイアのヘソ\n 3:上のだいち"
     ONE_OF_THREE "{5B 10 FF 10 FD 10 FE 10 CD}")

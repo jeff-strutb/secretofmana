@@ -164,7 +164,7 @@ static void add_plus_sign(void)
 /* ---- the copies that a "New Game +" changes ---- */
 
 /* Behind each table and each set, for what is added to it, and up to the next one's start. */
-enum { ALIGNED = 16, ROOMS = TABLES * (DATA_TABLE_ROOM + ALIGNED) + DATA_SETS * (DATA_SET_ROOM + ALIGNED) };
+enum { ALIGNED = 16, ROOMS = TABLES * (DATA_TABLE_ROOM + ALIGNED) + DATA_SETS * (DATA_SET_ROOM + ALIGNED) + DATA_EVENT_ROOM - DATA_SET_ROOM };
 
 static const Part *parts_of(int version) { return versions[version].sets - TABLES; }
 
@@ -178,7 +178,7 @@ static void lay_out_copies(u32 at)
 
         for (int i = 0; i < TABLES + DATA_SETS; i++) {
             at = (at + ALIGNED - 1) / ALIGNED * ALIGNED;
-            copied[version][i] = (Part){ at, parts[i].size + (i < TABLES ? DATA_TABLE_ROOM : DATA_SET_ROOM) };
+            copied[version][i] = (Part){ at, parts[i].size + data_room(i) };
             if (i < TABLES)
                 tables[i] = file + at;
             at += copied[version][i].size;

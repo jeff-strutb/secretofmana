@@ -121,6 +121,11 @@ it while you play; phones and tablets are held on their side. Here is the flight
   nothing to set ([PLUS.md](docs/som/native/PLUS.md)).
 - **The original's bugs put right,** in both games: what is fixed is listed in
   [DEPARTURES.md](docs/som/native/DEPARTURES.md).
+- **Uncensored,** in both games: what the US version removed or softened is back
+  in English, among it Death Machine's chainsaw, the
+  six-pointed star and the Holy Sword's name
+  ([DEPARTURES.md](docs/som/native/DEPARTURES.md)). The pictures need the
+  Japanese ROM.
 - **The title in high resolution.** A painting of its scene fills the window, in
   place of the cartridge's picture of 256 dots.
 - **No loading.** Pictures, maps and songs are there at once, where the console

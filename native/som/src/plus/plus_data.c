@@ -25,7 +25,7 @@ u8 *plus_take_room(bool in_japanese, DataSet set, u32 bytes, u32 *offset)
 
     *offset = size + used[in_japanese][set];
     used[in_japanese][set] += bytes;
-    if (*offset + bytes > size + DATA_SET_ROOM) {
+    if (*offset + bytes > size + data_room(DATA_TABLES + set)) {
         fprintf(stderr, "\"New Game +\" adds too much to set %d\n", set);
         exit(1);
     }
@@ -126,9 +126,14 @@ static void put_numbers(bool repairs)
 typedef struct WordRow {
     PlusFeature feature;
     u16 table, number;                          /* a table of places in SET_NAMES, SET_PLACE_NAMES or SET_BATTLE_TEXTS */
-    const char *words[2];
+    const char *words[2];                       /* NULL: as they were */
 } WordRow;
 static const WordRow word_rows[] = {
+#define RENAMED(table, number, english) { PLUS_UNCENSORED, DATA_TABLE_PART(table), number, { english, NULL } },
+#define CUT(number, at, bytes, english)
+#include "plus/uncensored.inc"
+#undef RENAMED
+#undef CUT
 #define WORDS(name, table, number, english, in_japanese) { PLUS_##name, DATA_TABLE_PART(table), number, { english, in_japanese } },
 #include "plus/words.inc"
 #undef WORDS
@@ -192,9 +197,9 @@ static void put_words(int language)
         const WordRow *row = &word_rows[i];
         u32 size;
 
-        if (plus(row->feature)) {
-            DataSet set = row->table == DATA_TABLE_PART(place_name_pointers) ? SET_PLACE_NAMES
-                        : row->table == DATA_TABLE_PART(enemy_attack_texts) ? SET_BATTLE_TEXTS : SET_NAMES;
+        if (plus(row->feature) && row->words[language] != NULL) {
+            const bool of_battle = row->table == DATA_TABLE_PART(enemy_attack_texts) || row->table == DATA_TABLE_PART(trap_texts);
+            DataSet set = row->table == DATA_TABLE_PART(place_name_pointers) ? SET_PLACE_NAMES : of_battle ? SET_BATTLE_TEXTS : SET_NAMES;
 
             ((u16le *)(void *)data_copy(language, row->table, &size))[row->number] = (u16)add_text(language, set, row->words[language]);
         }
@@ -225,6 +230,122 @@ static void put_events(int language)
             ? (u16)add_text(language, SET_EVENTS_SECOND, event_rows[i].told[language]) : 0;
 }
 
+/* ---- what was censored in the American events ---- */
+
+typedef struct CutRow { u16 number, at, bytes; const char *told; } CutRow;
+static const CutRow cut_rows[] = {
+#define RENAMED(table, number, english)
+#define CUT(number, at, bytes, english) { number, at, bytes, english },
+#include "plus/uncensored.inc"
+#undef RENAMED
+#undef CUT
+};
+static u16 cut_places[COUNT(cut_rows)];         /* of the whole event in SET_EVENTS_SECOND, with its first cut; 0: none, or where it was */
+
+enum { HALF = 1024 };                           /* of the events, in each of their two sets */
+static const DataSet event_sets[2] = { SET_EVENTS_FIRST, SET_EVENTS_SECOND };
+
+/* An event as the American copy has it, and its bytes up to the next one's start. */
+static u8 *event_bytes(int number, u32 *bytes)
+{
+    const int half = number / HALF;
+    const u16le *starts = half ? PLUS_TABLE(u16le, false, event_starts_high) : PLUS_TABLE(u16le, false, event_starts_low);
+    const u32 start = starts[number % HALF];
+    u32 end;
+    u8 *set = data_copy(false, DATA_TABLES + event_sets[half], &end);
+
+    for (int i = 0; i < HALF; i++)
+        if (starts[i] > start && starts[i] < end)
+            end = starts[i];
+    *bytes = end - start;
+    return set + start;
+}
+
+/* The seeds stand in temples. The word is as long as that which was there, so it takes its place. */
+static void name_temples(void)
+{
+    enum { LETTERS = 5, PLACE_BEFORE = 4 };
+    u8 palace[LETTERS + 1], temple[LETTERS + 1], ice[PLACE_BEFORE + 1], capitals[2][2];
+
+    encode(false, "alace", palace);
+    encode(false, "emple", temple);
+    encode(false, "Ice ", ice);
+    encode(false, "P", capitals[0]);
+    encode(false, "T", capitals[1]);
+    const u8 small_p = (u8)(capitals[0][0] - 26), small_t = (u8)(capitals[1][0] - 26);     /* the small letters come right before */
+
+    for (int half = 0; half < 2; half++) {
+        u32 size;
+        u8 *set = data_copy(false, DATA_TABLES + event_sets[half], &size);
+
+        for (u32 at = PLACE_BEFORE + 1; at + LETTERS <= size; at++) {
+            u8 *first = set + at - 1;
+
+            if (memcmp(set + at, palace, LETTERS) != 0 || (*first != capitals[0][0] && *first != small_p)
+                || memcmp(first - PLACE_BEFORE, ice, PLACE_BEFORE) == 0)
+                continue;
+            *first = *first == small_p ? small_t : capitals[1][0];
+            memcpy(set + at, temple, LETTERS);
+        }
+    }
+}
+
+/* Whether what is said now is as long as each cut of an event. */
+static bool cuts_fit(int first, int next)
+{
+    u8 said[TEXT_MOST];
+
+    for (int i = first; i < next; i++)
+        if (encode(false, cut_rows[i].told, said) - 1 != cut_rows[i].bytes)
+            return false;
+    return true;
+}
+
+/* Each event with a cut is put together anew: what stands between the cuts, and in their places what is said now. It goes behind all others,
+   and the one that was stays: the Japanese passages are found by the places of the American ones (engine/event_language.c). Only where
+   nothing moves is it changed where it is. */
+static void put_cuts(void)
+{
+    enum { EVENT_MOST = 4096 };
+
+    memset(cut_places, 0, sizeof cut_places);
+    if (!plus(PLUS_UNCENSORED))
+        return;
+    name_temples();
+    for (int first = 0, next; first < COUNT(cut_rows); first = next) {
+        u8 whole[EVENT_MOST], said[TEXT_MOST];
+        u32 bytes, from = 0, count = 0, offset;
+        u8 *was = event_bytes(cut_rows[first].number, &bytes);
+
+        for (next = first; next < COUNT(cut_rows) && cut_rows[next].number == cut_rows[first].number;)
+            next++;
+        const bool stays = cuts_fit(first, next);
+
+        for (int i = first; i < next; i++) {
+            const CutRow *cut = &cut_rows[i];
+            const u32 letters = (u32)encode(false, cut->told, said) - 1;
+
+            if (cut->at < from || cut->at + cut->bytes > bytes || count + bytes + letters > sizeof whole) {
+                fprintf(stderr, "event %03X has no place %d for a cut\n", cut->number, cut->at);
+                exit(1);
+            }
+            memcpy(whole + count, was + from, cut->at - from);
+            count += cut->at - from;
+            memcpy(whole + count, said, letters);
+            count += letters;
+            from = (u32)cut->at + cut->bytes;
+        }
+        memcpy(whole + count, was + from, bytes - from);
+        count += bytes - from;
+        if (stays) {
+            memcpy(was, whole, count);
+            continue;
+        }
+        memcpy(plus_take_room(false, SET_EVENTS_SECOND, count, &offset), whole, count);
+        cut_places[first] = (u16)offset;
+    }
+}
+
 /* The last one counts, as with numbers and words: one feature may change what another has. */
 const u8 *plus_event(bool in_japanese, int number)
 {
@@ -233,6 +354,9 @@ const u8 *plus_event(bool in_japanese, int number)
     for (int i = COUNT(event_rows) - 1; i >= 0; i--)
         if (event_rows[i].number == number && event_places[language][i] != 0 && (!event_rows[i].by_touch || told_flag(0, TOLD_BY_TOUCH)))
             return data_of_version(language, SET_EVENTS_SECOND, event_places[language][i]);
+    for (int i = 0; i < COUNT(cut_rows) && !language; i++)
+        if (cut_rows[i].number == number && cut_places[i] != 0)
+            return data_of_version(false, SET_EVENTS_SECOND, cut_places[i]);
     return NULL;
 }
 
@@ -260,5 +384,6 @@ void plus_data_update(void)
         plus_put_spell_names(language);
         put_events(language);
     }
+    put_cuts();
     data_use_copies(true);
 }

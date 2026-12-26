@@ -5,6 +5,7 @@
 #include "actor/actor_aim.h"
 #include "actor/boss_scripts.h"
 #include "actor/rider_boss.h"
+#include "plus/art.h"
 
 enum { MIRRORED = LOOK_MIRROR_ACROSS | LOOK_MIRROR_DOWN };
 enum { PART_START, PART_FOLLOWS };
@@ -28,13 +29,15 @@ void EnemyTwoPartStart(Actor *a)
 /*
  * @routine C2:3FB5 EnemyTwoPartGetAngry
  * WHAT IT DOES: Makes the enemy angry once it has lost half its hit points; it then stands higher.
+ * HOW: The second form stands higher still, as in Japan, where it swings a chainsaw; the American version, which took that away,
+ * has 32 for both. Without the Japanese cartridge's pictures it stays at that.
  */
 bool EnemyTwoPartGetAngry(Actor *a)
 {
     if (a->hit_points_most / 2 < a->hit_points)
         return false;
     a->boss.mode = ENEMY_ANGRY;
-    set_whole(&a->boss.altitude, 32);
+    set_whole(&a->boss.altitude, a->boss.variant != 0 && plus_next_run("UNCENSORED", NULL) != NULL ? 40 : 32);
     return true;
 }
 

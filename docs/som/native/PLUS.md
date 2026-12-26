@@ -86,7 +86,6 @@ reads them out of the third part of `game.dat`.
 | the Faerie Coconut | the icon of a nut nobody can have, in a coconut's colours |
 | the icon of the skills | a staff beside the sword, a few dots written out in the converter |
 | windows | their patterns twice as large; the dots that were missing in the small controller |
-| the forest's tiles that lead elsewhere | the Japanese cartridge's, if it is there |
 | the world | its own tiles: turned over for more woods and dunes; the sea's at four times of its movement, for waves; and where the story changes the land, woods, snow or sand |
 
 ## How it is made
@@ -98,6 +97,7 @@ reads them out of the third part of `game.dat`.
 | `plus_data.c` | puts the changed numbers, words, events and animations into two copies of the data that belong to this alone |
 | `data_rows.inc`, `words.inc`, `events.inc`, `scripts.inc`, `objects.inc` | those |
 | `repairs.inc` | numbers that are put right in both games |
+| `uncensored.inc` | names and passages of events that the American version had made milder, in both games ([DEPARTURES.md](DEPARTURES.md)) |
 | `art.c` | puts the pictures out of the third part of `game.dat` into those copies, by packs with the names of their features |
 | `strikes.c`, `blocking.c`, `blows.c`, `second_weapon.c`, `running.c`, `feedback.c` | fighting and running |
 | `spells.c`, `bosses.c` | what spells and great enemies do besides |

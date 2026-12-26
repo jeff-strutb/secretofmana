@@ -16,8 +16,8 @@ beside the program. It holds data only, turned into the form the game uses: no p
 python3 native/som/tools/convert.py
 ```
 
-The American cartridge is needed; the Japanese one adds the game's Japanese texts, letters and screens. Without it
-the game is the same in English alone, and the pause menu offers no language.
+The American cartridge is needed; the Japanese one adds the game's Japanese texts, letters and screens, and the pictures that were censored
+([DEPARTURES.md](DEPARTURES.md)). Without it the game is the same but for these, in English alone, and the pause menu offers no language.
 
 | Version | File in `references/` | SHA-1 |
 |---|---|---|

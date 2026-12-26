@@ -25,7 +25,7 @@ installed. Nothing in it is game data.
 | File | What it is for | MD5 |
 |---|---|---|
 | Secret of Mana (USA), ROM of 2 MB | needed: the game | `10a894199a9adc50ff88815fd9853e19` |
-| Seiken Densetsu 2 (Japan), ROM of 2 MB | adds Japanese, which the pause menu switches to while playing | `0836745a2275bad48e0f98a7925fe4a2` |
+| Seiken Densetsu 2 (Japan), ROM of 2 MB | adds Japanese, which the pause menu switches to while playing, and the pictures the US version censored | `0836745a2275bad48e0f98a7925fe4a2` |
 
 The pictures of New Game + are made of these two as well, while the game is built. The finished game needs neither, nor the Builder. There is one game with both languages, no build for each.
 

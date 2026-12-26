@@ -133,6 +133,28 @@ In both games. Most were found by the makers of the hack "Secret of Mana, Turbo"
 Others of the hack's repairs are for what cannot happen here, since nothing is packed, sent or written past its place: the pictures of rings, bosses and windows, colours that came late, and
 the memory of what is thrown away.
 
+## What was censored
+
+In both games, and nothing turns it off. The American version took things out of the Japanese one or gave them milder names; the game in English has them again.
+What it says in Japanese is as it was. The words are in `src/plus/uncensored.inc`, the pictures come from the Japanese cartridge while the game is built.
+
+- **Death Machine,** which was Kettle Kin, has its chainsaw and its drill, its own steps with them, and stands higher when it is angry. The American version had given
+  it the hammers and the wheel of Kilroy.
+- **The tiles that lead elsewhere** have the six-pointed star, which had become a triangle.
+- **Earth Slide** has the catfish that shakes the earth for its icon in the ring, in its two pictures. It had become a boulder.
+- **Names** with blood, death, demons, hell and Satan in them: Blood Owl, Death Crab, Dark Priest, Death Scorpion, Blood Pansy, Killer Fish, Li'l Devil, Demon Head,
+  Chaos Sorcerer, Hell Water, Hell Hound, Satan Head, Wolf Devil, Satan's Wall and Satan's Eye, Blood Roper, Hell Phoenix; the Death Beam and the death trap of a chest; the
+  Demon's Axe and Spear, Devil Axe, Li'l Devil Fork, Devil Cap, Li'l Devil Ring, Demon Ring, Angel's Grail and Rose Leotard; Fire Cocktail, Holy Saber and Saint Beam.
+- **Devil's Folio** was National Scar. In Japanese it is "Devil Magazine"; the name is ours. The picture on the page that it and the Mystic Book open when they cast a spell is on both
+  cartridges, and is shown.
+- **The Holy Sword** is called that, and the Holy Land. "Mana Sword" stays where the Japanese too says so, of what the tree makes of it.
+- **Temples** are temples where they had become palaces. The Ice Palace is one.
+- **What is said** in 63 events, the sword's name among it: of killing, dying and executions, prayer, gods and demons, holy water, altars, how Serin died, what was done to the sprite's
+  grandfather, and what Thanatos wants of a woman.
+
+Without the Japanese cartridge the words are there and the pictures are not, but for the books' page. All passages of the events were read side by side in both languages. The two versions
+differ in more than this; what looked like a choice of the translation or a lack of room was left: the Mana Beast is one in Japanese too.
+
 ## In a window that is not 4:3
 
 What a larger view shows and does differently is in [VIEW.md](VIEW.md). What of it can be told in playing: enemies wake and go to sleep further

@@ -77,7 +77,7 @@ EventGoes EventOrderFlagSet(const u8 *order)
 
 /*
  * @routine C1:F140 EventOrderIfFlag
- * WHAT IT DOES: Event order $42: does the next order only if a flag lies in a span; outside it two bytes more are passed.
+ * WHAT IT DOES: Event order $42: does the next order only if a flag lies in a span.
  */
 EventGoes EventOrderIfFlag(const u8 *order)
 {
@@ -85,7 +85,7 @@ EventGoes EventOrderIfFlag(const u8 *order)
     int least = order[2] >> 4;
     int most = order[2] & 0x0F;
 
-    EventPass(value < least || value > most ? 5 : 3);
+    EventPassTest(order, 3, value >= least && value <= most);
     return EVENT_GOES_ON;
 }
 

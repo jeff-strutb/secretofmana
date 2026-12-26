@@ -1,10 +1,9 @@
 /* event_tests.c: event orders that choose which way the event goes, and the ones that do nothing. */
 #include "engine/event_orders.h"
 
-/* A test that does not hold makes the event pass two bytes more: the order behind it. */
-static EventGoes choose(int bytes, bool holds)
+static EventGoes choose(const u8 *order, int bytes, bool holds)
 {
-    EventPass(holds ? bytes : bytes + 2);
+    EventPassTest(order, bytes, holds);
     return EVENT_GOES_ON;
 }
 
@@ -14,7 +13,7 @@ static EventGoes choose(int bytes, bool holds)
  */
 EventGoes EventOrderIfHeroLeads(const u8 *order)
 {
-    return choose(2, actor_number(g.led_hero) == order[1]);
+    return choose(order, 2, actor_number(g.led_hero) == order[1]);
 }
 
 /*
@@ -33,7 +32,7 @@ EventGoes EventOrderIfPlayer(const u8 *order)
     u8 wanted = (u8)(hero == 3 ? 4 : hero);
     u8 has = g.player_hero_bits[player == 1 ? 0 : player == 2 ? 1 : THIRD];
 
-    return choose(2, wanted != 0 ? (wanted & has) != 0 : has == 0);
+    return choose(order, 2, wanted != 0 ? (wanted & has) != 0 : has == 0);
 }
 
 /*
@@ -48,14 +47,14 @@ EventGoes EventOrderIfPlayers(const u8 *order)
     while (players < COUNT(g.player_hero_bits) && g.player_hero_bits[players] != 0) {
         players++;
     }
-    return choose(2, players == order[1]);
+    return choose(order, 2, players == order[1]);
 }
 
 /* Event order $3F, which the original does not have: does the next order only if the party has no weapon of a kind. The third byte says
    nothing. */
 EventGoes EventOrderIfWeaponMissing(const u8 *order)
 {
-    return choose(3, g.pack[PACK_WEAPONS + order[1]].thing == PACK_FREE);
+    return choose(order, 3, g.pack[PACK_WEAPONS + order[1]].thing == PACK_FREE);
 }
 
 /*
@@ -72,17 +71,17 @@ EventGoes EventOrderIfValue(const u8 *order)
 
     switch (order[0]) {
     case AT_LEAST:
-        return choose(4, value >= number);
+        return choose(order, 4, value >= number);
     case AT_MOST:
-        return choose(4, value <= number);
+        return choose(order, 4, value <= number);
     case COMMON_BIT:
-        return choose(4, (value & number) != 0);
+        return choose(order, 4, (value & number) != 0);
     case NOT_ZERO:
-        return choose(4, (value | number) != 0);
+        return choose(order, 4, (value | number) != 0);
     case DIFFERENT:
-        return choose(4, value != number);
+        return choose(order, 4, value != number);
     default:                                    /* $4E */
-        return choose(4, value == number);
+        return choose(order, 4, value == number);
     }
 }
 

@@ -174,16 +174,6 @@ void EventPass(int bytes)
     event_pointer += bytes;
 }
 
-/* The order behind a test counts as two bytes. The two that end an event have one, and the ROM fills them up with one that is never read, which
-   the converter leaves out. */
-void EventPassTest(const u8 *order, int bytes, bool holds)
-{
-    enum { ORDER_END = 0x00, ORDER_RETURN = 0x02 };
-    const u8 behind = order[bytes];
-
-    EventPass(holds ? bytes : bytes + (behind == ORDER_END || behind == ORDER_RETURN ? 1 : 2));
-}
-
 /*
  * @routine C1:E9E7 EventOrderPause
  * WHAT IT DOES: Event order $01: nothing until the event's next turn.

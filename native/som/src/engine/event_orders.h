@@ -51,6 +51,7 @@ EventGoes EventOrderSound(const u8 *order);
 EventGoes EventOrderText(const u8 *order);
 
 /* event_tests.c */
+EventGoes EventChoose(const u8 *order, int bytes, bool holds);  /* passes a test of so many bytes, and if it does not hold the order behind it */
 EventGoes EventOrderIfHeroLeads(const u8 *order);
 EventGoes EventOrderIfPlayer(const u8 *order);
 EventGoes EventOrderIfPlayers(const u8 *order);

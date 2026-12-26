@@ -50,8 +50,6 @@ typedef enum EventGoes {
    again in the next frame with the same place, and keeps where it is in a Step. */
 typedef EventGoes (*EventCommand)(const u8 *order);
 void EventPass(int bytes);
-/* Goes past an order that tests something, of so many bytes. When it does not hold, the order behind it is passed as well. */
-void EventPassTest(const u8 *order, int bytes, bool holds);
 
 /* Whom an order means: 0 the led hero, 1 to 12 an actor, from 0x80 on the one the event belongs to (the boy, when it
    belongs to nobody). */

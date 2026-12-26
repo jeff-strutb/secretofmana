@@ -1,6 +1,7 @@
 /* The events' orders for the story's flags: setting them, counting them and choosing by them; and who is there by them. */
 #include "engine/event_flags.h"
 
+#include "engine/event_orders.h"
 #include "engine/health_frames.h"
 #include "engine/light_ring.h"
 
@@ -85,8 +86,7 @@ EventGoes EventOrderIfFlag(const u8 *order)
     int least = order[2] >> 4;
     int most = order[2] & 0x0F;
 
-    EventPassTest(order, 3, value >= least && value <= most);
-    return EVENT_GOES_ON;
+    return EventChoose(order, 3, value >= least && value <= most);
 }
 
 /*

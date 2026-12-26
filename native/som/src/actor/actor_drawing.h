@@ -17,6 +17,9 @@ void ActorAnimate(Actor *a);
 /* Its place on the screen, from that on the map: x, y, screen_x, screen_y and height of the actor. */
 typedef struct ShownAt { s16 x, y; } ShownAt;
 ShownAt ActorPlaceOnScreen(Actor *a);
+/* "New Game +": its camera keeps the hero in the middle and so goes past the map's edges, by half a screen at most. Before the first dot the
+   scroll is kept as if the map came round; this tells whether it is there. */
+bool ActorCameraBeforeMap(u16 scroll, u16 map_size);
 
 /* Its sprites from g.sprite_next on. */
 void ActorShow(Actor *a);

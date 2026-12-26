@@ -10,6 +10,7 @@
 #include "actor/actor_drawing.h"
 #include "actor/actor_tiles.h"
 #include "data/data.h"
+#include "plus/plus.h"
 #include "sprite/script_run.h"
 
 KEEP u16 actor_look_seen;
@@ -158,6 +159,13 @@ void ActorMakePicture(Actor *a)
 
 /* ---- on the screen ---- */
 
+bool ActorCameraBeforeMap(u16 scroll, u16 map_size)
+{
+    enum { HALF_A_SCREEN = 128 };
+
+    return plus(PLUS_CENTERED_CAMERA) && scroll > map_size - HALF_A_SCREEN;
+}
+
 /*
  * @routine C2:2005 ActorPlaceOnScreen
  * WHAT IT DOES: Works out where an actor is on the screen from its place on the map.
@@ -177,10 +185,13 @@ ShownAt ActorPlaceOnScreen(Actor *a)
         u16 scroll_x = layer == 1 ? g.map_scroll_x : g.map_second_scroll_x;
         u16 scroll_y = layer == 1 ? g.map_scroll_y : g.map_second_scroll_y;
         u16 height = layer == 1 ? g.map_wrap_height : g.map_second_wrap_height;
+        u16 width = layer == 1 ? g.map_wrap_width : g.map_second_wrap_width;
 
         shown.x = (s16)(shown.x - scroll_x);
+        if (ActorCameraBeforeMap(scroll_x, width))
+            shown.x = (s16)(shown.x + width);
         shown.y = (s16)(shown.y - scroll_y);
-        if ((u16)(height - NEAR_THE_END) < scroll_y)
+        if (ActorCameraBeforeMap(scroll_y, height) || (u16)(height - NEAR_THE_END) < scroll_y)
             shown.y = (s16)(shown.y + height);
     }
     a->screen_x = shown.x;

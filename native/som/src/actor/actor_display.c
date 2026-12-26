@@ -4,6 +4,7 @@
 #include "actor/actor_colours.h"
 #include "actor/actor_drawing.h"
 #include "actor/actor_vblank.h"
+#include "plus/plus.h"
 #include "video/view.h"
 
 static KEEP bool has_layer;             /* somebody is drawn as the second layer */
@@ -41,17 +42,19 @@ void ActorNoteLayerPlace(const Actor *a)
 /*
  * What a new piece of map and the drawing of the actor have in common: both scroll values are the negative of the actor's
  * place on the screen, moved by the picture's own shift. On a map that joins up with itself the screen may be at the seam:
- * then the camera is taken one map height back.
+ * then the camera is taken one map height back; in a "New Game +", which goes past the edges, one map width as well.
  */
 void ActorScrollLayer(const Actor *a)
 {
     enum { SCREEN_LINES = 224 };
-    u16 camera = g.map_scroll_y;
-    s16 across = (s16)-(g.actor_layer_x + g.actor_layer_shift_x - g.map_scroll_x);
-    s16 down;
+    u16 camera = g.map_scroll_y, camera_x = g.map_scroll_x;
+    s16 across, down;
 
-    if ((u16)(g.map_wrap_height - SCREEN_LINES) < camera)
+    if (plus(PLUS_CENTERED_CAMERA) ? ActorCameraBeforeMap(camera, g.map_wrap_height) : (u16)(g.map_wrap_height - SCREEN_LINES) < camera)
         camera = (u16)(camera - g.map_wrap_height);
+    if (ActorCameraBeforeMap(camera_x, g.map_wrap_width))
+        camera_x = (u16)(camera_x - g.map_wrap_width);
+    across = (s16)-(g.actor_layer_x + g.actor_layer_shift_x - camera_x);
     down = (s16)(g.actor_layer_y + g.actor_layer_shift_y - camera);
     g.actor_layer_scroll_x = (u16)across;
     g.actor_layer_screen_y = (u16)down;

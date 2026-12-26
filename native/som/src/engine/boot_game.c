@@ -2,6 +2,7 @@
 #include "engine/events.h"
 #include "engine/flight.h"
 #include "engine/map_run.h"
+#include "engine/map_view.h"
 #include "system/state.h"
 #include "video/video.h"
 
@@ -15,6 +16,7 @@ void BootEnterGame(int map)
     enum { FACING_DOWN_THERE = 1 };
 
     video_init();
+    MapViewEmptied();
     FlightFirstValues();
     EventStart((u16)(map | EVENT_DOORS));
     g.leave_state = 0;

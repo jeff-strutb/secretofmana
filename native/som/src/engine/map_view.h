@@ -12,6 +12,8 @@ void MapViewLaid(void);                 /* the map's fields were laid anew: its 
 void MapViewForget(void);               /* it is another map */
 void MapViewTurned(void);               /* it is seen from another place (engine/views.h) */
 
+void MapViewEmptied(void);              /* video_init() has emptied the two wide maps */
+
 /* ---- the end of a frame ---- */
 void MapViewFollow(void);               /* the scrolls just set belong to where the layers stand now */
 void MapViewUpdate(void);               /* at the end of every update: brings picture.wide and its maps up to date */

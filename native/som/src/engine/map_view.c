@@ -45,6 +45,8 @@ void MapViewAllDrawn(void)
     }
 }
 
+void MapViewEmptied(void) { memset(sent, 0, sizeof sent); }
+
 /* ---- where the picture stands ---- */
 
 static KEEP bool followed;              /* stands[] is right for this map */

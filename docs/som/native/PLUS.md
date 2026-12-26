@@ -15,7 +15,7 @@ All of it always holds. There are no options, neither when a game is begun nor i
 |---|---|
 | Combat | the bow's two blows change places; blocking tires; no blocking by itself; quick recovery from hits; even faster enemies; better allies, who need no action grid, so that this is not in the ring |
 | Magic | spirits begin at a level; other powers and costs |
-| Items | 9 of each; twice as many treasures; the Midge Mallet as soon as the Water Seed is back; other values for some armour |
+| Items | 9 of each; of each piece of armour as many as there are heroes in the party who may wear it (the hack: one); twice as many treasures; the Midge Mallet as soon as the Water Seed is back; other values for some armour |
 | Balance | double bonus damage; fair prices at Neko's; spells end charging; vampires can be hit with their capes shut; Gigas scatter less; other rewards; harder final boss; running while tired with Speed Up |
 | Quality of life | all weapons cut and break, but for what only the sword can; centered camera; allies keep closer; chests open at once; the girl does not hold up Gaia's Navel; no early Gaia's Navel |
 | Graphics | the Super Famicom's button colours; the wandering helmsman |

@@ -1,18 +1,34 @@
 /* bag_add.c: putting a thing into the party's bags. */
 #include "menu/bag_add.h"
 
+#include "data/data.h"
+#include "engine/objects.h"
 #include "plus/plus.h"
 
 static u8 *const refusal = &g.event_flags[FLAG_PACK_OR_MONEY_REFUSAL];
 
-/* One of the rows of armour: the thing goes into its first free place. In a "New Game +" there is only ever one of each. */
+/* "New Game +": of each piece there can be as many as there are heroes in the party who may wear it, and one when there is none. */
+static int most_of(int thing)
+{
+    enum { WEARER_BOY = 0x80 };
+    int most = 0;
+
+    for (int hero = 0; hero < HEROES; hero++) {
+        if (actor_in_play(&g.actors[hero]) && (data.armour_data[thing].wearers & WEARER_BOY >> hero))
+            most++;
+    }
+    return most > 0 ? most : 1;
+}
+
+/* One of the rows of armour: the thing goes into its first free place. */
 static void add_armour(int thing, int wearer)
 {
     int row = thing < 0x15 ? PACK_HELMETS : thing < 0x2A ? PACK_ARMOUR : PACK_ACCESSORIES;
+    int there = 0;
 
     for (int i = 0; i < PACK_ROW_USED; i++) {
         PackPlace *place = &g.pack[row + i];
-        if (place->thing == thing && plus(PLUS_UNIQUE_EQUIPMENT))
+        if (place->thing == thing && ++there >= most_of(thing) && plus(PLUS_UNIQUE_EQUIPMENT))
             break;
         if (place->thing == PACK_FREE) {
             *place = (PackPlace){ (u8)thing, (u8)wearer, 0 };

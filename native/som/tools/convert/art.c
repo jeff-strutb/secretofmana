@@ -568,10 +568,11 @@ static void turn_fountain(void)
     }
 }
 
-/* In the small picture of a controller a dot is missing here and there: it is as the one to its right. */
+/* In the small picture of a controller a dot is missing at the seam of its two lower tiles: it is as the one to its right. The tiles
+   before them are not beside them in the picture, and those behind are the frame of the menus' windows. */
 static void mend_controller(void)
 {
-    enum { FIRST = 13, WIDE = 3, HIGH = 2, BYTES = 16 };
+    enum { FIRST = 14, WIDE = 2, HIGH = 1, BYTES = 16 };
     const Picture p = { changed_part("window_frame_tiles") + FIRST * BYTES, 2, WIDE };
 
     for (int y = 0; y < HIGH * TILE; y++)

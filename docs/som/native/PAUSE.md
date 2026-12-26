@@ -5,6 +5,9 @@ on where it was. It looks like the game: its windows are the ones a talk on a ma
 "Window Edit", with the game's letters, the blue frame of its menus round the choice and its corners round a control. The picture behind is
 left as it is. It is one window with a plain heading; a frame of its own has only what can be chosen. All of it is drawn from the game's data (`src/pause/canvas.c`, `letters.c`), dot for dot over the game's picture.
 
+On Android the game and its sound stand still while the device sleeps or another app is in front, and the menu is open when the player comes back, but not on the
+title. A network game goes on meanwhile, so that nobody waits for him; one who hosts and has no guest is held like a player alone.
+
 ## What it has
 
 The menu is four lists in two columns, each with its name in blue, the same everywhere; what is not there leaves no gap (`src/pause/panel.c`). What a setting is now

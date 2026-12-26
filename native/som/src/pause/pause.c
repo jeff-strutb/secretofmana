@@ -547,7 +547,7 @@ PauseSays pause_update(const nshvc_input *in, bool on_title, bool on_map)
         pause_open_games();             /* the host has left his game, for a while at least */
     if (menu.open)
         return go_about(in, &now);
-    if (now.escape) {
+    if (now.escape || (in->returned && !on_title)) {
         open_menu(0, on_title);
     } else if (now.menu_by != NOTHING) {
         if (is_start(now.menu_by, on_map))

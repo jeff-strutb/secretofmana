@@ -23,6 +23,10 @@
 #include "system/step.h"
 #include "video/video.h"
 
+/* On Android the game stands still while the device sleeps or another app is in front, and the pause menu is open after that. With other
+   machines in it, it goes on, so that nobody waits. */
+static void hold_in_background(void) { nshvc_background_hold(!session_is_guest() && session_guests() == 0); }
+
 /* ---- what the engine calls ---- */
 
 /* One step of a game that is played on this machine alone. */
@@ -108,6 +112,7 @@ static void update(const nshvc_input *input)
     view_choose();
     was_guest = session_is_guest();
     session_update();
+    hold_in_background();
     if (was_guest && !session_is_guest() && session_why() != WHY_NOTHING)
         pause_open_games();             /* it says why */
     for (int player = 0; player < PLAYERS; player++)
